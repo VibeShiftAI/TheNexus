@@ -639,6 +639,7 @@ CREATE TABLE IF NOT EXISTS calendar_events (
     end_time TEXT,
     status TEXT DEFAULT 'scheduled',
     event_type TEXT DEFAULT 'praxis_task',
+    task_start_source TEXT,           -- NULL for planned/manual; dispatch, queue, board or completion for a lifecycle projection
     project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,
     task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL,
     model_assignment TEXT,
@@ -649,3 +650,4 @@ CREATE TABLE IF NOT EXISTS calendar_events (
 
 CREATE INDEX IF NOT EXISTS idx_calendar_events_start ON calendar_events(start_time);
 CREATE INDEX IF NOT EXISTS idx_calendar_events_status ON calendar_events(status);
+CREATE INDEX IF NOT EXISTS idx_calendar_events_task ON calendar_events(task_id);

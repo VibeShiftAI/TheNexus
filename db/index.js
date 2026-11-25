@@ -30,6 +30,7 @@ const { initializeDocumentReviews, createDocumentReviewStore } = require('./docu
 const { initializeClientAccess, createClientAccess } = require('./client-access');
 const { initializeWorkAdmission, createWorkAdmission } = require('./work-admission');
 const { initializeActivityEvents, recordActivityEvent, readActivityEvents } = require('./activity-events');
+const { upsertTaskCalendarEvent, projectBoardStatus } = require('./task-calendar');
 const { isActivityOnlyChatMessage, isChatVisibleMessage, chatMessageActivityEvent } = require('./chat-message-policy');
 
 /**
@@ -95,6 +96,8 @@ try {
         BEGIN UPDATE tasks SET version = OLD.version + 1 WHERE id = NEW.id; END`);
 
     runModelControlMigrations(db);
+    ensureColumn(db, 'calendar_events', 'task_start_source', 'TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_calendar_managed_task ON calendar_events(task_id) WHERE task_start_source IS NOT NULL');
     runContactsMigrations(db);
     initializeMemberMemory(db);
     memberMemory = createMemberMemoryLedger(db);
@@ -1129,6 +1132,7 @@ function archiveProject(projectId) {
             );
             for (const t of tasks) {
                 updateTaskStmt.run(t.status || null, ts, ts, t.id);
+                projectBoardStatus(db, { id: t.id, status: 'archived', updated_at: ts }, t.status);
             }
             db.prepare(
                 "UPDATE projects SET status = 'archived', archived_at = ?, updated_at = ? WHERE id = ?"
@@ -1419,7 +1423,9 @@ function updateTask(taskId, updates, expectedVersion, context = {}) {
             if (normalized.status === 'cancelled' && normalizeTaskBoardStatus(existing.status) !== 'cancelled') {
                 documentReviews.closeReplacementsForCancelledTask(taskId);
             }
-            return deserRow(db.prepare('SELECT * FROM tasks WHERE id = ?').get(taskId));
+            const task = deserRow(db.prepare('SELECT * FROM tasks WHERE id = ?').get(taskId));
+            projectBoardStatus(db, task, normalizeTaskBoardStatus(existing.status));
+            return task;
         })();
         queueFollowupEvidenceChange(existing, updated);
         return updated;
@@ -3376,12 +3382,18 @@ async function getCalendarEvents(startTime, endTime, filters = {}) {
         const where = [];
         const params = [];
         if (startTime && endTime) {
-            where.push('start_time >= ? AND start_time <= ?');
-            params.push(startTime, endTime);
+            // A managed task can remain on the calendar for several days.
+            // Planned and manual events retain their original start-day window.
+            where.push(`((start_time >= ? AND start_time <= ?) OR
+                (task_start_source IS NOT NULL AND task_id IS NOT NULL AND julianday(start_time) <= julianday(?)
+                AND julianday(CASE WHEN status IN ('completed', 'failed', 'skipped') THEN COALESCE(end_time, start_time)
+                                   ELSE 'now' END) >= julianday(?)))`);
+            params.push(startTime, endTime, endTime, startTime);
         }
         if (filters.projectId) { where.push('project_id = ?'); params.push(filters.projectId); }
         if (filters.eventType) { where.push('event_type = ?'); params.push(filters.eventType); }
         if (filters.seriesId) { where.push('series_id = ?'); params.push(filters.seriesId); }
+        if (filters.taskId) { where.push('task_id = ?'); params.push(filters.taskId); }
         const sql = `SELECT * FROM calendar_events${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY start_time ASC`;
         return deserRows(db.prepare(sql).all(...params));
     } catch (err) {
@@ -3561,6 +3573,7 @@ module.exports = {
     testConnection,
     // Calendar
     getCalendarEvents,
+    upsertTaskCalendarEvent: event => upsertTaskCalendarEvent(db, event),
     createCalendarEvent,
     updateCalendarEvent,
     deleteCalendarEvent,
