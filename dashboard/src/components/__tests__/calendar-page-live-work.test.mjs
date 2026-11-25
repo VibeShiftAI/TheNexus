@@ -275,3 +275,98 @@ test("calendar page: a successor with automatic start is drawn right under its p
         assert.equal(view.container.querySelector("[data-live-followups]"), null, "nothing loose remains for the section");
     } finally { view.cleanup(); }
 });
+
+test("calendar grid and open details follow the persisted task state through refetch", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+    const event = calendarEvent({
+        id: "praxis-task-flow", task_id: "flow", title: "S14 · Deliver report",
+        status: "in_review", updated_at: ago(HOUR),
+    });
+    const plan = { calendar: [event], live: liveResponse([{ ...RUNNING, taskId: "flow" }]) };
+    const view = await mount(plan);
+    try {
+        const block = view.container.querySelector('a[href="/task/flow"]').closest(".cursor-pointer");
+        assert.match(block.textContent, /In review/);
+        assert.doesNotMatch(block.textContent, /running/i);
+        await act(async () => block.click());
+        const dialog = view.container.querySelector('[role="dialog"]');
+        assert.match(dialog.textContent, /In review/);
+        assert.match(dialog.textContent, /S14 · Deliver report/);
+        assert.doesNotMatch(dialog.textContent, /Save Event/);
+        plan.calendar = [{ ...event, status: "waiting_on_robert" }];
+        await act(async () => { t.mock.timers.tick(60_000); });
+        await settle();
+        assert.match(dialog.textContent, /Waiting on Robert/);
+        assert.doesNotMatch(dialog.textContent, /In review/);
+    } finally { view.cleanup(); t.mock.timers.reset(); }
+});
+
+test("overlapping tasks started on earlier days each keep a visible row and their original clock", async () => {
+    const previous = new Date(now);
+    previous.setDate(previous.getDate() - 1);
+    previous.setHours(23, 45, 0, 0);
+    const previousStart = previous.toISOString();
+    const events = ["one", "two"].map((task_id, i) => calendarEvent({
+        id: `praxis-task-${task_id}`, task_id, title: `S${i + 1} · Carry-over ${task_id}`,
+        start_time: previousStart, status: i ? "in_review" : "running",
+    }));
+    const view = await mount({ calendar: events, live: liveResponse([]) });
+    try {
+        for (const event of events) {
+            const row = view.container.querySelector(`a[href="/task/${event.task_id}"]`).closest(".cursor-pointer");
+            assert.equal(row.style.position, "", "each carried event occupies its own row in normal flow");
+            const time = row.querySelector("time");
+            assert.equal(time.dateTime, previousStart);
+            assert.match(time.textContent, new RegExp(previous.toLocaleDateString([], { month: "short", day: "numeric" })));
+            assert.equal(view.container.querySelectorAll(`a[href="/task/${event.task_id}"]`).length, 1);
+        }
+    } finally { view.cleanup(); }
+});
+
+test("a task adopted in place labels fallback clocks by their recorded source", async () => {
+    const events = [["board", "Board updated"], ["completion", "Completed"], ["queue", "Queued"], ["dispatch", "Started"]]
+        .map(([source, label]) => ({
+            event: calendarEvent({ id: `old-${source}`, task_id: source, task_start_source: source, status: source === "queue" ? "queued" : "completed" }),
+            label,
+        }));
+    const view = await mount({ calendar: events.map(({ event }) => event), live: liveResponse([]) });
+    try {
+        for (const { event, label } of events) {
+            const row = view.container.querySelector(`a[href="/task/${event.task_id}"]`).closest(".cursor-pointer");
+            await act(async () => row.click());
+            const dialog = view.container.querySelector('[role="dialog"]');
+            assert.ok([...dialog.querySelectorAll("dt")].some(field => field.textContent === label), label);
+            await act(async () => dialog.querySelector('[aria-label="Close event"]').click());
+        }
+    } finally { view.cleanup(); }
+});
+
+test("concurrent dispatches have separate chronological rows while the planned slot keeps its hour", async () => {
+    const at = (hour, minute = 0) => {
+        const time = new Date(now);
+        time.setHours(hour, minute, 0, 0);
+        return time.toISOString();
+    };
+    const dispatched = (slot, start) => calendarEvent({
+        id: `praxis-task-t${slot}`, task_id: `t${slot}`, title: `S${slot} · Work ${slot}`,
+        status: "running", task_start_source: "dispatch", start_time: start,
+    });
+    const first = dispatched(5, at(10)), second = dispatched(6, at(10)), third = dispatched(7, at(10, 15));
+    const plan = calendarEvent({ id: "plan", task_id: "planned", start_time: at(10) });
+    const later = dispatched(8, at(12));
+    const view = await mount({ calendar: [third, first, second, plan, later], live: liveResponse([]) });
+    try {
+        const row = event => view.container.querySelector(`a[href="/task/${event.task_id}"]`).closest(".cursor-pointer");
+        for (const event of [first, second, third]) {
+            const block = row(event);
+            assert.equal(block.style.position, "", "each overlapping task occupies a separate row");
+            assert.equal(block.querySelector("a").textContent, event.title);
+            assert.equal(block.querySelector("time").dateTime, event.start_time);
+            assert.match(block.textContent, /Running/);
+            assert.equal(view.container.querySelectorAll(`a[href="/task/${event.task_id}"]`).length, 1);
+        }
+        assert.ok(row(second).compareDocumentPosition(row(third)) & Node.DOCUMENT_POSITION_FOLLOWING);
+        assert.equal(row(plan).style.top, "800px");
+        assert.equal(row(later).style.top, "960px");
+    } finally { view.cleanup(); }
+});

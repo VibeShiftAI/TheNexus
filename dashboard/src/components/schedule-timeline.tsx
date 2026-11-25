@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FollowUpsSection } from "./schedule-followups";
-import { calendarEventsUrl, calendarEventTone, type CalendarEvent, type CalendarEventStatus } from "@/lib/calendar";
+import { calendarEventsUrl, calendarEventTone, calendarStatusLabel, isProjectedTaskEvent, taskEventTimeLabel, type CalendarEvent, type CalendarEventStatus } from "@/lib/calendar";
 import { getLiveWork, type LiveWorkItem, type LiveWorkLane } from "@/lib/nexus/dispatch-insight";
 import { AutomaticStartControl } from "./automatic-start-control";
 import {
@@ -33,6 +33,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // running). Upcoming items that haven't started yet carry no dispatch history,
 // so the detail shows a clean "no logs yet" state instead of an empty viewer.
 function eventHasLogs(event: CalendarEvent): boolean {
+  if (isProjectedTaskEvent(event)) return event.status !== "queued" || Boolean(event.result);
   return event.status === "in_progress" || event.status === "completed" || Boolean(event.result);
 }
 
@@ -48,6 +49,8 @@ function formatTime(isoString: string) {
  * shows as a future task somehow live. Waiting items stay at their slot.
  */
 function effectiveTimeIso(event: CalendarEvent): string {
+  // Off-plan events already carry the queue or first-dispatch clock.
+  if (isProjectedTaskEvent(event)) return event.start_time;
   const started = event.status === "completed" || event.status === "in_progress";
   if (started && event.updated_at && !Number.isNaN(new Date(event.updated_at).getTime())) {
     return event.updated_at;
@@ -112,7 +115,10 @@ function nodeClasses(status: CalendarEventStatus): string {
     case "completed":
       return "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]";
     case "in_progress":
+    case "running":
       return "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] motion-safe:animate-pulse";
+    case "failed":
+      return "bg-rose-400";
     case "skipped":
       return "bg-slate-700";
     default:
@@ -126,7 +132,10 @@ function trackDot(status: CalendarEventStatus): string {
     case "completed":
       return "bg-emerald-400";
     case "in_progress":
+    case "running":
       return "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.9)] motion-safe:animate-pulse";
+    case "failed":
+      return "bg-rose-400";
     case "skipped":
       return "bg-slate-600";
     default:
@@ -301,10 +310,8 @@ export function ScheduleTimeline() {
     const start = dayStart.toISOString();
     const end = new Date(windowEnd.getTime() - 1).toISOString();
 
-    // Calendar events and the runtime's live work are read together. Work
-    // Praxis queued from chat has no calendar event until it finishes, so the
-    // calendar alone cannot show that it is in the queue (Robert,
-    // 2026-10-04); the live-work read is what puts it here.
+    // The calendar supplies persisted task history; the runtime supplies
+    // queue positions, dependencies and work without a calendar row.
     const [calendar, live] = await Promise.allSettled([
       fetch(calendarEventsUrl(start, end)).then(async (res) => {
         if (!res.ok) throw new Error(`Calendar API returned ${res.status}`);
@@ -423,7 +430,7 @@ export function ScheduleTimeline() {
           id: entry.id,
           ts: entry.ts,
           title: `${formatWhen(effectiveTimeIso(entry.event), spanStart)} · ${displayEventTitle(entry.event.title)}${ranOffSchedule(entry.event) ? ` (planned ${formatWhen(entry.event.start_time, spanStart)})` : ""}`,
-          dotClass: !scheduleLive && entry.event.status === "in_progress" ? "bg-amber-400/40" : trackDot(entry.event.status),
+          dotClass: !scheduleLive && (entry.event.status === "in_progress" || entry.event.status === "running") ? "bg-amber-400/40" : trackDot(entry.event.status),
         }
       : {
           id: entry.id,
@@ -457,7 +464,7 @@ export function ScheduleTimeline() {
     <p
       data-live-availability={availability.state}
       className="mb-2 text-[10px] text-amber-300"
-      title="Queued and running work comes from the Praxis runtime, not the calendar. Without that read the panel cannot say what is queued."
+      title="Queue positions and live executor details come from the Praxis runtime."
     >
       {availabilityText}
     </p>
@@ -469,6 +476,9 @@ export function ScheduleTimeline() {
     const shownTime = effectiveTimeIso(event);
     const isPast = new Date(shownTime).getTime() <= nowTs;
     const badge = live.badges.get(event.id);
+    const projected = isProjectedTaskEvent(event);
+    const running = event.status === "in_progress" || event.status === "running";
+    const carried = projected && Date.parse(shownTime) < spanStart;
 
     return (
       <div
@@ -476,20 +486,20 @@ export function ScheduleTimeline() {
         id={`sched-${event.id}`}
         className={`relative rounded-md pl-5 ${transitions.has(`${event.id}:${event.status}`) ? "module-new" : ""} ${event.status === "skipped" ? "opacity-50" : isPast && event.status === "completed" ? "opacity-80" : ""}`}
       >
-        <span className={`absolute left-[1px] top-[7px] h-2 w-2 rounded-full ${!scheduleLive && event.status === "in_progress" ? "bg-amber-400/40" : nodeClasses(event.status)}`} />
+        <span className={`absolute left-[1px] top-[7px] h-2 w-2 rounded-full ${!scheduleLive && running ? "bg-amber-400/40" : nodeClasses(event.status)}`} />
         {(() => {
-          const rowClass = `relative flex w-full min-w-0 items-center gap-2 overflow-hidden rounded px-1 py-1 text-left transition-colors hover:bg-slate-800/40 ${event.status === "in_progress" ? "bg-amber-400/5 text-amber-200" : ""}`;
-          const sheen = scheduleLive && event.status === "in_progress" && <span aria-hidden="true" className="hud-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-300/15 to-transparent"/>;
+          const rowClass = `relative flex w-full min-w-0 items-center gap-2 overflow-hidden rounded px-1 py-1 text-left transition-colors hover:bg-slate-800/40 ${running ? "bg-amber-400/5 text-amber-200" : ""}`;
+          const sheen = scheduleLive && running && <span aria-hidden="true" className="hud-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-300/15 to-transparent"/>;
           const clock = (
             <span
-              className="w-[46px] shrink-0 font-mono text-[10px] tabular-nums text-slate-500"
+              className={`${carried ? "" : "w-[46px]"} shrink-0 font-mono text-[10px] tabular-nums text-slate-500`}
               title={
-                ranOffSchedule(event)
+                projected ? `${taskEventTimeLabel(event)} ${new Date(shownTime).toLocaleString()}` : ranOffSchedule(event)
                   ? `${event.status === "completed" ? "completed" : "started"} ${formatTime(shownTime)} · planned ${formatTime(event.start_time)}`
                   : undefined
               }
             >
-              {formatTime(shownTime)}
+              {carried ? formatWhen(shownTime, spanStart) : formatTime(shownTime)}
             </span>
           );
           // The same task is live in the runtime (queued / running / under
@@ -523,7 +533,11 @@ export function ScheduleTimeline() {
                 >
                   {displayEventTitle(event.title)}
                 </Link>
-                {badgeChip}
+                {projected ? (
+                  <span className={`shrink-0 text-[10px] font-semibold ${tone.title}`} title={badge?.label}>
+                    {calendarStatusLabel[event.status]}
+                  </span>
+                ) : badgeChip}
                 <button
                   onClick={() => toggleExpand(event.id)}
                   aria-expanded={isExpanded}
@@ -573,7 +587,7 @@ export function ScheduleTimeline() {
             )}
             <div className="flex items-center justify-between pt-1 text-[10px] text-slate-500">
               <span>
-                Status: <span className="font-semibold uppercase">{event.status}</span>
+                Status: <span className="font-semibold uppercase">{calendarStatusLabel[event.status] ?? event.status}</span>
               </span>
               <span className="flex items-center gap-2">
                 {ranOffSchedule(event) && <span>planned {formatTime(event.start_time)}</span>}
@@ -809,7 +823,7 @@ export function ScheduleTimeline() {
     <HudPanel
       icon={<CalendarDays size={16} />}
       title="TODAY'S SCHEDULE"
-      activity={(scheduleLive && events.some(e => e.status === "in_progress")) || (runtimeLive && live.runningCount > 0) ? "active" : "idle"}
+      activity={(scheduleLive && events.some(e => e.status === "in_progress" || e.status === "running")) || (runtimeLive && live.runningCount > 0) ? "active" : "idle"}
       accent="purple"
       headerRight={
         <>
