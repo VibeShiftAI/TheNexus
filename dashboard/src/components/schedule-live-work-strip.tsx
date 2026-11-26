@@ -125,7 +125,7 @@ export function LiveWorkStrip({ merged, availability, chained, onChanged, follow
             )}
           </span>
         )}
-        <span className="ml-auto text-[10px] text-slate-600" title="Read from the Praxis runtime through Nexus. The calendar alone cannot show work queued from chat until it finishes.">
+        <span className="ml-auto text-[10px] text-slate-600" title="Queue positions and live executor details come from the Praxis runtime.">
           runtime status · explicit start controls
         </span>
       </div>

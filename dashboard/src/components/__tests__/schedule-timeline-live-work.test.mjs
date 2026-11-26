@@ -357,3 +357,45 @@ test('a successor with automatic start hangs under its predecessor’s calendar 
   assert.match(view.container.querySelector('[data-live-followups-count]').textContent, /^1 prepared$/);
  } finally {view.cleanup();}
 });
+
+test("projected calendar rows show the lifecycle state beside their title and stay at first dispatch", async () => {
+    const states = [
+        ["queued", "Queued"], ["running", "Running"], ["in_review", "In review"],
+        ["correcting", "Correcting"], ["waiting_on_robert", "Waiting on Robert"],
+        ["completed", "Completed"], ["failed", "Failed"],
+    ];
+    const calendar = states.map(([status], i) => calendarEvent({
+        id: `praxis-task-work-${i}`, task_id: `work-${i}`, title: `S${i + 1} · Task ${i}`,
+        status, start_time: ago(2 * HOUR), updated_at: ago(HOUR),
+    }));
+    const adopted = calendarEvent({
+        id: "legacy", task_id: "old", title: "S8 · Adopted", status: "completed",
+        description: "Nexus Task: old\nCompleted outside the day's plan.",
+        start_time: ago(4 * HOUR), updated_at: ago(HOUR),
+    });
+    const planned = calendarEvent({
+        id: "plan", task_id: "planned", status: "completed", start_time: ago(3 * HOUR), updated_at: ago(HOUR),
+    });
+    const view = await mount({
+        calendar: [...calendar, adopted, planned],
+        live: liveResponse([{ ...QUEUED_1, taskId: "work-4" }]),
+    });
+    const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    try {
+        for (const [i, event] of calendar.entries()) {
+            const row = view.container.querySelector(`#sched-${event.id}`);
+            assert.equal(row.querySelector("a").textContent, event.title);
+            assert.ok(row.textContent.includes(states[i][1]), `missing ${states[i][1]} on collapsed row`);
+            assert.ok(row.textContent.includes(clock(event.start_time)));
+        }
+        const waiting = view.container.querySelector("#sched-praxis-task-work-4");
+        assert.doesNotMatch(waiting.textContent, /queued/i);
+        assert.equal(view.row("work-4"), null);
+        assert.equal(view.container.querySelector("[data-live-queued-count]"), null);
+        await act(async () => waiting.querySelector("button").click());
+        assert.match(waiting.textContent, /View run logs/);
+        const legacy = view.container.querySelector("#sched-legacy");
+        assert.ok(legacy.textContent.includes(clock(adopted.start_time)));
+        assert.ok(view.container.querySelector("#sched-plan").textContent.includes(clock(planned.updated_at)));
+    } finally { view.cleanup(); }
+});

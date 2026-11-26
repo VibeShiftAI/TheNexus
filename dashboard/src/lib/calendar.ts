@@ -1,6 +1,19 @@
 import { authFetch } from "@/lib/nexus/shared";
 
-export type CalendarEventStatus = "scheduled" | "in_progress" | "completed" | "skipped";
+export const calendarStatusLabel = {
+  scheduled: "Scheduled",
+  in_progress: "In progress",
+  completed: "Completed",
+  skipped: "Skipped",
+  queued: "Queued",
+  running: "Running",
+  in_review: "In review",
+  correcting: "Correcting",
+  waiting_on_robert: "Waiting on Robert",
+  failed: "Failed",
+};
+
+export type CalendarEventStatus = keyof typeof calendarStatusLabel;
 
 export interface CalendarEvent {
   id: string;
@@ -13,6 +26,7 @@ export interface CalendarEvent {
   event_type: string | null;
   project_id: string | null;
   task_id: string | null;
+  task_start_source?: "dispatch" | "queue" | "board" | "completion" | null;
   model_assignment: string | null;
   created_at: string | null;
   updated_at: string | null;
@@ -33,12 +47,23 @@ export interface CalendarEventForm {
   model_assignment: string;
 }
 
-const CALENDAR_EVENT_STATUSES = new Set<string>([
-  "scheduled",
-  "in_progress",
-  "completed",
-  "skipped",
-]);
+/** Includes older off-plan completion rows adopted in place with their original ids. */
+export function isProjectedTaskEvent(event: CalendarEvent): event is CalendarEvent & { task_id: string } {
+  if (event.event_type !== "praxis_task" || !event.task_id) return false;
+  return Boolean(event.task_start_source) || event.id === `praxis-task-${event.task_id}`
+    || event.description === `Nexus Task: ${event.task_id}\nCompleted outside the day's plan.`
+    || event.description === `Nexus Task: ${event.task_id}\nDispatched outside the day's plan.`;
+}
+
+export function taskEventTimeLabel(event: CalendarEvent): string {
+  switch (event.task_start_source) {
+    case "dispatch": return "Started";
+    case "queue": return "Queued";
+    case "board": return "Board updated";
+    case "completion": return "Completed";
+    default: return event.status === "queued" ? "Queued" : "Recorded";
+  }
+}
 
 export function calendarEventsUrl(start: string, end: string): string {
   return `/api/calendar?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
@@ -71,7 +96,7 @@ export async function scheduleFollowUp(taskId: string): Promise<ScheduledFollowU
 }
 
 export function parseCalendarEventStatus(value: string): CalendarEventStatus {
-  return CALENDAR_EVENT_STATUSES.has(value) ? (value as CalendarEventStatus) : "scheduled";
+  return Object.hasOwn(calendarStatusLabel, value) ? (value as CalendarEventStatus) : "scheduled";
 }
 
 export function emptyCalendarEventForm(): CalendarEventForm {
@@ -107,7 +132,8 @@ export function calendarEventTone(event: Pick<CalendarEvent, "event_type" | "sta
     return tones[source] || tones.adhoc;
   }
 
-  if (event.status === "in_progress") return { block: "bg-amber-500/20 border-amber-500/50 shadow-amber-500/10", title: "text-amber-300" };
+  if (event.status === "in_progress" || event.status === "running") return { block: "bg-amber-500/20 border-amber-500/50 shadow-amber-500/10", title: "text-amber-300" };
   if (event.status === "completed") return { block: "bg-emerald-500/20 border-emerald-500/50 shadow-emerald-500/10", title: "text-emerald-300" };
+  if (event.status === "failed") return { block: "bg-rose-500/20 border-rose-500/50 shadow-rose-500/10", title: "text-rose-300" };
   return { block: "bg-cyan-500/20 border-cyan-500/50 shadow-cyan-500/10", title: "text-cyan-300" };
 }

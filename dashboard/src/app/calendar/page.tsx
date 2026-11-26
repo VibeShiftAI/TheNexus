@@ -7,8 +7,11 @@ import { Plus, X, Calendar as CalendarIcon, Save, Clock, AlignLeft, CheckCircle2
 import {
     calendarEventsUrl,
     calendarEventTone,
+    calendarStatusLabel,
     emptyCalendarEventForm,
+    isProjectedTaskEvent,
     parseCalendarEventStatus,
+    taskEventTimeLabel,
     toDatetimeLocalValue,
     type CalendarEvent,
     type CalendarEventForm,
@@ -44,6 +47,8 @@ export default function CalendarPage() {
     const [loading, setLoading] = useState(true);
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const currentEvent = selectedEvent && (events.find((event) => event.id === selectedEvent.id) ?? selectedEvent);
+    const projected = currentEvent && isProjectedTaskEvent(currentEvent) ? currentEvent : null;
     // Runtime truth about chat-dispatched work (running / queued / waiting):
     // read alongside the calendar so the grid can badge the same task and the
     // strip can list what has no event yet. Kept apart from `events` so a
@@ -171,21 +176,17 @@ export default function CalendarPage() {
         return { top: `${top}px`, height: '24px', position: 'absolute' as const, left: '12px', right: '0' };
     };
 
-    // Helper to calculate top and height of an event block visually
-    const getEventStyle = (event: CalendarEvent) => {
+    // The grid has 80 pixels per hour and reserves at least 30 minutes per block.
+    const gridBounds = (event: CalendarEvent) => {
         const start = new Date(event.start_time);
         const end = event.end_time ? new Date(event.end_time) : new Date(start.getTime() + 3600000);
-        
         const startMinutes = start.getHours() * 60 + start.getMinutes();
         const endMinutes = end.getHours() * 60 + end.getMinutes();
-        
-        let duration = endMinutes - startMinutes;
-        if (duration < 30) duration = 30; // Minimum visual height
-        
-        // 60px per hour
-        const top = (startMinutes / 60) * 80;
-        const height = (duration / 60) * 80;
-        
+        return { top: startMinutes / 60 * 80, height: Math.max(30, endMinutes - startMinutes) / 60 * 80 };
+    };
+
+    const getEventStyle = (event: CalendarEvent) => {
+        const { top, height } = gridBounds(event);
         return {
             top: `${top}px`,
             height: `${height}px`,
@@ -194,6 +195,112 @@ export default function CalendarPage() {
             right: '0'
         };
     };
+
+    const carriedEvents: CalendarEvent[] = [];
+    const dayBlocks = [];
+    for (const event of events) {
+        if (isProjectedTaskEvent(event) && Date.parse(event.start_time) < dayStartTs) {
+            carriedEvents.push(event);
+        } else {
+            const { top, height } = gridBounds(event);
+            const successors = chained.byAnchor.get(event.id)?.length ?? 0;
+            dayBlocks.push({ event, top, bottom: top + height + successors * 26 });
+        }
+    }
+
+    // A projected task obscured by another block gets a timestamped row.
+    // Compare the space painted on screen, including chained successors.
+    dayBlocks.sort((a, b) => a.top - b.top);
+    const overlappingTasks: CalendarEvent[] = [];
+    const gridEvents: CalendarEvent[] = [];
+    let occupiedUntil = -Infinity;
+    for (const [index, block] of dayBlocks.entries()) {
+        const nextTop = dayBlocks[index + 1]?.top ?? Infinity;
+        if (isProjectedTaskEvent(block.event) && (block.top < occupiedUntil || nextTop < block.bottom)) {
+            overlappingTasks.push(block.event);
+        } else {
+            gridEvents.push(block.event);
+        }
+        occupiedUntil = Math.max(occupiedUntil, block.bottom);
+    }
+    overlappingTasks.sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time));
+
+    const renderBlocks = (items: CalendarEvent[], listed: boolean) => items.map((event) => (
+        <Fragment key={event.id}>
+            <div
+                className={`pointer-events-auto rounded-md shadow-lg border ${listed ? "px-3 py-1.5" : "p-3"} flex flex-col transition-transform hover:scale-[1.01] hover:z-10 cursor-pointer overflow-hidden ${calendarEventTone(event).block}`}
+                style={listed ? undefined : getEventStyle(event)}
+                onClick={() => openEditModal(event)}
+            >
+                <div className="flex justify-between items-start gap-2">
+                    {/* A task-bound block keeps its task link: the title opens
+                        the task, the rest of the block still opens the editor. */}
+                    <h3 className={`font-bold text-sm line-clamp-1 ${calendarEventTone(event).title}`}>
+                        {event.task_id ? (
+                            <Link
+                                href={taskHref(event.task_id)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="hover:underline"
+                                title={`${displayEventTitle(event.title)}: open the task`}
+                            >
+                                {displayEventTitle(event.title)}
+                            </Link>
+                        ) : (
+                            displayEventTitle(event.title)
+                        )}
+                    </h3>
+                    <span className="shrink-0 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded opacity-70 bg-black/40">
+                        {calendarStatusLabel[event.status] ?? event.status}
+                    </span>
+                </div>
+                {listed && (
+                    <time dateTime={event.start_time} className="mt-1 text-xs text-slate-300">
+                        {taskEventTimeLabel(event)} {new Date(event.start_time).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                    </time>
+                )}
+                {/* The same task is live in the runtime: say so on this
+                    block rather than listing it twice in the strip. */}
+                {live.badges.get(event.id) && (
+                    <span
+                        data-live-badge={live.badges.get(event.id)!.lane}
+                        className="mt-1 w-fit max-w-full truncate rounded border border-slate-600/60 bg-black/40 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-200"
+                        title={`${live.badges.get(event.id)!.label}: from the Praxis runtime`}
+                    >
+                        {live.badges.get(event.id)!.label}
+                    </span>
+                )}
+
+                {!listed && event.description && (
+                    <p className="text-xs text-slate-300 mt-1 opacity-80 line-clamp-2 leading-tight">
+                        {event.description}
+                    </p>
+                )}
+                {event.model_assignment && (
+                    <span className="mt-1 w-fit rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-cyan-200">
+                        {event.model_assignment.replace(/^model:/, '').replace(/^alias:/, '')}
+                    </span>
+                )}
+            </div>
+            {/* Successors Praxis starts itself when this block's task
+                finishes: drawn as the next link right under the block,
+                with no time of their own (Robert, 2026-10-17). */}
+            {(chained.byAnchor.get(event.id) ?? []).map((row, n) => (
+                <div
+                    key={row.key}
+                    data-live-row={row.lane}
+                    data-task-id={row.taskId}
+                    data-chained-after={event.id}
+                    className="pointer-events-auto flex items-center gap-2 rounded-md border border-dashed border-cyan-500/50 bg-slate-950/90 px-3 text-xs text-slate-300 shadow-lg"
+                    style={listed ? undefined : chainedStyle(event, n)}
+                    title={`${row.title}: ${liveItemLabel(row.item)}`}
+                >
+                    <span className="shrink-0 text-[9px] font-semibold uppercase tracking-widest text-cyan-300/80">then</span>
+                    <Link href={taskHref(row.taskId)} className="min-w-0 flex-1 truncate font-semibold hover:underline">{row.title}</Link>
+                    <span className="shrink-0 rounded border border-cyan-700/60 px-1 text-[9px] font-semibold uppercase tracking-wider text-cyan-200/90">auto start</span>
+                </div>
+            ))}
+        </Fragment>
+    ));
 
     return (
         <main className="min-h-screen bg-slate-950 text-slate-200">
@@ -226,12 +333,21 @@ export default function CalendarPage() {
                         <span className="text-sm text-slate-400">{new Date(dayStartTs).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
                     </div>
 
-                    {/* Work the runtime is running, reviewing, queueing or
-                        holding for linked work; chat-dispatched tasks have no
-                        calendar event until they finish, so this is where they
-                        show up (Robert, 2026-10-04). */}
+                    {/* Runtime queue positions, executor details and work without a calendar row. */}
                     <LiveWorkStrip merged={live} availability={availability} chained={chained} onChanged={loadEvents} followUpsHref="#followups" />
 
+                    {carriedEvents.length > 0 && (
+                        <section className="space-y-1 border-b border-slate-800 p-3" aria-label="Carried over">
+                            <h3 className="text-xs font-semibold text-slate-400">Carried over</h3>
+                            {renderBlocks(carriedEvents, true)}
+                        </section>
+                    )}
+                    {overlappingTasks.length > 0 && (
+                        <section aria-label="Task activity" className="space-y-1 border-b border-slate-800 p-3">
+                            <h3 className="text-xs font-semibold text-slate-400">Task activity</h3>
+                            {renderBlocks(overlappingTasks, true)}
+                        </section>
+                    )}
                     <div className="relative overflow-y-auto h-[70vh] bg-slate-900 hide-scrollbar" style={{ position: 'relative' }}>
                         {loading && <div className="p-8 text-center text-slate-500">Loading schedule...</div>}
                         
@@ -255,77 +371,7 @@ export default function CalendarPage() {
                                 {/* Event Blocks Overlay */}
                                 <div className="absolute top-4 left-20 right-4 bottom-0 pointer-events-none">
                                     <div className="relative w-full h-full">
-                                        {events.map((event, i) => (
-                                            <Fragment key={event.id || i}>
-                                            <div
-                                                className={`pointer-events-auto rounded-md shadow-lg border p-3 flex flex-col transition-transform hover:scale-[1.01] hover:z-10 cursor-pointer overflow-hidden ${calendarEventTone(event).block}`}
-                                                style={getEventStyle(event)}
-                                                onClick={() => openEditModal(event)}
-                                            >
-                                                <div className="flex justify-between items-start gap-2">
-                                                    {/* A task-bound block keeps its task link: the title opens
-                                                        the task, the rest of the block still opens the editor. */}
-                                                    <h3 className={`font-bold text-sm line-clamp-1 ${calendarEventTone(event).title}`}>
-                                                        {event.task_id ? (
-                                                            <Link
-                                                                href={taskHref(event.task_id)}
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                className="hover:underline"
-                                                                title={`${displayEventTitle(event.title)}: open the task`}
-                                                            >
-                                                                {displayEventTitle(event.title)}
-                                                            </Link>
-                                                        ) : (
-                                                            displayEventTitle(event.title)
-                                                        )}
-                                                    </h3>
-                                                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded opacity-70 bg-black/40">
-                                                        {event.status}
-                                                    </span>
-                                                </div>
-                                                {/* The same task is live in the runtime: say so on this
-                                                    block rather than listing it twice in the strip. */}
-                                                {live.badges.get(event.id) && (
-                                                    <span
-                                                        data-live-badge={live.badges.get(event.id)!.lane}
-                                                        className="mt-1 w-fit max-w-full truncate rounded border border-slate-600/60 bg-black/40 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-200"
-                                                        title={`${live.badges.get(event.id)!.label}: from the Praxis runtime`}
-                                                    >
-                                                        {live.badges.get(event.id)!.label}
-                                                    </span>
-                                                )}
-                                                
-                                                {event.description && (
-                                                    <p className="text-xs text-slate-300 mt-1 opacity-80 line-clamp-2 leading-tight">
-                                                        {event.description}
-                                                    </p>
-                                                )}
-                                                {event.model_assignment && (
-                                                    <span className="mt-1 w-fit rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-cyan-200">
-                                                        {event.model_assignment.replace(/^model:/, '').replace(/^alias:/, '')}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            {/* Successors Praxis starts itself when this block's task
-                                                finishes: drawn as the next link right under the block,
-                                                with no time of their own (Robert, 2026-10-17). */}
-                                            {(chained.byAnchor.get(event.id) ?? []).map((row, n) => (
-                                                <div
-                                                    key={row.key}
-                                                    data-live-row={row.lane}
-                                                    data-task-id={row.taskId}
-                                                    data-chained-after={event.id}
-                                                    className="pointer-events-auto flex items-center gap-2 rounded-md border border-dashed border-cyan-500/50 bg-slate-950/90 px-3 text-xs text-slate-300 shadow-lg"
-                                                    style={chainedStyle(event, n)}
-                                                    title={`${row.title}: ${liveItemLabel(row.item)}`}
-                                                >
-                                                    <span className="shrink-0 text-[9px] font-semibold uppercase tracking-widest text-cyan-300/80">then</span>
-                                                    <Link href={taskHref(row.taskId)} className="min-w-0 flex-1 truncate font-semibold hover:underline">{row.title}</Link>
-                                                    <span className="shrink-0 rounded border border-cyan-700/60 px-1 text-[9px] font-semibold uppercase tracking-wider text-cyan-200/90">auto start</span>
-                                                </div>
-                                            ))}
-                                            </Fragment>
-                                        ))}
+                                        {renderBlocks(gridEvents, false)}
                                     </div>
                                 </div>
                             </div>
@@ -349,17 +395,30 @@ export default function CalendarPage() {
 
             {/* Edit / Detail Modal */}
             {isEditModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+                <div role="dialog" aria-modal="true" aria-labelledby="calendar-event-heading" className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
                     <div className="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                         <div className="flex justify-between items-center p-5 border-b border-slate-800 bg-slate-800/40">
-                            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                                {selectedEvent ? 'Edit Schedule Event' : 'Create Schedule Event'}
+                            <h2 id="calendar-event-heading" className="text-lg font-bold text-white flex items-center gap-2">
+                                {projected ? displayEventTitle(projected.title) : selectedEvent ? 'Edit Schedule Event' : 'Create Schedule Event'}
                             </h2>
-                            <button onClick={() => setIsEditModalOpen(false)} className="p-1 rounded-full text-slate-400 hover:bg-slate-800 hover:text-white">
+                            <button aria-label="Close event" onClick={() => setIsEditModalOpen(false)} className="p-1 rounded-full text-slate-400 hover:bg-slate-800 hover:text-white">
                                 <X size={20} />
                             </button>
                         </div>
                         
+                        {projected ? (
+                            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 overflow-y-auto p-6 text-sm">
+                                <dt className="text-slate-400">Status</dt><dd>{calendarStatusLabel[projected.status]}</dd>
+                                <dt className="text-slate-400">{taskEventTimeLabel(projected)}</dt>
+                                <dd>{new Date(projected.start_time).toLocaleString()}</dd>
+                                {projected.end_time && <><dt className="text-slate-400">Ended</dt><dd>{new Date(projected.end_time).toLocaleString()}</dd></>}
+                                {projected.description && <><dt className="text-slate-400">Description</dt><dd className="whitespace-pre-wrap">{projected.description}</dd></>}
+                                {projected.result && <><dt className="text-slate-400">Result</dt><dd className="whitespace-pre-wrap">{projected.result}</dd></>}
+                                {projected.model_assignment && <><dt className="text-slate-400">Model</dt><dd>{projected.model_assignment}</dd></>}
+                                <dt className="text-slate-400">Task</dt>
+                                <dd><Link className="text-cyan-300 hover:underline" href={taskHref(projected.task_id)}>Open task details</Link></dd>
+                            </dl>
+                        ) : (<>
                         <div className="p-6 overflow-y-auto flex-1 space-y-6">
                             <div>
                                 <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Title</label>
@@ -451,6 +510,7 @@ export default function CalendarPage() {
                                 <Save size={16} /> Save Event
                             </button>
                         </div>
+                        </>)}
                     </div>
                 </div>
             )}

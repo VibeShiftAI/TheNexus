@@ -3,10 +3,8 @@
  * Today's Schedule.
  *
  * The schedule surfaces (the home timeline and /calendar) read calendar
- * events: day-plan slots and the off-plan completions the reconciler writes
- * AFTER a task finishes. Work Praxis queued from chat had no row until then,
- * so Robert could not see that it was in the queue (2026-10-04). Nexus
- * GET /api/dispatch-insight/live-work now projects what is running, queued
+ * events: day-plan slots and persisted off-plan task lifecycles. Nexus
+ * GET /api/dispatch-insight/live-work also projects what is running, queued
  * (in Praxis's order), under review, or waiting on that work; these pure
  * helpers merge that projection with the calendar events so both surfaces
  * agree, with one row per task.
@@ -31,7 +29,7 @@
  *     rendered as "nothing queued".
  */
 import { isTaskDone } from "@praxis/contract";
-import type { CalendarEvent } from "@/lib/calendar";
+import { isProjectedTaskEvent, type CalendarEvent } from "@/lib/calendar";
 import type { LiveWorkItem, LiveWorkLane, LiveWorkResponse } from "@/lib/nexus/dispatch-insight";
 import { withSlotTag } from "@/lib/slot-tag";
 
@@ -151,6 +149,16 @@ export function mergeLiveWork(
   const byTask = new Map<string, LiveWorkItem>();
   for (const item of live.items) {
     if (!item || typeof item.taskId !== "string" || !item.lane || !(item.lane in LANE_RANK)) continue;
+    // These reads refresh independently. Only enrich a lifecycle event or
+    // count its task in the queue when the reported lane agrees with it.
+    const projected = !item.improvement && eventsByTask.get(item.taskId)?.find(isProjectedTaskEvent);
+    if (projected) {
+      const agrees = (projected.status === "queued" && item.lane === "queued")
+        || (projected.status === "running" && item.lane === "running")
+        || (projected.status === "in_review" && item.lane === "qa")
+        || (projected.status === "correcting" && item.correction && (item.lane === "queued" || item.lane === "running"));
+      if (!agrees) continue;
+    }
     const identity = item.improvement ? `improvement:${item.taskId}:${item.improvement.id}` : item.taskId;
     const prev = byTask.get(identity);
     if (!prev || LANE_RANK[item.lane] < LANE_RANK[prev.lane]) byTask.set(identity, item);

@@ -1,6 +1,7 @@
 const express = require('express');
 const followUps = require('../services/followup-schedule');
 const { praxisJson } = require('../services/praxis-client');
+const { taskCallbackUpdates } = require('../../db/task-calendar');
 
 /** The budget dispatch-insight.js gives its Praxis reads: a person is waiting on the reply. */
 const SLOT_NUMBER_TIMEOUT_MS = 4_000;
@@ -129,12 +130,18 @@ module.exports = function createCalendarRouter({ db, now = () => new Date(), all
 
     router.post('/', async (req, res) => {
         try {
+            if (req.query.by_task === 'true') {
+                const { event, created } = await db.upsertTaskCalendarEvent(req.body);
+                return res.status(created ? 201 : 200).json(event);
+            }
             const event = await db.createCalendarEvent(req.body);
             if (!event) {
                 return res.status(500).json({ error: 'Failed to create calendar event' });
             }
             res.status(201).json(event);
         } catch (error) {
+            if (error.status === 409) return res.status(409).json({ error: error.message, current: error.current });
+            if (error.status === 400) return res.status(400).json({ error: error.message });
             res.status(500).json({ error: error.message });
         }
     });
@@ -156,11 +163,10 @@ module.exports = function createCalendarRouter({ db, now = () => new Date(), all
         try {
             const { task_id } = req.query;
             if (task_id) {
-                // Fetch the event with this task_id
-                const events = await db.getCalendarEvents(); // Basic fetch, we can filter in JS for now or write a SQL DB method
+                const events = await db.getCalendarEvents(undefined, undefined, { taskId: task_id });
                 const event = events.reverse().find(e => e.task_id === task_id); // Get latest
                 if (event) {
-                    const updated = await db.updateCalendarEvent(event.id, req.body);
+                    const updated = await db.updateCalendarEvent(event.id, taskCallbackUpdates(event, req.body));
                     if (!updated) return res.status(500).json({ error: 'Failed to update calendar event' });
                     res.json({ status: 'ok' });
                     return;
