@@ -33,24 +33,27 @@ function callerLabel(req) {
 }
 
 function createApiRateLimit(max = WINDOW_REQUESTS) {
-    const options = {
-        windowMs: WINDOW_MS, max,
-        standardHeaders: true, legacyHeaders: false,
-        handler(req, res) {
-            const lane = req.method === 'GET' && req.path === '/health' ? 'health' : 'general';
-            console.warn('[ApiRateLimit]', {
-                caller: isLocalRuntime(req) ? 'praxis-runtime' : callerLabel(req),
-                method: req.method, route: req.baseUrl + req.path, lane, reason: 'window_exhausted',
-            });
-            res.set('X-Nexus-Allowance', lane).status(429).json({ error: 'Too many requests, please try again later.' });
-        },
-    };
-    const api = rateLimit(options);
-    const health = rateLimit(options);
+    function createLane(lane, runtime) {
+        return rateLimit({
+            windowMs: WINDOW_MS, max,
+            standardHeaders: true, legacyHeaders: false,
+            handler(req, res) {
+                console.warn('[ApiRateLimit]', {
+                    caller: runtime ? 'praxis-runtime' : callerLabel(req),
+                    method: req.method, route: req.baseUrl + req.path, lane, reason: 'window_exhausted',
+                });
+                res.set('X-Nexus-Allowance', lane).status(429).json({ error: 'Too many requests, please try again later.' });
+            },
+        });
+    }
+    // The supervisor can restart a healthy Nexus on a refused probe. Give each
+    // caller class separate health and general stores with the calibrated per-IP limit.
+    const runtime = { health: createLane('health', true), general: createLane('general', true) };
+    const shared = { health: createLane('health', false), general: createLane('general', false) };
     return (req, res, next) => {
-        if (req.method === 'GET' && req.path === '/health') return health(req, res, next);
-        if (isLocalRuntime(req)) return next();
-        return api(req, res, next);
+        const limits = isLocalRuntime(req) ? runtime : shared;
+        const limiter = req.method === 'GET' && req.path === '/health' ? limits.health : limits.general;
+        return limiter(req, res, next);
     };
 }
 
