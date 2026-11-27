@@ -47,6 +47,20 @@ test('renders all jobs in worker order with future jobs separate and finished jo
   assert.doesNotMatch(container.textContent, /Article finished/);
 });
 
+test('queued prompt previews mark only omitted text after whitespace normalization', async t => {
+  const prefix = 'x'.repeat(199) + '🌙';
+  const jobs = [
+    job('short', 1, { payload: { prompt: '  Short\n prompt ' } }),
+    job('exact', 2, { payload: { input: prefix + '  ' } }),
+    job('long', 3, { payload: { prompt: prefix + ' more' } }),
+  ];
+  const { container } = await mount(t, () => ok(snapshot(jobs)));
+  const label = id => container.querySelector(`[data-job-id="${id}"] p`).textContent;
+  assert.ok(label('short').endsWith('Prompt · Short prompt'));
+  assert.ok(label('exact').endsWith('Prompt · ' + prefix));
+  assert.ok(label('long').endsWith('Prompt · ' + prefix + '…'));
+});
+
 test('unknown native counts are unavailable and a missing source is not an empty queue', async t => {
   const value = snapshot();
   value.lmStudio.models[0].queued = null;

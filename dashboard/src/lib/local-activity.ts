@@ -83,7 +83,8 @@ export function describeQueuedJob(job: LocalActivityJob, names?: Record<string, 
   const source = job.payload?.url;
   const caller = job.payload?.caller;
   const prompt = job.payload?.prompt ?? job.payload?.input;
-  const preview = typeof prompt === 'string' ? prompt.trim().replace(/\s+/g, ' ').slice(0, 200) : '';
+  const normalized = typeof prompt === 'string' ? prompt.trim().replace(/\s+/g, ' ') : '';
+  const preview = normalized.replace(/^(.{200}).+$/u, '$1…');
   const detail = typeof source === 'string' && source.trim() ? source
     : typeof caller === 'string' && caller.trim() ? `Caller · ${caller}` : preview && `Prompt · ${preview}`;
   return [label, 'Source title not reported', detail].filter(Boolean).join(' · ');
