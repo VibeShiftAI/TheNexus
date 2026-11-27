@@ -1,0 +1,188 @@
+Nexus runtime health allowance | Verification record | 2026-11-27
+Task 26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62
+
+A browser exhausted its health allowance on an isolated Nexus listener. The running Praxis heartbeat still reported a successful check with zero failures. The next authenticated probe received 429, showing that the heartbeat had spent the runtime's own allowance. The same independence holds in reverse and on general API routes.
+
+Suggestion 1 — implemented
+1. Shared health bucket. Confirmed. At Nexus baseline bc63ef1c5635, server/middleware/api-rate-limit.js:48 created the api store, line 49 created the health store, and line 51 sent every exact GET /health to health before checking runtime identity. The unresolved literal in the brief was JavaScript on that line. The original traffic test at line 32 expected a runtime 429 after an unsigned probe. The candidate selects the caller's stores first at server/middleware/api-rate-limit.js:54.
+2. Unlimited general runtime traffic. Confirmed. At baseline, line 52 returned next() for a verified local runtime. Both verified credential forms now spend the same runtime allowance for a route class. Tests exercise exhaustion in each direction on each route class.
+3. Missing criterion-level evidence. Confirmed for the quoted review rationale. The parent already retained its health test run in evidence/689be7c7/verification.txt:59 and its full server run at line 61. The new results below score the two disputed parent criteria by number against this implementation.
+The optional editorial cuts to the completed parent's findings were declined. They concern the historical attribution report. The reported HTTP defects required code changes in this follow-up, and the parent report and its earlier evidence remain available at their reviewed revisions.
+
+Parent criterion 3 — met. Each of the four finite per-IP stores uses the existing 5,758 requests per 15 minutes. The source is the parent's measured 156.3 ms median CPU cost for a full-board read and the 900,000 ms window (evidence/689be7c7/verification.txt:39 and server/middleware/api-rate-limit.js:5). Independent stores can admit work concurrently. The four parameterized HTTP cases below check an actual 429 followed by a 200 for the other class. They also check wrong-proof fallback, bearer/proof equivalence, and availability of the other route.
+Parent criterion 4 — met. The original supervisor isolation test from task 102831eb passed, including the 200/429 health sequence after activity exhaustion. The tests assert the caller, method, query-free route, lane, reason, Retry-After and X-Nexus-Allowance on refusals (server/__tests__/api-traffic.test.js:39). The two actual refusal records from the cross-repository check appear below.
+
+Worktrees
+TheNexus baseline bc63ef1c5635359936d4144975355a8737972576, implementation 3d2732006af6abbbd2037d594802fc583acf959c.
+Declared additional repository /Volumes/Projects/Praxis. The workspace endpoint returned /Volumes/Projects/.praxis-worktrees/26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62/Praxis. Baseline 243545e25f96b6bb28306346d1680c832b541365, implementation 4db8f6b0f4083f0fb45e2c2ab1bf0be59a750af6.
+Praxis/src/supervisor/heartbeat.ts:224 and Praxis/src/maintenance/fleet-preflight.ts:1089 send their probes via fetchLocalNexus. Its configured-origin, loopback and /api/ checks live in Praxis/src/nexus/traffic.ts:8. The supervisor's configured Nexus URL is in Praxis/src/supervisor/index.ts:119. These requests previously used plain fetch, leaving the production heartbeat indistinguishable from unsigned local callers.
+GET /api/tasks/689be7c7-3ea6-4df9-99c8-5509099aa88f on the task board returned status "completed" before editing.
+git diff --exit-code bc63ef1c5635 -- dashboard evidence/689be7c7 server/__tests__/api-health-rate-limit.test.js server/__tests__/activity-events-idempotency.test.js   [TheNexus, exit 0, empty diff]
+
+Before the fix
+The two original suites passed 3/3 at bc63ef1c5635, including the old cross-class refusal expectation. New assertions then ran before either implementation changed.
+TheNexus $ npm test -- --runInBand --verbose --runTestsByPath server/__tests__/api-traffic.test.js   [exit 1]
+  ● health allowance › browser exhaustion leaves room for a verified local runtime request
+    Expected: 200
+    Received: 429
+  ● health allowance › runtime exhaustion leaves room for a browser request and the other runtime route
+    Expected: 200
+    Received: 429
+  ● general allowance › runtime exhaustion leaves room for a browser request and the other runtime route
+    Expected: 429
+    Received: 200
+Tests:       3 failed, 1 passed, 4 total
+Praxis $ node_modules/.bin/tsx --test --test-name-pattern='the supervisor identifies' tests/nexus_runtime_traffic.test.ts   [exit 1]
+The isolated receiver observed no proof on the supervisor request.
+✖ the supervisor identifies its local Nexus health probe on the wire (1029.602833ms)
+    actual: undefined,
+
+After the fix (selected output)
+TheNexus $ npm test -- --runInBand --verbose --runTestsByPath server/__tests__/api-traffic.test.js server/__tests__/api-health-rate-limit.test.js server/__tests__/activity-events-idempotency.test.js   [exit 0]
+PASS server/__tests__/activity-events-idempotency.test.js
+PASS server/__tests__/api-traffic.test.js
+  health allowance
+    ✓ browser exhaustion leaves room for a verified local runtime request (11 ms)
+    ✓ runtime exhaustion leaves room for a browser request and the other runtime route (3 ms)
+  general allowance
+    ✓ browser exhaustion leaves room for a verified local runtime request (3 ms)
+    ✓ runtime exhaustion leaves room for a browser request and the other runtime route (2 ms)
+PASS server/__tests__/api-health-rate-limit.test.js
+  ✓ the dashboard paces its turn reads from the allowance this limiter publishes (4 ms)
+  ✓ exhausting the activity quota leaves the supervisor probe available with its own bounded quota (4 ms)
+Test Suites: 3 passed, 3 total
+Tests:       14 passed, 14 total
+
+TheNexus $ npm test -- --runInBand --runTestsByPath server/__tests__/board-summary.test.js server/__tests__/model-control-route.test.js server/__tests__/calendar-model-control.test.js   [exit 0]
+Test Suites: 3 passed, 3 total
+Tests:       45 passed, 45 total
+
+TheNexus/dashboard $ node --import ./test/register.mjs --test src/components/__tests__/{council-session-traffic,ops-refresh-stability,bridge-poll-traffic,activity-feed-polling,inbox-alert-target}.test.mjs src/hooks/__tests__/use-hitl-inbox.test.mjs src/lib/__tests__/{alert-action.test.ts,core-state.test.mjs}   [exit 0]
+✔ three bridge panels share active and usage polling and wait through a server refusal (135.984625ms)
+✔ a dated general refusal pauses other local GETs while health, writes and other origins remain available (0.971ms)
+✔ the orb and Ops share visible council reads through busy, idle and sitting periods (312.604875ms)
+ℹ pass 39
+ℹ fail 0
+
+Praxis $ node_modules/.bin/tsx --test --import ./tests/bootstrap.ts tests/{nexus_runtime_traffic,nexus_client_funnel,supervisor_failure_detail,supervisor_parent_stall,supervisor_escalation,fleet_preflight}.test.ts   [exit 0]
+✔ the supervisor identifies its local Nexus health probe on the wire (1032.065709ms)
+✔ typed, raw and calendar transports identify the local runtime and preserve route authorization (1.406041ms)
+✔ a child that never answers while Praxis is live still fails and is restarted (with the stall monitor) (1429.640667ms)
+✔ a child that never answers while Praxis is live still fails and is restarted (without the stall monitor) (1428.334542ms)
+ℹ pass 107
+ℹ fail 0
+Praxis $ node_modules/.bin/tsx --test --import ./tests/bootstrap.ts tests/{nexus_event_publisher,terminal_reconciliation_board_lease,state_doc}.test.ts   [exit 0]
+✔ a 429 retains the batch and later arrivals wait for Retry-After (1.522709ms)
+✔ four already settled slots require one status projection and zero task leases (0.362084ms)
+ℹ pass 23
+ℹ fail 0
+Praxis $ node_modules/.bin/tsc --noEmit   [exit 0]
+
+Cross-repository HTTP check (run from TheNexus)
+[ApiRateLimit] {
+  caller: 'browser',
+  method: 'GET',
+  route: '/api/health',
+  lane: 'health',
+  reason: 'window_exhausted'
+}
+[ApiRateLimit] {
+  caller: 'praxis-runtime',
+  method: 'GET',
+  route: '/api/health',
+  lane: 'health',
+  reason: 'window_exhausted'
+}
+Browser health 200, 429. Supervisor recovered with 0 failures. Next authenticated health request 429.
+
+Replay from TheNexus with ../Praxis at the revision above. The one-request fixture exhausts a real store on the second request.
+../Praxis/node_modules/.bin/tsx --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import '../Praxis/tests/bootstrap.ts';
+import express from 'express';
+import createApiRateLimit from './server/middleware/api-rate-limit.js';
+import createHealthRouter from './server/routes/health.js';
+import { CascadingHeartbeatMonitor } from '../Praxis/src/supervisor/heartbeat.ts';
+import { config } from '../Praxis/src/config.ts';
+import { fetchLocalNexus } from '../Praxis/src/nexus/traffic.ts';
+
+const key = 'local-smoke-fixture'.repeat(2);
+process.env.NEXUS_STAKEHOLDER_RUNTIME_KEY = config.nexusStakeholderRuntimeKey = key;
+const app = express();
+app.use('/api', createApiRateLimit(1));
+app.use('/api/health', createHealthRouter());
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const base = config.endpoints.nexus = 'http://127.0.0.1:' + server.address().port;
+const url = base + '/api/health';
+const observed = Promise.withResolvers();
+const monitor = new CascadingHeartbeatMonitor([{ name: 'TheNexus', url }], {
+    onHealthObserved: observed.resolve,
+});
+try {
+    const browser = () => fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } });
+    const first = await browser();
+    const denied = await browser();
+    monitor.start();
+    const heartbeat = await observed.promise;
+    const runtime = await fetchLocalNexus(url);
+    assert.deepEqual([first.status, denied.status, heartbeat.state, heartbeat.failures, runtime.status],
+        [200, 429, 'recovered', 0, 429]);
+    console.log('Browser health ' + first.status + ', ' + denied.status + '. Supervisor ' + heartbeat.state
+        + ' with ' + heartbeat.failures + ' failures. Next authenticated health request ' + runtime.status + '.');
+} finally {
+    monitor.stop();
+    await new Promise(resolve => server.close(resolve));
+}
+JS
+
+Dispatch constraints
+
+#### BC-WORKSPACE — Do the work inside /Volumes/Projects/.praxis-worktrees/26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62/TheNexus — QA's primary diff comes from there; any additional repo you touch must be named in your completion report.
+- **Prerequisite (resolve first):** The assigned workspace must be the repo that holds the main body of the code this task changes. Check that before your first edit, not after.
+- **Authority (who may waive it):** Praxis, via the task re-point endpoint — POST /api/tasks/26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62/workspace with the new path and a reason. Robert, if the re-point is refused.
+- **Fallback (do this instead):** If the WHOLE task belongs elsewhere, re-point the task first and then do ALL the work in the new directory; if you only realise at the end, still call the endpoint with "baseline":"head". If the task merely also needs another repo, work there and declare it in your report. If neither is possible, report needs_input.
+- **Consequence (if you proceed anyway):** QA builds the authoritative diff from this workspace and the dispatch-time snapshot, plus the diff of every additional repo the run touched and declared. Work done in an undeclared repo that Praxis could not record is invisible to review, and a round with no work in any visible repo fails as an empty diff no matter how correct the change is.
+
+#### BC-DEPENDENCIES — Do not treat this task as unblocked until its declared dependencies are resolved: 689be7c7-3ea6-4df9-99c8-5509099aa88f.
+- **Prerequisite (resolve first):** Each of 689be7c7-3ea6-4df9-99c8-5509099aa88f must be complete (or explicitly waived) before the work this task depends on them for is valid.
+- **Authority (who may waive it):** Robert. Praxis's scheduler files dependencies; it does not drop them, and neither does an executor.
+- **Fallback (do this instead):** Deliver only the parts that genuinely do not depend on the unresolved item, say in the walkthrough exactly what you left out and why, and report needs_input if nothing is deliverable.
+- **Consequence (if you proceed anyway):** Work built on an unmet dependency is rejected at review and re-filed, spending a correction attempt on a rebuild rather than a fix.
+
+#### BC-CRITERIA — Satisfy every acceptance criterion above and cite the command or observation that proves each one.
+- **Prerequisite (resolve first):** Each criterion has to be verified against real behavior before you report complete — a criterion you did not run is a criterion you did not meet.
+- **Authority (who may waive it):** The QA reviewer rules on a criterion you can show is defective — contest it with "PRAXIS_CRITERION_DISPUTE: <number> — <why, with evidence>", and twice contested without resolution goes to Robert. Robert's operator rulings override both. Neither happens silently — you have to raise it.
+- **Fallback (do this instead):** If a criterion cannot be met as written, say so explicitly with evidence and deliver everything else in full. Narrowing the scope quietly is not the fallback.
+- **Consequence (if you proceed anyway):** QA scores each criterion mechanically against your diff. An unproven criterion is a fail verdict and a correction round, not a note.
+
+#### BC-FOREIGN-WORK — The workspace is SHARED and may hold unrelated uncommitted work from other agents or Robert's own sessions. Never revert, stash, `git checkout`/`git restore`, or delete anything you did not change in this run.
+- **Prerequisite (resolve first):** Know what was already dirty before you touch the tree: the brief's workspace pre-flight lists it, and `git status` shows the rest. Anything on that list is somebody else's in-flight work.
+- **Authority (who may waive it):** Robert alone. No task brief, no reviewer finding, and no cleanup instinct authorizes discarding another session's changes.
+- **Fallback (do this instead):** Work additively. Re-read a contended file immediately before each edit, keep your change narrow, and say in your walkthrough that the file was already dirty. Never `git add -A` or `git commit -a`.
+- **Consequence (if you proceed anyway):** Git keeps no reflog for working-tree reverts, so the other session's work is gone unrecoverably — that happened on 2026-07-09 and cost a verified-but-uncommitted change.
+
+#### BC-TASK-COMMITS — Commit your OWN verified work as you go, in small, task-scoped, LOCAL commits on the dispatch branch, each ending with the trailer `Task: 26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62`. Never `git push`, and never stage or commit anything you did not change in this run.
+- **Prerequisite (resolve first):** Before each commit: the change is verified (its test, typecheck or hand-run passed); `git branch --show-current` is still the dispatch branch and HEAD is not detached; you stage explicit paths only (`git add -- <path>`, never `-A`, `-u` or `commit -a`); and `git diff --cached --stat` lists nothing but files you changed in this run. A file that was already dirty at dispatch, or that a sibling is editing, needs your hunks separated from theirs before it can be in your commit.
+- **Authority (who may waive it):** An explicit commit hold (a task brief or operator note that says not to commit, or dispatch metadata `commitPolicy: hold`) prevails over this default, and then the work stays uncommitted. Pushing is Robert's alone: the QA-pass commit and the end-of-day commit-approval workflow are the only publishers, and no sentence in a task brief authorizes `git push`.
+- **Fallback (do this instead):** Cannot separate your hunks from foreign ones in a shared dirty file? Leave that file uncommitted, commit the rest, and name it in your walkthrough; QA still reviews it from the working tree. Under a hold, leave everything uncommitted and `git add` only the NEW files you created. Either way, record every commit SHA you made in your walkthrough.
+- **Consequence (if you proceed anyway):** QA diffs the dispatch snapshot against the WORKING TREE, so committed and uncommitted work both stay in view. A commit carrying your trailer whose files start from their dispatch-time version is attributed to you; a commit without the trailer, or one whose files first moved under someone else's commit or dirty edit, reaches the reviewer only as an unattributed candidate. A commit that sweeps foreign work misattributes it under your task's name (a defect in its own right), and a push without Robert's approval publishes unreviewed work.
+
+#### BC-LIFECYCLE — Do NOT change this task's status in The Nexus yourself.
+- **Prerequisite (resolve first):** The completion protocol markers at the end of this brief are the only status channel available to you; use them instead of the board.
+- **Authority (who may waive it):** Praxis's completion handler owns the lifecycle. Robert can override it from the board.
+- **Fallback (do this instead):** End with the exact completion / failure / needs-input protocol, and put anything the status cannot express into the walkthrough.
+- **Consequence (if you proceed anyway):** A hand-edited status desynchronizes the schedule from the run, and the executor callback that would have carried your result is discarded.
+
+#### BC-QUALITY-GATES — Run BOTH quality gates — verify and code-review — and declare them on the marker line before reporting complete.
+- **Prerequisite (resolve first):** The verify pass needs the change actually exercised (run the flow, command, or test — a typecheck is not a verify), and the code-review pass needs your own task diff, every commit you made this run plus the edits still uncommitted, re-read end to end.
+- **Authority (who may waive it):** Nobody. Neither an executor nor a reviewer may waive a gate; the only sanctioned exception is a change with no runtime surface, and you must say that explicitly on the marker line.
+- **Fallback (do this instead):** If there is genuinely nothing to drive, declare that in place of a command rather than omitting the gate or inventing a command you did not run.
+- **Consequence (if you proceed anyway):** A completion reported without the marker line is treated as unverified work and flagged for the human reviewer, whatever the walkthrough claims.
+
+#### BC-WORKSPACE-BINDING — Your home workspace is `/Volumes/Projects/.praxis-worktrees/26ae0aa2-a4dc-5f0b-a27b-eaf30bb6ad62/TheNexus`. You MAY work in additional repos under /Volumes/Projects when the task genuinely needs it, and you MUST name every extra repo you touched — absolute path — and why, in your completion report.
+- **Prerequisite (resolve first):** Before writing outside the home workspace, know that the task genuinely needs that repo. Praxis records every write outside the home root, so the record and your report have to agree.
+- **Authority (who may waive it):** You, by declaring it in the completion report — that is the sanctioned way to widen the task's footprint. If the WHOLE task belongs in a different repo, re-point it through the workspace endpoint instead so QA's primary diff moves with you.
+- **Fallback (do this instead):** If you touched a repo you did not need, say so in the report anyway (an honest extra repo is not a defect); if you cannot tell which repos you touched, list every one you might have.
+- **Consequence (if you proceed anyway):** QA collects the diff from every repo you touched and judges it on merit — it never fails you merely for editing another repo. An UNDECLARED extra repo (recorded by Praxis, never named in your report) is the one cross-repo defect QA may raise.
