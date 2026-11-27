@@ -1,0 +1,57 @@
+Task b41944f2-b511-5bb8-ac4d-be7c5895faa0
+Implemented — Praxis reports worker pickup and off-model routing for due, selectable daytime work, with the same priority order as claimNext.
+Implemented — TheNexus marks a shortened prompt or input with an ellipsis after 200 normalized Unicode code points.
+
+Before implementation — new regression tests against dispatch revisions
+Praxis 243545e25f96  $ npm test -- local_llm_work_snapshot.test.ts
+✖ outside the window the next run matches the worker claim and blocked runs keep their reasons (2.359083ms)
+ℹ pass 10
+ℹ fail 1
+✖ outside the window the next run matches the worker claim and blocked runs keep their reasons (2.359083ms)
+  + 'Local model window closed (22:00-06:00 ET)'
+  - 'Scheduled for 2026-11-25T12:00:00Z'
+TheNexus bc63ef1c5635 (dashboard)  $ node --import ./test/register.mjs --test src/components/__tests__/ops-local-queue.test.mjs
+✖ queued prompt previews mark only omitted text after whitespace normalization (9.714042ms)
+ℹ pass 10
+ℹ fail 1
+✖ queued prompt previews mark only omitted text after whitespace normalization (9.714042ms)
+    assert.ok(label('exact').endsWith('Prompt · ' + prefix))
+
+After implementation — selected test output
+Praxis  $ npm test -- --test-concurrency=2 local_llm_work_snapshot.test.ts local_llm_worker.test.ts local_llm_spillover.test.ts local_lane_policy.test.ts
+✔ active and dispatch routes join durable run sources, count pruned terminal items and exclude finalizers from source progress (236.854833ms)
+✔ queued-only progress uses the next eligible local claim, worker pause source, the overnight clock and job schedule (0.6445ms)
+✔ outside the window the next run matches the worker claim and blocked runs keep their reasons (2.184833ms)
+✔ worker processes the next runnable job and updates calendar lifecycle (2.56775ms)
+✔ worker leaves queued jobs alone when paused (0.567083ms)
+ℹ tests 45
+ℹ pass 45
+ℹ fail 0
+ℹ skipped 0
+TheNexus/dashboard  $ node --import ./test/register.mjs --test src/components/__tests__/ops-local-queue.test.mjs src/components/__tests__/bridge-local-activity.test.mjs src/lib/__tests__/local-activity.test.ts
+✔ the bridge and open local drill-down follow named runs, item lanes, gaps and direct callers (89.966917ms)
+✔ queued prompt previews mark only omitted text after whitespace normalization (9.616833ms)
+✔ Ops uses the run projection and keeps the queued finalizer’s own operator name (4.523542ms)
+✔ between items only an affirmative producer decision marks work in progress (0.194875ms)
+✔ shared model residency is ambiguous and a daytime local worker may be rerouted (0.265208ms)
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+ℹ skipped 0
+TheNexus  $ ./node_modules/.bin/jest --runInBand server/__tests__/local-model-work.test.js
+  ✓ the Ops work feed forwards the same run progress, eligibility and direct attribution as dispatch (3 ms)
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+TheNexus/dashboard  $ NEXT_DIST_DIR=.next-verify NEXUS_API_URL=http://127.0.0.1:9 NEXT_PUBLIC_API_URL=http://127.0.0.1:9 NEXT_TELEMETRY_DISABLED=1 npm run build -- --webpack
+✓ Compiled successfully in 15.7s
+✓ Generating static pages using 15 workers (31/31) in 384.1ms
+Exit 0.
+Praxis  $ ./node_modules/.bin/tsc --noEmit --pretty false
+Exit 0.
+
+Browser — built Ops page with an isolated queue and no model calls
+Praxis  $ NODE_PATH=/private/tmp/bao54research/node_modules sh ../TheNexus/data/tasks/b41944f2-b511-5bb8-ac4d-be7c5895faa0/evidence/verify-ops.sh
+Chrome 158.0.8127.37 /ops, GET /api/local-queue/work
+Next worker claim: ingest_item:daytime
+Rendered reason: Ready for worker pickup · calls route off the local model (window closed outside 22:00-06:00 ET)
+Rendered prompt: 200 characters plus ellipsis. API retained all 206 characters.
