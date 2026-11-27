@@ -32,7 +32,7 @@ import {
   type PendingHitlAttachment,
 } from "@/lib/hitl-attachments";
 import { briefDetails, briefFromMetadata, briefQuestions } from "@/lib/human-brief";
-import { describeHitlAction } from "@/lib/alert-action";
+import { chooseOptionNotice, describeHitlAction, requiredChoiceOptions } from "@/lib/alert-action";
 import { AlertAction, SafeAlertMarkdown } from "./alert-action";
 import { HumanBriefBlock } from "./human-brief";
 import {
@@ -147,6 +147,12 @@ export function HitlRequestCard({
   // (Praxis parks the task, dispatches nothing). Other kinds fall through to
   // the agent-mediated resume, so don't offer "park" there.
   const canPark = meta.kind === "task-question";
+  // Kinds Praxis answers only through one of the option buttons (yellow
+  // alert: hold or transfer; quota notice: acknowledge). On these the reply
+  // box is an optional note that rides with the chosen option, and there is
+  // no choice-less Send: Praxis would refuse it every time (2026-11-27).
+  const choiceOptions = requiredChoiceOptions(request);
+  const choiceOnly = choiceOptions !== undefined;
   const action = describeHitlAction(request, true);
   // The human brief (Praxis docs/human-brief.md) leads when the producer
   // shipped one: project, what happened, the problem, the ask. The sender's
@@ -220,6 +226,11 @@ export function HitlRequestCard({
   }
 
   async function submit(choice?: string) {
+    if (choiceOptions && !(choice && choiceOptions.includes(choice))) {
+      // Never post an answer this card's kind cannot accept; say what works.
+      setAttachNotice(chooseOptionNotice(choiceOptions));
+      return;
+    }
     const freeText = reply.trim();
     let photos: HitlAnswerAttachment[] = [];
     if (attachmentsRef.current.length > 0) {
@@ -244,7 +255,13 @@ export function HitlRequestCard({
       // The inbox shows the failure too; say it on the card so the answer
       // is visibly unsent rather than silently kept.
       const reason = error instanceof Error ? error.message : "the request failed";
-      setAttachNotice(`Your answer was not sent (${reason}). It is still here; try again.`);
+      // On a choice-only card, repeating the same send cannot help: name the
+      // options instead of inviting another try.
+      setAttachNotice(
+        choiceOptions
+          ? chooseOptionNotice(choiceOptions, reason)
+          : `Your answer was not sent (${reason}). It is still here; try again.`,
+      );
       return;
     }
     setReply("");
@@ -425,12 +442,14 @@ export function HitlRequestCard({
           value={reply}
           onChange={(event) => setReply(event.target.value)}
           onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && reply.trim()) {
+            if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && (choiceOnly || reply.trim())) {
               event.preventDefault();
+              // submit() without a choice refuses on a choice-only card and
+              // shows which options to pick; it posts nothing.
               void submit();
             }
           }}
-          placeholder="Type your answer… (⌘⏎ to send)"
+          placeholder={choiceOnly ? "Optional note, sent with the option you pick…" : "Type your answer… (⌘⏎ to send)"}
           className="mb-2 min-h-20 w-full resize-y rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-[length:var(--hitl-fs-sm,0.875rem)] text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-500"
         />
 
@@ -482,8 +501,14 @@ export function HitlRequestCard({
           </p>
         ) : null}
 
+        {choiceOnly ? (
+          <p className="mb-2 text-[length:var(--hitl-fs-xs,0.75rem)] leading-relaxed text-slate-400" data-hitl-choice-hint="">
+            {uploading ? "Uploading photo…" : "Answer with one of the options above; a note or photo you add here is sent with it."}
+          </p>
+        ) : null}
+
         <div className="flex gap-2">
-          <button
+          {choiceOnly ? null : <button
             disabled={resolving || uploading || (reply.trim().length === 0 && attachments.length === 0)}
             onClick={() => void submit()}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-cyan-500 px-3 py-2 text-[length:var(--hitl-fs-xs,0.75rem)] font-bold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
@@ -494,7 +519,7 @@ export function HitlRequestCard({
               <Send className="h-3.5 w-3.5" />
             )}
             {uploading ? "Uploading photo…" : resolving ? "Sending…" : "Send Answer"}
-          </button>
+          </button>}
           <button
             type="button"
             disabled={resolving || uploading || attachments.length >= HITL_ATTACHMENT_MAX_COUNT}

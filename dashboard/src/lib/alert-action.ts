@@ -70,6 +70,37 @@ export function alertHitlId(event: AlertEvent): string | undefined {
 export function savedAlertAnswer(request: AlertRequest): string | undefined {
   return [request.resolution?.choice, request.resolution?.freeText].filter(Boolean).join('\n\n') || undefined;
 }
+/**
+ * Card kinds whose only valid answer is one of the request's own option
+ * buttons. Praxis refuses anything else for them: `yellow-alert` accepts
+ * only hold or transfer (src/yellow-alert.ts resolveExecutorYellowAlert,
+ * 409 "Choose hold or transfer."), `quota-yellow-alert` only its acknowledge
+ * choice (src/routes/hitl.ts, 400 invalid_choice). Typed text on these cards
+ * is a note that travels with the chosen option, never an answer alone.
+ */
+const CHOICE_ONLY_KINDS: ReadonlySet<string> = new Set(['yellow-alert', 'quota-yellow-alert']);
+
+/**
+ * The options one of which must be chosen, when the request's kind accepts
+ * nothing else; undefined for cards that take a typed answer. Decided from
+ * the card's kind, never from the option labels.
+ */
+export function requiredChoiceOptions(request: Pick<AlertRequest, 'options' | 'metadata'>): string[] | undefined {
+  const kind = request.metadata?.kind;
+  if (typeof kind !== 'string' || !CHOICE_ONLY_KINDS.has(kind)) return undefined;
+  return Array.isArray(request.options) ? request.options.filter((option): option is string => typeof option === 'string' && option.length > 0) : [];
+}
+
+/** The card notice that names the action that works on a choice-only card. */
+export function chooseOptionNotice(options: readonly string[], reason?: string): string {
+  const quoted = options.map(option => `“${option}”`);
+  const list = quoted.length <= 1 ? quoted.join('') : `${quoted.slice(0, -1).join(', ')} or ${quoted[quoted.length - 1]}`;
+  const action = list
+    ? `This card only accepts one of its options: pick ${list}. Anything you typed is sent with the option you pick.`
+    : 'This card only accepts one of its option buttons, and it lists none; refresh the inbox to load its current options.';
+  return reason ? `Your answer was not sent (${reason}). ${action}` : action;
+}
+
 export function describeHitlAction(request: AlertRequest, _inline = false): AlertActionView {
   const kind = request.metadata?.kind;
   const href = `/inbox#${encodeURIComponent(request.id)}`;

@@ -6,11 +6,16 @@
  * it with text; and the recoveries: a refused file, a failed upload and a
  * failed send keep the typed answer and the photo on the card.
  */
+// The harness (esbuild TSX loader + jsdom) is imported here as well as by
+// `npm test`'s --import, so `node --test <this file>` also runs from the repo
+// root. Module caching makes the second import a no-op; the card is imported
+// dynamically so the loader is registered before its .tsx source resolves.
+import '../../../test/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HitlRequestCard } from '../hitl-card.tsx';
+const { HitlRequestCard } = await import('../hitl-card.tsx');
 
 const request = {
   id: 'ask-robert-photo-fixture', taskId: 'd88e7186', reason: 'explicit_request', requestedAt: '2026-10-24T15:49:05.223Z',
@@ -168,4 +173,138 @@ test('text-only and choice answers send exactly what they sent before', async ()
     ]);
     assert.equal(stub.uploads.length, 0);
   } finally { await act(async () => root.unmount()); container.remove(); stub.restore(); }
+});
+
+/**
+ * Choice-only cards (task 6b8ea560, 2026-11-27). Praxis accepts a yellow
+ * alert only as hold or transfer and a quota capacity notice only as its
+ * acknowledge choice; a typed answer with no choice was refused every time
+ * and the card said "try again". These cards now carry the typed text as a
+ * note on the chosen option and offer no choice-less send.
+ */
+const yellowAlert = {
+  id: 'yellow-alert-ae1f278d-fixture', taskId: 'ae1f278d', reason: 'explicit_request', requestedAt: '2026-11-27T13:10:00.000Z', priority: 'high',
+  question: 'claude-code hit its usage limit on this task. Hold for the original executor, or send it to a similar-tier executor?',
+  options: ['Hold for original executor', 'Send to similar-tier executor'],
+  metadata: { kind: 'yellow-alert', alertSeverity: 'yellow', executor: 'claude-code', taskTitle: 'Fixture task', projectName: 'Praxis' },
+};
+const quotaNotice = {
+  id: 'quota-yellow-alert-fixture', reason: 'explicit_request', requestedAt: '2026-11-27T13:20:00.000Z',
+  question: 'The Codex pool is near its weekly quota.',
+  options: ['acknowledged'],
+  metadata: { kind: 'quota-yellow-alert', alertSeverity: 'yellow', quotaPool: 'codex' },
+};
+
+async function mountRequest(req, onResolve) {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(React.createElement(HitlRequestCard, { request: req, resolving: false, onResolve })));
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 15));
+  const buttons = () => [...container.querySelectorAll('button')];
+  return {
+    container,
+    textarea: () => container.querySelector('textarea'),
+    button: (label) => buttons().find((b) => b.textContent.trim() === label),
+    notice: () => container.querySelector('[data-hitl-attach-error]')?.textContent ?? null,
+    async type(value) {
+      const textarea = container.querySelector('textarea');
+      await act(async () => { textareaValue.call(textarea, value); textarea.dispatchEvent(new window.Event('input', { bubbles: true })); });
+    },
+    async cmdEnter() {
+      const textarea = container.querySelector('textarea');
+      await act(async () => { textarea.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true, cancelable: true })); await settle(); });
+    },
+    async click(button) { await act(async () => { button.click(); await settle(); }); },
+    async close() { await act(async () => root.unmount()); container.remove(); },
+  };
+}
+
+test('a yellow alert offers no Send Answer and Cmd+Enter posts no choice-less resolution', async () => {
+  const calls = [];
+  const card = await mountRequest(yellowAlert, async (...args) => { calls.push(args); });
+  try {
+    await card.type('Hold it, the limit resets in an hour.');
+    assert.equal(card.button('Send Answer'), undefined, 'no choice-less Send button on a yellow alert');
+    assert.ok(card.container.querySelector('[data-hitl-choice-hint]'), 'the card says the options are the answer');
+    assert.match(card.textarea().getAttribute('placeholder'), /Optional note, sent with the option you pick/);
+    await card.cmdEnter();
+    assert.equal(calls.length, 0, 'Cmd+Enter made no resolve call');
+    assert.match(card.notice(), /pick “Hold for original executor” or “Send to similar-tier executor”/);
+    assert.doesNotMatch(card.notice(), /try again/i);
+    assert.equal(card.textarea().value, 'Hold it, the limit resets in an hour.', 'the typed note is kept');
+  } finally { await card.close(); }
+});
+
+test('an option chip on a yellow alert sends the choice together with the typed note', async () => {
+  const calls = [];
+  const card = await mountRequest(yellowAlert, async (...args) => { calls.push(args); });
+  try {
+    await card.type('Prefer a Codex executor at high effort.');
+    await card.click(card.button('Send to similar-tier executor'));
+    assert.deepEqual(calls, [[yellowAlert.id, { choice: 'Send to similar-tier executor', freeText: 'Prefer a Codex executor at high effort.' }]]);
+    assert.equal(card.textarea().value, '', 'the note clears once sent');
+    assert.equal(card.notice(), null);
+  } finally { await card.close(); }
+});
+
+test('a choice-required refusal names the options and does not say try again', async () => {
+  const calls = [];
+  const card = await mountRequest(yellowAlert, async (...args) => { calls.push(args); throw new Error('Choose hold or transfer.'); });
+  try {
+    await card.type('Hold please.');
+    await card.click(card.button('Hold for original executor'));
+    assert.equal(calls.length, 1);
+    assert.equal(
+      card.notice(),
+      'Your answer was not sent (Choose hold or transfer.). This card only accepts one of its options: pick “Hold for original executor” or “Send to similar-tier executor”. Anything you typed is sent with the option you pick.',
+    );
+    assert.doesNotMatch(card.notice(), /try again/i);
+    assert.equal(card.textarea().value, 'Hold please.', 'the note stays for the next pick');
+  } finally { await card.close(); }
+});
+
+test('the quota capacity notice follows the same rule: acknowledge is the only answer', async () => {
+  const calls = [];
+  let refuse = true;
+  const card = await mountRequest(quotaNotice, async (...args) => {
+    calls.push(args);
+    if (refuse) throw new Error('Acknowledge the capacity notice; no task will be dispatched.');
+  });
+  try {
+    await card.type('Seen, thanks.');
+    assert.equal(card.button('Send Answer'), undefined, 'no choice-less Send button on a quota notice');
+    await card.cmdEnter();
+    assert.equal(calls.length, 0, 'Cmd+Enter made no resolve call');
+    assert.match(card.notice(), /pick “acknowledged”\./);
+    await card.click(card.button('acknowledged'));
+    assert.match(card.notice(), /^Your answer was not sent \(Acknowledge the capacity notice; no task will be dispatched\.\)\. This card only accepts one of its options: pick “acknowledged”\./);
+    assert.doesNotMatch(card.notice(), /try again/i);
+    refuse = false;
+    await card.click(card.button('acknowledged'));
+    assert.deepEqual(calls, [
+      [quotaNotice.id, { choice: 'acknowledged', freeText: 'Seen, thanks.' }],
+      [quotaNotice.id, { choice: 'acknowledged', freeText: 'Seen, thanks.' }],
+    ]);
+  } finally { await card.close(); }
+});
+
+test('a plain needs-input question still sends a typed answer with Send Answer and Cmd+Enter', async () => {
+  const calls = [];
+  const question = {
+    id: 'task-question-6b8ea560-fixture', taskId: '6b8ea560', reason: 'explicit_request', requestedAt: '2026-11-27T13:30:00.000Z',
+    question: 'Which port should the verify server use?', metadata: { kind: 'task-question', executor: 'claude-code' },
+  };
+  const card = await mountRequest(question, async (...args) => { calls.push(args); });
+  try {
+    assert.equal(card.container.querySelector('[data-hitl-choice-hint]'), null, 'no choice-only hint on a free-text card');
+    await card.type('Use 4299.');
+    await card.click(card.button('Send Answer'));
+    await card.type('Or 4300 if taken.');
+    await card.cmdEnter();
+    assert.deepEqual(calls, [
+      [question.id, { choice: undefined, freeText: 'Use 4299.' }],
+      [question.id, { choice: undefined, freeText: 'Or 4300 if taken.' }],
+    ]);
+  } finally { await card.close(); }
 });
