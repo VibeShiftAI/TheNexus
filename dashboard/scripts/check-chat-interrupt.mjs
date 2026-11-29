@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -84,8 +84,9 @@ try {
     });
     // Compile the same Tailwind styles as the dashboard so hit tests exercise phone layout.
     const dashboardRequire = createRequire(path.join(dashboard, 'package.json'));
+    const stylesheet = path.join(dashboard, 'src/app/globals.css');
     const css = await dashboardRequire('postcss')([dashboardRequire('@tailwindcss/postcss')({base: dashboard})])
-        .process('@import "tailwindcss";', { from: path.join(dashboard, 'src/app/globals.css') });
+        .process(await readFile(stylesheet, 'utf8'), { from: stylesheet });
     app.get('/', (_req, res) => res.send('<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/chat.css"><div id="root" style="height:90vh"></div><script src="/terminal.js"></script>'));
     app.get('/chat.css', (_req, res) => res.type('css').send(css.css));
     app.get('/terminal.js', (_req, res) => res.type('js').send(bundle.outputFiles[0].text));
@@ -109,6 +110,7 @@ try {
         const { sessionId } = await cdp('Target.attachToTarget', { targetId, flatten: true });
         const tab = (method, params = {}) => cdp(method, params, sessionId);
         await tab('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+        if (mobile) await tab('Emulation.setTouchEmulationEnabled', { enabled: true });
         await tab('Page.navigate', { url: origin });
         const js = async expr => {
             const { result, exceptionDetails } = await tab('Runtime.evaluate', { expression: expr, returnByValue: true });
@@ -125,8 +127,13 @@ try {
             const point = await js(`(()=>{const b=${selector}, r=b.getBoundingClientRect(), x=r.x+r.width/2,y=r.y+r.height/2;
                 return { x,y, inside:x>=0 && x<innerWidth && b.contains(document.elementFromPoint(x,y)) };})()`);
             assert.ok(point.inside, 'control must be visible and hit-testable');
-            await tab('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
-            await tab('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+            if (mobile) {
+                await tab('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] });
+                await tab('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            } else {
+                await tab('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+                await tab('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+            }
         };
         const type = async text => { await js("document.querySelector('textarea').focus()"); await tab('Input.insertText', {text}); };
         await wait("document.querySelector('textarea')");
@@ -143,7 +150,7 @@ try {
         assert.match(await js('document.body.innerText'), /Interrupted by you/);
         assert.match(rows.get(posts[offset].clientMessageId + ':reply').content, /Reading so far\./);
         assert.equal(rows.get(posts[offset + 2].clientMessageId).metadata.interruptTurnId, posts[offset].clientMessageId);
-        console.log(`${width}×${height} — hit-tested Send and Interrupt, signed correction answered first, user instruction and stopped reply archived.`);
+        console.log(`${width}×${height} — ${mobile ? 'tapped' : 'clicked'} Send and Interrupt, signed correction answered first, user instruction and stopped reply archived.`);
         await cdp('Target.closeTarget', { targetId });
     }
     assert.equal(stops.length, 2);
