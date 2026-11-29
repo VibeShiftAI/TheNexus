@@ -33,7 +33,7 @@ async function api(method, url, body, { key, session, headers = {} } = {}) {
     const text = await response.text();
     let json = null;
     try { json = JSON.parse(text); } catch { /* non-JSON */ }
-    return { status: response.status, json, text };
+    return { status: response.status, json, text, headers: response.headers };
 }
 const grant = (projectId, memberId, { key = operatorKey, ...extra } = {}) =>
     api('POST', `/api/projects/${projectId}/client-access/entitlements`, { member_id: memberId, source: 'synthetic test', ...extra }, { key });
@@ -793,4 +793,29 @@ test('asset reads reject corrupt bytes, expired sessions, withdrawal and superse
     expect((await api('GET',url,undefined,options)).json.code).toBe('artifact_not_current');
     await withdraw(project.id,artifact.id,'retired');
     expect((await api('GET',url,undefined,options)).json.code).toBe('artifact_not_current');
+});
+
+
+test('immutable HTML assets preserve exact UTF-8 bytes and prohibit intermediary rewriting', async () => {
+    await grant(project.id, joey.id);
+    const content = '<!doctype html><html><body><h1>Booking café</h1><a href="mailto:booking@example.invalid">booking@example.invalid</a></body></html>';
+    const bytes = Buffer.from(content, 'utf8');
+    const store = db.documentReviews;
+    const doc = store.insertDocument({ title: 'Booking infographic', path: path.join(dir, 'booking.html'), project_id: project.id, kind: 'prototype', registered_by: 'test', media_type: 'html' });
+    const revision = store.insertRevision({ document_id: doc.id, content_hash: sha256(bytes), content, byte_length: bytes.length, line_count: 1, media_type: 'html' });
+    store.setCurrentRevision(doc.id, revision.id);
+    store.insertRevisionAssets(revision.id, doc.id, [{ asset_key: 'primary', role: 'primary', path: doc.path, media_type: 'html', mime_type: 'text/html', content_hash: sha256(bytes), byte_length: bytes.length, order: 0 }]);
+    const notes = 'Approved internally: nexus://conversation/synthetic/message/approval';
+    const published = await publish(project.id, { kind: 'document', title: 'Booking infographic', document_id: doc.id, notes });
+    expect(published.status).toBe(201);
+    const artifact = published.json.artifact;
+    const url = `/api/client-access/members/${joey.id}/projects/${project.id}/artifacts/${artifact.id}/assets/primary?version_hash=${artifact.version_hash}`;
+    const result = await api('GET', url, undefined, { key: runtimeKey, session: liveSession() });
+    expect(result.status).toBe(200);
+    expect(result.text).toBe(content);
+    expect(sha256(result.text)).toBe(revision.content_hash);
+    expect(result.headers.get('cache-control')).toMatch(/private.*no-store.*no-transform/);
+    expect(result.headers.get('content-security-policy')).toContain('sandbox');
+    expect(result.headers.get('x-asset-hash')).toBe(sha256(bytes));
+    expect((await summary(project.id)).json.artifacts.find(a => a.id === artifact.id).notes).toBe(notes);
 });

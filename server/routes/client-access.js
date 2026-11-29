@@ -107,7 +107,7 @@ function createClientAccessRouters({ db }) {
         } catch (error) { respondError(res, error); }
     });
     client.get('/members/:memberId/projects/:projectId/artifacts/:artifactId/assets/:assetKey', (req, res) => {
-        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader('Cache-Control', 'private, no-store, no-transform');
         try {
             sessionAssertion(req, { required: true });
             const asset = store().assetForMember(req.params.memberId, req.params.projectId, req.params.artifactId, req.params.assetKey, req.query.version_hash);
