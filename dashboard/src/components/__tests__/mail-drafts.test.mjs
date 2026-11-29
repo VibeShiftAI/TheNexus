@@ -660,3 +660,52 @@ test("a prepared email without a bound HTML part reads no revision", async () =>
     t.close();
   }
 });
+test("a report draft lists every row kept out of the client copy, with its reason, outside the message", async () => {
+  const withheld = [
+    { kind: "item", ref: "item-1", task_id: "task-9", title: "Handoff notes for the calendar", reason: "internal",
+      detail: "Marked internal by robert on 2026-11-30. Mark its task client-facing to include it." },
+    { kind: "item", ref: "item-2", task_id: "task-2", title: "Checks the ledger before each release", reason: "internal", line: "summary",
+      detail: "The row is shown; its summary is marked internal by robert. Remove the summary from the internal lines on its task to include it." },
+    { kind: "question", ref: "q-1", title: "Which booking platform should we audit first?", reason: "not_client_facing",
+      detail: "The project question is not flagged client-facing. Flag it client-facing to ask it in the report." },
+    { kind: "nonsense" },
+  ];
+  const t = setup(async (url) =>
+    response({
+      items: String(url).includes("/api/documents") ? [] : [{ ...runtime, source: { kind: "report", id: "sr_1" }, withheld }],
+      counts: { drafts: 1, cancelled: 0 },
+    }),
+  );
+  try {
+    await settle();
+    await click(t.c.querySelector("[data-draft-id]"));
+    const list = t.c.querySelector('[aria-label="Kept out of the client copy"]');
+    assert.ok(list);
+    assert.match(list.textContent, /Kept out of the client copy \(4\)/);
+    assert.match(list.textContent, /Work item\s*Handoff notes for the calendar/);
+    assert.match(list.textContent, /Marked internal by robert on 2026-11-30/);
+    assert.match(list.textContent, /Work item, summary only\s*Checks the ledger before each release/);
+    assert.match(list.textContent, /Question\s*Which booking platform should we audit first\?/);
+    // A malformed entry is still listed, never silently dropped.
+    assert.match(list.textContent, /Unreadable entry/);
+    assert.ok(list.querySelector('a[href="/task/task-9"]'));
+    assert.deepEqual([...list.querySelectorAll("[data-withheld]")].map((li) => li.dataset.withheld),
+      ["internal", "internal", "not_client_facing", "unreadable"]);
+    // The list is Robert's only: the message he approves is unchanged.
+    assert.equal(t.c.querySelector('[aria-label="Message body"]').value, "Original body");
+  } finally {
+    t.close();
+  }
+});
+test("a draft with nothing kept out shows no withheld list", async () => {
+  const t = setup(async (url) =>
+    response({ items: String(url).includes("/api/documents") ? [] : [runtime], counts: { drafts: 1, cancelled: 0 } }),
+  );
+  try {
+    await settle();
+    await click(t.c.querySelector("[data-draft-id]"));
+    assert.equal(t.c.querySelector('[aria-label="Kept out of the client copy"]'), null);
+  } finally {
+    t.close();
+  }
+});
