@@ -183,6 +183,16 @@ test('a request row carries its task internal-only flag, also for a moved task l
     expect((await db.getTask(task.id)).project_id).toBe(other.id);
     expect(await listed()).toEqual([[task.id, true]]);
 });
+test('a request row carries its task\'s recorded report audience, and none when nothing is recorded', async () => {
+    await propose();
+    const listed = async () => (await api('GET', `/api/projects/${project.id}/requests?status=all`)).data.requests
+        .map(r => [r.id, r.report_audience]);
+    expect(await listed()).toEqual([[task.id, undefined]]);
+    const marker = { audience: 'client', set_by: 'robert', set_at: '2026-11-30T09:00:00.000Z', internal_lines: ['summary'] };
+    const current = await db.getTask(task.id);
+    await db.updateTask(task.id, { metadata: { ...(current.metadata || {}), report_audience: marker } });
+    expect(await listed()).toEqual([[task.id, marker]]);
+});
 test('request list reuses reconstructed project proposals', async () => {
     await propose();
     const read = jest.spyOn(db, 'getStakeholderProposal');

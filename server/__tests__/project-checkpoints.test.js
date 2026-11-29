@@ -412,4 +412,31 @@ describe('project checkpoints: persistence, editing and guarded advancement', ()
         expect(project.checkpoints.items[0].completion.assessment.results[0].status).toBe('pass');
         expect(project.checkpoints.revision).not.toBe(advanced.checkpoints.revision);
     });
+
+    test('the report audience is a label on the definition: recording it through the plan keeps completion, evidence and verified knowledge', async () => {
+        const need = (await req('/needs', { kind: 'information', description: 'Rollout knowledge', source: 'operator', knowledge: knowledge(true) }, 'POST')).body.need;
+        const answered = await req(`/needs/${need.id}`, { expected_knowledge_revision: need.knowledge.revision, knowledge: { answer: 'Use a canary.', evidence: [{ ref: 'vault:trial' }] }, source: 'executor' });
+        const verified = await req(`/needs/${need.id}`, { status: 'met', expected_knowledge_revision: answered.body.need.knowledge.revision, knowledge: { verification: { rationale: 'The measured trial supports the answer.', evidence_refs: ['vault:trial'] } }, source: 'executor' });
+        expect(verified.status).toBe(200);
+        const advanced = await advance(await savePlan([checkpoint('a', 'Foundation', [manual('a1')], { need_ids: [need.id] }), checkpoint('b', 'Rollout', [manual('b1')])]), 'a');
+        // The dashboard restates every live checkpoint by id and sends the marker for one.
+        const marked = await savePlan([{ id: 'a', report_audience: { audience: 'client', set_by: 'robert', internal_lines: ['target'] } }, { id: 'b' }], { end_state_source: 'operator' });
+        const [a, b] = marked.checkpoints.items;
+        expect(a.report_audience).toEqual({ audience: 'client', set_by: 'robert', internal_lines: ['target'], set_at: expect.any(String) });
+        const before = advanced.checkpoints.items[0];
+        expect(a).toMatchObject({ status: 'completed', definition_revision: before.definition_revision, completion: before.completion, history: before.history });
+        expect(b).toEqual(advanced.checkpoints.items[1]);
+        expect(marked.needs.find(n => n.id === need.id).status).toBe('met');
+        expect(marked.checkpoints.revision).not.toBe(advanced.checkpoints.revision);
+        // A later full-definition save that omits the marker keeps it; null clears it, still without reopening.
+        const kept = await savePlan(marked.checkpoints.items.map(({ id, title, goal, criteria, need_ids }) => ({ id, title, goal, criteria, need_ids })));
+        expect(kept.checkpoints.items[0].report_audience).toEqual(a.report_audience);
+        const cleared = await savePlan([{ id: 'a', report_audience: null }, { id: 'b' }]);
+        expect(cleared.checkpoints.items[0]).not.toHaveProperty('report_audience');
+        expect(cleared.checkpoints.items[0]).toMatchObject({ status: 'completed', completion: before.completion });
+        // Only the one-time carry-over writes an inherited starting value.
+        const refused = await req('', { checkpoints: [{ id: 'a', report_audience: { audience: 'client', set_by: 'inherited' } }, { id: 'b' }] });
+        expect(refused.status).toBe(400);
+        expect(refused.body.error).toMatch(/checkpoint a: report_audience: an "inherited" starting value/);
+    });
 });

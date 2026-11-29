@@ -117,6 +117,9 @@ function createStakeholderRouters({ db }) {
                 // bound here after it moved to another project carries its flag
                 // too: Praxis keeps an internal-only task out of client reports.
                 internal_only: t.metadata?.internal_only === true,
+                // The task's recorded report audience, served beside the flag for the same reason:
+                // a client report shows a row only when this says client.
+                ...(t.metadata?.report_audience !== undefined ? { report_audience: t.metadata.report_audience } : {}),
                 // A moved task may have a proposal bound to another project. Read
                 // uncached tasks to preserve the exact-project filter below.
                 proposal: proposals.get(t.id) ?? db.getStakeholderProposal(t.id),

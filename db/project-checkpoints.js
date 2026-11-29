@@ -18,6 +18,7 @@ const {
     CheckpointDefinitionSchema, CheckpointPlanSchema, CheckpointAssessmentSchema,
     currentCheckpoint, checkpointLinksNeed, checkpointRequiredNeeds, knowledgeProgress, assessmentVerifies,
 } = require('@praxis/contract');
+const { reportAudienceError, stampReportAudience } = require('../server/lib/report-audience');
 
 const MAX_CHECKPOINTS = 30;
 const MAX_CLOCK_SKEW_MS = 60_000;
@@ -82,12 +83,25 @@ function normalizeCheckpointPlan(raw, existingPlan, at, { normalizeCriteria, sou
         if (ids.has(id)) throw invalid('checkpoint ids must be unique');
         ids.add(id);
         const criteria = normalizeCriteria(own(item, 'criteria') ? item.criteria : previous?.criteria || [], previous?.criteria || [], at, `checkpoint ${id} criteria`);
+        // Whether a client status report may name this checkpoint, recorded by whoever writes the
+        // definition. Absent keeps the stored marker and null clears it; an inherited starting
+        // value can be kept as it is, never written anew (server/lib/report-audience.js).
+        let reportAudience = previous?.report_audience;
+        if (own(item, 'report_audience')) {
+            if (item.report_audience === null) reportAudience = undefined;
+            else {
+                const audienceError = reportAudienceError(item.report_audience, previous?.report_audience);
+                if (audienceError) throw invalid(`checkpoint ${id}: ${audienceError}`);
+                reportAudience = stampReportAudience(item.report_audience, previous?.report_audience, at);
+            }
+        }
         const definition = parse(CheckpointDefinitionSchema, {
             id,
             title: own(item, 'title') ? item.title : previous?.title,
             goal: own(item, 'goal') ? item.goal ?? '' : previous?.goal ?? '',
             criteria,
             need_ids: own(item, 'need_ids') ? item.need_ids : previous?.need_ids ?? [],
+            ...(reportAudience ? { report_audience: reportAudience } : {}),
         }, `checkpoint ${id}`);
         for (const needId of definition.need_ids) {
             // An unknown link is an invalid selection, never a silently dropped requirement.
@@ -100,6 +114,7 @@ function normalizeCheckpointPlan(raw, existingPlan, at, { normalizeCriteria, sou
             return { ...definition, created_at: at, definition_revision: at, status: 'pending', completion: null, assessment: null, history: [] };
         }
         const checkpoint = { ...previous, ...definition, history: [...(previous.history || [])] };
+        if (!definition.report_audience) delete checkpoint.report_audience;
         if (previous.status === 'archived') {
             checkpoint.status = previous.completion ? 'completed' : 'pending';
             delete checkpoint.archived_at;
@@ -129,6 +144,8 @@ function normalizeCheckpointPlan(raw, existingPlan, at, { normalizeCriteria, sou
         }
         // The title is a label: renaming keeps the definition revision and its evidence.
         if (previous.title !== checkpoint.title) changed = true;
+        // So is the report audience: recording it never reopens the checkpoint.
+        if (!equal(previous.report_audience, checkpoint.report_audience)) changed = true;
         return checkpoint;
     });
     const order = list => (list || []).map(cp => cp.id).join('|');
