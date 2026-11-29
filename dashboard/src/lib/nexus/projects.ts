@@ -5,6 +5,7 @@ import { operatorFetch } from '../local-operator-session';
 import type { Task } from './tasks';
 import type { ProjectCommsSettings, ReportTemplate, ProjectIntake } from '@praxis/contract';
 import type { RunTrace } from '../run-trace';
+import type { ReportAudienceMarker } from '../report-audience';
 import type { UsageSource } from '../usage-source';
 
 // ═══════════════════════════════════════════════════════════════
@@ -28,6 +29,8 @@ export interface CheckpointDefinitionInput {
     goal?: string;
     criteria?: EndStateCriterion[];
     need_ids?: string[];
+    /** Whether a client status report may name it; null clears it, absent keeps the stored marker. */
+    report_audience?: ReportAudienceMarker | null;
 }
 
 export interface Project {

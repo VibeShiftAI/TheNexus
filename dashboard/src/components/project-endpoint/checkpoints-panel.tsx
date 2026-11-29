@@ -33,6 +33,8 @@ import { questionAudienceLabel } from "@/lib/project-endpoint";
 import { buttonClass, inputClass, Field, EvidenceRef, Status } from "./fields";
 import { useIntakeCheckpoint } from "@/lib/intake-checkpoint";
 import { IntakeCheckpointCard } from "./intake-checkpoint";
+import { ReportAudienceControl } from "@/components/report-audience-control";
+import { readReportAudience } from "@/lib/report-audience";
 
 const MAX_CHECKPOINTS = 30;
 
@@ -141,6 +143,37 @@ function CheckpointTarget({ project, checkpoint, onUpdate }: {
         target, expected_target: prior, expected_checkpoints_revision: revision,
       }));
     }} />;
+}
+
+/**
+ * Whether a client status report may name this checkpoint, recorded on its definition. A label like
+ * the title: saving it never reopens the checkpoint. The plan is a replacement array, so every live
+ * checkpoint is restated by id and only this marker changes.
+ */
+function CheckpointAudience({ project, checkpoint, onUpdate }: {
+  project: Project;
+  checkpoint: Checkpoint;
+  onUpdate: (project: Project) => void;
+}) {
+  const plan = project.checkpoints;
+  if (!plan) return null;
+  return (
+    <div className="mt-3 rounded border border-slate-800 p-3" aria-label="Client status report">
+      <div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">Client status report</div>
+      <ReportAudienceControl
+        marker={readReportAudience((checkpoint as { report_audience?: unknown }).report_audience)}
+        lines={["target"]}
+        onSave={async (next) => {
+          onUpdate(await updateProject(project.id, {
+            checkpoints: plan.items.map((cp) => (cp.id === checkpoint.id ? { id: cp.id, report_audience: next } : { id: cp.id })),
+            expected_checkpoints_revision: plan.revision ?? null,
+            expected_updated_at: project.updated_at,
+            end_state_source: "operator",
+          }));
+        }}
+      />
+    </div>
+  );
 }
 
 function VerdictLine({ checkpoint }: { checkpoint: Checkpoint }) {
@@ -454,6 +487,7 @@ export function ProjectCheckpointsPanel({
                 </p>
               )}
               <CheckpointTarget key={view.current.id} project={project} checkpoint={view.current} onUpdate={onUpdate} />
+              <CheckpointAudience project={project} checkpoint={view.current} onUpdate={onUpdate} />
               <VerdictLine checkpoint={view.current} />
               <CriteriaList checkpoint={view.current} />
               <NeedsList checkpoint={view.current} project={project} />
