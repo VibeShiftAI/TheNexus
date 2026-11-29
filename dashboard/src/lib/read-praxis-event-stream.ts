@@ -5,6 +5,7 @@ export interface PraxisTurnStatus {
     state: string;
     message: string;
     turn_id?: string;
+    active_turn_id?: string | null;
     status_url?: string;
     /** Time since the turn started, measured by Praxis. */
     elapsed_ms?: number;

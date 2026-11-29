@@ -10,7 +10,7 @@
  * gone; Praxis is the single orchestrator and does its own model routing.
  */
 const express = require('express');
-const { praxisFetch, operatorProvenanceHeaders } = require('../services/praxis-client');
+const { praxisFetch, operatorProvenanceHeaders, chatInterruptBinding } = require('../services/praxis-client');
 const { praxisTurnOutcome, praxisTurnFailed } = require('../chat-message-format');
 
 const DEFAULT_PRAXIS_CHAT_TIMEOUT_MS = 20 * 60 * 1000;
@@ -147,6 +147,7 @@ async function writePraxisStreamToClient({ praxisResponse, res, db, io, conversa
         if (event.type === 'error') throw new Error(event.error || 'Praxis stream failed');
         if (event.type === 'status' && typeof event.message === 'string') {
             res.write(`data: ${JSON.stringify({ type: 'status', state: event.state,
+                ...(event.active_turn_id === null || validTurnKey(event.active_turn_id) ? { active_turn_id: event.active_turn_id } : {}),
                 message: event.message.slice(0, 1000), turn_id: event.turn_id, elapsed_ms: finiteMs(event.elapsed_ms),
                 // The page may have changed conversation while this send was on its way.
                 ...(conversationId ? { conversation_id: conversationId } : {}),
@@ -349,14 +350,17 @@ function createAIChatRouter({ db, io }) {
     // Server-owned membership, not a body flag or the legacy req.user stub.
     // The async relay retains this exact body object after sending its 202.
     const operatorTurns = new WeakSet();
-    router.post('/', async (req, _res, next) => {
+    router.post('/', async (req, res, next) => {
+        if (req.body?.interruptTurnId !== undefined && (!validTurnKey(req.body.interruptTurnId) || !validTurnKey(req.body.clientMessageId)
+            || req.body.interruptTurnId === req.body.clientMessageId)) return res.status(400).json({ error: 'Invalid interrupt target or message ID' });
         if (req.body && typeof req.body === 'object' && await authenticateOperator(req)) {
             operatorTurns.add(req.body);
         }
         next();
     });
-    const provenanceFor = (body, message, surface) => operatorTurns.has(body)
-        ? operatorProvenanceHeaders(message, { surface }) : {};
+    const provenanceFor = (body, message, surface, conversationId) => operatorTurns.has(body)
+        ? operatorProvenanceHeaders(message, { surface, ...(body.interruptTurnId
+            ? { interrupt: chatInterruptBinding(body, conversationId) } : {}) }) : {};
     const activity = require('../services/chat-activity').createChatActivity({io});
     router.get('/activity', (_req,res) => {res.setHeader('Cache-Control','no-store');res.json(activity.snapshot());});
     router.get('/turns/:key', async (req, res) => {
@@ -391,9 +395,9 @@ function createAIChatRouter({ db, io }) {
         // (praxis-client.js), so inline the files first and sign that.
         const relayMessage = inlineFilesIntoMessage(body.message, body.files);
         const response = await praxisFetch('/api/chat', {
-            method: 'POST', headers: { 'Content-Type': 'application/json', ...provenanceFor(body, relayMessage, 'nexus-chat-async-turn') },
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...provenanceFor(body, relayMessage, 'nexus-chat-async-turn', userMessage.conversation_id) },
             body: JSON.stringify({ message: relayMessage,
-                idempotency_key: body.clientMessageId,
+                idempotency_key: body.clientMessageId, interruptTurnId: body.interruptTurnId,
                 history: body.history, projectId: body.projectId, audio: body.audio, voiceConversation: body.voiceConversation === true,
                 attachments: body.attachments, conversationContext, ...displayContextOf(body, operatorTurns.has(body)) }),
             timeoutMs: getPraxisChatTimeoutMs(), dispatcher: getPraxisChatDispatcher(),
@@ -460,6 +464,7 @@ function createAIChatRouter({ db, io }) {
                     conversation_id: conversationId, role: 'user', content: message, mode: 'praxis',
                     metadata: {
                         projectId, hasAudio: !!audio,
+                        ...(req.body.interruptTurnId ? { interruptTurnId: req.body.interruptTurnId } : {}),
                         ...(validTurnKey(clientMessageId) ? { praxisTurnKey: clientMessageId } : {}),
                         ...(attachments?.length > 0 ? { attachments: attachments.map(a => ({ type: a.mimeType?.startsWith('image/') ? 'image' : a.mimeType?.startsWith('audio/') ? 'audio' : 'file', url: a.url, name: a.originalName || a.name, mimeType: a.mimeType })) } : {})
                     }
@@ -485,6 +490,7 @@ function createAIChatRouter({ db, io }) {
             const canStream = wantsEventStream(req) && !audio && !(attachments?.length > 0) && !isAgentMode;
             const praxisPayload = {
                 message: inlineFilesIntoMessage(message, files),
+                interruptTurnId: req.body.interruptTurnId,
                 ...(validTurnKey(clientMessageId) ? { idempotency_key: clientMessageId } : {}),
                 history,
                 conversationContext,
@@ -499,7 +505,7 @@ function createAIChatRouter({ db, io }) {
                 const praxisResponse = await praxisFetch('/api/chat', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', ...(canStream ? { Accept: 'text/event-stream' } : {}),
                         // Operator provenance: signed over the exact message in the payload (praxis-client.js).
-                        ...provenanceFor(req.body, praxisPayload.message, 'nexus-chat-turn') },
+                        ...provenanceFor(req.body, praxisPayload.message, 'nexus-chat-turn', conversationId) },
                     body: JSON.stringify(praxisPayload), timeoutMs: getPraxisChatTimeoutMs(), // local agent loops can be long
                     dispatcher: getPraxisChatDispatcher(),
                 });

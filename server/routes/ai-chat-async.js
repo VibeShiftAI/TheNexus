@@ -62,7 +62,7 @@ module.exports = function createAsyncChatRouter({ db, io, run, activity }) {
         const conversation = selected || await resolveChatConversation(db, 'praxis');
         if (!conversation?.id) throw new Error('Chat storage unavailable');
         const saved = await db.saveChatMessage({ id, conversation_id: conversation.id,
-            role: 'user', content: body.message, mode: 'praxis', metadata: { asyncChat: true, ...(body.voiceConversation === true ? { voiceConversation: true } : {}),
+            role: 'user', content: body.message, mode: 'praxis', metadata: { asyncChat: true, ...(body.interruptTurnId ? { interruptTurnId: body.interruptTurnId } : {}), ...(body.voiceConversation === true ? { voiceConversation: true } : {}),
                 projectId: body.projectId, hasAudio: !!body.audio,
                 attachments: (body.attachments || []).map(a => ({ type: a.mimeType?.startsWith('image/') ? 'image' : a.mimeType?.startsWith('audio/') ? 'audio' : 'file', url: a.url, name: a.originalName || a.name, mimeType: a.mimeType })) } });
         if (!saved) throw new Error('Message was not saved; please retry');

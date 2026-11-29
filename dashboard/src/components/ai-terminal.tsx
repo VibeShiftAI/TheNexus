@@ -27,7 +27,7 @@ import { useParams } from "next/navigation";
 
 import { getAuthHeader } from "@/lib/auth";
 import { ensureLocalOperatorSession, localOperatorHeaders } from "@/lib/local-operator-session";
-import { noteChatSend } from "@/hooks/use-chat-activity";
+import { noteChatSend, noteReplyOutcome } from "@/hooks/use-chat-activity";
 import { readPraxisEventStream } from "@/lib/read-praxis-event-stream";
 import { useCortex } from "@/components/cortex-provider";
 import { dispatchMorningKickoff } from "@/components/bridge/bridge-fx";
@@ -82,20 +82,13 @@ function createClientMessageId(): string {
     return `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function noteReplyOutcome(clientMessageId: string, reply: { state?: string; error?: string; historySaved?: boolean }) {
-    const failed = ['rejected', 'uncertain', 'failed'].includes(reply.state ?? '') || !!reply.error;
-    noteChatSend(clientMessageId, failed || reply.historySaved === false ? 'failed' : 'completed', {
-        detail: failed ? reply.error || reply.state : reply.historySaved === false
-            ? 'Praxis replied, but Nexus could not save the reply to conversation history.' : undefined,
-    });
-}
-
 export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function AITerminal({ isOpen = true, onClose, mode = 'modal', hideHeader = false }, ref) {
     const isInline = mode === 'inline';
     const { messages, setMessages, beginChatSend, conversationId, conversations, startNewConversation, switchConversation, loadConversations, deleteConversation, isLoadingHistory, hasMoreMessages, isLoadingMore, loadMoreMessages, chatAudio, playChatAudio, toggleChatAudio, pauseChatAudio } = useCortex();
     // NOTE: the composer's draft text deliberately does NOT live here — it is
     // ChatComposer's own state, so keystrokes can't re-render the transcript.
-    const [loading, setLoading] = useState(false);
+    const [pendingSends, setPendingSends] = useState(0);
+    const loading = pendingSends > 0;
     const [unconfirmedSends, setUnconfirmedSends] = useState<UnconfirmedSend[]>([]);
     // A turn's status, steps and elapsed time live in the step store, outside the transcript.
     const turnSteps = useChatTurnSteps({ messages, conversationId, isLoadingHistory });
@@ -173,14 +166,14 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
     // A pending switch previews the row immediately. Accept (and clear) the
     // draft only once its conversation opens, so a failed switch is retryable.
     const sendInConversation = (message: Message, send: (chat: SendConversation) => void) => {
-        setLoading(true);
+        setPendingSends(count => count + 1);
         const destination = beginChatSend(message);
         if (destination instanceof Promise) {
             return destination.then(chat => {
                 send(chat);
                 return true;
             }, () => {
-                setLoading(false);
+                setPendingSends(count => count - 1);
                 return false;
             });
         }
@@ -188,15 +181,16 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
         return true;
     };
 
-    const handleSend = (rawText: string): boolean | Promise<boolean> => {
+    const handleSend = (rawText: string, interruptTurnId?: string): boolean | Promise<boolean> => {
         const text = rawText.trim();
-        if ((!text && attachedFiles.length === 0 && !audioBlob) || loading) return false;
+        const clip = interruptTurnId ? null : audioBlob;
+        if ((!text && attachedFiles.length === 0 && !clip) || (loading && !turnSteps.interruptTurnId && !interruptTurnId)) return false;
 
         // ---------------------------------------------------------------
         // SLASH COMMAND: /ingest <url_or_text>
         // Directly ingests a link or text without invoking Praxis
         // ---------------------------------------------------------------
-        if (text.startsWith('/ingest ') || text === '/ingest') {
+        if (!interruptTurnId && (text.startsWith('/ingest ') || text === '/ingest')) {
             const payload = text.replace(/^\/ingest\s*/, '').trim();
             if (!payload) {
                 setMessages(prev => [...prev, {
@@ -224,7 +218,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             messageContent += messageContent ? '\n\n' : '';
             messageContent += `📎 ${attachedFiles.length} file(s) attached: ${attachedFiles.map(f => f.name).join(', ')}`;
         }
-        if (audioBlob) {
+        if (clip) {
             messageContent += messageContent ? '\n\n' : '';
             messageContent += `🎤 Voice memo attached (${recordingTime}s)`;
         }
@@ -234,6 +228,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             id: clientMessageId,
             role: 'user',
             content: messageContent,
+            ...(interruptTurnId ? { metadata: { interruptTurnId } } : {}),
             timestamp: new Date(),
         };
 
@@ -242,7 +237,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             clearAttachments(attachedPreviews);
             clearAudio();
             chatTurnSteps.begin(clientMessageId, chat.id, 'Sending your message…');
-            void runSend(chat, text, clientMessageId, attachedFiles, audioBlob, 0, messageContent);
+            void runSend(chat, text, clientMessageId, attachedFiles, clip, 0, messageContent, interruptTurnId);
         });
     };
 
@@ -289,7 +284,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             }
         } finally {
             finish();
-            setLoading(false);
+            setPendingSends(count => count - 1);
         }
     };
 
@@ -312,13 +307,13 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             }]);
             noteChatSend(reportMessageId, 'sending', { conversationId: chat.id, preview: `Display ${directive.action}: ${report.ok ? 'done' : report.code || 'failed'}` });
             chatTurnSteps.begin(reportMessageId, chat.id, 'Reporting the display result to Praxis…');
-            setLoading(true);
+            setPendingSends(count => count + 1);
             await runSend(chat, reportText, reportMessageId, [], null, depth + 1);
         })();
     };
 
     // `submitted` is the row's text: the message plus every attached file and voice memo.
-    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text) => {
+    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string) => {
         const { setMessages } = chat;
         let receivedReply: Message | undefined;
         const reportFailure = (detail: string) => {
@@ -355,6 +350,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 history: chat.history.slice(-10), // Last 10 messages for context
                 projectId: scopedProjectId, // Send scope if available
                 clientMessageId,
+                interruptTurnId,
                 files: fileContents, // Include text file contents for LLM context
                 audio: base64Audio, // Include base64 voice recording if any
                 attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined, // Uploaded file refs
@@ -504,7 +500,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
         } finally {
             // Display-report follow-ups reuse the originating chat handle.
             if (relayDepth === 0) chat.finish(receivedReply);
-            setLoading(false);
+            setPendingSends(count => count - 1);
             turnSteps.release(clientMessageId);
         }
     };
@@ -674,9 +670,11 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 </div>
             ))}
             <ComposerRow
+                interruptTurnId={turnSteps.interruptTurnId}
+                conversationId={conversationId}
                 isInline={isInline}
                 isOpen={isOpen}
-                loading={loading}
+                loading={loading && !turnSteps.interruptTurnId}
                 isDragging={isDragging}
                 attachedFiles={attachedFiles}
                 attachedPreviews={attachedPreviews}

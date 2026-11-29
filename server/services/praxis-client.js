@@ -245,6 +245,17 @@ function operatorProvenanceKey() {
     return key.length >= OPERATOR_KEY_MIN_CHARS ? key : null;
 }
 
+// Mirrored by Praxis src/operator-provenance.ts. The signed target cannot be
+// retargeted or carried onto a different recording, project or set of files.
+function chatInterruptBinding(body, conversationId) {
+    const binding = [body.interruptTurnId, body.clientMessageId, conversationId];
+    if (body.audio || body.projectId || body.attachments?.length) {
+        const audio = body.audio ? crypto.createHash('sha256').update(body.audio, 'utf8').digest('hex') : null;
+        binding.push(JSON.stringify([audio, body.projectId ?? null, body.attachments ?? []]));
+    }
+    return binding;
+}
+
 /**
  * Headers to add ONLY after operator-access.js validates the originating user.
  * This signing primitive does not authenticate a request by itself.
@@ -255,7 +266,7 @@ function operatorProvenanceKey() {
  * @param {{ surface?: string, now?: number, nonce?: string }} [opts]
  * @returns {Record<string, string>} `{}` when no key is configured.
  */
-function operatorProvenanceHeaders(message, { surface = 'nexus-chat', now = Date.now(), nonce } = {}) {
+function operatorProvenanceHeaders(message, { surface = 'nexus-chat', now = Date.now(), nonce, interrupt } = {}) {
     const key = operatorProvenanceKey();
     if (!key) {
         if (!warnedNoOperatorKey) {
@@ -270,6 +281,7 @@ function operatorProvenanceHeaders(message, { surface = 'nexus-chat', now = Date
     const digest = crypto.createHash('sha256').update(text, 'utf8').digest('hex');
     const sig = crypto.createHmac('sha256', key)
         .update(`praxis-operator-provenance/v1\n${surface}\n${ts}\n${n}\n${digest}`, 'utf8')
+        .update(interrupt ? '\ninterrupt ' + JSON.stringify(interrupt) : '', 'utf8')
         .digest('hex');
     return { [OPERATOR_PROVENANCE_HEADER]: `v1;surface=${surface};ts=${ts};nonce=${n};sig=${sig}` };
 }
@@ -277,6 +289,7 @@ function operatorProvenanceHeaders(message, { surface = 'nexus-chat', now = Date
 module.exports = {
     praxisUrl,
     operatorProvenanceHeaders,
+    chatInterruptBinding,
     OPERATOR_PROVENANCE_HEADER,
     praxisFetch,
     praxisJson,

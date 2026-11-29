@@ -50,3 +50,15 @@ export async function voiceClipBase64(blob: Blob | null): Promise<string | undef
     }
     return btoa(binary);
 }
+
+/** The voice bar and composer both use Praxis's existing transcription route. */
+export async function transcribeChatClip(blob: Blob): Promise<string> {
+    const audio = await voiceClipBase64(blob);
+    const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    const response = await fetch("/api/praxis/transcribe", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audio, filename: "instructions." + extension }) });
+    if (!response.ok) throw new Error("Transcription unavailable");
+    const { text } = await response.json();
+    if (typeof text !== "string" || !text.trim()) throw new Error("No speech transcribed");
+    return text.trim();
+}

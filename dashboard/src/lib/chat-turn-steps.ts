@@ -23,6 +23,7 @@ export interface TurnStep {
 
 /** The fields of a status frame the step panel reads. */
 export interface TurnStatusNote {
+    active_turn_id?: string | null;
     state?: string;
     message: string;
     elapsed_ms?: number;
@@ -32,6 +33,7 @@ export interface TurnStatusNote {
 
 /** What the turn status route and the final frame report about a turn. */
 export interface TurnReceiptSteps {
+    active_turn_id?: string | null;
     state?: string;
     steps?: unknown;
     step_count?: number;
@@ -187,12 +189,22 @@ export function hiddenStepCount(turn: Pick<LiveTurn, "stepCount" | "steps">): nu
 export function createTurnStepsStore(clock: () => number = () => performance.now()) {
     const turns = new Map<string, LiveTurn>();
     const seen = new Set<string>();
+    const activeTargets = new Map<string, string>();
     const unconfirmed = new Set<string>();
     const listeners = new Set<() => void>();
     let folded: ReadonlyMap<string, FoldedTurn> = new Map();
     let followSpacing = followSpacingMs();
 
     const emit = () => listeners.forEach(listener => listener());
+    const noteTarget = (conversation: string | null | undefined, target: string | null | undefined) => {
+        if (!conversation || target === undefined || (activeTargets.get(conversation) ?? null) === target) return;
+        if (target) activeTargets.set(conversation, target);
+        else activeTargets.delete(conversation);
+        emit();
+    };
+    const forgetTarget = (turn?: LiveTurn) => {
+        if (turn?.conversationId && activeTargets.get(turn.conversationId) === turn.id) noteTarget(turn.conversationId, null);
+    };
     const patch = (id: string, change: (turn: LiveTurn) => LiveTurn) => {
         const turn = turns.get(id);
         if (!turn) return;
@@ -215,6 +227,7 @@ export function createTurnStepsStore(clock: () => number = () => performance.now
             return () => { listeners.delete(listener); };
         },
         getFolded: () => folded,
+        interruptTarget: (conversation: string | null) => conversation ? activeTargets.get(conversation) ?? null : null,
         now: () => clock(),
         has: (id: string) => turns.has(id),
         /** True once this page has started, adopted or checked the turn. */
@@ -252,6 +265,7 @@ export function createTurnStepsStore(clock: () => number = () => performance.now
             emit();
         },
         noteStatus(id: string, note: TurnStatusNote) {
+            noteTarget(note.conversation_id ?? turns.get(id)?.conversationId, note.active_turn_id);
             patch(id, turn => {
                 const warning = WARNING_STATES.has(note.state ?? "") ? note.message : turn.warning;
                 // Praxis's running status is one fixed sentence; the steps and the timer already show the turn is working.
@@ -272,6 +286,7 @@ export function createTurnStepsStore(clock: () => number = () => performance.now
         },
         /** Merge what the status route reports; it answers after a stream was lost. */
         applyReceipt(id: string, receipt: TurnReceiptSteps) {
+            noteTarget(turns.get(id)?.conversationId, receipt.active_turn_id);
             patch(id, turn => {
                 const steps = mergeTurnSteps(turn.steps, receipt.steps);
                 const counted = typeof receipt.step_count === "number" ? receipt.step_count : 0;
@@ -295,6 +310,7 @@ export function createTurnStepsStore(clock: () => number = () => performance.now
         fold(id: string, messageId: string | null | undefined, timing?: TurnReceiptSteps) {
             const turn = turns.get(id);
             if (!turn) return;
+            forgetTarget(turn);
             turns.delete(id);
             if (messageId && turn.steps.length > 0) {
                 const next = new Map(folded);
@@ -331,15 +347,18 @@ export function createTurnStepsStore(clock: () => number = () => performance.now
                 turns.set(id, { ...turn, sending: false });
                 return;
             }
+            forgetTarget(turn);
             turns.delete(id);
             emit();
         },
         drop(id: string) {
+            forgetTarget(turns.get(id));
             if (turns.delete(id)) emit();
         },
         resetForTests() {
             turns.clear();
             seen.clear();
+            activeTargets.clear();
             unconfirmed.clear();
             folded = new Map();
             followSpacing = followSpacingMs();

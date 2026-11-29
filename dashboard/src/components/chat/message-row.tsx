@@ -161,6 +161,7 @@ export function MessageRow({
                 {/* Assistant turns render as markdown at the shared prose
                     scale so Praxis's replies match the system cards; user
                     turns stay literal (no markdown surprises on typed text). */}
+                {msg.role === 'user' && msg.metadata?.interruptTurnId && <a className="block mb-1 text-xs text-amber-300 underline" href={`/chat/turns/${encodeURIComponent(msg.metadata.interruptTurnId)}`}>Interrupt instructions</a>}
                 {msg.content && (msg.role === 'assistant'
                     ? <MarkdownMessage content={msg.content} />
                     : <p className="text-sm leading-relaxed whitespace-pre-wrap break-words"><TaskLinkedText text={msg.content} /></p>)}

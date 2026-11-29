@@ -39,3 +39,11 @@ export function useChatActivity(conversationId:string|null,now:number) {
   },[]);
   return deriveChatActivity({snapshot,local:hint,conversationId,now});
 }
+
+export function noteReplyOutcome(clientMessageId: string, reply: { state?: string; error?: string; historySaved?: boolean }) {
+    const failed = ['rejected', 'uncertain', 'failed'].includes(reply.state ?? '') || !!reply.error;
+    noteChatSend(clientMessageId, failed || reply.historySaved === false ? 'failed' : 'completed', {
+        detail: failed ? reply.error || reply.state : reply.historySaved === false
+            ? 'Praxis replied, but Nexus could not save the reply to conversation history.' : undefined,
+    });
+}

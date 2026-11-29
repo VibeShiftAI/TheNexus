@@ -11,6 +11,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Loader2, Mic, Square, Paperclip, XCircle, Image } from "lucide-react";
 
+import { transcribeChatClip } from "@/lib/chat-uploads";
 import { AttachmentChips } from "@/components/chat/attachment-chips";
 import { clearChatDraft, readChatDraft, writeChatDraft } from "@/lib/chat-draft";
 import type { AttachmentPreview } from "@/hooks/use-file-attachments";
@@ -22,8 +23,9 @@ export interface ChatComposerProps {
     isRecording: boolean;
     hasAudio: boolean;
     attachedCount: number;
-    /** Clear the draft when its conversation accepts the send. */
-    onSend: (text: string) => boolean | Promise<boolean>;
+    interruptTurnId?: string | null;
+    conversationId?: string | null;
+    onSend: (text: string, interruptTurnId?: string) => boolean | Promise<boolean>;
 }
 
 /** The composer's keystroke state lives HERE, in a leaf component beside the
@@ -35,8 +37,13 @@ export interface ChatComposerProps {
  *  growing further — matches the Claude-app composer behavior. */
 const COMPOSER_MAX_HEIGHT = 200;
 
-export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio, attachedCount, onSend }: ChatComposerProps) {
+export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio, attachedCount, conversationId, interruptTurnId, onSend }: ChatComposerProps) {
     const [input, setInput] = useState("");
+    const [armed, setArmed] = useState<{ id: string; conversation?: string | null } | null>(null);
+    const target = armed?.conversation === conversationId ? armed?.id : undefined;
+    const submitting = useRef(false);
+    const blocked = loading && (!target || submitting.current);
+    useEffect(() => { setArmed(null); }, [conversationId]);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const composerIcon = isInline ? 16 : 18;
 
@@ -96,15 +103,20 @@ export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio,
         // Clicking the Send button moves focus to the button; restore it to
         // the composer so typing can continue without a manual re-click,
         // matching the old <input>'s Enter-to-send flow.
-        const accepted = onSend(input);
-        if (accepted instanceof Promise) {
-            if (!await accepted) return;
-            // A deck action can seed a different draft while navigation is pending.
-            if ((inputRef.current?.value ?? readChatDraft()) !== input) return;
-        } else if (!accepted) return;
-        setInput("");
-        clearChatDraft();
-        inputRef.current?.focus();
+        if (submitting.current || (!input.trim() && !hasAudio && attachedCount === 0)) return;
+        submitting.current = true;
+        try {
+            const accepted = onSend(input, target);
+            if (accepted instanceof Promise) {
+                if (!await accepted) return;
+                // A deck action can seed a different draft during submission.
+                if ((inputRef.current?.value ?? readChatDraft()) !== input) { setArmed(null); return; }
+            } else if (!accepted) return;
+            setArmed(null);
+            setInput("");
+            clearChatDraft();
+            inputRef.current?.focus();
+        } finally { submitting.current = false; }
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -126,24 +138,37 @@ export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio,
                 value={input}
                 onChange={(e) => updateInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={hasAudio ? "Add a message (optional)..." : (attachedCount > 0 ? "Add a message (optional)..." : "Message Praxis...")}
+                aria-label={target ? "Interrupt instructions" : "Message Praxis"}
+                placeholder={target ? "New instructions…" : hasAudio ? "Add a message (optional)..." : (attachedCount > 0 ? "Add a message (optional)..." : "Message Praxis...")}
                 className={isInline
                     ? "custom-scrollbar flex-1 min-w-0 resize-none overflow-y-auto overscroll-y-contain rounded-md bg-slate-900/60 border border-slate-800 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500/60 focus:outline-none transition-colors"
-                    : "custom-scrollbar flex-1 resize-none overflow-y-auto overscroll-y-contain rounded-lg bg-slate-800 border border-slate-600 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"}
+                    : "custom-scrollbar min-w-0 flex-1 resize-none overflow-y-auto overscroll-y-contain rounded-lg bg-slate-800 border border-slate-600 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"}
                 style={{ maxHeight: COMPOSER_MAX_HEIGHT }}
-                disabled={loading}
+                disabled={blocked}
             />
         )}
 
+        {(interruptTurnId || target) && !isRecording && (
+            <button type="button" aria-label={target ? "Cancel interrupt" : "Interrupt reply"} aria-pressed={!!target}
+                disabled={submitting.current}
+                className="shrink-0 rounded-md border border-amber-500/60 px-2 text-xs font-medium text-amber-300 hover:bg-amber-500/10"
+                onClick={() => {
+                    setArmed(!target && interruptTurnId ? { id: interruptTurnId, conversation: conversationId } : null);
+                    inputRef.current?.focus();
+                }}>
+                {target ? "Cancel" : "Interrupt"}
+            </button>
+        )}
         <button
             onClick={submit}
-            aria-label="Send message"
-            disabled={loading || (!input.trim() && attachedCount === 0 && !hasAudio) || isRecording}
+            aria-label={target ? "Send interrupt instructions" : "Send message"}
+            title={target ? "Send interrupt instructions" : "Send message"}
+            disabled={blocked || (!input.trim() && attachedCount === 0 && !hasAudio) || isRecording}
             className={isInline
                 ? "flex items-center justify-center px-3 rounded-md bg-gradient-to-r from-cyan-500 to-purple-500 text-white hover:from-cyan-600 hover:to-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 : "px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-medium hover:from-cyan-600 hover:to-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"}
         >
-            {loading ? <Loader2 size={composerIcon} className="animate-spin" /> : <Send size={composerIcon} />}
+            {blocked ? <Loader2 size={composerIcon} className="animate-spin" /> : <Send size={composerIcon} />}
         </button>
     </>);
 }
@@ -172,7 +197,9 @@ export interface ComposerRowProps {
     startRecording: () => void;
     stopRecording: () => void;
     clearAudio: () => void;
-    onSend: (text: string) => boolean | Promise<boolean>;
+    interruptTurnId?: string | null;
+    conversationId?: string | null;
+    onSend: (text: string, interruptTurnId?: string) => boolean | Promise<boolean>;
 }
 
 export function ComposerRow({
@@ -193,8 +220,25 @@ export function ComposerRow({
     startRecording,
     stopRecording,
     clearAudio,
-    onSend,
+    onSend, interruptTurnId, conversationId,
 }: ComposerRowProps) {
+    const [transcriptionError, setTranscriptionError] = useState("");
+    const [transcribing, setTranscribing] = useState(false);
+    const selectedConversation = useRef(conversationId);
+    selectedConversation.current = conversationId;
+    const submit = (text: string, target?: string) => {
+        if (!audioBlob || !target) return onSend(text, target);
+        setTranscriptionError("");
+        setTranscribing(true);
+        // Sign and save the spoken words as the operator message.
+        return transcribeChatClip(audioBlob).then(transcript => {
+            if (selectedConversation.current !== conversationId) return false;
+            return onSend([text.trim(), transcript].filter(Boolean).join("\n\n"), target);
+        }).catch(() => {
+            setTranscriptionError("Couldn’t transcribe the instructions. Your recording is still here.");
+            return false;
+        }).finally(() => setTranscribing(false));
+    };
     // Composer control sizing — compact & sleek to match the Bridge panel
     // when embedded inline; roomier in the floating/modal chat overlay.
     const composerIcon = isInline ? 16 : 18;
@@ -232,6 +276,7 @@ export function ComposerRow({
             {/* Attachment preview chips */}
             <AttachmentChips previews={attachedPreviews} onRemove={removeFile} />
 
+            {transcriptionError && <p role="alert" className="text-sm text-amber-300">{transcriptionError}</p>}
             {/* Audio Preview Chip */}
             {audioPreviewUrl && (
                 <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 mb-3 w-fit text-sm">
@@ -302,11 +347,13 @@ export function ComposerRow({
                 <ChatComposer
                     isInline={isInline}
                     isOpen={isOpen}
-                    loading={loading}
+                    loading={loading || transcribing}
+                    interruptTurnId={interruptTurnId}
+                    conversationId={conversationId}
                     isRecording={isRecording}
                     hasAudio={!!audioBlob}
                     attachedCount={attachedFiles.length}
-                    onSend={onSend}
+                    onSend={submit}
                 />
             </div>
         </div>

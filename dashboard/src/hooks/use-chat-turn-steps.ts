@@ -97,6 +97,7 @@ export function useChatTurnSteps({ messages, conversationId, isLoadingHistory }:
     isLoadingHistory: boolean;
 }) {
     const folded = useSyncExternalStore(chatTurnSteps.subscribe, chatTurnSteps.getFolded, chatTurnSteps.getFolded);
+    const interruptTurnId = useSyncExternalStore(chatTurnSteps.subscribe, () => chatTurnSteps.interruptTarget(conversationId), () => null);
     const pollers = useRef(new Map<string, AbortController>());
 
     const follow = useCallback((id: string, options: FollowOptions = {}) => {
@@ -134,6 +135,7 @@ export function useChatTurnSteps({ messages, conversationId, isLoadingHistory }:
 
     return useMemo(() => ({
         folded,
+        interruptTurnId,
         unconfirmedTurn,
         begin: (id: string, status: string) => chatTurnSteps.begin(id, conversationId, status),
         noteStatus: (id: string, status: PraxisTurnStatus | { message: string }) => chatTurnSteps.noteStatus(id, status),
@@ -165,5 +167,5 @@ export function useChatTurnSteps({ messages, conversationId, isLoadingHistory }:
             } catch { /* The line stays as this page measured it. */ }
         },
         release: (id: string) => chatTurnSteps.release(id),
-    }), [folded, unconfirmedTurn, conversationId, follow]);
+    }), [folded, interruptTurnId, unconfirmedTurn, conversationId, follow]);
 }
