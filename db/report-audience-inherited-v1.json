@@ -56,7 +56,7 @@
         },
         "a891a080-f609-4dad-b4db-e82f9e1d1f7a": {
           "audience": "internal",
-          "inherited_rule": "left out: its title matched the acceptance wording (\"approved\")"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "23cf8bad-b340-4881-ab2e-f7b95dc830f6": {
           "audience": "client",
@@ -75,7 +75,7 @@
         },
         "4187fed6-bcb9-48c4-8510-d01e361b842d": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "fdcd132f-14a6-44ee-affe-3d4043ef886d": {
           "audience": "internal",
@@ -106,11 +106,11 @@
         },
         "79a4ed17-ab24-5bbe-b263-be2025b3c034": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "fb000c43-e3cf-4409-89dc-1eab1de07417": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "ab3b99fd-cc38-443a-adb4-8aa307534f1f": {
           "audience": "internal",
@@ -253,7 +253,7 @@
         },
         "d81e27a7-2883-423c-ad86-2e2cbb7b13a5": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"accepted\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "a561fe53-0e88-4401-a0cb-57f7b0bbadb4": {
           "audience": "client",
@@ -279,7 +279,7 @@
         },
         "30da4ceb-bc29-44a8-80ad-5f5b4792a0eb": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person; its checkpoint stage was left out or renamed"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"agreement\") in its title or summary, then dropped as a repeat of another placeholder row; its checkpoint stage was left out or renamed"
         },
         "5d0e82d1-e66e-476b-b334-5b51afe10bd3": {
           "audience": "internal",
@@ -385,7 +385,7 @@
         },
         "f96ad42f-825f-4b58-8b7b-5d2e4802e61e": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "1c0ac372-8fb1-4333-ba89-f2f79b68bbd3": {
           "audience": "internal",
@@ -417,7 +417,7 @@
         },
         "20abfdbd-4f5f-4d76-92d7-f550b923501f": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approval\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "976a4b91-e4ea-48f7-9061-6447b123c4e5": {
           "audience": "internal",
@@ -448,7 +448,7 @@
         },
         "92237dda-065e-4d46-a760-ce64a3752615": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"agree\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "523751c3-7a44-4c5a-9af5-d7c120d623e6": {
           "audience": "client",
@@ -635,7 +635,7 @@
         },
         "31282eee-7202-4e7e-b4e7-c446f9e03c8a": {
           "audience": "internal",
-          "inherited_rule": "left out: its title matched the acceptance wording (\"Agree\")"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Agree\") in its title or summary, then dropped as a repeat of another placeholder row"
         }
       },
       "checkpoints": {}
@@ -653,7 +653,7 @@
         },
         "f594ef16-4531-5315-9ceb-677a6664082b": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "989b9143-c7c4-44bc-870f-21b02b6cc771": {
           "audience": "internal",
@@ -677,7 +677,7 @@
         },
         "cb4bfaec-7a96-44bf-9fe9-6734f479edc1": {
           "audience": "internal",
-          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
         },
         "ae1f278d-6611-566e-977e-b9206c719af8": {
           "audience": "internal",
@@ -733,7 +733,7 @@
       "checkpoints": {
         "5ce73691": {
           "audience": "internal",
-          "inherited_rule": "shown as \"Client review\" instead of its recorded title, because its title names the reader (Clay) in the third person"
+          "inherited_rule": "shown as \"Client review\" instead of its recorded title, because its title matched the acceptance wording (\"approved\")"
         }
       }
     },
