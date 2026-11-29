@@ -81,8 +81,12 @@ function workspaceDelta(task, input) {
         workspace_history: [...(Array.isArray(payload.workspace_history) ? payload.workspace_history : []), input.history] };
 }
 function payloadDelta(task, delta) {
+    // review_mode and review_mode_request: Robert's per-task choice to review the result himself instead of a model
+    // review (Praxis src/orchestrator/review-mode.ts). Operational like repair_context: outside the governed contract,
+    // and only a label here; Praxis honours it only with the authorization its relay of his request recorded.
     fields(delta, ['prompt', 'workspace', 'acceptance_criteria', 'context_files', 'target_files', 'scope', 'commands', 'constraints',
-        'declared_paths', 'workspace_roots', 'additional_workspaces', 'binding_constraints', 'binding_constraints_text', 'repair_context', 'improvement_issue']);
+        'declared_paths', 'workspace_roots', 'additional_workspaces', 'binding_constraints', 'binding_constraints_text', 'repair_context', 'improvement_issue',
+        'review_mode', 'review_mode_request']);
     const payload = { ...payloadOf(task) };
     for (const [key, value] of Object.entries(delta)) {
         if (value === null) delete payload[key]; else payload[key] = value;
