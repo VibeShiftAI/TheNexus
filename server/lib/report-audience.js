@@ -35,12 +35,21 @@ function stampReportAudience(marker, previous, now = new Date().toISOString()) {
     return { ...marker, set_at: now };
 }
 
+function requireValidReportSummary(res, summary) {
+    if (summary == null || typeof summary === 'string') return true;
+    res.status(400).json({ error: 'report_summary must be a string or null', code: 'invalid_report_summary' });
+    return false;
+}
+
 /**
  * Route guard for task metadata on create: responds 400 and returns false when the marker is
  * invalid; otherwise stamps `set_at` on a marker that has none and returns true.
  */
 function requireValidReportAudience(res, metadata) {
-    if (!metadata || typeof metadata !== 'object' || metadata.report_audience === undefined) return true;
+    if (!metadata || typeof metadata !== 'object') return true;
+    if (!requireValidReportSummary(res, metadata.report_summary)) return false;
+    if (metadata.report_summary === null) delete metadata.report_summary;
+    if (metadata.report_audience === undefined) return true;
     const error = reportAudienceError(metadata.report_audience, undefined);
     if (error) {
         res.status(400).json({ error, code: 'invalid_report_audience' });
@@ -50,4 +59,4 @@ function requireValidReportAudience(res, metadata) {
     return true;
 }
 
-module.exports = { reportAudienceError, stampReportAudience, requireValidReportAudience };
+module.exports = { reportAudienceError, stampReportAudience, requireValidReportAudience, requireValidReportSummary };

@@ -709,3 +709,20 @@ test("a draft with nothing kept out shows no withheld list", async () => {
     t.close();
   }
 });
+
+test("Mail shows the original source and reason beside a recorded public excerpt", async () => {
+  const source = { kind: "source", ref: "work-1", task_id: "stage-1", title: "Private work title", reason: "excerpt_only", detail: "The recorded public excerpt is shown." };
+  const t = setup(async url => response({
+    items: String(url).includes("/api/documents") ? [] : [{ ...runtime, withheld: [source] }],
+    counts: { drafts: 1, cancelled: 0 },
+  }));
+  try {
+    await settle();
+    await click(t.c.querySelector("[data-draft-id]"));
+    const entry = t.c.querySelector('[data-withheld="excerpt_only"]');
+    assert.ok(entry);
+    assert.match(entry.textContent, /Source work item.*Private work title.*recorded public excerpt/);
+    assert.equal(entry.querySelector("a").getAttribute("href"), "/task/stage-1");
+    assert.equal(t.c.querySelector('[aria-label="Message body"]').value, runtime.body);
+  } finally { t.close(); }
+});

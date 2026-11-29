@@ -3,6 +3,11 @@ const { normalizeCheckpointPlan } = require('../../db/project-checkpoints');
 // Whether a client status report may name a checkpoint is recorded on its definition. Like the
 // title it is a label: recording or changing it never reopens the checkpoint or moves its evidence.
 const options = { normalizeCriteria: raw => raw || [], source: 'operator', needs: [] };
+test('a work item excerpt cannot authorize the raw title of a checkpoint', () => {
+    const report_audience = { audience: 'client', set_by: 'robert', client_excerpt: { id: 'garden-copy', kind: 'next', title: 'Public calendar' } };
+    expect(() => normalizeCheckpointPlan([{ id: 'cp1', title: 'Staff calendar', report_audience }], null, '2026-11-30T00:00:00.000Z', options))
+        .toThrow('client_excerpt is only supported on tasks');
+});
 const inherited = { audience: 'internal', set_by: 'inherited', set_at: '2026-11-29T14:46:12.000Z', inherited_rule: 'shown as "Client review" instead of its recorded title' };
 
 function stored() {

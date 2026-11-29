@@ -22,6 +22,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarClock,
   ChevronDown,
@@ -655,15 +656,20 @@ function ReportHistorySection({ projectId, refreshToken }: { projectId: string; 
     void reload();
   }, [reload, refreshToken]);
 
+  const router = useRouter();
   const send = async (id: string) => {
     setSendingId(id);
     setNotice(null);
     try {
-      await sendStakeholderReport(id);
-      setNotice({ kind: "ok", text: "Report sent." });
+      const report = await sendStakeholderReport(id);
+      if (report.status === "draft" || report.status === "review") {
+        router.push(`/mail?draft=${encodeURIComponent(id)}`);
+        return;
+      }
+      setNotice({ kind: "ok", text: `Report status: ${report.status}.` });
       await reload();
     } catch (err) {
-      setNotice({ kind: "err", text: `Send failed — ${errText(err, "Praxis reports API unavailable")}` });
+      setNotice({ kind: "err", text: `Could not prepare the draft. ${errText(err, "Praxis reports API unavailable")}` });
     } finally {
       setSendingId(null);
     }
@@ -712,8 +718,8 @@ function ReportHistorySection({ projectId, refreshToken }: { projectId: string; 
                       </a>
                     )}
                     {canSend && (
-                      <button onClick={() => send(r.id)} disabled={sendingId !== null} className={BTN.teal}>
-                        {sendingId === r.id ? "Sending…" : "Send"}
+                      <button onClick={() => send(r.id)} disabled={sendingId !== null} title="Review in Mail Drafts before delivery" className={BTN.teal}>
+                        {sendingId === r.id ? "Preparing…" : "Send"}
                       </button>
                     )}
                   </span>

@@ -43,14 +43,25 @@ export function ReportAudienceControl({
       setBusy(false);
     }
   }
-  const record = (audience: "client" | "internal", internal_lines: ReportLine[] = []) =>
-    save({ audience, set_by: OPERATOR, ...(audience === "client" && internal_lines.length ? { internal_lines } : {}) });
+  const record = (audience: "client" | "internal", internal_lines: ReportLine[] = [], useTaskText = false) =>
+    save({ audience, set_by: OPERATOR,
+      ...(audience === "client" && internal_lines.length ? { internal_lines } : {}),
+      ...(audience === "client" && marker?.client_excerpt && !useTaskText ? { client_excerpt: marker.client_excerpt } : {}),
+    });
   const button = (active: boolean) =>
     `rounded border px-2 py-1 text-xs disabled:opacity-40 ${active ? "border-cyan-400 bg-cyan-400/10 text-cyan-100" : "border-slate-600 text-slate-200 hover:border-cyan-400"}`;
 
   return (
     <div className="space-y-2 text-sm" data-report-audience={internalOnly ? "internal_only" : marker?.audience ?? "unrecorded"}>
       <p className="text-slate-200">{reportAudienceSummary(marker, internalOnly)}</p>
+      {!internalOnly && marker?.audience === "client" && marker.client_excerpt && (
+        <div className="rounded border border-slate-700 p-2">
+          <p className="font-medium text-slate-200">{marker.client_excerpt.title}</p>
+          {!current.includes("summary") && marker.client_excerpt.summary && <p>{marker.client_excerpt.summary}</p>}
+          <button type="button" disabled={busy} className={button(false)}
+            onClick={() => void record("client", current, true)}>Use task text</button>
+        </div>
+      )}
       {!internalOnly && reportAudienceSource(marker) && <p className="text-xs text-slate-400">{reportAudienceSource(marker)}</p>}
       {!internalOnly && (
         <div className="flex flex-wrap items-center gap-2">

@@ -90,6 +90,7 @@ function normalizeCheckpointPlan(raw, existingPlan, at, { normalizeCriteria, sou
         if (own(item, 'report_audience')) {
             if (item.report_audience === null) reportAudience = undefined;
             else {
+                if (item.report_audience?.client_excerpt !== undefined) throw invalid(`checkpoint ${id}: client_excerpt is only supported on tasks`);
                 const audienceError = reportAudienceError(item.report_audience, previous?.report_audience);
                 if (audienceError) throw invalid(`checkpoint ${id}: ${audienceError}`);
                 reportAudience = stampReportAudience(item.report_audience, previous?.report_audience, at);

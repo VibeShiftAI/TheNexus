@@ -73,3 +73,24 @@ test("the internal-only flag wins and offers no control; a malformed marker read
   assert.equal(reportAudienceSummary(readReportAudience({ audience: "internal", set_by: "praxis:qa-improvement" })),
     "Internal: kept out of client reports and listed for you in Mail Drafts.");
 });
+
+test("Robert sees the public excerpt and can confirm, withhold a line or explicitly replace the excerpt", async () => {
+  const client_excerpt = { id: "calendar-status", kind: "in_progress", title: "Client review", summary: "The calendar is ready." };
+  const marker = readReportAudience({ audience: "client", set_by: "inherited", client_excerpt });
+  const ui = mount({ marker });
+  try {
+    assert.match(ui.c.textContent, /Client review/);
+    assert.match(ui.c.textContent, /The calendar is ready\./);
+    await act(async () => button(ui.c, "Confirm").click());
+    await act(async () => ui.c.querySelector('[aria-label="Keep the summary internal"]').click());
+    await act(async () => button(ui.c, "Use task text").click());
+    await act(async () => button(ui.c, "Internal").click());
+    assert.deepEqual(ui.saved, [
+      { audience: "client", set_by: "robert", client_excerpt },
+      { audience: "client", set_by: "robert", client_excerpt, internal_lines: ["summary"] },
+      { audience: "client", set_by: "robert" },
+      { audience: "internal", set_by: "robert" },
+    ]);
+    assert.equal(readReportAudience({ audience: "client", set_by: "robert", client_excerpt: { ...client_excerpt, title: "" } }), null);
+  } finally { ui.close(); }
+});

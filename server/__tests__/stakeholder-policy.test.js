@@ -203,6 +203,17 @@ test('request list reuses reconstructed project proposals', async () => {
         expect(read).not.toHaveBeenCalled();
     } finally { read.mockRestore(); }
 });
+
+test('a moved request serves the recorded report summary of its bound task, including an empty summary', async () => {
+    await propose();
+    const other = await db.upsertProject({ name: 'Garden', path: '/tmp/other-calendar-project' });
+    const current = await db.getTask(task.id);
+    for (const report_summary of ['Public calendar.', '']) {
+        await db.updateTask(task.id, { project_id: other.id, metadata: { ...current.metadata, report_summary } });
+        const { data } = await api('GET', `/api/projects/${project.id}/requests?status=all`);
+        expect(data.requests).toEqual([expect.objectContaining({ id: task.id, report_summary })]);
+    }
+});
 test('stakeholder facade reports unavailable database as 503', () => {
     const script = `
         const assert = require('node:assert/strict');

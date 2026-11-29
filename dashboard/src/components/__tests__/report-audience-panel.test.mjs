@@ -74,3 +74,14 @@ test("a task flagged internal-only says so and offers no audience control", asyn
     ui.close();
   }
 });
+
+test("using the task text explicitly clears the captured summary against the version the operator saw", async () => {
+  const client_excerpt = { id: "garden-copy", kind: "next", title: "Calendar" };
+  const data = { ...task({ report_audience: { ...inherited, audience: "client", client_excerpt }, report_summary: "" }), version: 17 };
+  const net = mockFetch(() => ({ ok: true, json: async () => ({ success: true, task: data }) }));
+  const ui = await mount({ task: data, onChanged() {} });
+  try {
+    await act(async () => button(ui.c, "Use task text").click());
+    assert.deepEqual(net.calls.at(-1).body, { report_audience: { audience: "client", set_by: "robert" }, report_summary: null, expected_version: 17 });
+  } finally { ui.close(); net.restore(); }
+});

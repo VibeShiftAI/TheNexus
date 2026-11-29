@@ -39,6 +39,7 @@ const withheldKinds: Record<WithheldRow["kind"], string> = {
   review: "For review",
   checkpoint: "Checkpoint",
   stage: "Checkpoint stage",
+  source: "Source work item",
 };
 const withheldLines: Record<NonNullable<WithheldRow["line"]>, string> = {
   summary: "summary",

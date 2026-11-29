@@ -31,7 +31,7 @@ export type BoundHtmlBody = {
  * the message. `line` is set when only that line of a shown row was left out.
  */
 export type WithheldRow = {
-  kind: "item" | "question" | "review" | "checkpoint" | "stage";
+  kind: "item" | "question" | "review" | "checkpoint" | "stage" | "source";
   ref: string;
   task_id?: string;
   title: string;
@@ -39,7 +39,7 @@ export type WithheldRow = {
   line?: "summary" | "next_step" | "target";
   detail: string;
 };
-const WITHHELD_KINDS = ["item", "question", "review", "checkpoint", "stage"];
+const WITHHELD_KINDS = ["item", "question", "review", "checkpoint", "stage", "source"];
 const WITHHELD_LINES = ["summary", "next_step", "target"];
 /** The well-formed withheld rows of a runtime draft; a malformed entry is shown as unreadable, never dropped. */
 export function withheldRows(value: unknown): WithheldRow[] {

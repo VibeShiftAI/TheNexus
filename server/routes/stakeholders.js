@@ -120,6 +120,7 @@ function createStakeholderRouters({ db }) {
                 // The task's recorded report audience, served beside the flag for the same reason:
                 // a client report shows a row only when this says client.
                 ...(t.metadata?.report_audience !== undefined ? { report_audience: t.metadata.report_audience } : {}),
+                ...(typeof t.metadata?.report_summary === 'string' ? { report_summary: t.metadata.report_summary } : {}),
                 // A moved task may have a proposal bound to another project. Read
                 // uncached tasks to preserve the exact-project filter below.
                 proposal: proposals.get(t.id) ?? db.getStakeholderProposal(t.id),

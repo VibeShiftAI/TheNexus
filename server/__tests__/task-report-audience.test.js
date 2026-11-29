@@ -108,6 +108,20 @@ describe('task report audience through the task routes', () => {
     expect((await request(`/${task.id}`)).body.metadata.report_audience).toEqual(inherited);
   });
 
+  test('a writer updates, intentionally blanks or clears a separate client summary without changing the delivery date', async () => {
+    const task = await db.createTask({ id: 'public-summary', project_id: PROJECT, name: 'Garden calendar',
+      metadata: { report_audience: { audience: 'client', set_by: 'robert' }, report_summary: 'Published calendar.' } });
+    for (const summary of ['Confirmed classes.', '', null]) {
+      const { status } = await request(`/${task.id}`, { report_summary: summary }, 'PATCH');
+      expect(status).toBe(200);
+      const read = (await request(`/${task.id}`)).body;
+      expect(read.metadata.report_summary).toBe(summary === null ? undefined : summary);
+      expect(read.updated_at).toBe(task.updated_at);
+    }
+    expect((await request(`/${task.id}`, { report_summary: {} }, 'PATCH')).status).toBe(400);
+    expect((await request('', { project_id: PROJECT, title: 'Invalid summary', metadata: { report_summary: false } }, 'POST')).status).toBe(400);
+  });
+
   test('a writer records the marker when it files the task; an invalid or inherited one is refused', async () => {
     const created = await request('', { project_id: PROJECT, title: 'Client feedback: the calendar colours',
       metadata: { report_audience: { audience: 'client', set_by: 'praxis:client-feedback' } } }, 'POST');
