@@ -221,6 +221,25 @@ test('relayed hidden-command deletion uses the canonical diff and a requested ra
     expect((await api('PATCH', `/${before.id}`, { ...unchanged, expected_version: noOp.version,
         contract_change: { ...claim, decision_ref: { kind: 'operator_ruling', index: 99, sha256: '0'.repeat(64) } } }, runtime)).data.code).toBe('decision_ref_mismatch');
 });
+test('review mode delta (Praxis per-task operator review) is stored outside the governed contract and removable with null', async () => {
+    const before = await task();
+    const request = { authorization_id: 'opreview-synthetic', decision_id: 'chat_instruction:synthetic', source: { kind: 'chat_message', message_ref: 'nexus://conversation/c1/message/m1' }, requested_at: '2026-11-29T12:00:00.000Z' };
+    const added = await api('PATCH', `/${before.id}`, { expected_version: before.version, payload_delta: { review_mode: 'operator', review_mode_request: request } }, runtime);
+    expect(added.status).toBe(200);
+    const current = await db.getTask(before.id);
+    expect(current.antigravity_payload).toMatchObject({ ...before.antigravity_payload, review_mode: 'operator', review_mode_request: request });
+    expect(receipt(current).contract.hash).toBe(receipt(before).contract.hash);
+    expect(receipt(current).contract_hold).toBeUndefined();
+    expect(receipt(current).contract_changes ?? []).toEqual(receipt(before).contract_changes ?? []);
+    expect((await api('GET', `/${before.id}`)).data.antigravity_payload.review_mode).toBe('operator');
+    const cleared = await api('PATCH', `/${before.id}`, { expected_version: current.version, payload_delta: { review_mode: null, review_mode_request: null } }, runtime);
+    expect(cleared.status).toBe(200);
+    const after = await db.getTask(before.id);
+    expect(after.antigravity_payload.review_mode).toBeUndefined();
+    expect(after.antigravity_payload.review_mode_request).toBeUndefined();
+    expect(after.antigravity_payload.prompt).toBe(before.antigravity_payload.prompt);
+    expect(after.antigravity_payload.commands).toEqual(before.antigravity_payload.commands);
+});
 test('operational repair/evidence deltas preserve canonical contract and source, including null removal', async () => {
     const before = await task();
     const added = await api('PATCH', `/${before.id}`, { expected_version: before.version,
