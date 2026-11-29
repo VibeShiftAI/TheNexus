@@ -1,0 +1,751 @@
+{
+  "migration": "report-audience-inherited-v1",
+  "set_at": "2026-11-29T14:46:12.000Z",
+  "source": "Computed once on 2026-11-29 by comparing the retired rules' client copy (nexus-shared 57ff08b, Praxis baseline) with the unfiltered copy, on Nexus data read at 2026-11-29T14:46:12Z. Every task and checkpoint definition those rules rendered is listed with the marker that keeps the client copy as it was.",
+  "projects": {
+    "05d25bcc-5dea-4720-8a08-e49ccecf0fa5": {
+      "name": "Joey Lautrup Health Tracking App",
+      "tasks": {
+        "9bd7ea09-55b3-4954-9bd0-f3848e0c71ce": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "e1af5465-1f67-410f-a820-3c59112094f4": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"in_progress: Client review\" instead of its recorded title, because of the acceptance wording (\"consent\") in its title or summary; its checkpoint stage was left out or renamed"
+        },
+        "3c1e7807-5162-5b55-a0b0-fceaefe05a1c": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "5c27be52-133e-4fa8-b1a7-638a1caf7faf": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "b95785a1-30f6-4809-8b65-5e5f4e589d65": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "7714dec3-d624-449a-bb80-15c20e76f652": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "9dfb9606-c25c-48c2-b400-8ed770c84e40": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "f5748051-83fb-4ad0-85b6-1e675f7c6d92": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "a6ae0a4d-9337-4ca5-a2ca-9dbdb5bc06bc": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "a891a080-f609-4dad-b4db-e82f9e1d1f7a": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the acceptance wording (\"approved\")"
+        },
+        "23cf8bad-b340-4881-ab2e-f7b95dc830f6": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "4eeb3406-db82-49ad-98b3-26ebb331f50e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "f662fae3-5b5a-456d-9357-9dab39a1f30a": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary matched the internal word list (\"handoff\")"
+        },
+        "4187fed6-bcb9-48c4-8510-d01e361b842d": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "fdcd132f-14a6-44ee-affe-3d4043ef886d": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "9d28b4e6-ba6a-46ef-9a1b-dadc69f21a26": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary matched the operator-authority wording (\"Robert-approved\")"
+        },
+        "5af8ec4a-e6bd-450d-ab24-304778f04aa0": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "39315845-92a7-4c7d-8183-dbba06040697": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "fe528899-f264-45b1-8389-e69e4dbc00c1": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "3155ea84-db4a-531c-b433-433bc0ff04bc": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "79a4ed17-ab24-5bbe-b263-be2025b3c034": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "fb000c43-e3cf-4409-89dc-1eab1de07417": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "ab3b99fd-cc38-443a-adb4-8aa307534f1f": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "a1680783-daac-4315-b269-866dabc6e320": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "3b7dd1f7-f7cd-4c4a-b6ce-aafb1f380262": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "c4d417ae-a8d4-496d-b850-48a8cbf24394": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "176dd789-64d0-4444-9666-6975a9320731": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "53bae555-c3c2-48d5-98a8-2e429bdd6bdb": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "4aebded0-7853-4bea-9c6b-f718f1ae957e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "44394942-2dfd-48bc-af36-ebebbadfd7da": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "f7e57268-18c2-54ec-9d72-57bf564737f4": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "8421ec05-4722-5e78-a517-f1a94ae6a783": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"in_progress: Project scope\" instead of its recorded title, because of the acceptance wording (\"Approved\") in its title or summary"
+        },
+        "6e37050f-cd63-527b-83a2-07c3aedf05c3": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "37b113a4-9bd1-518f-a399-8ea60b9249a4": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "42405b6d-acd2-58cb-b076-07a7c6469417": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "bd9bdbbd-345e-51c9-a660-6428815f5093": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "689add0f-4a95-5cfd-ad22-71cbacd17837": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "08bc1cd2-f8ab-5b0e-8083-efe9472b3f55": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "11ce9cbd-a15a-576a-bb24-999277b3a19e": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "bb166344-3c89-598e-bba2-db73a15f0f2c": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"in_progress: Project brief\" instead of its recorded title, because of the acceptance wording (\"Approved\") in its title or summary"
+        },
+        "d400c4d3-1103-52ea-9b5e-dbe0b0b8762c": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"handoff\")"
+        },
+        "be441473-ebd1-4c93-b3a1-9f3e3d3decf4": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "4358c54a-1436-4f14-bb02-5cafd059a7a8": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "a4a28395-b853-426b-8324-cdd72214893e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "ac6ef619-a8e1-5096-b372-903c893f095d": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "c59f50b7-cf4f-5da6-83d7-cfe6dc19786a": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "0872901e-1c27-5632-a366-0fefc6a5193a": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "e2725ee5-c628-5378-ba47-203dddec0a3b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "50a5dd2d-fa59-5055-baf6-32d6981d3646": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "882fd402-bce2-5502-841f-bba423813b5b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "8507394c-8a6e-5201-864d-4137f4a90cb1": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "e4ba386e-c999-4e74-8016-a42cbb373919": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "e7ad3f5f-9a6b-4740-a295-cb0ba310c3d0": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "61baeacc-492b-4a47-a14d-24e78e6fb878": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "4ed90471-f7f8-43b8-914b-e30ed8a349c9": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "2db1a6dc-6dbe-47eb-80ae-5ca58d96445d": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "d81e27a7-2883-423c-ad86-2e2cbb7b13a5": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "a561fe53-0e88-4401-a0cb-57f7b0bbadb4": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "da007e8f-53ba-4d0f-bf05-efe376ec9307": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "f0c21b7b-f0e9-4502-9599-92eae6fc2d6e": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary held an internal ID string"
+        },
+        "0dcb00a2-0e0f-4670-95a5-bb0573ba4881": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "30da4ceb-bc29-44a8-80ad-5f5b4792a0eb": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person; its checkpoint stage was left out or renamed"
+        },
+        "5d0e82d1-e66e-476b-b334-5b51afe10bd3": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person; its checkpoint stage was left out or renamed"
+        },
+        "09212452-ec36-541b-8a0e-11c67fbacd84": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "a8820a39-dbd7-462a-8d6a-ff3619ddcd47": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"handoff\")"
+        },
+        "6b45bdbd-5ca7-5703-b97e-c3db661bc6ad": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "420af551-7922-4656-b2e0-1613975e27d2": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "5a2e40ff-1e28-51c6-b096-5321ef97a88b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "4baddb65-d31b-55ec-befd-52df5e5fffe2": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "a0065611-3034-55be-ace8-6bd00e2a016b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "d7443d94-17a2-57e9-8132-5ca17bbe5b9d": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "5c9e32b9-c1e3-5424-97e3-c8989869733c": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "4d96482b-1d52-5d66-b710-8883c7d6eff4": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "35be51df-291f-5046-a58b-454c9dd5dd3b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "fc064a21-3dcc-51e8-b658-6606f6fc1c14": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "41964957-35e5-5a6a-89e7-28432def425e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "ed77e5e8-5cac-417c-9ca0-231b0c5dcfd2": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"handoff\")"
+        },
+        "22d74559-766a-4f10-a24b-19164d9e8cdc": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "b4b052c8-4a5a-4a05-ad13-e453d4ad49c4": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "259e40a2-11b9-4bca-a231-252fe74f8852": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "3c299329-2778-4c64-b7db-44848a40c7bc": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "7300cbc5-f301-44f1-9d04-3306fe19eb82": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "dbe40f5a-8344-4519-ba59-0faaa86d1d58": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary held an internal ID string"
+        },
+        "a5cfa1bc-556c-41f3-84f0-beaf447d9bdf": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Joey) in the third person"
+        },
+        "1026559c-07d5-583e-8ea5-13090f65ac32": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "2f4c390e-190b-419a-af8b-e45b5be09200": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"Audit the brief evidence and close the open specification\"); its checkpoint stage was left out or renamed"
+        },
+        "f96ad42f-825f-4b58-8b7b-5d2e4802e61e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "1c0ac372-8fb1-4333-ba89-f2f79b68bbd3": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "2bb87282-032a-5bd9-9606-8ec4547b0155": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "93639fa3-0094-4445-aa57-6fe997f9584a": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "65d36303-c385-5d3a-89ea-9652b3d6298f": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "e9ffe2b4-d817-4f27-a547-6ca4801cc0dd": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "e459bbaa-c3ff-5650-9663-aa24eceff80e": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "8d5c1cfb-7e61-426e-912f-3e3b31565d78": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "20abfdbd-4f5f-4d76-92d7-f550b923501f": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "976a4b91-e4ea-48f7-9061-6447b123c4e5": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "e953a89b-b204-580e-b450-2b95116deba3": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "ae2010c0-5b41-59ac-91fd-24ae04eac69b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"QA improvements\")"
+        },
+        "6a46b947-969e-4ea7-b440-35e0fd0bf96d": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary held an internal ID string"
+        },
+        "a65dddb5-1fde-4050-b12a-6bdb42c7d7f1": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "a18abb1b-3999-4e3c-8b93-85ad2d1274f3": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"provenance\")"
+        },
+        "92237dda-065e-4d46-a760-ce64a3752615": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Joey) in the third person"
+        },
+        "523751c3-7a44-4c5a-9af5-d7c120d623e6": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "e18c00e2-b1a7-4e5e-a6d0-d3135fb805b4": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "9b499298-ad9a-4b24-99b4-795372b18edf": {
+          "audience": "internal",
+          "inherited_rule": "its checkpoint stage was left out or renamed"
+        }
+      },
+      "checkpoints": {
+        "609d1196": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"Project brief\" instead of its recorded title, because its title matched the acceptance wording (\"agreed\")"
+        }
+      }
+    },
+    "14477ec1-0860-47d1-bb38-67621262872e": {
+      "name": "Meeple Magnate",
+      "tasks": {
+        "090e0bb5-2be4-43de-a1cd-9ddcd7e60cba": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "ab4c24c9-5c73-4cae-9856-71a24cec49d9": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "16ea7baf-b37e-4017-a05d-45fc28cb152b": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"in_progress: Client review\" instead of its recorded title, because its title matched the acceptance wording (\"confirmation\")"
+        },
+        "95286ba2-0773-48c7-a241-ab6234b5512a": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "1b22b85c-1cf0-42d8-82f4-ff1970d6d003": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "2fc9fdf8-c745-42b9-807e-b8825e8dbc69": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "d8f636f5-8a57-498f-a8bb-6aff05b163a7": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "abab19b9-5fe3-4124-9061-f6f998a131a6": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "f49c0d10-21cb-406d-855b-135b2871eb0a": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "5446f458-576b-4520-8afa-9c489ff968f3": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "5b524623-89aa-4816-9ab9-79bf404ca180": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "09c892b5-6dad-48a4-9fec-204aae78179b": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "c9e563f9-ca64-4031-85f0-4ea8960abeb7": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "3ba454dd-1fb7-4d76-a7a0-5025fcd4ba75": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "f43a1e88-e328-41f2-ab90-5d73dfed9c9c": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "4beb54f7-281a-4465-a87c-1482521ee0bc": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "76115ba2-4a12-4fb6-83aa-a1bf056aed6f": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "bdefd892-654a-4a39-a481-89b62c49ace6": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "828ccb38-5d23-466b-b637-93194bd936de": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"confirmation\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "b37dce01-63fa-4d16-86a8-b43a0b6d9a18": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "0ec28fc1-9409-498c-ba44-890c40473489": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"confirmed\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "5c1b9251-37db-460b-9882-dc0aedbcf7bc": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "e2e589d6-853c-464a-8a65-d74e2821c070": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "cbca9283-e05f-4d62-869a-07e6e5dc7e50": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "8b2012a1-01d8-42c2-8e1a-5a1498b7e551": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "1c981d1f-7011-4c99-a154-501da60b8b85": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "8349e294-ddbb-44ca-9753-320e0ee78d5f": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"confirmation\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "4b6ebf0a-b7cc-43eb-b48b-3c9f0124b116": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "8f01f32f-54a9-4e14-af29-b5ecd688c191": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "76c89cbf-b0cc-40ff-8129-61c1c957c4c9": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "b26007ca-773a-4acf-afef-03927bac7b1a": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "87aad720-40ae-430b-9bd9-d9accb993b51": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "98f86820-68fa-4b5b-b591-904ff8f6f034": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "0cc53f8a-d84c-4144-87bf-f0afdbec920f": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "624bbde3-b6dd-4473-9e96-102ece112a15": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "36ee52db-f8a9-40f9-b4bb-80f3448bd5b7": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "4013bd76-bd04-43e7-86a8-86a0afa2da26": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "d54ce2ae-cca1-46dd-9fbb-03e09b247cc0": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "7f2c49f4-13be-4fde-a528-e2bac592b434": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "7301a502-e5b4-4b88-8f85-bdec0771dc70": {
+          "audience": "client",
+          "inherited_rule": "shown as recorded"
+        },
+        "31282eee-7202-4e7e-b4e7-c446f9e03c8a": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the acceptance wording (\"Agree\")"
+        }
+      },
+      "checkpoints": {}
+    },
+    "b29c13c4-6ab9-4468-b807-12551383c0a0": {
+      "name": "Bowery Princes App",
+      "tasks": {
+        "940a8873-99e5-5a87-a980-9e06b2c55cb4": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"in_progress: Client review\" instead of its recorded title, because of the acceptance wording (\"Approved\") in its title or summary"
+        },
+        "7719a00e-84ee-595b-a7df-18a67b6b11e8": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "f594ef16-4531-5315-9ceb-677a6664082b": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "989b9143-c7c4-44bc-870f-21b02b6cc771": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "d36f53aa-8165-44b7-b0ca-34b260020dd5": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "caf279ca-ae5a-4bf2-a7f5-98b12070a9a1": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title held an internal ID string"
+        },
+        "d1d947a1-7113-4758-b3d1-4b3d4bbb6f64": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "d949f7bf-27e8-4d37-805b-ae2a71b60e96": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title held an internal ID string"
+        },
+        "cb4bfaec-7a96-44bf-9fe9-6734f479edc1": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "ae1f278d-6611-566e-977e-b9206c719af8": {
+          "audience": "internal",
+          "inherited_rule": "left out: rewritten as a review placeholder because of the acceptance wording (\"Approved\") in its title or summary, then dropped as a repeat of another placeholder row"
+        },
+        "55cbb7cb-41b7-540d-9429-a1be3ab3dc39": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched the internal word list (\"handoff\")"
+        },
+        "f9ff90d4-3ac4-4249-a8a2-8b492f4a70f1": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person; its checkpoint stage was left out or renamed"
+        },
+        "5d8d80e3-cb33-4b6a-bdd5-d8032e45a55c": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Clay) in the third person"
+        },
+        "cc3d7e2a-ddf4-4efb-8bea-35a1e2dc5891": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "2a51b1fb-adda-43cb-aa12-bf9dff79dd98": {
+          "audience": "client",
+          "internal_lines": [
+            "summary"
+          ],
+          "inherited_rule": "shown without its summary, because its summary names the reader (Clay) in the third person"
+        },
+        "3b5391ef-8a77-46b2-b9c8-2bd0113b4d77": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "f3c6f74c-a885-4c03-a606-e8e8ab63119d": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title held an internal ID string"
+        },
+        "8f700d57-6783-4297-8f25-6d083b3ca650": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "1c59560b-e917-4289-bbe0-e4fd73045fd6": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (Clay) in the third person"
+        },
+        "e02ea385-c60e-4269-aef6-bb3ee5f852ba": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title matched INTERNAL_REVIEW (\"Robert's review\"); its checkpoint stage was left out or renamed"
+        }
+      },
+      "checkpoints": {
+        "5ce73691": {
+          "audience": "internal",
+          "inherited_rule": "shown as \"Client review\" instead of its recorded title, because its title names the reader (Clay) in the third person"
+        }
+      }
+    },
+    "d518a170-64fb-4396-b2bf-c1d2a3ccb82d": {
+      "name": "robertwashko request Notes on vibeshiftai com Projects page",
+      "tasks": {
+        "7d087846-f80f-4921-8f5e-56ef9a019b14": {
+          "audience": "internal",
+          "inherited_rule": "left out: its title names the reader (robert.washko) in the third person"
+        }
+      },
+      "checkpoints": {}
+    }
+  }
+}
