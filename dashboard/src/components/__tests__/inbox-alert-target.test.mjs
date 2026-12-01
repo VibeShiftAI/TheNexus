@@ -71,3 +71,67 @@ test('a background inbox refresh preserves the mounted answer and its typed draf
     window.history.replaceState(null, '', '/');
   }
 });
+
+for (const path of ['pending', 'direct link']) {
+  test(`${path} times out at 15 seconds and renders a slow retry`, async (t) => {
+    // Native AbortSignal.timeout uses an internal clock. Drive its deadline
+    // with the test clock while preserving signal composition and fetch aborts.
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    t.mock.method(AbortSignal, 'timeout', ms => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new DOMException('Read timed out', 'TimeoutError')), ms);
+      return controller.signal;
+    });
+    const linked = path === 'direct link';
+    const item = { id: 'slow-item', question: 'Slow read succeeded?', reason: 'explicit_request', requestedAt: new Date().toISOString() };
+    const endpoint = '/api/praxis/hitl/' + (linked ? item.id : 'pending');
+    let signal, finish;
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+      if (url !== endpoint) return Response.json({ requests: [] });
+      signal = init.signal;
+      return new Promise((resolve, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+        finish = () => resolve(Response.json(linked ? item : { requests: [item] }));
+      });
+    });
+    async function navigate(hash) {
+      await act(async () => {
+        window.history.replaceState(null, '', '/inbox' + hash);
+        window.dispatchEvent(new window.Event('hashchange'));
+      });
+    }
+    await navigate(linked ? '#' + item.id : '');
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => root.render(React.createElement(HitlInboxProvider, null, React.createElement(InboxPage))));
+      if (linked) {
+        const previous = signal;
+        await navigate('');
+        assert.equal(previous.reason.name, 'AbortError');
+        assert.doesNotMatch(container.textContent, /Retry request lookup/);
+        await navigate('#' + item.id);
+      }
+      await act(async () => t.mock.timers.tick(14_999));
+      assert.equal(signal.aborted, false);
+      assert.doesNotMatch(container.textContent, /Read timed out/);
+      await act(async () => t.mock.timers.tick(1));
+      assert.equal(signal.reason.name, 'TimeoutError');
+      assert.match(container.textContent, /Read timed out/);
+
+      const retry = linked ? container.querySelector('[role="alert"] button') : container.querySelector('button[title="Refresh"]');
+      await act(async () => retry.click());
+      await act(async () => t.mock.timers.tick(10_000));
+      assert.equal(signal.aborted, false);
+      assert.doesNotMatch(container.textContent, /Read timed out/);
+      await act(async () => finish());
+      assert.match(container.textContent, /Slow read succeeded/);
+      assert.doesNotMatch(container.textContent, /Read timed out/);
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+      window.history.replaceState(null, '', '/');
+    }
+  });
+}

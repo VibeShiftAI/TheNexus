@@ -147,7 +147,7 @@ export default function InboxPage() {
     if (!target) {
       const controller = new AbortController();
       setLinkedLoading(true); setLinkedError(null); setLinkedRequest(null);
-      void fetch(`/api/praxis/hitl/${encodeURIComponent(hash)}`, { cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
+      void fetch(`/api/praxis/hitl/${encodeURIComponent(hash)}`, { cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]) })
         .then(async response => {
           if (!response.ok) throw new Error(response.status === 404 ? 'This request was not found. Its absence does not confirm it was resolved.' : 'The current request status is unavailable. Refresh to try again.');
           const request = await response.json();

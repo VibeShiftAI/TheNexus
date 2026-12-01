@@ -80,7 +80,7 @@ function useInboxState() {
     setRefreshing(true);
     try {
       setError(null);
-      const response = await fetch("/api/praxis/hitl/pending", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) });
+      const response = await fetch("/api/praxis/hitl/pending", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]) });
       if (!response.ok) throw new Error(`HITL inbox returned ${response.status}`);
       const data = await response.json();
       if (current()) setRequests(Array.isArray(data.requests) ? data.requests.filter((request: HITLRequest) => !resolvedIds.current.has(request.id)) : []);
