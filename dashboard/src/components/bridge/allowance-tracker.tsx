@@ -99,7 +99,8 @@ const PAINT = { track: "#1E293B", dotted: "#475569", hollow: "#64748B", hollowCo
 const TURN_ORIGIN = `${CX}px ${CY}px`;
 const turned = (share: number): CSSProperties => ({ transform: `rotate(${n(START_DEG + SWEEP_DEG * share)}deg)`, transformOrigin: TURN_ORIGIN });
 const STYLE = {
-  tracker: { fontSize: 10, lineHeight: 1.4 },
+  // As wide as the column that holds it, so the row is the same with and without the stylesheet.
+  tracker: { width: "100%", fontSize: 10, lineHeight: 1.4 },
   // One row of three, however wide the tracker is.
   row: { position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", listStyle: "none", margin: "4px 0 0", padding: 0 },
   face: { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" },
@@ -273,9 +274,10 @@ function WindowDetail({ provider, window: w, asOf }: { provider: string; window:
 
 function ProviderDial({ provider: p, asOf, loading, usage }: { provider: ProviderAllowance; asOf: number; loading: boolean; usage: TokenUsage | null }) {
   const measured = measuredToday(p.id, usage);
-  // The detail is out of sight (the `hidden` attribute) until a mouse is on the dial or the dial has focus. Only a
-  // mouse counts as hovering: a touch screen reports a pointer entering on a tap and none leaving, which would hold the
-  // detail open after focus had left. There a tap focuses the dial, and a tap elsewhere takes the focus away.
+  // The detail is out of sight (the `hidden` attribute) until a pointer that hovers is on the dial or the dial has
+  // focus. A touch does not count as hovering: a touch screen reports a pointer entering on a tap and none leaving,
+  // which would hold the detail open after focus had left. There a tap focuses the dial, and a tap elsewhere takes
+  // the focus away.
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const open = hovered || focused;
@@ -315,7 +317,7 @@ function ProviderDial({ provider: p, asOf, loading, usage }: { provider: Provide
         aria-label={`${p.name} weekly allowance`}
         aria-describedby={describedBy}
         data-open={open ? "true" : "false"}
-        onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+        onPointerEnter={(event) => { if (event.pointerType !== "touch") setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

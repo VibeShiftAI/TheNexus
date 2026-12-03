@@ -324,7 +324,7 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    so a page served without these rules still shows three small dials and no
    detail text. What is here is type, spacing, the detail's box and place, and
    the easing of the hands. ── */
-.allowance-tracker { position: relative; width: 100%; margin-top: 10px; color: #94a3b8; }
+.allowance-tracker { position: relative; margin-top: 10px; color: #94a3b8; }
 .allowance-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .allowance-head h4 { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8; }
 .allowance-head a { color: #67e8f9; white-space: nowrap; }

@@ -627,6 +627,11 @@ test('the detail opens while a mouse is on the dial or the dial has focus, and a
     assert.deepEqual(shown(), ['claude']);
     await pointer(dial('claude'), 'pointerout', 'mouse');
     assert.deepEqual(shown(), []);
+    // A pen hovers as a mouse does.
+    await pointer(dial('codex'), 'pointerover', 'pen');
+    assert.deepEqual(shown(), ['codex']);
+    await pointer(dial('codex'), 'pointerout', 'pen');
+    assert.deepEqual(shown(), []);
     // A touch reports a pointer entering and none leaving: it must not hold the detail open.
     await pointer(dial('claude'), 'pointerover', 'touch');
     assert.deepEqual(shown(), []);
