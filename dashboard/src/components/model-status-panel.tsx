@@ -48,12 +48,13 @@ import {
 const POLL_MS = 30_000;
 
 /**
- * The Dispatch Ladder. One row per router tier (5 = architecture work at the
- * top, 1 = trivial at the floor), each naming the model that tier will
+ * The Dispatch Ladder. One row per ladder position, one per complexity level
+ * (5 = architecture work at the top, 1 = trivial at the floor; a task runs at
+ * the higher of its complexity and risk), each naming the model it will
  * actually run on and at what thinking level, with the ladder's nominal pick
  * beside it — struck through when pressure displaced it.
  *
- * Amber means substituted, red means the tier cannot dispatch at all. Red is
+ * Amber means substituted, red means the position cannot dispatch at all. Red is
  * the only thing on the page that means "this class of work cannot go out".
  */
 function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
@@ -69,10 +70,10 @@ function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
                 width="100%"
                 style={{ maxWidth: 470, minWidth: 380 }}
                 role="img"
-                aria-label="Dispatch ladder: what each router tier will actually run on right now"
+                aria-label="Dispatch ladder: what each ladder position will actually run on right now"
             >
                 <text x={0} y={12} fill="#64748b" fontSize={9} letterSpacing={1.2}>
-                    TIER
+                    POS
                 </text>
                 <text x={52} y={12} fill="#64748b" fontSize={9} letterSpacing={1.2}>
                     DISPATCHES TO
@@ -162,13 +163,13 @@ function ModelRow({
                     <span className="font-medium text-slate-200">{row.model}</span>
                     {row.tiers.length > 0 && (
                         <span className="rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-400">
-                            tier {row.tiers.join("/")}
+                            position {row.tiers.join("/")}
                         </span>
                     )}
                     {row.isScorer && (
                         <span className="inline-flex items-center gap-1 rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-200">
                             <Sparkles size={9} />
-                            complexity scorer
+                            complexity and risk scorer
                         </span>
                     )}
                     <span className={`rounded border px-1.5 py-0.5 text-[10px] ${style.chip}`}>
@@ -319,15 +320,15 @@ export function ModelStatusPanel() {
                             <div className="text-xs uppercase tracking-wide text-slate-500">Dispatch ladder</div>
                             {blockedTiers.length > 0 && (
                                 <span className="rounded border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-200">
-                                    tier {blockedTiers.join("/")} cannot dispatch
+                                    position {blockedTiers.join("/")} cannot dispatch
                                 </span>
                             )}
                         </div>
                         <DispatchLadder rungs={rungs} />
                         <div className="mt-3 space-y-1 text-[11px] text-slate-600">
-                            <div>Each rung names what that tier dispatches to right now — amber where pressure displaced the ladder&apos;s pick.</div>
+                            <div>Each rung names what that ladder position dispatches to right now; amber where pressure displaced the ladder&apos;s pick.</div>
                             <div>
-                                Complexity scorer: {board.scorer.model}
+                                Complexity and risk scorer: {board.scorer.model}
                                 {board.scorer.mode === "heuristic" && " (LLM scoring off — keyword heuristic)"}
                                 {board.scorer.mode === "cli" && !board.scorer.reachable && " (held — routing falls back to the heuristic)"}
                             </div>
