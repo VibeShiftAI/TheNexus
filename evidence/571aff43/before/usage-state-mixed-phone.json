@@ -1,0 +1,73 @@
+{
+  "generatedAt": 1796333897881,
+  "families": {
+    "claude": {
+      "rateLimits": [
+        {
+          "ts": 1796333877881,
+          "windowMinutes": 10080,
+          "windowId": "seven_day",
+          "windowLabel": "weekly",
+          "usedPercent": 80,
+          "resetsAt": 1796636297881
+        },
+        {
+          "ts": 1796333877881,
+          "windowMinutes": 10080,
+          "windowId": "seven_day_fable",
+          "windowLabel": "fable weekly",
+          "usedPercent": 112.4,
+          "resetsAt": 1796636297881
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796333877881
+    },
+    "codex": {
+      "rateLimits": [
+        {
+          "ts": 1796315897881,
+          "windowMinutes": 10080,
+          "usedPercent": 16,
+          "resetsAt": 1796506697881,
+          "planType": "pro"
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796315897881
+    },
+    "antigravity": {
+      "rateLimits": [
+        {
+          "ts": 1796333877881,
+          "windowMinutes": 10080,
+          "windowId": "3p-weekly",
+          "windowLabel": "Claude and GPT models weekly",
+          "usedPercent": 0,
+          "resetsAt": null
+        },
+        {
+          "ts": 1796333877881,
+          "windowId": "gemini-5h",
+          "windowLabel": "Gemini Models 5h",
+          "windowMinutes": 300,
+          "usedPercent": 55,
+          "resetsAt": 1796341097881
+        },
+        {
+          "ts": 1796333877881,
+          "windowMinutes": 10080,
+          "windowId": "gemini-weekly",
+          "windowLabel": "Gemini Models weekly",
+          "usedPercent": 37.91723847389221,
+          "resetsAt": 1796870297881
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796333877881
+    }
+  }
+}
