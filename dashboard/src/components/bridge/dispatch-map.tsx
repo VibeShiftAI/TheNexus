@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock, Cpu, Gavel, Landmark, Pause, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Clock, Cpu, Gavel, Landmark, Pause, X } from "lucide-react";
 import { effectiveReferenceVoices, isAggregatorVoice, type ArbiterSeat, type CouncilArbiterState, type CouncilSessionSummary, type CouncilBench } from "@/lib/council";
 import { formatDuration, gateStatusLabel, slotTag, type CliLaneView } from "@/lib/cli-lane";
 import { taskActivityHref, type ActivityItem } from "@/lib/bridge-activity";
@@ -124,8 +124,8 @@ function entrySlot(slotOf: SlotLookup | undefined, taskId: string | null, tag: s
 
 /**
  * One topology, read left to right: the resource gate (the hub) on the left,
- * the providers in one column to its right, each provider's runs beneath it;
- * council above, local below. Work arrives at the hub from the Tactical board
+ * the providers in one column to its right, each provider's runs beneath it,
+ * and the local model last in that column; council above. Work arrives at the hub from the Tactical board
  * on its left and goes on rightwards to an executor.
  */
 export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), slotOf, now = Date.now() }: DispatchMapProps) {
@@ -138,6 +138,8 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
   const working = available ? activeItems : [];
   const localBusy = available && local.busy;
   const localSummary = available ? local.summary : "Signal delayed";
+  // A stale dispatch signal marks the local node as it marks every executor (ring and clock badge).
+  const localTrouble: ProviderTrouble | null = available ? null : "delayed";
   const councilBusy = Boolean(council);
   const running = available ? gate.active : null;
   const limit = available ? gate.limit : null;
@@ -192,7 +194,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
         return { x: Math.round(r.left - base.left - map.clientLeft + r.width * fx), y: Math.round(r.top - base.top - map.clientTop + r.height * fy) };
       };
       const one = (selector: string, fx: number, fy: number) => { const el = map.querySelector(selector); return el ? at(el, fx, fy) : null; };
-      const next: Layout = { hub: one(".dispatch-hub > svg", 0.5, 85 / 180), council: one(".dispatch-council-wrap", 0.5, 1), local: one(".dispatch-local", 0.5, 0), providers: {} };
+      const next: Layout = { hub: one(".dispatch-hub > svg", 0.5, 85 / 180), council: one(".dispatch-council-wrap", 0.5, 1), local: one(".dispatch-local .dispatch-logo", 0.5, 0.5), providers: {} };
       for (const el of map.querySelectorAll<HTMLElement>("[data-provider]")) {
         const logo = el.querySelector(".dispatch-logo");
         if (!logo) continue;
@@ -207,7 +209,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(map);
-    for (const el of map.querySelectorAll("[data-provider], .dispatch-hub, .dispatch-council-wrap")) observer.observe(el);
+    for (const el of map.querySelectorAll("[data-provider], .dispatch-local, .dispatch-hub, .dispatch-council-wrap")) observer.observe(el);
     return () => observer.disconnect();
   }, [layoutKey]);
 
@@ -247,8 +249,10 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
             })}
           </g>;
         })}
-        {/* Dash period 10: the shared module-flow keyframe moves a wire 60 units a cycle, so every flowing dash period must divide 60 or the loop jumps. */}
-        {hub && layout?.local && <path data-wire="local" d={`M${hub.x} ${hub.y + 60} L${layout.local.x} ${layout.local.y}`} stroke={localBusy ? "#34d399" : "#334155"} strokeDasharray="3 7" className={localBusy ? "module-flow" : undefined} />}
+        {/* The local model's spoke takes the same curve as an executor's, dashed so it does not read as a dispatch lane (no run is
+            dispatched to it). Dash period 10: the shared module-flow keyframe moves a wire 60 units a cycle, so every flowing dash
+            period must divide 60 or the loop jumps. */}
+        {hub && layout?.local && <path data-wire="local" d={spokePath(hub, layout.local)} fill="none" stroke={localBusy ? "#34d399" : "#334155"} strokeOpacity={localBusy ? .8 : .55} strokeWidth={localBusy ? 1.5 : 1} strokeDasharray="3 7" className={localBusy ? "module-flow" : undefined} />}
       </svg>
 
       <div className="dispatch-council-wrap">
@@ -294,6 +298,16 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
             </ul>}
           </div>;
         })}
+        {/* The local model, drawn as an executor is: its logo alone, on a spoke from the hub, its summary spoken and on hover.
+            It is not a dispatch lane the arbiter can pin, so it has no pin and no run list. */}
+        <div data-local="local-llm" data-active={localBusy} data-trouble={localTrouble ?? undefined} className="dispatch-provider dispatch-local" style={colorStyle(localBusy ? "#34d399" : "#64748b")}>
+          <button type="button" onClick={() => onInspect("local-llm")} className="dispatch-provider-button" aria-haspopup="dialog" aria-label={`Inspect Local LLM: ${localSummary}`} title={`Local LLM: ${localSummary}. Open the local model inspector`}>
+            <span className="dispatch-logo" data-vendor={providerLogo("local-llm") != null} data-trouble={localTrouble ?? undefined}>
+              {providerLogo("local-llm") ? <ProviderLogo provider="local-llm" size={LOGO_PX} /> : <Cpu size={LOGO_PX - 4} aria-hidden="true" />}
+              {localTrouble && <span className="dispatch-logo-badge" data-trouble={localTrouble} aria-hidden="true"><Clock size={8} strokeWidth={3} /></span>}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div className="dispatch-hub" style={colorStyle(gateColor)}>
@@ -311,14 +325,6 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
           <span style={{color:memColor}}>{mem != null ? `${Math.round(mem)}% memory free` : "Memory unreported"}</span>
         </button>
       </div>
-
-      <button type="button" className="dispatch-local" data-active={localBusy} style={colorStyle("#34d399")}
-        onClick={() => onInspect("local-llm")} aria-haspopup="dialog" aria-label={`Inspect Local LLM: ${localSummary}`} title={localSummary}>
-        {providerLogo("local-llm") ? <ProviderLogo provider="local-llm" size={14} /> : <Cpu size={14} />}
-        <span className="shrink-0">Local LLM</span>
-        <span className="min-w-0 text-left text-slate-300">{localSummary}</span>
-        {localBusy && <Sparkles size={11} className="shrink-0 module-breathe" />}
-      </button>
 
       <div className="dispatch-queue" aria-label="Dispatch queue">
         {!available ? <span className="text-slate-500">Dispatch signal delayed — showing last known capacity in details.</span> : <>

@@ -59,7 +59,12 @@ test('central capacity instrument opens the existing full gate report and restor
 test('unavailable telemetry never animates cached executor activity', async () => {
   await mounted({available: false, activeItems: [{executor:'codex', channel:'working', status:'active'}]}, container => {
     assert.equal(container.querySelector('[data-provider="codex"]').getAttribute('data-active'), 'false');
-    assert.match(container.textContent, /Signal delayed/);
+    // The words are spoken and on hover now that every node, the local model's included, is its logo alone.
+    for (const button of container.querySelectorAll('.dispatch-provider-button')) {
+      assert.match(button.getAttribute('aria-label'), /: Signal delayed$/);
+      assert.match(button.getAttribute('title'), /: Signal delayed\. /);
+    }
+    assert.equal(container.querySelector('.dispatch-local').getAttribute('data-active'), 'false');
   });
 });
 
@@ -310,5 +315,64 @@ test('the four named vendors draw their logo file; OpenRouter and an unknown wor
     assert.equal(container.querySelector('[data-provider="openrouter"] [data-logo]'), null);
     assert.equal(container.querySelector('[data-provider="openrouter"] .dispatch-logo-glyph').textContent, '↗');
     assert.equal(container.querySelector('[data-provider="future-worker"] .dispatch-logo-glyph').textContent, 'F');
+  });
+});
+
+test('the local model is a logo node at the foot of the provider column, on its own spoke from the hub, with no arbiter pin and no pill row', async () => {
+  const opened = [];
+  const arbiter = {preference: 'auto', next: 'cli:codex', seats: ['cli:claude-code', 'cli:codex']};
+  await mounted({local: {summary: '1 resident', busy: false}, arbiter, onSetArbiter() {}, onInspect: id => opened.push(id)}, async container => {
+    const column = container.querySelector('.dispatch-column');
+    const node = container.querySelector('.dispatch-local');
+    // In the provider column, after every executor; not a row of the map's own grid any more.
+    assert.equal(column.lastElementChild, node);
+    assert.equal([...container.querySelector('.dispatch-map').children].includes(node), false);
+    assert.equal(container.querySelectorAll('.dispatch-local').length, 1);
+    // Drawn as an executor is: the logo alone (the LM Studio mark), no visible words, no pin, no run list.
+    const button = node.querySelector('.dispatch-provider-button');
+    assert.deepEqual([...button.children].map(c => c.className), ['dispatch-logo']);
+    assert.equal(button.textContent.trim(), '');
+    assert.ok(button.querySelector('.dispatch-logo [data-logo="local-llm"]'));
+    assert.equal(node.querySelector('.dispatch-arbiter'), null);
+    assert.ok(container.querySelector('[data-provider="codex"] .dispatch-arbiter'), 'the CLI lanes keep their pin');
+    assert.equal(node.querySelector('.dispatch-runs'), null);
+    assert.doesNotMatch(container.textContent, /Local LLM/, 'the old pill text is gone');
+    // Its summary is spoken and on hover, as an executor's status is.
+    assert.equal(button.getAttribute('aria-label'), 'Inspect Local LLM: 1 resident');
+    assert.equal(button.getAttribute('title'), 'Local LLM: 1 resident. Open the local model inspector');
+    assert.equal(button.getAttribute('aria-haspopup'), 'dialog');
+    // Idle: slate ring, a still dashed spoke that takes the executors' curve from the hub.
+    assert.equal(node.dataset.active, 'false');
+    assert.equal(node.style.getPropertyValue('--module-color'), '#64748b');
+    const wire = container.querySelector('.dispatch-wires path[data-wire="local"]');
+    assert.ok(wire);
+    assert.match(wire.getAttribute('d'), /^M-?\d+ -?\d+ C/);
+    assert.equal(wire.getAttribute('fill'), 'none');
+    assert.equal(wire.getAttribute('stroke-dasharray'), '3 7');
+    assert.equal(wire.getAttribute('stroke'), '#334155');
+    assert.equal(wire.classList.contains('module-flow'), false);
+    await act(async () => button.click());
+    assert.deepEqual(opened, ['local-llm']);
+  });
+  // Busy: green ring and glow, and work flows along its spoke.
+  await mounted({local: {summary: 'Knowledge ingestion · 3 of 9 finished', busy: true}}, container => {
+    const node = container.querySelector('.dispatch-local');
+    assert.equal(node.dataset.active, 'true');
+    assert.equal(node.style.getPropertyValue('--module-color'), '#34d399');
+    assert.equal(node.dataset.trouble ?? null, null);
+    const wire = container.querySelector('.dispatch-wires path[data-wire="local"]');
+    assert.equal(wire.getAttribute('stroke'), '#34d399');
+    assert.ok(wire.classList.contains('module-flow'));
+    assert.match(node.querySelector('button').getAttribute('aria-label'), /: Knowledge ingestion · 3 of 9 finished$/);
+  });
+  // A stale signal marks it as it marks every executor, and it never reads busy.
+  await mounted({available: false, local: {summary: '1 resident', busy: true}}, container => {
+    const node = container.querySelector('.dispatch-local');
+    assert.equal(node.dataset.active, 'false');
+    assert.equal(node.dataset.trouble, 'delayed');
+    assert.equal(node.querySelector('.dispatch-logo').dataset.trouble, 'delayed');
+    assert.equal(node.querySelector('.dispatch-logo-badge').dataset.trouble, 'delayed');
+    assert.equal(node.querySelector('button').getAttribute('aria-label'), 'Inspect Local LLM: Signal delayed');
+    assert.equal(container.querySelector('path[data-wire="local"]').classList.contains('module-flow'), false);
   });
 });

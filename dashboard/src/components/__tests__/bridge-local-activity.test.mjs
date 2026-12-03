@@ -46,9 +46,15 @@ test('the bridge and open local drill-down follow named runs, item lanes, gaps a
 
   await act(async () => root.render(createElement(BridgeActivityProvider, null,
     createElement(DispatchStation), createElement(CrewReadout))));
-  const indicator = container.querySelector('.dispatch-local');
+  // The local model is a logo node in the provider column (task 001ca237): its summary is in the button's accessible name and title.
+  const node = container.querySelector('.dispatch-local');
+  const indicator = node.querySelector('.dispatch-provider-button');
+  const says = (pattern) => {
+    assert.match(indicator.getAttribute('aria-label'), new RegExp(`^Inspect Local LLM: .*${pattern.source}`, pattern.flags));
+    assert.match(indicator.getAttribute('title'), new RegExp(`^Local LLM: .*${pattern.source}`, pattern.flags));
+  };
   const crew = container.querySelector('output');
-  assert.match(indicator.textContent, /Knowledge ingestion.*90 of 396 finished/);
+  says(/Knowledge ingestion.*90 of 396 finished/);
   assert.equal(crew.dataset.state, 'active');
   assert.match(crew.textContent, /Knowledge ingestion.*90 of 396 finished/);
   await act(async () => indicator.click());
@@ -66,27 +72,27 @@ test('the bridge and open local drill-down follow named runs, item lanes, gaps a
   const gap = { ...run, running: 0, items: [], finished: 92 };
   queue = { worker, runs: [gap] };
   await act(refreshDispatchState);
-  assert.match(indicator.textContent, /92 of 396 finished.*between items/i);
+  says(/92 of 396 finished.*between items/i);
   assert.match(activity.textContent, /92 of 396 finished.*between items/i);
-  assert.equal(indicator.dataset.active, 'true');
+  assert.equal(node.dataset.active, 'true');
   assert.doesNotMatch(activity.textContent, /Paper A|direct traffic/i);
 
   queue = { worker, runs: [{ ...gap, allowedNow: false, waitReason: 'outside local window' }] };
   lmStudio.lastActivityAt = null;
   await act(refreshDispatchState);
   assert.match(activity.textContent, /waiting.*outside local window/i);
-  assert.equal(indicator.dataset.active, 'false');
+  assert.equal(node.dataset.active, 'false');
   assert.equal(crew.dataset.state, 'idle');
 
   queue = { worker, runs: [], directCallers: ['gateway.reader'] };
   await act(refreshDispatchState);
-  assert.match(indicator.textContent, /direct traffic.*gateway.reader/i);
+  says(/direct traffic.*gateway.reader/i);
   assert.match(activity.textContent, /direct traffic.*gateway.reader/i);
 
   // Older producers publish sampled jobs without lane or run totals.
   queue = { worker, jobs: [{ id: 'old', type: 'custom_job', status: 'running', payload: { title: 'Legacy source' } }] };
   await act(refreshDispatchState);
-  assert.match(indicator.textContent, /Custom job.*total not reported/i);
+  says(/Custom job.*total not reported/i);
   assert.match(activity.textContent, /Legacy source.*lane not reported.*start time not reported/i);
-  assert.equal(indicator.dataset.active, 'false');
+  assert.equal(node.dataset.active, 'false');
 });
