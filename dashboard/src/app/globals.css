@@ -616,6 +616,12 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-flight-head { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor); }
 .dispatch-flight-hold { filter: drop-shadow(0 0 6px currentColor); }
 .dispatch-flight-burst { transform-box: fill-box; transform-origin: center; }
+/* The short flight (the task's row and the hub are not on screen together, as
+   on a phone): a tag naming the task sits where the particle enters the hub.
+   A long title is cut by the tag's width, with an ellipsis; the row on Tactical and the run node on Ops carry it whole. */
+.dispatch-flight-tag { position: absolute; z-index: 20; display: flex; align-items: baseline; gap: .375rem; max-width: calc(100% - 1rem); padding: .125rem .5rem; border: 1px solid currentColor; border-radius: 9999px; background: rgb(2 6 23 / .9); font-size: 10px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.dispatch-flight-tag > span:first-child { flex: none; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.dispatch-flight-tag > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; }
 
 /* PRAXIS CHAT heartbeat (chat-session-core.tsx). The trace is 100 units long
    (pathLength); the trail's dash pattern repeats every 148 and one cycle moves
@@ -636,5 +642,5 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 @media (prefers-reduced-motion: reduce) {
   .tactical-node[data-entering], .tactical-node[data-launching] { animation: none; }
   .chat-pulse-trail, .chat-pulse-lead, .chat-pulse-beat, .chat-pulse-ring { animation: none; }
-  .dispatch-flight-layer, .chat-pulse-sweep, .chat-pulse-beat, .chat-pulse-ring { display: none; }
+  .dispatch-flight-layer, .dispatch-flight-tag, .chat-pulse-sweep, .chat-pulse-beat, .chat-pulse-ring { display: none; }
 }

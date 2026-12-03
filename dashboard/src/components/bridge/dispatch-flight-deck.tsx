@@ -11,6 +11,13 @@
  * from the map's SVG (dispatch-map.tsx), so the particle follows the lines
  * that are on screen, at any width.
  *
+ * Every launch leaves from a row of its own task: a launch seen without its
+ * preparation is given that row first, and the flight starts once the row is
+ * on the page. When the row and the hub cannot be seen together (a phone,
+ * where the stations stack), the flight is the short version: a lift-off at
+ * the row, then an entry at the hub under a tag naming the task, each inside
+ * the screen; from the hub on it is the same.
+ *
  * What starts a flight, and why it starts once, is in lib/dispatch-flights.ts.
  * Nothing here runs on a timer: a flight begins on a launch the tracker
  * reports, and each leg begins when the one before it finishes.
@@ -60,6 +67,14 @@ const without = (set: ReadonlySet<string>, key: string): ReadonlySet<string> => 
   return next;
 };
 
+/** The Tactical row of a launch that was never seen in preparation: the same row a prepared run leaves from, already launched. */
+const departureRow = (flight: DispatchFlight): DispatchPrep => ({
+  key: `prep:${flight.runTaskId}`, runTaskId: flight.runTaskId, taskId: flight.taskId,
+  // A run the registry gave no title falls back to the board task's title on the row.
+  title: flight.title === flight.runTaskId ? null : flight.title,
+  executor: flight.executor, stage: "preparing", since: null, review: flight.review, position: null,
+});
+
 export function DispatchFlightDeck({ className = "", children }: { className?: string; children: ReactNode }) {
   const deckRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<SVGSVGElement>(null);
@@ -77,6 +92,8 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
   /** Preparation rows of dispatches that have launched and whose particle has not reached the hub yet. */
   const [departing, setDeparting] = useState<readonly DispatchPrep[]>([]);
   const lastPrep = useRef<readonly DispatchPrep[]>([]);
+  /** Launches whose departure row has not been rendered yet. */
+  const takeoff = useRef<DispatchFlight[]>([]);
 
   const { state, updatedAt, error } = dispatch;
   useEffect(() => {
@@ -102,8 +119,24 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
     if (!deck || !layer) return;
     for (const flight of result.launches) {
       setLaunching((prev) => new Set([...prev, flight.taskId]));
-      const row = wasPreparing.find((entry) => entry.runTaskId === flight.runTaskId);
-      if (row) setDeparting((prev) => [...prev.filter((entry) => entry.key !== row.key), row]);
+      // Every launch leaves from a row of its own task. A launch seen without its preparation (the run went from
+      // nothing to launched between two answers, or its task is not among the rows the board shows) gets that row now.
+      const row = wasPreparing.find((entry) => entry.runTaskId === flight.runTaskId) ?? departureRow(flight);
+      setDeparting((prev) => [...prev.filter((entry) => entry.key !== row.key), row]);
+      takeoff.current.push(flight);
+    }
+  }, [state, updatedAt, error, recentEvents, now, reduced]);
+
+  // A flight is measured from its task's row, so it starts in the commit that put that row on the page: the one
+  // that rendered `departing` with it. Until then the launch waits here.
+  useEffect(() => {
+    const deck = deckRef.current;
+    const layer = layerRef.current;
+    if (!deck || !layer) return;
+    const ready = takeoff.current.filter((flight) => departing.some((row) => row.runTaskId === flight.runTaskId));
+    if (!ready.length) return;
+    takeoff.current = takeoff.current.filter((flight) => !ready.includes(flight));
+    for (const flight of ready) {
       // A flight can end before runFlight returns (nothing to fly to), so the handle is filled in afterwards.
       const handle: { cancel: (() => void) | null; done: boolean } = { cancel: null, done: false };
       handle.cancel = runFlight(deck, layer, flight, {
@@ -116,11 +149,12 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
       });
       if (!handle.done) cancels.current.add(handle.cancel);
     }
-  }, [state, updatedAt, error, recentEvents, now, reduced]);
+  }, [departing]);
 
   // Reduced motion switched on mid-flight, or the deck leaving the page: stop every particle.
   useEffect(() => {
     if (!reduced) return;
+    takeoff.current = [];
     for (const cancel of [...cancels.current]) cancel();
     setEntering(NONE);
     setLaunching(NONE);
@@ -164,6 +198,18 @@ const FLIGHT_COLOR = { building: "#67e8f9", reviewing: "#c4b5fd" } as const;
 const CROSS = { msPerPx: 1.7, minMs: 650, maxMs: 1500, easing: "cubic-bezier(.5,0,.9,.6)" } as const;
 /** The divert is slower per pixel: it runs along a wire the eye is meant to trace. */
 const DIVERT = { msPerPx: 3.2, minMs: 520, maxMs: 1500, easing: "cubic-bezier(.2,.6,.3,1)" } as const;
+/**
+ * The short flight's two legs (lift-off at the row, entry at the hub). Each is
+ * at most 120px: longer than the 90px tail, so the whole particle is seen, and
+ * no longer than the stretch between the hub and the first executor's mark on
+ * a stacked map (124px at 390px wide), so the entry starts above the runs. The
+ * tag lies over that mark for the half second it is shown. Slower per pixel
+ * than the crossing, because a leg this short would otherwise be over in a blink.
+ */
+const SHORT_LEG_PX = 120;
+const SHORT = { msPerPx: 4, minMs: 360, maxMs: 520, easing: "cubic-bezier(.4,0,.8,.7)" } as const;
+/** The tag comes up quickly, before the particle has moved far; it goes out with the strike's ring. */
+const TAG_FADE_MS = 160;
 /** Length of the tail in px, and the three strokes that fade it out behind the head. */
 const TAIL_PX = 90;
 const TAIL_STROKES = [
@@ -199,6 +245,8 @@ function runFlight(
   group.style.color = flight.review ? FLIGHT_COLOR.reviewing : FLIGHT_COLOR.building;
   const animations = new Set<Animation>();
   let observer: MutationObserver | null = null;
+  /** The short flight's label at the hub; it lives on the deck, beside the layer. */
+  let tag: HTMLElement | null = null;
   let finished = false;
   let left = false;
   const leave = () => { if (!left) { left = true; hooks.onLeft(); } };
@@ -208,6 +256,7 @@ function runFlight(
     observer?.disconnect();
     for (const animation of animations) animation.cancel();
     group.remove();
+    tag?.remove();
     leave();
     hooks.onDone();
   };
@@ -332,7 +381,12 @@ function runFlight(
 
   const hub = hubPoint();
   if (!hub) { finish(); return finish; }
-  const origin = deck.querySelector<HTMLElement>(`[data-flight-origin="${escapeAttr(flight.taskId)}"]`) ?? deck.querySelector<HTMLElement>('[data-flight-origin="board"]');
+  // The task's own row: the one under "preparing for dispatch" (the deck renders it before a flight starts).
+  // The board's core stands in only when the board is drawing no rows (still loading).
+  const own = escapeAttr(flight.taskId);
+  const origin = deck.querySelector<HTMLElement>(`[data-lane="prep"] [data-flight-origin="${own}"]`)
+    ?? deck.querySelector<HTMLElement>(`[data-flight-origin="${own}"]`)
+    ?? deck.querySelector<HTMLElement>('[data-flight-origin="board"]');
   if (!origin) {
     // No Tactical board on the page: the dispatch still reaches the hub and its executor.
     strike(hub);
@@ -346,12 +400,70 @@ function runFlight(
   const from: Point = sideways
     ? { x: centre.x + (hub.x < centre.x ? -1 : 1) * box.width / 2, y: centre.y }
     : { x: centre.x, y: centre.y + (hub.y < centre.y ? -1 : 1) * box.height / 2 };
-  const mid: Point = { x: (from.x + hub.x) / 2, y: (from.y + hub.y) / 2 };
   const round = (n: number) => Math.round(n * 10) / 10;
-  const crossing = sideways
-    ? `M${round(from.x)} ${round(from.y)} C${round(mid.x)} ${round(from.y)} ${round(mid.x)} ${round(hub.y)} ${round(hub.x)} ${round(hub.y)}`
-    : `M${round(from.x)} ${round(from.y)} C${round(from.x)} ${round(mid.y)} ${round(hub.x)} ${round(mid.y)} ${round(hub.x)} ${round(hub.y)}`;
-  group.dataset.phase = "crossing";
-  fly(crossing, { x: 0, y: 0 }, CROSS, strike);
+  const screen = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
+  const onScreen = (p: Point) => p.x + d0.left >= 0 && p.x + d0.left <= screen.width && p.y + d0.top >= 0 && p.y + d0.top <= screen.height;
+
+  if (onScreen(from) && onScreen(hub)) {
+    // The row and the hub are on screen together: one crossing, from the one to the other.
+    const mid: Point = { x: (from.x + hub.x) / 2, y: (from.y + hub.y) / 2 };
+    const crossing = sideways
+      ? `M${round(from.x)} ${round(from.y)} C${round(mid.x)} ${round(from.y)} ${round(mid.x)} ${round(hub.y)} ${round(hub.x)} ${round(hub.y)}`
+      : `M${round(from.x)} ${round(from.y)} C${round(from.x)} ${round(mid.y)} ${round(hub.x)} ${round(mid.y)} ${round(hub.x)} ${round(hub.y)}`;
+    group.dataset.phase = "crossing";
+    fly(crossing, { x: 0, y: 0 }, CROSS, strike);
+    return finish;
+  }
+
+  // The short version, for a screen that cannot show the row and the hub together (a phone, where the stations
+  // stack, or a board scrolled apart). A crossing drawn there would enter from outside the screen with nothing to
+  // say whose it is. Instead each end plays where it can be seen: the particle lifts off its row and fades, then
+  // arrives at the hub from a short way out, in the direction of the row, under a tag that names the task. From the
+  // hub on it is the same flight: the strike, the executor's wire, the run node.
+  const span = Math.hypot(hub.x - from.x, hub.y - from.y);
+  const toward: Point = span ? { x: (hub.x - from.x) / span, y: (hub.y - from.y) / span } : { x: 0, y: -1 };
+  /** How far a leg may run from `p` along `dir`: its design length, half the way at most, and never off a screen that shows `p`. */
+  const reach = (p: Point, dir: Point) => {
+    const edge = (at: number, step: number, size: number) => (step > 0 ? (size - at) / step : step < 0 ? at / -step : Infinity);
+    const room = onScreen(p) ? Math.min(edge(p.x + d0.left, dir.x, screen.width), edge(p.y + d0.top, dir.y, screen.height)) : Infinity;
+    return Math.max(0, Math.min(SHORT_LEG_PX, span / 2, room));
+  };
+  const line = (a: Point, b: Point) => `M${round(a.x)} ${round(a.y)} L${round(b.x)} ${round(b.y)}`;
+  const away: Point = { x: -toward.x, y: -toward.y };
+  const entryReach = reach(hub, away);
+  const entryFrom: Point = { x: hub.x + away.x * entryReach, y: hub.y + away.y * entryReach };
+  const enter = () => {
+    group.dataset.phase = "entry";
+    tag = document.createElement("div");
+    tag.className = "dispatch-flight-tag";
+    tag.setAttribute("aria-hidden", "true");
+    tag.dataset.flightTag = flight.id;
+    tag.style.color = group.style.color;
+    const kind = document.createElement("span");
+    kind.textContent = flight.review ? "QA dispatch" : "dispatch";
+    const title = document.createElement("span");
+    title.textContent = flight.title;
+    tag.append(kind, title);
+    deck.append(tag);
+    // Beside the point the particle enters from, on the far side from the hub, and inside the deck.
+    const above = entryFrom.y < hub.y;
+    tag.style.left = `${round(clamp(entryFrom.x - tag.offsetWidth / 2, 8, Math.max(8, deck.clientWidth - tag.offsetWidth - 8)))}px`;
+    tag.style.top = `${round(above ? entryFrom.y - tag.offsetHeight - 6 : entryFrom.y + 6)}px`;
+    const shown = tag;
+    animations.add(shown.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TAG_FADE_MS, easing: "ease-out", fill: "forwards" }));
+    fly(line(entryFrom, hub), { x: 0, y: 0 }, SHORT, (at) => {
+      const fade = shown.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BURST_MS, easing: "ease-in", fill: "forwards" });
+      animations.add(fade);
+      void fade.finished.then(() => { shown.remove(); }, () => {});
+      strike(at);
+    });
+  };
+  if (onScreen(from)) {
+    const liftReach = reach(from, toward);
+    group.dataset.phase = "liftoff";
+    fly(line(from, { x: from.x + toward.x * liftReach, y: from.y + toward.y * liftReach }), { x: 0, y: 0 }, SHORT, enter);
+  } else {
+    enter();
+  }
   return finish;
 }
