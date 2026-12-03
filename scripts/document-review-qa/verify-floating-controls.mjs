@@ -1,7 +1,10 @@
 // Chrome (CDP) check that the document review's Finish review and Send to Praxis stay visible and reachable by
-// pointer, keyboard and touch while the audio mini player, the voice dock and the feedback launcher are on screen,
-// and that those floating controls stay reachable themselves (task 7fe1005f). Runs on the ISOLATED stack only:
+// pointer, keyboard and touch while the audio mini player, the voice dock, the feedback launcher and the status dock
+// are on screen, and that those floating controls stay reachable themselves (task 7fe1005f; the status dock in the
+// bottom-left corner replaced the bottom event ticker in task 488d899a). Runs on the ISOLATED stack only:
 // api.cjs (:4100, temp DB), receiver.cjs (:4199), `next dev` on :3100 and headless Chrome, all stopped at the end.
+// Chrome maps localhost:4000 to the isolated API, so the page's socket, which the dashboard opens to localhost:4000
+// from a local page, never reaches the live API.
 //
 //   node scripts/document-review-qa/verify-floating-controls.mjs
 //
@@ -96,7 +99,7 @@ window.__qa = {
     if (!el) return "nothing";
     if (el.id === "praxis-feedback-host") return "feedback launcher";
     const label = el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("title"));
-    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : "";
+    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : el.closest && el.closest("[data-status-dock]") ? "status dock" : "";
     return [el.tagName.toLowerCase(), label, region, (el.textContent || "").trim().slice(0, 30)].filter(Boolean).join(" | ");
   },
   /** Every sample point of el must hit el itself: the centre, four inner points and (for square controls) four corners,
@@ -150,10 +153,11 @@ window.__qa = {
     return true;
   },
   audioPlayer() { return document.querySelector('[aria-label="Stop and dismiss"]')?.parentElement || null; },
-  vars() { const s = document.documentElement.style; return Object.fromEntries(["--nexus-floating-bottom", "--nexus-floating-overlay-bottom", "--nexus-audio-bottom", "--nexus-audio-right", "--nexus-voice-bottom", "--nexus-voice-right", "--nexus-ticker-right"].map((n) => [n, s.getPropertyValue(n)])); },
+  vars() { const s = document.documentElement.style; return Object.fromEntries(["--nexus-floating-bottom", "--nexus-floating-overlay-bottom", "--nexus-audio-bottom", "--nexus-audio-right", "--nexus-voice-bottom", "--nexus-voice-right", "--nexus-status-right", "--nexus-status-top"].map((n) => [n, s.getPropertyValue(n)])); },
+  statusDock() { return document.querySelector("[data-status-dock]"); },
   /** The floating controls must not cover one another. */
   overlaps() {
-    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
+    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()], ["status dock", this.statusDock()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
     const found = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -184,7 +188,7 @@ try {
   // ── Chrome ──
   const port = 9334 + Math.floor(Math.random() * 500);
   const profile = mkdtempSync(join(tmpdir(), "nexus-verify-floating-"));
-  chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+  chrome = spawn(CHROME, ["--host-resolver-rules=MAP localhost:4000 127.0.0.1:4100, MAP 127.0.0.1:4000 127.0.0.1:4100", "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
   let version = null;
   for (let i = 0; i < 50 && !version; i++) { try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch { await sleep(200); } }
   log("CHROME", version?.Browser);
@@ -282,7 +286,7 @@ try {
       // leaves less than the rail's 8rem minimum between the header and the controls, the rail scrolls with the page
       // instead, and its end must scroll clear of the controls and of the header.
       const railClear = () => evalJs(`(() => { const el = window.__qa.visible('[data-review-panel]').parentElement; const rail = el.getBoundingClientRect();
-        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), document.querySelector('[aria-label="Open full event log"]')?.closest('.fixed')]
+        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), window.__qa.statusDock()]
           .filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.right > rail.left && r.left < rail.right).map((r) => r.top);
         const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; const header = document.querySelector('header').getBoundingClientRect().bottom;
         const reserve = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nexus-floating-bottom'));
@@ -307,7 +311,7 @@ try {
           Math.abs(atTop.railTop - moved.railTop - (moved.scrollY - atTop.scrollY)) <= 1 && end.clear && end.railBottom > end.headerBottom, { atTop, moved, end });
       }
     }
-    check(`${c.name}: audio, voice dock and launcher do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
+    check(`${c.name}: audio, voice dock, launcher and status dock do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
 
     // The floating controls themselves, before any drawer covers the page.
     await hit("window.__qa.audioPlayer()?.querySelector('button')", `${c.name}: audio play/pause fully reachable`, false);
@@ -320,7 +324,12 @@ try {
       const dockButtons = await evalJs("[...document.querySelectorAll('#global-voice-bar button')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('aria-label'))");
       for (const label of dockButtons) await hit(`document.querySelector('#global-voice-bar [aria-label="${label}"]')`, `${c.name}: voice dock "${label}" fully reachable`);
     }
-    await hit("document.querySelector('[aria-label=\"Text and display size\"]')", `${c.name}: ticker display size control fully reachable`);
+    // The status dock (bottom left): every link and button on it, the event log and the display size control among them.
+    const DOCK_TARGETS = "[...(window.__qa.statusDock()?.querySelectorAll('a[href], button') ?? [])].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')";
+    const dockTargets = await evalJs(`${DOCK_TARGETS}.map((el) => el.getAttribute('aria-label') || el.textContent.replace(/\\s+/g, ' ').trim())`);
+    check(`${c.name}: the status dock shows the event log and the display size control`, dockTargets.includes("Open full event log") && dockTargets.includes("Text and display size"), dockTargets);
+    for (const [i, label] of dockTargets.entries()) await hit(`${DOCK_TARGETS}[${i}]`, `${c.name}: status dock "${label}" fully reachable`);
+    await shot(`${c.name}-controls`);
     if (!c.collapsed) {
       // The dock's setup popover opens up and left from wherever the dock now sits; it must stay inside the window.
       if (c.mobile) await tap("document.querySelector('[aria-label=\"Voice settings\"]')"); else await mouseClick("document.querySelector('[aria-label=\"Voice settings\"]')");
