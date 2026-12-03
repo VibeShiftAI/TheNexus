@@ -1,0 +1,896 @@
+{
+  "generatedAt": 1796336862965,
+  "families": {
+    "claude": {
+      "today": {
+        "events": 2286,
+        "inputTokens": 4607,
+        "outputTokens": 2731956,
+        "cacheReadTokens": 325276598,
+        "cacheWriteTokens": 15604978,
+        "byModel": {
+          "claude-sonnet-5-5": {
+            "events": 1,
+            "inputTokens": 2,
+            "outputTokens": 2876
+          },
+          "claude-opus-5-5": {
+            "events": 1499,
+            "inputTokens": 3012,
+            "outputTokens": 1657814
+          },
+          "claude-sonnet-5": {
+            "events": 175,
+            "inputTokens": 350,
+            "outputTokens": 96642
+          },
+          "claude-fable-5-2": {
+            "events": 611,
+            "inputTokens": 1243,
+            "outputTokens": 974624
+          }
+        },
+        "estCostUsd": 252.39,
+        "pricedSubtotalUsd": 252.39,
+        "unpricedEvents": 0,
+        "foldedBlocks": 2646
+      },
+      "window": {
+        "startedAt": 1796331703192,
+        "endsAt": 1796349703192,
+        "events": 889,
+        "inputTokens": 1786,
+        "outputTokens": 921626,
+        "cacheReadTokens": 149416111,
+        "cacheWriteTokens": 5010000
+      },
+      "rateLimits": [
+        {
+          "windowId": "seven_day",
+          "windowMinutes": 10080,
+          "windowLabel": "weekly",
+          "ts": 1796335645454,
+          "usedPercent": 22,
+          "resetsAt": 1796918400000,
+          "source": "Claude Code rate_limit_event"
+        },
+        {
+          "windowId": "seven_day_fable",
+          "windowMinutes": 10080,
+          "windowLabel": "fable weekly",
+          "ts": 1796335645454,
+          "usedPercent": 32,
+          "resetsAt": 1796918400000,
+          "source": "Claude Code rate_limit_event"
+        }
+      ],
+      "limit": {
+        "coolingDown": false,
+        "lastHitAt": null,
+        "resetAt": null
+      },
+      "modelLimits": {
+        "claude-fable-5-1": {
+          "coolingDown": false,
+          "lastHitAt": null,
+          "resetAt": null
+        },
+        "claude-opus-5-5": {
+          "coolingDown": false,
+          "lastHitAt": 1795993632153,
+          "resetAt": 1796313600000
+        },
+        "claude-opus-5": {
+          "coolingDown": false,
+          "lastHitAt": 1795993632153,
+          "resetAt": 1796313600000
+        },
+        "claude-sonnet-5": {
+          "coolingDown": false,
+          "lastHitAt": 1795993632153,
+          "resetAt": 1796313600000
+        }
+      },
+      "meterStatus": "reported",
+      "meterSource": "Claude Code rate_limit_event and get_usage",
+      "lastObservedAt": 1796336861803,
+      "nearestSignal": "Claude Code's rejected rate_limit_event or usage-limit message"
+    },
+    "codex": {
+      "today": {
+        "events": 1865,
+        "inputTokens": 22245561,
+        "outputTokens": 1070313,
+        "cacheReadTokens": 108348160,
+        "cacheWriteTokens": 0,
+        "byModel": {
+          "codex": {
+            "events": 1865,
+            "inputTokens": 22245561,
+            "outputTokens": 1070313
+          }
+        },
+        "estCostUsd": null,
+        "pricedSubtotalUsd": 0,
+        "unpricedEvents": 1865,
+        "foldedBlocks": 0
+      },
+      "window": {
+        "startedAt": 1796322088296,
+        "endsAt": 1796340088296,
+        "events": 555,
+        "inputTokens": 5010365,
+        "outputTokens": 279057,
+        "cacheReadTokens": 64527872,
+        "cacheWriteTokens": 0
+      },
+      "rateLimits": [
+        {
+          "ts": 1796336833195,
+          "windowMinutes": 10080,
+          "usedPercent": 26,
+          "resetsAt": 1796887690000,
+          "planType": "pro"
+        }
+      ],
+      "limit": {
+        "coolingDown": false,
+        "lastHitAt": null,
+        "resetAt": null
+      },
+      "modelLimits": {
+        "gpt-6-astra": {
+          "coolingDown": false,
+          "lastHitAt": null,
+          "resetAt": null
+        },
+        "gpt-5.6-sol": {
+          "coolingDown": false,
+          "lastHitAt": null,
+          "resetAt": null
+        },
+        "gpt-5.6-terra": {
+          "coolingDown": false,
+          "lastHitAt": null,
+          "resetAt": null
+        }
+      },
+      "meterStatus": "reported",
+      "meterSource": "Codex rollout token_count.rate_limits",
+      "lastObservedAt": 1796336833195,
+      "nearestSignal": "Codex's usage-limit message"
+    },
+    "antigravity": {
+      "rateLimits": [
+        {
+          "ts": 1796336861729,
+          "windowId": "3p-weekly",
+          "windowLabel": "Claude and GPT models weekly",
+          "windowMinutes": 10080,
+          "usedPercent": 0,
+          "resetsAt": null,
+          "source": "agy -p /usage --output-format json"
+        },
+        {
+          "ts": 1796336861729,
+          "windowId": "3p-5h",
+          "windowLabel": "Claude and GPT models 5h",
+          "windowMinutes": 300,
+          "usedPercent": 0,
+          "resetsAt": null,
+          "source": "agy -p /usage --output-format json"
+        },
+        {
+          "ts": 1796336861729,
+          "windowId": "gemini-weekly",
+          "windowLabel": "Gemini Models weekly",
+          "windowMinutes": 10080,
+          "usedPercent": 37.91723847389221,
+          "resetsAt": 1796713961000,
+          "source": "agy -p /usage --output-format json"
+        },
+        {
+          "ts": 1796336861729,
+          "windowId": "gemini-5h",
+          "windowLabel": "Gemini Models 5h",
+          "windowMinutes": 300,
+          "usedPercent": 0,
+          "resetsAt": 1796354861000,
+          "source": "agy -p /usage --output-format json"
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "agy -p /usage --output-format json",
+      "lastObservedAt": 1796336861729,
+      "nearestSignal": "Antigravity's AGY_ERROR quota-exhausted message"
+    }
+  },
+  "apiLedger24h": {
+    "since_hours": 24,
+    "by_caller": [
+      {
+        "caller": "cortex.entity_extract",
+        "calls": 767,
+        "tokens": 159509,
+        "reported_usage_calls": 568,
+        "missing_usage_calls": 199,
+        "failures": 0
+      },
+      {
+        "caller": "cortex.query_expand",
+        "calls": 742,
+        "tokens": 203125,
+        "reported_usage_calls": 568,
+        "missing_usage_calls": 174,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.salience-triage",
+        "calls": 462,
+        "tokens": 220717,
+        "reported_usage_calls": 370,
+        "missing_usage_calls": 92,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.evidence",
+        "calls": 440,
+        "tokens": 2472392,
+        "reported_usage_calls": 440,
+        "missing_usage_calls": 0,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.extract",
+        "calls": 370,
+        "tokens": 2595,
+        "reported_usage_calls": 1,
+        "missing_usage_calls": 369,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.refine",
+        "calls": 369,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 369,
+        "failures": 0
+      },
+      {
+        "caller": "comms.human_brief",
+        "calls": 140,
+        "tokens": 27077,
+        "reported_usage_calls": 4,
+        "missing_usage_calls": 136,
+        "failures": 1
+      },
+      {
+        "caller": "evals.scenario_worker",
+        "calls": 72,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 72,
+        "failures": 0
+      },
+      {
+        "caller": "evals.pairwise_judge",
+        "calls": 36,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 36,
+        "failures": 0
+      },
+      {
+        "caller": "evals.qa_replay",
+        "calls": 23,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 23,
+        "failures": 0
+      },
+      {
+        "caller": "docs.diff_summarize",
+        "calls": 14,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 14,
+        "failures": 2
+      },
+      {
+        "caller": "memory.evolve",
+        "calls": 9,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 9,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.skill_extract",
+        "calls": 8,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 8,
+        "failures": 0
+      },
+      {
+        "caller": "praxis.routing.complexity-scorer",
+        "calls": 8,
+        "tokens": 99843,
+        "reported_usage_calls": 8,
+        "missing_usage_calls": 0,
+        "failures": 0
+      },
+      {
+        "caller": "morning.prework_judge",
+        "calls": 7,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 7,
+        "failures": 7
+      },
+      {
+        "caller": "voice.prose",
+        "calls": 4,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 4,
+        "failures": 0
+      },
+      {
+        "caller": "work_admission_review",
+        "calls": 3,
+        "tokens": 41558,
+        "reported_usage_calls": 3,
+        "missing_usage_calls": 0,
+        "failures": 0
+      },
+      {
+        "caller": "ingestion.summary",
+        "calls": 1,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1,
+        "failures": 0
+      },
+      {
+        "caller": "maintenance.entity_type",
+        "calls": 1,
+        "tokens": 2342,
+        "reported_usage_calls": 1,
+        "missing_usage_calls": 0,
+        "failures": 0
+      },
+      {
+        "caller": "maintenance.lars",
+        "calls": 1,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1,
+        "failures": 0
+      },
+      {
+        "caller": "maintenance.synthesis",
+        "calls": 1,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1,
+        "failures": 1
+      },
+      {
+        "caller": "nightly.lars-draft",
+        "calls": 1,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1,
+        "failures": 0
+      }
+    ],
+    "by_provider": [
+      {
+        "provider": "codex",
+        "calls": 1198,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1198
+      },
+      {
+        "provider": "openrouter",
+        "calls": 1001,
+        "tokens": 2730608,
+        "reported_usage_calls": 1001,
+        "missing_usage_calls": 0
+      },
+      {
+        "provider": "local",
+        "calls": 952,
+        "tokens": 398707,
+        "reported_usage_calls": 952,
+        "missing_usage_calls": 0
+      },
+      {
+        "provider": "claude-code",
+        "calls": 256,
+        "tokens": 99843,
+        "reported_usage_calls": 8,
+        "missing_usage_calls": 248
+      },
+      {
+        "provider": "antigravity",
+        "calls": 61,
+        "tokens": 0,
+        "reported_usage_calls": 2,
+        "missing_usage_calls": 59
+      },
+      {
+        "provider": "google",
+        "calls": 11,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 11
+      }
+    ],
+    "by_model": [
+      {
+        "model": "baidu/ernie-5.5-flash-preview:free",
+        "provider": "openrouter",
+        "calls": 1001,
+        "tokens": 2730608,
+        "reported_usage_calls": 1001,
+        "missing_usage_calls": 0
+      },
+      {
+        "model": "google/gemma-4-31b-qat",
+        "provider": "local",
+        "calls": 952,
+        "tokens": 398707,
+        "reported_usage_calls": 952,
+        "missing_usage_calls": 0
+      },
+      {
+        "model": "claude-sonnet-5",
+        "provider": "claude-code",
+        "calls": 175,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 175
+      },
+      {
+        "model": "claude-opus-5-5",
+        "provider": "claude-code",
+        "calls": 80,
+        "tokens": 99843,
+        "reported_usage_calls": 8,
+        "missing_usage_calls": 72
+      },
+      {
+        "model": "gpt-6-astra",
+        "provider": "codex",
+        "calls": 23,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 23
+      },
+      {
+        "model": "gemini-3.1-pro-preview",
+        "provider": "google",
+        "calls": 11,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 11
+      },
+      {
+        "model": "gemini-4-neon",
+        "provider": "antigravity",
+        "calls": 2,
+        "tokens": 0,
+        "reported_usage_calls": 2,
+        "missing_usage_calls": 0
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "provider": "claude-code",
+        "calls": 1,
+        "tokens": null,
+        "reported_usage_calls": 0,
+        "missing_usage_calls": 1
+      }
+    ],
+    "total_calls": 3479,
+    "reported_usage_calls": 1963,
+    "missing_usage_calls": 1516,
+    "activity_records": 85,
+    "unknown_model_calls": 1234
+  },
+  "recentDecisions": [
+    {
+      "ts": "2026-12-03T22:19:44.052Z",
+      "task_id": "571aff43-227e-428f-9a34-9ffbed8df4d5",
+      "task_title": "Allowance tracker: hold its shape without its stylesheet, keep the dials small, and cut the boilerplate",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 1,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Tolerance/epsilon choice for treating float noise as equality is unspecified (e.g. compare at fixed precision vs. integer-scaled comparison); must still preserve genuine fractional overruns like 50.4% vs 50% | delegated hop: parent pick unreadable — capped at tier 3 | router preferred claude-code/claude-opus-5-5 but dispatch pinned codex — using gpt-6.2-astra"
+    },
+    {
+      "ts": "2026-12-03T22:19:43.714Z",
+      "task_id": "571aff43-227e-428f-9a34-9ffbed8df4d5",
+      "task_title": "Allowance tracker: hold its shape without its stylesheet, keep the dials small, and cut the boilerplate",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 0,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Tolerance/epsilon choice for treating float noise as equality is unspecified (e.g. compare at fixed precision vs. integer-scaled comparison); must still preserve genuine fractional overruns like 50.4% vs 50% | delegated hop: parent pick unreadable — capped at tier 3 | router preferred claude-code/claude-opus-5-5 but dispatch pinned codex — using gpt-6.2-astra"
+    },
+    {
+      "ts": "2026-12-03T21:24:55.495Z",
+      "task_id": "916c453f-872b-4ee1-acd7-165089e16eae",
+      "task_title": "Model ladder: one position per complexity level, lower-tier models assigned, and risk scored beside complexity",
+      "complexity": 5,
+      "confidence": 0.85,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "max",
+      "applied": 1,
+      "rationale": "complexity 5/5 (claude-opus-5-5) → claude-opus-5-5 @ max | spec gaps: Exact risk scoring rubric for scorer and heuristic is left to implementer judgment; Rule combining complexity and risk is suggested (max of two) but not mandated; Thinking level per position not specified when lighter models lack effort tiers; Unclear whether nexus-shared contract carries ladder shape and must change; Usage monitor quota pools for mid/light models may lack defined limits"
+    },
+    {
+      "ts": "2026-12-03T21:24:52.345Z",
+      "task_id": "916c453f-872b-4ee1-acd7-165089e16eae",
+      "task_title": "Model ladder: one position per complexity level, lower-tier models assigned, and risk scored beside complexity",
+      "complexity": 5,
+      "confidence": 0.85,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "max",
+      "applied": 0,
+      "rationale": "complexity 5/5 (claude-opus-5-5) → claude-opus-5-5 @ max | spec gaps: Exact risk scoring rubric for scorer and heuristic is left to implementer judgment; Rule combining complexity and risk is suggested (max of two) but not mandated; Thinking level per position not specified when lighter models lack effort tiers; Unclear whether nexus-shared contract carries ladder shape and must change; Usage monitor quota pools for mid/light models may lack defined limits"
+    },
+    {
+      "ts": "2026-12-03T21:20:21.603Z",
+      "task_id": "001ca237-44bf-41f5-a389-8441138cc58a",
+      "task_title": "Ops map: move the local model into the provider column as a logo node",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "high",
+      "applied": 1,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Position of the local node within the provider column is left to judgment; Whether and how the local wire should differ visually from CLI wires is left to judgment; Staging a busy state for stills is 'if you can', so the idle-only evidence bar is soft"
+    },
+    {
+      "ts": "2026-12-03T21:20:18.775Z",
+      "task_id": "001ca237-44bf-41f5-a389-8441138cc58a",
+      "task_title": "Ops map: move the local model into the provider column as a logo node",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "high",
+      "applied": 0,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Position of the local node within the provider column is left to judgment; Whether and how the local wire should differ visually from CLI wires is left to judgment; Staging a busy state for stills is 'if you can', so the idle-only evidence bar is soft"
+    },
+    {
+      "ts": "2026-12-03T21:15:28.386Z",
+      "task_id": "488d899a-0fce-4f19-97fa-1ab1740401cc",
+      "task_title": "Tactical board: live feed and actual model on each task card, and retire the bottom ticker",
+      "complexity": 5,
+      "confidence": 0.85,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "max",
+      "applied": 1,
+      "rationale": "complexity 5/5 (claude-opus-5-5) → claude-opus-5-5 @ max | spec gaps: Whether task runs already publish step-level events of chat-comparable grain is unknown; may require Praxis-side extension; Where Praxis records router thinking level per run is unconfirmed; New homes for alerts, offline state, event log, and display size control are left to implementer judgment; Feed density on cards is left to implementer judgment; Depends on bf889b8a having landed on main; not verified"
+    },
+    {
+      "ts": "2026-12-03T21:15:16.042Z",
+      "task_id": "488d899a-0fce-4f19-97fa-1ab1740401cc",
+      "task_title": "Tactical board: live feed and actual model on each task card, and retire the bottom ticker",
+      "complexity": 5,
+      "confidence": 0.85,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "max",
+      "applied": 0,
+      "rationale": "complexity 5/5 (claude-opus-5-5) → claude-opus-5-5 @ max | spec gaps: Whether task runs already publish step-level events of chat-comparable grain is unknown; may require Praxis-side extension; Where Praxis records router thinking level per run is unconfirmed; New homes for alerts, offline state, event log, and display size control are left to implementer judgment; Feed density on cards is left to implementer judgment; Depends on bf889b8a having landed on main; not verified"
+    },
+    {
+      "ts": "2026-12-03T17:12:23.872Z",
+      "task_id": "c1d9fad1-2c13-4ca5-8f9e-7e74eeda9013",
+      "task_title": "Model Control: include Sonnet and Haiku level models in model discovery and tier assignment",
+      "complexity": 4,
+      "confidence": 0.8,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "complexity 4/5 (claude-opus-5-5) → claude-opus-5-5 @ xhigh | spec gaps: Terra/Luna treatment left to implementer judgment with report fallback; Whether TheNexus dashboard needs changes is undetermined until menus are inspected; Exact delegation-limit ranking semantics for mid/light tiers relative to Opus not specified"
+    },
+    {
+      "ts": "2026-12-03T17:12:21.782Z",
+      "task_id": "c1d9fad1-2c13-4ca5-8f9e-7e74eeda9013",
+      "task_title": "Model Control: include Sonnet and Haiku level models in model discovery and tier assignment",
+      "complexity": 4,
+      "confidence": 0.8,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "complexity 4/5 (claude-opus-5-5) → claude-opus-5-5 @ xhigh | spec gaps: Terra/Luna treatment left to implementer judgment with report fallback; Whether TheNexus dashboard needs changes is undetermined until menus are inspected; Exact delegation-limit ranking semantics for mid/light tiers relative to Opus not specified"
+    },
+    {
+      "ts": "2026-12-03T16:50:21.355Z",
+      "task_id": "a2bbf765-224e-4a8d-b199-e295ed043d9c",
+      "task_title": "Let links in a reviewed HTML document open from the Nexus preview",
+      "complexity": 4,
+      "confidence": 0.8,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "complexity 4/5 (claude-opus-5-5) → claude-opus-5-5 @ xhigh | spec gaps: Mechanism choice (sandbox allow-popups vs trusted viewer opening URL) left to implementer; 'usable destination page' judged per site without a precise standard; Desktop shell and phone app link behaviour may not be observable from this run; filing gaps is required but the mechanism for doing so is unspecified; Live verification needs a running dashboard with the post-change code, but restarting the Nexus server is forbidden"
+    },
+    {
+      "ts": "2026-12-03T16:50:19.500Z",
+      "task_id": "a2bbf765-224e-4a8d-b199-e295ed043d9c",
+      "task_title": "Let links in a reviewed HTML document open from the Nexus preview",
+      "complexity": 4,
+      "confidence": 0.8,
+      "scorer": "claude-opus-5-5",
+      "executor": "claude-code",
+      "model": "claude-opus-5-5",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "complexity 4/5 (claude-opus-5-5) → claude-opus-5-5 @ xhigh | spec gaps: Mechanism choice (sandbox allow-popups vs trusted viewer opening URL) left to implementer; 'usable destination page' judged per site without a precise standard; Desktop shell and phone app link behaviour may not be observable from this run; filing gaps is required but the mechanism for doing so is unspecified; Live verification needs a running dashboard with the post-change code, but restarting the Nexus server is forbidden"
+    },
+    {
+      "ts": "2026-12-03T16:49:45.126Z",
+      "task_id": "3e21ebe8-ca4c-402a-9dd7-63629e17e22a",
+      "task_title": "Deploy the approved Bowery Princes standalone page and verify the client link",
+      "complexity": 3,
+      "confidence": 0.7,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 1,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Robert's ruling ('I verified with clay live. please mark this task complete') amends criterion 2 but provides no recorded evidence of v9 digest match, cache headers, denial, or desktop/phone checks; executor must decide how to attest those clauses; Unclear whether remaining verification (digest, cache headers, widths) should still be attempted via unauthenticated/automated means or simply recorded as waived by ruling; Deploym"
+    },
+    {
+      "ts": "2026-12-03T16:49:44.699Z",
+      "task_id": "3e21ebe8-ca4c-402a-9dd7-63629e17e22a",
+      "task_title": "Deploy the approved Bowery Princes standalone page and verify the client link",
+      "complexity": 3,
+      "confidence": 0.7,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 0,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Robert's ruling ('I verified with clay live. please mark this task complete') amends criterion 2 but provides no recorded evidence of v9 digest match, cache headers, denial, or desktop/phone checks; executor must decide how to attest those clauses; Unclear whether remaining verification (digest, cache headers, widths) should still be attempted via unauthenticated/automated means or simply recorded as waived by ruling; Deploym"
+    },
+    {
+      "ts": "2026-12-03T16:23:30.472Z",
+      "task_id": "920f54e5-f759-4017-b5b0-ecfe018301f9",
+      "task_title": "Decide what a client sees in a status report from recorded facts, and remove the wording filters",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 1,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Praxis node_modules symlinks to live install predating INHERITED_REPORT_AUDIENCE; tests require uncommitted .scratch/contract-loader to run against worktree contract; Which stale tests to update vs retire is left to judgment; stakeholders.test.ts:1695 must keep privacy assertions without model-prompt precondition | retry: prior attempt ran tier 5 (claude-code/claude-opus-5-5) — shrinking scope to tier 3 | router preferred cla"
+    },
+    {
+      "ts": "2026-12-03T16:23:29.370Z",
+      "task_id": "920f54e5-f759-4017-b5b0-ecfe018301f9",
+      "task_title": "Decide what a client sees in a status report from recorded facts, and remove the wording filters",
+      "complexity": 3,
+      "confidence": 0.75,
+      "scorer": "claude-opus-5-5",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "high",
+      "applied": 0,
+      "rationale": "complexity 3/5 (claude-opus-5-5) → claude-opus-5-5 @ high | spec gaps: Praxis node_modules symlinks to live install predating INHERITED_REPORT_AUDIENCE; tests require uncommitted .scratch/contract-loader to run against worktree contract; Which stale tests to update vs retire is left to judgment; stakeholders.test.ts:1695 must keep privacy assertions without model-prompt precondition | retry: prior attempt ran tier 5 (claude-code/claude-opus-5-5) — shrinking scope to tier 3 | router preferred cla"
+    },
+    {
+      "ts": "2026-12-02T16:43:38.785Z",
+      "task_id": "60b699b0-5f24-4226-9ddc-39311db3b1ab",
+      "task_title": "Restore Clay’s signed-in access to the live Bowery Princes infographic",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-12-02T16:43:37.540Z",
+      "task_id": "60b699b0-5f24-4226-9ddc-39311db3b1ab",
+      "task_title": "Restore Clay’s signed-in access to the live Bowery Princes infographic",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-12-02T01:13:03.315Z",
+      "task_id": "c222b753-26f2-4f76-b91d-83514acc3571",
+      "task_title": "Make the VibeShift AI homepage logo open the Projects catalog",
+      "complexity": 2,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "medium",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 2/5 (heuristic) → gpt-6.2-astra @ medium"
+    },
+    {
+      "ts": "2026-12-02T01:13:01.973Z",
+      "task_id": "c222b753-26f2-4f76-b91d-83514acc3571",
+      "task_title": "Make the VibeShift AI homepage logo open the Projects catalog",
+      "complexity": 2,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "medium",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 2/5 (heuristic) → gpt-6.2-astra @ medium"
+    },
+    {
+      "ts": "2026-12-01T15:14:57.834Z",
+      "task_id": "fa900070-0e0d-46d6-b744-38bb7af88185",
+      "task_title": "Give the Praxis inbox 15 seconds to load before showing a timeout",
+      "complexity": 2,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "medium",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 2/5 (heuristic) → gpt-6.2-astra @ medium"
+    },
+    {
+      "ts": "2026-12-01T15:14:56.169Z",
+      "task_id": "fa900070-0e0d-46d6-b744-38bb7af88185",
+      "task_title": "Give the Praxis inbox 15 seconds to load before showing a timeout",
+      "complexity": 2,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "medium",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 2/5 (heuristic) → gpt-6.2-astra @ medium"
+    },
+    {
+      "ts": "2026-11-30T22:58:04.641Z",
+      "task_id": "bbf5bf11-ee79-4b78-bbf8-5cca379662d5",
+      "task_title": "Deploy the organizer reminder editor and Eastern-time RSVP confirmations to GayIClub.com",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T22:58:03.522Z",
+      "task_id": "bbf5bf11-ee79-4b78-bbf8-5cca379662d5",
+      "task_title": "Deploy the organizer reminder editor and Eastern-time RSVP confirmations to GayIClub.com",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T16:48:46.923Z",
+      "task_id": "e2e250f0-5180-4665-a64f-5ad3de523003",
+      "task_title": "Let the organizer edit the To line, subject and full Gay I Club meeting reminder before sending",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T16:48:45.802Z",
+      "task_id": "e2e250f0-5180-4665-a64f-5ad3de523003",
+      "task_title": "Let the organizer edit the To line, subject and full Gay I Club meeting reminder before sending",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T14:58:42.245Z",
+      "task_id": "d53b697d-ac71-42a6-9c33-30b898aff6d7",
+      "task_title": "Deploy Gay I Club Build 3 and close January voting at midnight after the December 13 meeting",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T14:58:41.049Z",
+      "task_id": "d53b697d-ac71-42a6-9c33-30b898aff6d7",
+      "task_title": "Deploy Gay I Club Build 3 and close January voting at midnight after the December 13 meeting",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T13:37:17.372Z",
+      "task_id": "c56e589c-2466-444a-87b6-2f6843ef1924",
+      "task_title": "Gay I Club build 3: retire the old date polls and send mail as Gay I Club",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 1,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    },
+    {
+      "ts": "2026-11-30T13:37:16.328Z",
+      "task_id": "c56e589c-2466-444a-87b6-2f6843ef1924",
+      "task_title": "Gay I Club build 3: retire the old date polls and send mail as Gay I Club",
+      "complexity": 4,
+      "confidence": 0.3,
+      "scorer": "heuristic",
+      "executor": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking_level": "xhigh",
+      "applied": 0,
+      "rationale": "claude-opus-5-5 cooling down — using OpenAI family | complexity 4/5 (heuristic) → gpt-6.2-astra @ xhigh"
+    }
+  ]
+}

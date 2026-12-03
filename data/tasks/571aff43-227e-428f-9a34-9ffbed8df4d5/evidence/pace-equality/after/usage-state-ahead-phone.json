@@ -1,0 +1,48 @@
+{
+  "generatedAt": 1796336915656,
+  "families": {
+    "claude": {
+      "rateLimits": [
+        {
+          "ts": 1796336895656,
+          "windowMinutes": 10080,
+          "usedPercent": 60,
+          "resetsAt": 1796639315656,
+          "windowId": "seven_day",
+          "windowLabel": "weekly"
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796336895656
+    },
+    "codex": {
+      "rateLimits": [
+        {
+          "ts": 1796336895656,
+          "windowMinutes": 10080,
+          "usedPercent": 70,
+          "resetsAt": 1796639315656
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796336895656
+    },
+    "antigravity": {
+      "rateLimits": [
+        {
+          "ts": 1796336895656,
+          "windowMinutes": 10080,
+          "usedPercent": 74,
+          "resetsAt": 1796639315656,
+          "windowId": "gemini-weekly",
+          "windowLabel": "Gemini Models weekly"
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796336895656
+    }
+  }
+}

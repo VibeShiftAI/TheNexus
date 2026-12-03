@@ -1,0 +1,31 @@
+ℹ {"counts":{"mount":1,"executor":0,"idle":1,"council":1,"sitting":1,"hidden":0,"return":1},"total":5,"hiddenRosterReads":{"arbiter":0,"benches":0}}
+ℹ {"during":1,"after":1,"shown":"8c8dad7f-6b2f-4d3c-aed5-bbeceef7d99b","previous":"1706a24f-d4e6-46c4-abcc-0c925184bb93","stored":"8c8dad7f-6b2f-4d3c-aed5-bbeceef7d99b"}
+ℹ {"during":1,"after":1,"shown":"7d7a16df-3fdf-4ea7-8be0-0b2e543306cc","previous":"1603663f-6475-4efe-ae93-b4d4decc6eeb","stored":"7d7a16df-3fdf-4ea7-8be0-0b2e543306cc"}
+ℹ {"during":1,"after":1,"shown":"dd5fdcf1-5d24-4e55-ba04-17d1977217db","previous":"7986c3f7-6ffe-4ffd-b050-c94effc36b6e","stored":"dd5fdcf1-5d24-4e55-ba04-17d1977217db"}
+ℹ {"during":1,"after":1,"shown":"3196e579-f16c-4f35-919d-430aa107a123","previous":"5a5ec5b5-665d-4fe9-853f-c58eae57285b","stored":"3196e579-f16c-4f35-919d-430aa107a123"}
+ℹ {"previous":"d2007a1e-5ee8-4390-bac3-390d36a71909","shown":"e45d0dcd-69df-4ee3-a869-4c53fa0a37c0","active":"e45d0dcd-69df-4ee3-a869-4c53fa0a37c0","stored":"e45d0dcd-69df-4ee3-a869-4c53fa0a37c0","copies":1,"visible":1,"draft":"","system":["Could not open the conversation. Please try again.Dec 3, 2026, 4:47:30 PM"]}
+ℹ {"previous":"d82c2680-3ba5-4ebd-b06c-1eb2e1606cf5","shown":"3df4098c-a51a-4f04-bcc1-11cc17eed9a1","active":"3df4098c-a51a-4f04-bcc1-11cc17eed9a1","stored":"3df4098c-a51a-4f04-bcc1-11cc17eed9a1","copies":1,"visible":1,"draft":"","system":["Could not open the conversation. Please try again.Dec 3, 2026, 4:47:30 PM"]}
+ℹ {"firstRequest":["first.txt"],"remainingChips":["later.txt"]}
+ℹ {"stored":1,"visibleUserRows":1,"replyVisible":true}
+ℹ {"stored":false,"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigationCheck this saved turnDismiss"}
+ℹ {"stored":false,"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigationCheck this saved turnDismiss"}
+ℹ {"shownIsB":true,"draft":"","notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss"}
+ℹ {"rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:47:30 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss"}
+ℹ {"rows":["📥 /ingest short pasted noteDec 3, 2026, 4:47:30 PM"],"notice":null}
+ℹ {"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigation\n\n📎 2 file(s) attached: evidence.txt, second.txt\n\n🎤 Voice memo attached (0s)Check this saved turnDismiss"}
+ℹ {"shown":"962d6ca1-6d6c-4cf6-b230-930ae3e6a1e8","active":"962d6ca1-6d6c-4cf6-b230-930ae3e6a1e8","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:47:30 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:30 PM"],"notice":null,"stored":0}
+ℹ {"shown":"19340d86-e11d-4868-8f7c-4fcb5eb96344","active":"19340d86-e11d-4868-8f7c-4fcb5eb96344","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:47:30 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:30 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"shown":"a05e764d-4bff-4770-b26d-1ea3d1785376","active":"a05e764d-4bff-4770-b26d-1ea3d1785376","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:47:30 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:30 PM"],"notice":null,"stored":0}
+ℹ {"shown":"d5364cab-efcf-49ba-9bc8-cc0854f74585","active":"d5364cab-efcf-49ba-9bc8-cc0854f74585","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:47:30 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:30 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"shown":"dae575a3-fe69-44b7-80a2-71a191de37c6","active":"dae575a3-fe69-44b7-80a2-71a191de37c6","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:47:31 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:31 PM"],"notice":null,"stored":0}
+ℹ {"shown":"32abaec8-9f35-4397-a89e-44a719185372","active":"32abaec8-9f35-4397-a89e-44a719185372","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:47:31 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:47:31 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"rows":["📥 /ingest short pasted noteDec 3, 2026, 4:47:31 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest short pasted noteDismiss"}
+ℹ tests 1576
+ℹ suites 0
+ℹ pass 1576
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25607.489916
+npm test exit 0, run in the worktree dashboard/ on the final sources; typecheck (tsc --noEmit -p dashboard/tsconfig.json) exit 0

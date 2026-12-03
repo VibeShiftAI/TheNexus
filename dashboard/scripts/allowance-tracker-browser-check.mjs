@@ -4,10 +4,12 @@
  * Core orb. Task 3959c675 (2026-12-03) put the tracker there and removed the
  * Now indicator; task 585afa5a (2026-12-03) redrew it as three dials, one each
  * for Claude, Codex and Antigravity, with the words moved to a detail that
- * shows on hover and focus. What a keyboard or screen reader user is given is
- * read from Chrome's computed accessibility tree (the dial's name and
- * description, each meter's name, value and value text), not inferred from
- * the DOM.
+ * shows on hover and focus. Task 571aff43 (2026-12-03) made the dials hold
+ * their shape with their stylesheet rules absent, capped their size, cut the
+ * detail to figures and short labels, and drew them in each provider's brand
+ * colour, yellow and red over pace. What a keyboard or screen reader user is
+ * given is read from Chrome's computed accessibility tree (the dial's name and
+ * description, each meter's name and value), not inferred from the DOM.
  *
  * One foreground process owns the stack and tears it down by process group
  * (the same shape as ops-graphic-browser-check.mjs):
@@ -39,16 +41,25 @@
  *                Antigravity reporting no meter.
  *   expired      a Codex reading whose reset time has already passed.
  *   unavailable  the stand-in answers usage state with 503.
+ *   under, ahead, far   all three providers at or under pace, over pace, and
+ *                far over pace or spent: the brand, yellow and red states.
+ *                Their tracker crops are set side by side in one frame,
+ *                colour-states-<width>.png.
+ * In every scenario, after the styled checks, the tracker's rules (every style
+ * rule naming an .allowance- class) are deleted from the page's stylesheets
+ * and the panel is measured and photographed again: the state a page is in
+ * when it is served a stylesheet that does not have them.
  * CHECK_LABEL=after (default) asserts the dials. CHECK_LABEL=before with
- * CHECK_DASHBOARD=<baseline>/dashboard photographs the same five scenarios on
- * the tree before the redraw and records what the panel said and how tall it
- * was; the after run reads that report (<out>/before/report.json) to prove
- * the panel is no taller at phone width than it was.
+ * CHECK_DASHBOARD=<baseline>/dashboard photographs the same scenarios on the
+ * tree at the merge before this task (c4722f71), with and without the
+ * tracker's rules, and records what the panel said and how tall it was; the
+ * after run reads that report (<out>/before/report.json) to prove the panel
+ * is no taller than it was.
  *
  *   node scripts/allowance-tracker-browser-check.mjs
  *   CHECK_LABEL=before CHECK_DASHBOARD=<baseline>/dashboard node scripts/allowance-tracker-browser-check.mjs
  *
- * Env: CHECK_LABEL, CHECK_DASHBOARD, CHECK_OUT (evidence/585afa5a),
+ * Env: CHECK_LABEL, CHECK_DASHBOARD, CHECK_OUT (evidence/571aff43),
  * CHECK_PRAXIS, CHECK_CHROME.
  * Writes <out>/<label>/*.png, usage-state-*.json and report.json; exits 1 on
  * any failed assertion.
@@ -66,14 +77,14 @@ const NEXUS = path.resolve(here, "..", "..");
 const DASHBOARD = path.resolve(process.env.CHECK_DASHBOARD || path.join(NEXUS, "dashboard"));
 const LABEL = process.env.CHECK_LABEL || "after";
 const AFTER = LABEL !== "before";
-const OUT_ROOT = path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "evidence/585afa5a"));
+const OUT_ROOT = path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "evidence/571aff43"));
 const OUT = path.join(OUT_ROOT, LABEL);
 const REAL_PRAXIS = process.env.CHECK_PRAXIS || "http://127.0.0.1:54322";
 const CHROME = [process.env.CHECK_CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/usr/bin/google-chrome"]
   .filter(Boolean).find((p) => fs.existsSync(p));
 if (!CHROME) { console.error("No Chrome binary found; set CHECK_CHROME."); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
-/** What the panel measured on the tree before the redraw (the before run's report), for the height comparison. */
+/** What the panel measured on the tree before this task (the before run's report), for the height comparison. */
 const BEFORE_REPORT = path.join(OUT_ROOT, "before", "report.json");
 const before = AFTER && fs.existsSync(BEFORE_REPORT) ? JSON.parse(fs.readFileSync(BEFORE_REPORT, "utf8")) : null;
 
@@ -103,23 +114,46 @@ const span = (ms) => {
   const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000), m = Math.floor((ms % 3_600_000) / MINUTE);
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m` : "<1m";
 };
-/** The figure on a dial's face: the provider's percentage to one decimal place. */
-const percent = (p) => `${Math.round(p * 10) / 10}%`;
-/** The provider's percentage as the usage state gave it, digit for digit: what the detail and the accessible text must say. */
-const exact = (p) => `${p}%`;
+/** A percentage to one decimal place: the most the face, the detail and the accessible text may give. */
+const round1 = (p) => Math.round(p * 10) / 10;
+const percent = (p) => `${round1(p)}%`;
+/**
+ * The colours, worked out here and not read from the component. A provider's
+ * brand colour comes from its mark in public/brand: Claude's is the one fill
+ * of claude-color.svg; Antigravity's must be one of the fills of
+ * antigravity-color.svg; codex.svg has no colour of its own (currentColor),
+ * so Codex's is whatever colour the page gives that mark, read from the page.
+ */
+const brandFills = (file) => [...fs.readFileSync(path.join(NEXUS, "dashboard/public/brand", file), "utf8").matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1].toUpperCase());
+const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+const CLAUDE_FILLS = brandFills("claude-color.svg");
+const ANTIGRAVITY_FILLS = brandFills("antigravity-color.svg");
+const ANTIGRAVITY_BRAND = "#3186FF";
+const YELLOW = "#FFE600";
+const RED = "#FF1744";
+const MUTED = "#94A3B8";
+/** The pace colours this task replaced: under, on, over, spent. */
+const OLD_PACE_COLOURS = ["#34D399", "#22D3EE", "#FBBF24", "#FB7185"].map(rgb);
+/** The boilerplate this task cut. None of it may be said anywhere: on screen, in the hidden detail, in a tooltip or to a screen reader. */
+const BOILERPLATE = [/measured from the CLI/i, /session logs/i, /not an allowance/i, /reports a share used/i, /never a token cap/i, /needle and arc/i, /share of the week gone/i, /usage state as of/i, /· weekly allowance/i];
 /** The figures one weekly reading should show when the page read it at `asOf`. */
 function expectWindow(m, asOf) {
   const windowMs = m.windowMinutes * MINUTE;
   if (m.resetsAt !== null && m.resetsAt <= asOf) return { expired: true };
   const stale = asOf - m.ts > windowMs / 100;
-  if (m.resetsAt === null) return { used: `${exact(m.usedPercent)} used`, elapsed: null, left: null, pace: "unknown", stale };
+  if (m.resetsAt === null) return { used: `${percent(m.usedPercent)} used`, elapsed: null, left: null, pace: "unknown", stale, tone: "muted" };
   const elapsed = Math.min(100, Math.max(0, (1 - (m.resetsAt - asOf) / windowMs) * 100));
   const points = Math.round(m.usedPercent - elapsed);
+  // Over pace is the unrounded comparison, so a fraction of a point ahead already counts; under is a whole point behind.
+  const pace = m.usedPercent > elapsed ? "over" : points < 0 ? "under" : "on";
+  // Over pace, the overrun as a share of the room there was at the pace line; red once it has taken more than half
+  // of it (the needle nearer the end stop than the pace pin). Spent is red. A stale reading carries no warning.
+  const overrun = m.usedPercent >= 100 ? 1 : Math.max(0, (m.usedPercent - elapsed) / (100 - elapsed));
   return {
-    used: `${exact(m.usedPercent)} used`, elapsed: `${Math.round(elapsed)}% of week`, left: `${span(m.resetsAt - asOf)} left`,
-    pace: points < 0 ? "under" : points > 0 ? "over" : "on",
-    paceText: points === 0 ? "on pace" : `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`,
-    stale,
+    used: `${percent(m.usedPercent)} used`, elapsed: `${Math.round(elapsed)}% of week`, left: `${span(m.resetsAt - asOf)} left`,
+    pace, overrun,
+    paceText: points === 0 ? (pace === "over" ? "<1 pt over pace" : "on pace") : `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`,
+    stale, tone: stale ? "muted" : m.usedPercent >= 100 ? "red" : m.usedPercent <= elapsed ? "brand" : overrun > 1 / 2 ? "red" : "yellow",
   };
 }
 
@@ -161,9 +195,32 @@ function fixtureState(name) {
       antigravity: family([weekly({ windowId: "gemini-weekly", windowLabel: "Gemini Models weekly", usedPercent: 50, resetsAt: null })]),
     } };
   }
+  // The three colour states, every provider in the same one. Half the week gone, so the pace line is at 50% and the
+  // turn from yellow to red at 75%.
+  const even = { under: [20, 35, 50], ahead: [60, 70, 74], far: [80, 90, 100] }[name];
+  if (even) {
+    const at = (usedPercent, extra = {}) => family([weekly({ usedPercent, resetsAt: now + 3.5 * DAY, ...extra })]);
+    return { generatedAt: now, families: {
+      claude: at(even[0], { windowId: "seven_day", windowLabel: "weekly" }),
+      codex: at(even[1]),
+      antigravity: at(even[2], { windowId: "gemini-weekly", windowLabel: "Gemini Models weekly" }),
+    } };
+  }
+  if (name === "fraction") {
+    // Over pace by less than half a point, which rounds to no whole points. Claude half way through the week: yellow.
+    // (Codex is at 99.95% so that it stays past the turn while the scenario runs and the week share creeps up.)
+    // Codex and Antigravity with 99.6% of the week gone, where the turn to red is at 99.8% used: red and yellow.
+    const nearEnd = now + 0.004 * WEEK_MINUTES * MINUTE;
+    return { generatedAt: now, families: {
+      claude: family([weekly({ windowId: "seven_day", windowLabel: "weekly", usedPercent: 50.4, resetsAt: now + 3.5 * DAY })]),
+      codex: family([weekly({ usedPercent: 99.95, resetsAt: nearEnd })]),
+      antigravity: family([weekly({ windowId: "gemini-weekly", windowLabel: "Gemini Models weekly", usedPercent: 99.7, resetsAt: nearEnd })]),
+    } };
+  }
   throw new Error(`no fixture for ${name}`);
 }
-const SCENARIOS = ["live", "mixed", "unreported", "expired", "unavailable"];
+const COLOUR_STATES = [["under", "At or under pace: brand colour"], ["ahead", "Over pace: yellow"], ["far", "Far over pace, or spent: red"]];
+const SCENARIOS = ["live", "mixed", "unreported", "expired", "unavailable", ...COLOUR_STATES.map(([name]) => name), "fraction"];
 let scenario = "live";
 /**
  * Every usage state answer given for the scenario on screen, with the moment it
@@ -372,6 +429,17 @@ const READ_CORE = `(() => {
     return share > 7 / 6 ? share - 4 / 3 : share;
   };
   const width = (el) => parseFloat(getComputedStyle(el).strokeWidth);
+  // Shown: not hidden by the attribute, laid out, and visible.
+  const shown = (el) => !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0;
+  // Everything that can be said: the text of every element, hidden ones included, and each attribute that is read out or shown as a tooltip.
+  const everythingSaid = (root) => {
+    const said = [root.textContent];
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      for (const name of ['aria-label', 'aria-valuetext', 'aria-description', 'aria-roledescription', 'title', 'alt', 'placeholder']) if (el.hasAttribute(name)) said.push(el.getAttribute(name));
+      for (const title of el.querySelectorAll(':scope > title, :scope > desc')) said.push(title.textContent);
+    }
+    return said.map((x) => x.replace(/\\s+/g, ' ').trim()).filter(Boolean);
+  };
   return {
     headerText: header ? header.innerText.replace(/\\s+/g, ' ').trim() : null,
     nowLabel: leafTexts.includes('Now'),
@@ -384,8 +452,11 @@ const READ_CORE = `(() => {
     tracker: tracker ? {
       box: rect(tracker), state: tracker.dataset.state, asOf: Number(tracker.dataset.asOf) || null, aria: tracker.getAttribute('aria-label'),
       text: tracker.innerText.replace(/\\s+/g, ' ').trim(),
-      // The same words without the one sentence per provider that says there is no cap.
-      textWithoutCapNote: (() => { const copy = tracker.cloneNode(true); copy.querySelectorAll('.allowance-cap-note').forEach((n) => n.remove()); return copy.textContent.replace(/\\s+/g, ' ').trim(); })(),
+      // Every word in the tracker, the hidden detail and description included.
+      allText: tracker.textContent.replace(/\\s+/g, ' ').trim(),
+      said: everythingSaid(tracker),
+      // The three dials' row, as the page lays it out.
+      rowRules: (() => { const row = tracker.querySelector('.allowance-providers'); return row ? { display: getComputedStyle(row).display, columns: getComputedStyle(row).gridTemplateColumns.split(' ').length } : null; })(),
       headText: text(tracker, '.allowance-head'), warning: text(tracker, '.allowance-warning'),
       links: [...tracker.querySelectorAll('a[href]')].map((a) => ({ href: a.getAttribute('href'), text: flat(a), name: a.getAttribute('aria-label') })),
       minFontPx: Math.min(...[...tracker.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent.trim()).map((el) => parseFloat(getComputedStyle(el).fontSize))),
@@ -415,11 +486,20 @@ const READ_CORE = `(() => {
             const fr = f.getBoundingClientRect(), hr = hub.getBoundingClientRect(), sr = svg.getBoundingClientRect();
             return fr.top >= hr.bottom && fr.bottom <= sr.bottom + 1 && fr.left >= sr.left && fr.right <= sr.right;
           })(),
-          gauge: svg ? rect(svg) : null, noMeterRing: p.querySelectorAll('.allowance-track-none').length, tracks: p.querySelectorAll('.allowance-track').length,
+          gauge: svg ? rect(svg) : null,
+          // The dial's size unrounded, and the cap its holder states for it.
+          gaugeSize: svg ? { width: svg.getBoundingClientRect().width, height: svg.getBoundingClientRect().height } : null,
+          gaugeMax: parseFloat(p.querySelector('.allowance-gauge')?.style.maxWidth ?? ''),
+          // Every drawn shape with the paint the browser computed for it. A shape with no paint of its own is black.
+          paint: svg ? [...svg.querySelectorAll('path, line, polygon, circle, rect, ellipse')].map((el) => (el.getAttribute('class') ?? 'mask') + ' ' + getComputedStyle(el).fill + ' / ' + getComputedStyle(el).stroke) : [],
+          markColor: (() => { const l = p.querySelector('[data-logo]'); return l ? getComputedStyle(l).color : null; })(),
+          figureTone: p.querySelector('.allowance-figure')?.dataset.tone ?? null,
+          figureBackground: p.querySelector('.allowance-figure') ? getComputedStyle(p.querySelector('.allowance-figure')).backgroundColor : null,
+          noMeterRing: p.querySelectorAll('.allowance-track-none').length, tracks: p.querySelectorAll('.allowance-track').length,
           dial: dial ? { role: dial.getAttribute('role'), name: dial.getAttribute('aria-label'), tabindex: dial.getAttribute('tabindex'), faceHidden: p.querySelector('.allowance-face')?.getAttribute('aria-hidden') ?? null } : null,
           detail: detail ? {
-            opacity: Number(getComputedStyle(detail).opacity), hiddenFromAT: !!detail.closest('[aria-hidden="true"]') || getComputedStyle(detail).visibility !== 'visible' || getComputedStyle(detail).display === 'none',
-            text: flat(detail), measured: text(detail, '.allowance-measured strong'), measuredNote: text(detail, '.allowance-measured span'), capNote: text(detail, '.allowance-cap-note'), asOf: text(detail, '.allowance-as-of'), note: text(detail, '.allowance-note'),
+            hidden: detail.hidden, shown: shown(detail), ariaHidden: !!detail.closest('[aria-hidden="true"]'),
+            text: flat(detail), title: text(detail, '.allowance-detail-title'), measured: text(detail, '.allowance-measured strong'), measuredLabel: text(detail, '.allowance-measured span'), note: text(detail, '.allowance-note'),
           } : null,
           arcs: svg ? [...svg.querySelectorAll('.allowance-arc')].map((a) => {
             const fill = a.querySelector('.allowance-fill');
@@ -428,6 +508,9 @@ const READ_CORE = `(() => {
             const flare = a.querySelector('.allowance-over');
             return {
               key: a.dataset.window, ring: a.dataset.ring, pace: a.dataset.pace, stale: a.dataset.stale, expired: a.dataset.expired ?? null, reset: a.dataset.reset ?? null,
+              tone: a.dataset.tone ?? null,
+              // The colour of each part drawn in the window's colour: the fill, the wider part past the pin, the end-stop block.
+              colours: [...a.querySelectorAll('.allowance-fill, .allowance-over, .allowance-pegged')].map((el) => getComputedStyle(el).stroke),
               fillShare: fill ? parseFloat(getComputedStyle(fill).strokeDasharray) / Number(fill.getAttribute('pathLength')) : null,
               fillAlongTrack: fill && track ? fill.getAttribute('d') === track.getAttribute('d') : null,
               pinShare: pin ? scaleShare(svg, pin.querySelector('.allowance-pin-stem')) : null, pinHead: pin ? !!pin.querySelector('.allowance-pin-head') : false,
@@ -441,7 +524,8 @@ const READ_CORE = `(() => {
           windows: [...p.querySelectorAll('.allowance-window')].map((w) => ({
             key: w.dataset.window, pace: w.dataset.pace, stale: w.dataset.stale, expired: w.dataset.expired ?? null, text: flat(w),
             label: text(w, '.allowance-label'), labelText: w.querySelector('.allowance-label')?.textContent ?? null, used: text(w, '.allowance-used'), elapsed: text(w, '.allowance-elapsed'), left: text(w, '.allowance-left'), paceText: text(w, '.allowance-pace'), staleText: text(w, '.allowance-stale'),
-            reset: text(w, '.allowance-reset'), read: text(w, '.allowance-read'), previous: text(w, '.allowance-previous'),
+            reset: text(w, '.allowance-reset'), due: text(w, '.allowance-due'), awaiting: text(w, '.allowance-awaiting'), previousLabel: text(w, '.allowance-previous-label'), previous: text(w, '.allowance-previous'),
+            parts: [...w.children].map((el) => el.className),
             meter: w.getAttribute('role') === 'meter' ? { now: w.getAttribute('aria-valuenow'), max: w.getAttribute('aria-valuemax'), valueText: w.getAttribute('aria-valuetext'), label: w.getAttribute('aria-label') } : null,
           })),
         };
@@ -451,14 +535,14 @@ const READ_CORE = `(() => {
   };
 })()`;
 
-/** The detail of one provider's dial as it is right now: how visible, and where. */
+/** The detail of one provider's dial as it is right now: whether it is shown, and where. */
 const readDetail = (id) => evalJs(`(() => {
   const dial = document.querySelector('#station-core [data-provider="${id}"] .allowance-dial');
   const detail = dial?.querySelector('.allowance-detail');
   if (!detail) return null;
   const r = detail.getBoundingClientRect(), s = document.querySelector('#station-core').getBoundingClientRect(), g = dial.querySelector('.allowance-gauge').getBoundingClientRect();
   return {
-    opacity: Number(getComputedStyle(detail).opacity), focused: document.activeElement === dial,
+    shown: !detail.hidden && detail.getClientRects().length > 0 && getComputedStyle(detail).visibility === 'visible' && Number(getComputedStyle(detail).opacity) > 0, hidden: detail.hidden, focused: document.activeElement === dial,
     insidePanel: r.left >= s.left && r.right <= s.right && r.top >= s.top && r.bottom <= s.bottom && r.left >= 0 && r.right <= innerWidth && r.top >= 0,
     clearOfDial: r.bottom <= g.top || r.left >= g.right || r.right <= g.left || r.top >= g.bottom,
     box: { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
@@ -556,6 +640,112 @@ const report = { label: LABEL, accessibilityControl: { set: CONTROL, tree: contr
 const TRACKER_SETTLED = `['ready', 'unavailable'].includes(document.querySelector('#station-core .allowance-tracker')?.dataset.state)`;
 const TILES_SHOWN = `[...document.querySelectorAll('#station-core .praxis-core-presence a[href]')].some((a) => /Tokens today/i.test(a.innerText))`;
 
+/** A meter of the tracker in the accessibility tree: each is named "<provider> <window> allowance used". */
+const isTrackerMeter = (node) => / allowance used$/.test(node.name ?? "");
+/** True when three measured dials stand side by side on one line. */
+const inOneRow = (gauges) => gauges.length === 3 && gauges.every((g) => Math.abs(g.top - gauges[0].top) <= 1) && gauges[0].right <= gauges[1].left && gauges[1].right <= gauges[2].left;
+
+/**
+ * The dials' size with the tracker made `factor` times as wide as its three
+ * capped dials need, whatever the page gave it: the width is set on the
+ * tracker for the measurement and put back. A dial with a fixed upper size
+ * measures its cap here, not a share of the wider row.
+ */
+const dialsInTrackerOfWidth = (px) => evalJs(`(() => {
+  const tracker = document.querySelector('#station-core .allowance-tracker');
+  const [width, maxWidth] = [tracker.style.width, tracker.style.maxWidth];
+  tracker.style.width = '${px}px';
+  tracker.style.maxWidth = 'none';
+  const gauges = [...tracker.querySelectorAll('.allowance-gauge > svg')].map((svg) => { const r = svg.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height }; });
+  const trackerWidth = tracker.getBoundingClientRect().width;
+  tracker.style.width = width;
+  tracker.style.maxWidth = maxWidth;
+  return { trackerWidth, gauges };
+})()`);
+
+/**
+ * Delete every style rule that names an .allowance- class from the page's
+ * stylesheets, inside media and layer blocks too. Returns how many went and
+ * how many are left (which must be none). This is the page Robert was served
+ * on 2026-12-03: the dashboard's markup with a stylesheet that had no tracker
+ * rules in it.
+ */
+const STRIP_TRACKER_RULES = `(() => {
+  const names = (rule) => /\\.allowance-/.test(rule.selectorText ?? '');
+  let removed = 0;
+  const strip = (holder) => {
+    for (let i = holder.cssRules.length - 1; i >= 0; i--) {
+      const rule = holder.cssRules[i];
+      if (names(rule)) { holder.deleteRule(i); removed++; } else if (rule.cssRules) strip(rule);
+    }
+  };
+  const count = (holder) => [...holder.cssRules].reduce((sum, rule) => sum + (names(rule) ? 1 : 0) + (rule.cssRules ? count(rule) : 0), 0);
+  const sheets = [...document.styleSheets];
+  for (const sheet of sheets) strip(sheet);
+  return { removed, left: sheets.reduce((sum, sheet) => sum + count(sheet), 0), sheets: sheets.length };
+})()`;
+
+/**
+ * The same scenario with the tracker's stylesheet rules absent. Photographs
+ * the panel at rest; in the after run asserts the dials are still small, in
+ * one row and painted as they were, and that no detail text is on screen.
+ * `styled` is the panel as measured with the rules present. The page is left
+ * without the rules: the next scenario loads it afresh.
+ */
+async function withoutTrackerRules(vp, name, tag, styled, out) {
+  const stripped = await evalJs(STRIP_TRACKER_RULES);
+  await settle();
+  const bare = await evalJs(READ_CORE);
+  const shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-unstyled-praxis-core.png`);
+  out.unstyled = { stripped, shot, station: bare?.station ?? null, tracker: bare?.tracker ? { box: bare.tracker.box, text: bare.tracker.text, providers: bare.tracker.providers.map((p) => ({ id: p.id, gauge: p.gauge, gaugeSize: p.gaugeSize, text: p.text, face: p.face, paint: p.paint, detail: p.detail })) } : null };
+  if (!AFTER) {
+    console.log(`CHECK_NOTE  ${tag}: at c4722f71 with the tracker's ${stripped.removed} rules removed the panel is ${bare?.station.height}px tall, the dials are ${bare?.tracker?.providers.map((p) => `${p.gauge?.width}x${p.gauge?.height}px`).join(", ")} and the tracker shows "${bare?.tracker?.text}"`);
+    return;
+  }
+  const t = bare?.tracker;
+  if (!check(stripped.removed > 0 && stripped.left === 0 && !!t, `${tag}, tracker rules absent: every style rule naming an .allowance- class is gone from the page`, `${stripped.removed} removed from ${stripped.sheets} stylesheets, ${stripped.left} left`)) return;
+  const was = styled.tracker.providers;
+  // Compact: no dial wider or taller than its cap, and none larger than it was with the rules present.
+  check(t.providers.every((p, i) => p.gaugeSize && Number.isFinite(p.gaugeMax) && p.gaugeSize.width <= p.gaugeMax && p.gaugeSize.height <= (p.gaugeMax * 68) / 80 && p.gaugeSize.width <= was[i].gaugeSize.width && p.gaugeSize.height <= was[i].gaugeSize.height),
+    `${tag}, tracker rules absent: each dial is no larger than its cap and no larger than with the rules present`, t.providers.map((p, i) => `${p.id} ${p.gaugeSize?.width}x${p.gaugeSize?.height}px (cap ${p.gaugeMax}px wide, styled ${was[i].gaugeSize.width}x${was[i].gaugeSize.height}px)`).join("; "));
+  check(inOneRow(t.providers.map((p) => p.gauge)), `${tag}, tracker rules absent: the three dials stand in one row`, t.providers.map((p) => `${p.id} at ${p.gauge.left},${p.gauge.top}`).join("; "));
+  // Paint: nothing falls back to the default black fill, and every shape is painted exactly as it was.
+  const black = t.providers.flatMap((p) => p.paint.filter((line) => line.includes("rgb(0, 0, 0)")).map((line) => `${p.id}: ${line}`));
+  check(t.providers.every((p) => p.paint.length > 0) && black.length === 0, `${tag}, tracker rules absent: no shape of any dial is filled or stroked in the default black`, black.join("; ") || `${t.providers.reduce((sum, p) => sum + p.paint.length, 0)} shapes`);
+  check(t.providers.every((p, i) => JSON.stringify(p.paint) === JSON.stringify(was[i].paint) && p.figureBackground === was[i].figureBackground), `${tag}, tracker rules absent: every stroke and fill, and the figure's window, is the colour it was with the rules present`, t.providers.map((p) => `${p.id} ${[...new Set(p.arcs.flatMap((a) => a.colours))].join(" ") || "no arc colour"}`).join("; "));
+  // No detail text at rest: each detail is hidden and not laid out, and what a provider shows is its face and nothing more.
+  check(t.providers.every((p) => p.detail && p.detail.hidden && !p.detail.shown && p.text === p.face), `${tag}, tracker rules absent: no detail text is on screen at rest`, t.providers.map((p) => `${p.id} shows "${p.text}"`).join("; "));
+  // And it is still there to be asked for: focus opens it, in the flow of the page.
+  await evalJs(`(document.querySelector('#station-core [data-provider="claude"] .allowance-dial').focus(), true)`);
+  await settle();
+  const asked = await readDetail("claude");
+  out.unstyled.detailShot = await shotOf(vp, "#station-core", `${name}-${vp.name}-unstyled-detail-claude.png`);
+  await evalJs(`(document.activeElement?.blur(), true)`);
+  await settle();
+  const put = await readDetail("claude");
+  check(asked.focused && asked.shown && !put.shown, `${tag}, tracker rules absent: Claude's detail opens on focus and closes when focus leaves`, `shown ${asked.shown}, then ${put.shown}`);
+}
+
+/** Device pixels per CSS pixel for the tracker crops in the colour-state scenarios, so the dials are legible in the frame: the phone viewport's own scale plus one. */
+const CROP_SCALE = VIEWPORTS[1].scale + 1;
+/** The three colour-state scenarios' tracker crops, side by side under their captions, as one picture. */
+async function colourStatesFrame(vp) {
+  const cells = COLOUR_STATES.map(([name, caption]) => ({ caption, file: path.join(OUT, `${name}-${vp.name}-tracker.png`) }));
+  if (!check(cells.every((cell) => fs.existsSync(cell.file)), `${vp.name}: the tracker was photographed in each colour state`, cells.filter((cell) => !fs.existsSync(cell.file)).map((cell) => path.basename(cell.file)).join(", "))) return null;
+  const page = path.join(tmp, `colour-states-${vp.name}.html`);
+  // Each crop is shown at the size it was on the page (its pixel width over the scale it was taken at, read from the
+  // PNG header), and the frame is captured at that same scale, so no crop is resampled.
+  const figure = (cell) => { const png = fs.readFileSync(cell.file); return `<figure style="margin:0"><figcaption style="margin-bottom:8px">${cell.caption}</figcaption><img src="data:image/png;base64,${png.toString("base64")}" style="display:block;width:${png.readUInt32BE(16) / CROP_SCALE}px"></figure>`; };
+  fs.writeFileSync(page, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#020617"><div id="frame" style="display:inline-flex;gap:24px;padding:16px;background:#020617;color:#e2e8f0;font:600 13px system-ui,sans-serif">${cells.map(figure).join("")}</div></body>`);
+  const frameView = { width: VIEWPORTS[0].width, height: VIEWPORTS[0].height, scale: CROP_SCALE, mobile: false };
+  await send("Emulation.setDeviceMetricsOverride", { width: frameView.width, height: frameView.height, deviceScaleFactor: frameView.scale, mobile: false });
+  await navigate(`file://${page}`);
+  await evalJs(`Promise.all([...document.images].map((img) => img.decode())).then(() => true)`);
+  const shot = await shotOf(frameView, "#frame", `colour-states-${vp.name}.png`, 0);
+  await send("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: vp.scale, mobile: vp.mobile });
+  return shot;
+}
+
 for (const vp of VIEWPORTS) {
   await send("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: vp.scale, mobile: vp.mobile });
   await send("Emulation.setTouchEmulationEnabled", { enabled: vp.mobile });
@@ -589,7 +779,8 @@ for (const vp of VIEWPORTS) {
     out.shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-praxis-core.png`);
 
     if (!AFTER) {
-      console.log(`CHECK_NOTE  ${tag}: before the redraw the panel is ${core.station.height}px tall (core column ${core.column?.height}px, tracker ${core.tracker?.box.height}px) and the tracker reads "${core.tracker?.text}"`);
+      console.log(`CHECK_NOTE  ${tag}: at c4722f71 the panel is ${core.station.height}px tall (core column ${core.column?.height}px, tracker ${core.tracker?.box.height}px) and the tracker reads "${core.tracker?.text}"`);
+      if (core.tracker) await withoutTrackerRules(vp, name, tag, core, out);
       continue;
     }
 
@@ -606,7 +797,15 @@ for (const vp of VIEWPORTS) {
     // Each provider is a drawn dial, and the three stand side by side: an instrument row, not a list of rows.
     // 60px is three quarters of the dial's 80-unit drawing: below it the 3-unit inner arc is under 2.25px wide.
     check(t.providers.every((p) => p.gauge && p.gauge.width >= 60 && p.gauge.height >= 50 && (p.arcs.length > 0 || p.noMeterRing === 1)), `${tag}: each provider is a drawn dial`, t.providers.map((p) => `${p.id} ${p.gauge?.width}x${p.gauge?.height}px, ${p.arcs.length} arc(s)`).join("; "));
-    check(t.providers.every((p) => Math.abs(p.gauge.top - t.providers[0].gauge.top) <= 1) && t.providers[0].gauge.right <= t.providers[1].gauge.left && t.providers[1].gauge.right <= t.providers[2].gauge.left, `${tag}: the three dials stand in one row`, t.providers.map((p) => `${p.id} at ${p.gauge.left},${p.gauge.top}`).join("; "));
+    check(inOneRow(t.providers.map((p) => p.gauge)), `${tag}: the three dials stand in one row`, t.providers.map((p) => `${p.id} at ${p.gauge.left},${p.gauge.top}`).join("; "));
+    // A fixed upper size. Each dial's holder states one cap, the same for all three, and no dial is drawn wider. With
+    // the tracker made four times as wide as three capped dials need, each dial is exactly its cap and no more, still
+    // in one row: the size does not follow the container.
+    const cap = t.providers[0].gaugeMax;
+    check(Number.isFinite(cap) && t.providers.every((p) => p.gaugeMax === cap && p.gaugeSize.width <= cap && p.gaugeSize.height <= (cap * 68) / 80), `${tag}: each dial is within one stated upper size`, t.providers.map((p) => `${p.id} ${p.gaugeSize.width}x${p.gaugeSize.height}px, cap ${p.gaugeMax}px`).join("; "));
+    const wide = await dialsInTrackerOfWidth(4 * 3 * cap);
+    out.wideTracker = wide;
+    check(wide.trackerWidth === 4 * 3 * cap && wide.gauges.every((g) => Math.abs(g.width - cap) < 0.01 && Math.abs(g.height - (cap * 68) / 80) < 0.01) && inOneRow(wide.gauges), `${tag}: in a tracker ${4 * 3 * cap}px wide each dial is still ${cap}px wide, in one row`, wide.gauges.map((g) => `${g.width}x${g.height}px`).join(", "));
     // Legible and inside the page at this width.
     check(core.pageOverflowX <= 0, `${tag}: the page does not scroll sideways`, `overflow ${core.pageOverflowX}px at ${core.viewport}px`);
     const outside = t.providers.filter((p) => p.box.left < t.box.left || p.box.right > t.box.right || p.gauge.left < p.box.left || p.gauge.right > p.box.right).map((p) => p.id);
@@ -617,8 +816,22 @@ for (const vp of VIEWPORTS) {
     check(["Scheduled", "Done today", "Tokens today"].every((label) => core.tiles.some((tile) => tile.toLowerCase().startsWith(label.toLowerCase()))), `${tag}: the stat tiles are still there`, core.tiles.join(" | "));
     // One way to Model Control, for the 5-hour windows and holds.
     check(t.links.length === 1 && t.links[0].href === "/model-control" && /5-hour windows and holds/.test(t.links[0].name ?? ""), `${tag}: the tracker keeps one link to Model Control`, JSON.stringify(t.links));
-    // The words are out of the resting view but never out of reach of assistive technology.
-    check(t.providers.every((p) => p.detail && p.detail.opacity === 0 && !p.detail.hiddenFromAT && p.dial?.role === "group" && p.dial.name === `${p.name} weekly allowance` && p.dial.tabindex === "0" && p.dial.faceHidden === "true"), `${tag}: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus`, t.providers.map((p) => `${p.id} opacity ${p.detail?.opacity}`).join(", "));
+    // The figures are out of the resting view by the hidden attribute (not by a style rule), never aria-hidden, and
+    // the dial that brings them up takes focus. At rest a provider shows its face and nothing else.
+    check(t.providers.every((p) => p.detail && p.detail.hidden && !p.detail.shown && !p.detail.ariaHidden && p.text === p.face && p.dial?.role === "group" && p.dial.name === `${p.name} weekly allowance` && p.dial.tabindex === "0" && p.dial.faceHidden === "true"), `${tag}: each dial's detail is hidden at rest by the hidden attribute, and the dial takes focus`, t.providers.map((p) => `${p.id} hidden ${p.detail?.hidden}, shows "${p.text}"`).join("; "));
+    // Nothing of the cut boilerplate is said anywhere (on screen, in the hidden detail and description, in a tooltip or
+    // an accessible label), the detail is headed by the provider's name alone, and every percentage a person or a
+    // screen reader can meet has one decimal place at most.
+    const boiler = t.said.filter((line) => BOILERPLATE.some((phrase) => phrase.test(line)));
+    check(boiler.length === 0 && t.providers.every((p) => p.detail.title === p.name), `${tag}: none of the cut boilerplate is in the tracker, shown or hidden, and each detail is headed by its provider's name alone`, boiler.join(" | ") || t.providers.map((p) => `"${p.detail.title}"`).join(", "));
+    const longPercent = t.said.filter((line) => /\d\.\d{2,}\s*%/.test(line));
+    check(longPercent.length === 0 && t.providers.every((p) => p.windows.every((w) => !w.meter || [w.meter.now, w.meter.max].every((v) => /^\d+(\.\d)?$/.test(v)))), `${tag}: every percentage in the tracker, shown or hidden, has one decimal place at most`, longPercent.join(" | ") || `${t.said.filter((line) => /%/.test(line)).length} lines with a percentage`);
+    // The detail and the dial's description are figures and labels: nothing in them ends like a sentence.
+    const sentences = t.providers.flatMap((p) => [p.detail.text, ...p.windows.map((w) => w.meter?.valueText ?? "")]).filter((line) => /[a-z]{2,}\.(\s|$)/.test(line));
+    check(sentences.length === 0, `${tag}: no detail and no meter's value text holds a sentence`, sentences.join(" | "));
+    // The pace colours this replaces (green under, cyan on, amber over, rose spent) are painted nowhere.
+    const oldColours = t.providers.flatMap((p) => p.paint.filter((line) => OLD_PACE_COLOURS.some((c) => line.includes(c))).map((line) => `${p.id}: ${line}`));
+    check(oldColours.length === 0, `${tag}: no dial is painted in a pace colour from before this task`, oldColours.join("; "));
     // What the dial that takes focus gives a screen reader, from Chrome's computed accessibility tree: its name, and
     // as its description the whole reading. The description must be exactly the text of the elements the dial names.
     out.spoken = spoken;
@@ -630,30 +843,39 @@ for (const vp of VIEWPORTS) {
         const node = nodes[0] ?? null;
         const wanted = dom ? describedText(dom) : "";
         const parts = dom?.describedBy ?? [];
-        check(parts.length >= 3 && parts.every((part) => part.inDial === true && part.text) && parts.filter((part) => part.cls === "allowance-reading").every((part) => part.rendered === false), `${tag}: ${p.id}'s dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time`, parts.map((part) => part.cls ?? `${part.ref} found ${part.found}`).join(", "));
+        check(parts.length >= 1 && parts.every((part) => part.inDial === true && part.text) && parts.filter((part) => part.cls === "allowance-reading").every((part) => part.rendered === false), `${tag}: ${p.id}'s dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time`, parts.map((part) => part.cls ?? `${part.ref} found ${part.found}`).join(", "));
         if (check(nodes.length === 1 && node.role === "group" && node.focusable && wanted.length > 0 && node.description === wanted, `${tag}: ${p.id}'s focusable dial is exposed as a group named "${p.name} weekly allowance" and described by its whole reading`, node ? `description "${node.description}"` : `${nodes.length} such node(s) in the accessibility tree`)) said[p.id] = { description: node.description, dom };
       }
     }
-    // No taller than the tracker this replaces (main at fde8ab8d), measured by the before run on the same scenario.
+    // At rest the detail is hidden, so its meters are not in the accessibility tree: the reading is given once, as the
+    // focusable dial's description. (They are read from the tree below, with each dial focused and its detail open.)
+    if (spoken?.consistent) check(spoken.ax.meters.filter(isTrackerMeter).length === 0, `${tag}: at rest no meter of the hidden detail is in the accessibility tree`, `${spoken.ax.meters.filter(isTrackerMeter).length} meter(s)`);
+    // No taller than at the merge before this task (main at c4722f71), measured by the before run on the same scenario.
     const was = before?.scenarios?.[tag]?.core;
-    if (check(!!was?.station && !!was?.tracker, `${tag}: the before run measured this scenario on the tree before the redraw`, was ? `report ${BEFORE_REPORT}` : `no ${BEFORE_REPORT}; run with CHECK_LABEL=before and CHECK_DASHBOARD=<baseline>/dashboard first`)) {
+    if (check(!!was?.station && !!was?.tracker, `${tag}: the before run measured this scenario on the tree at c4722f71`, was ? `report ${BEFORE_REPORT}` : `no ${BEFORE_REPORT}; run with CHECK_LABEL=before and CHECK_DASHBOARD=<baseline>/dashboard first`)) {
       out.heights = { before: { station: was.station.height, column: was.column.height, tracker: was.tracker.box.height }, after: { station: core.station.height, column: core.column.height, tracker: t.box.height } };
-      check(core.station.height <= was.station.height && core.column.height <= was.column.height && t.box.height <= was.tracker.box.height, `${tag}: the Praxis Core section, its core column and the tracker are no taller than before the redraw`, `section ${was.station.height}px to ${core.station.height}px, core column ${was.column.height}px to ${core.column.height}px, tracker ${was.tracker.box.height}px to ${t.box.height}px`);
+      check(core.station.height <= was.station.height && core.column.height <= was.column.height && t.box.height <= was.tracker.box.height, `${tag}: the Praxis Core section, its core column and the tracker are no taller than at c4722f71`, `section ${was.station.height}px to ${core.station.height}px, core column ${was.column.height}px to ${core.column.height}px, tracker ${was.tracker.box.height}px to ${t.box.height}px`);
     }
 
     if (name === "unavailable") {
       check(t.state === "unavailable" && !/\d\s*%/.test(t.text) && t.providers.every((p) => p.meter === "unknown" && p.windows.length === 0 && p.arcs.length === 0), `${tag}: with usage state unreachable every provider reads unknown, with no percentage`, t.text.slice(0, 160));
-      check(t.providers.every((p) => p.noMeterRing === 1 && p.tracks === 0 && p.face === `? ${p.name} unreachable` && /usage state is unreachable/.test(p.detail.note ?? "")), `${tag}: an unreachable provider is a thin dashed ring with a question mark, not an empty track`, t.providers.map((p) => `"${p.face}"`).join(", "));
+      check(t.providers.every((p) => p.noMeterRing === 1 && p.tracks === 0 && p.face === `? ${p.name} unreachable` && p.detail.note === "usage state unreachable"), `${tag}: an unreachable provider is a thin dashed ring with a question mark, not an empty track`, t.providers.map((p) => `"${p.face}"`).join(", "));
       check(t.providers.every((p) => p.needle === null && p.hubs === 0 && p.ticks === 0), `${tag}: an unreachable provider has no needle, hub or graduations`, t.providers.map((p) => `${p.id}: ${p.ticks} graduations`).join(", "));
-      check(t.providers.every((p) => /^Unknown: usage state is unreachable /.test(said[p.id]?.description ?? "") && !/\d\s*%/.test(said[p.id].description) && spoken.ax.meters.length === 0), `${tag}: each dial's description says the reading is unknown, with no percentage and no meter`, said.claude?.description);
+      check(t.providers.every((p) => (said[p.id]?.description ?? "").startsWith("usage state unreachable") && !/\d\s*%/.test(said[p.id].description)), `${tag}: each dial's description says usage state is unreachable, with no percentage`, said.claude?.description);
+      await withoutTrackerRules(vp, name, tag, core, out);
       continue;
     }
     const asOf = t.asOf;
     // The stated read time falls after an answer was sent and before the next one.
     const next = serves[serves.indexOf(served) + 1];
     check(Number.isFinite(asOf) && !!served && served.capturedAt <= asOf && (!next || asOf < next.capturedAt), `${tag}: the tracker's stated read time is the moment it received the usage state it shows`, asOf && served ? `read ${new Date(asOf).toISOString()}, answer sent ${new Date(served.capturedAt).toISOString()} (${serves.indexOf(served) + 1} of ${serves.length})` : "none");
-    check(t.providers.every((p) => /^Usage state as of \d/.test(p.detail.asOf ?? "") && p.detail.capNote === "The provider reports a share used, never a token cap."), `${tag}: each detail states when usage state was read and that no token cap is reported`, t.providers[0].detail.asOf);
     out.expected = {};
+    // Where each brand colour comes from: Claude's is the one fill of its mark's file, Antigravity's is one of the
+    // fills of its file, and Codex's (whose file paints with currentColor) is the colour this page gives its mark.
+    const brandColour = { claude: rgb(CLAUDE_FILLS[0] ?? "#000000"), codex: t.providers[1].markColor, antigravity: rgb(ANTIGRAVITY_BRAND) };
+    out.brandColour = brandColour;
+    check(CLAUDE_FILLS.length === 1 && ANTIGRAVITY_FILLS.includes(ANTIGRAVITY_BRAND) && /^rgb\(\d+, \d+, \d+\)$/.test(brandColour.codex ?? "") && new Set([...Object.values(brandColour), rgb(YELLOW), rgb(RED), rgb(MUTED)]).size === 6,
+      `${tag}: each brand colour is taken from the provider's mark, and the three, the two warning colours and the muted colour are six different colours`, `Claude ${brandColour.claude} (claude-color.svg ${CLAUDE_FILLS.join(" ")}), Codex ${brandColour.codex} (its mark on this page), Antigravity ${brandColour.antigravity} (antigravity-color.svg ${[...new Set(ANTIGRAVITY_FILLS)].join(" ")})`);
     for (const { id, name: providerName, lead } of PROVIDERS) {
       const family = state.families?.[id];
       const shown = t.providers.find((p) => p.id === id);
@@ -661,16 +883,15 @@ for (const vp of VIEWPORTS) {
       const others = (family?.rateLimits ?? []).filter((m) => m.windowMinutes !== WEEK_MINUTES);
       if (!weekly.length) {
         // An unreported meter is unknown, never a zero: no track, no fill, no figure.
-        check(shown.meter === "unreported" && shown.windows.length === 0 && shown.arcs.length === 0 && shown.noMeterRing === 1 && shown.tracks === 0 && !/\d\s*%/.test(shown.text) && /no weekly/i.test(shown.detail.note ?? ""), `${tag}: ${id} reports no weekly meter and reads as unreported, with no percentage and no track`, shown.text);
+        check(shown.meter === "unreported" && shown.windows.length === 0 && shown.arcs.length === 0 && shown.noMeterRing === 1 && shown.tracks === 0 && !/\d\s*%/.test(shown.text) && /^no weekly meter( · last heard \S.*)?$/.test(shown.detail.note ?? ""), `${tag}: ${id} reports no weekly meter and reads as unreported, with no percentage and no track`, shown.text);
         check(shown.needle === null && shown.hubs === 0 && shown.ticks === 0, `${tag}: ${id}, with no meter, has no needle, hub or graduations`, `${shown.ticks} graduations`);
         check(shown.face === `no meter ${providerName} not reported`, `${tag}: ${id}'s dial says "no meter" where a figure would be`, `"${shown.face}"`);
-        check(/^No weekly meter reported/.test(said[id]?.description ?? "") && !/\d\s*%/.test(said[id].description) && !spoken.ax.meters.some((x) => x.name?.startsWith(`${providerName} `)), `${tag}: ${id}'s dial is described as having no weekly meter, with no percentage and no meter`, said[id]?.description);
+        check((said[id]?.description ?? "").startsWith(shown.detail.note) && !/\d\s*%/.test(said[id].description), `${tag}: ${id}'s dial is described as having no weekly meter, with no percentage`, said[id]?.description);
         continue;
       }
-      // Today's tokens, as the detail shows them: the same words must be in the dial's description and after each meter's reading.
-      const tokenWords = shown.detail.measured ? { described: `${shown.detail.measured} ${shown.detail.measuredNote}`, valued: `${shown.detail.measured}: ${shown.detail.measuredNote}` } : null;
-      if (tokenWords) check(said[id]?.description.includes(` ${tokenWords.described} The provider reports a share used, never a token cap.`) === true, `${tag}: ${id}'s dial description gives today's token count, what kind of number it is, and that no cap is reported`, tokenWords.described);
-      check(/ Usage state as of \d[^.]*\.$/.test(said[id]?.description ?? "") && said[id].description.endsWith(` ${shown.detail.asOf}`), `${tag}: ${id}'s dial description ends with when usage state was read`, shown.detail.asOf);
+      // Today's tokens, as the detail shows them (a short label and a bare figure): the dial's description ends with the same.
+      const tokenWords = shown.detail.measured ? `${shown.detail.measuredLabel} ${shown.detail.measured}` : null;
+      if (tokenWords) check(/^(Tokens|Estimated) today ~?[\d.]+[kM]?$/.test(tokenWords) && said[id]?.description.endsWith(` ${tokenWords}`) === true, `${tag}: ${id}'s dial description ends with today's tokens as a short label and a bare figure`, tokenWords);
       const keys = weekly.map(windowKey);
       check(shown.meter === "reported" && shown.windows.length === weekly.length && keys.every((k) => shown.windows.some((w) => w.key === k)), `${tag}: ${id} names each weekly window the provider reported and no other`, `${shown.windows.map((w) => w.key).join(", ")} of ${keys.join(", ")}${others.length ? ` (not weekly: ${others.map(windowKey).join(", ")})` : ""}`);
       // Every weekly window is drawn: the main one as the outer arc, the rest inside it.
@@ -689,17 +910,17 @@ for (const vp of VIEWPORTS) {
         const where = `${tag}: ${id} ${key}`;
         if (want.expired) {
           // A reading from a window that has since reset is not shown as the current use.
-          check(a.expired === "true" && a.fillShare === null && a.pinShare === null && a.hollow && w.expired === "true" && w.used === null && w.left === null && w.meter === null && /window reset/i.test(w.text) && /Awaiting a reading for the new week/.test(w.text), `${where}: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading`, w.text);
+          check(a.expired === "true" && a.fillShare === null && a.pinShare === null && a.hollow && w.expired === "true" && w.used === null && w.left === null && w.meter === null && w.staleText === "window reset" && w.awaiting === "awaiting read" && /^Due \S/.test(w.due ?? "") && a.tone === "muted", `${where}: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading`, w.text);
           if (isLead) check(shown.face === `${providerName} awaiting read` && shown.resetGlyph && shown.figure === null, `${where}: the dial shows a reset glyph and no figure`, `"${shown.face}"`);
           if (isLead) check(shown.needle === null && shown.hubs === 0, `${where}: a window that has reset has no needle, since there is no reading for the new week`, `needle ${shown.needle ? "drawn" : "absent"}`);
-          // The old figure is kept, in full, only in the sentence that says which window it belongs to: in the detail and in the description.
-          const last = `the last reading (${exact(m.usedPercent)}, ${span(asOf - m.ts)} ago) is from the window before it`;
-          check((w.previous ?? "").includes(`T${last.slice(1)}.`) && (said[id]?.description ?? "").includes(`${w.labelText}: window reset, awaiting a reading for the new week, reset was due `) && said[id].description.includes(`, ${last}.`) && !spoken.ax.meters.some((x) => x.name === `${providerName} ${w.labelText.toLowerCase()} allowance used`), `${where}: the detail and the dial's description say the window has reset and give the last reading in full as the earlier window's, with no meter value`, said[id]?.description);
+          // The old figure is kept once, under a label that says which window it belongs to: in the detail and in the description.
+          const last = `${percent(m.usedPercent)}, ${span(asOf - m.ts)} ago`;
+          check(w.previousLabel === "previous window" && w.previous === last.replace(", ", " · ") && (said[id]?.description ?? "").includes(`${w.labelText}: window reset, awaiting read, due `) && said[id].description.includes(`, previous window ${last}`), `${where}: the detail and the dial's description say the window has reset and give the last reading as the previous window's, with no meter`, said[id]?.description);
           continue;
         }
         // The provider's percentage: in words, as the meter's value, and as the length of the fill.
         check(w.used === want.used, `${where}: the detail states the provider's used percentage`, `"${w.used}" for ${m.usedPercent}`);
-        check(w.meter && Number(w.meter.now) === m.usedPercent && a.fillAlongTrack && Math.abs(a.fillShare - Math.min(100, m.usedPercent) / 100) < 0.02, `${where}: the arc is filled to the used percentage`, `fill ${(a.fillShare * 100).toFixed(1)}% of the scale`);
+        check(w.meter && Number(w.meter.now) === round1(m.usedPercent) && a.fillAlongTrack && Math.abs(a.fillShare - Math.min(100, m.usedPercent) / 100) < 0.02, `${where}: the arc is filled to the used percentage`, `fill ${(a.fillShare * 100).toFixed(1)}% of the scale`);
         if (isLead) {
           // The needle, measured where it is painted: it points at the used percentage on the same scale as the fill, from one hub, short of the arc.
           const usedShare = Math.min(100, m.usedPercent) / 100;
@@ -709,7 +930,7 @@ for (const vp of VIEWPORTS) {
         check(a.pegged === m.usedPercent >= 100, `${where}: the end-stop block is drawn exactly when use is at or past 100%`, `block ${a.pegged}, used ${m.usedPercent}`);
         if (want.elapsed === null) {
           // No reported reset: no pin, no elapsed share, no time left, no pace, and a dotted track.
-          check(a.pinShare === null && !a.flare && a.reset === "unreported" && a.trackDash !== "none" && w.elapsed === null && w.left === null && w.pace === "unknown" && /reset time not reported/i.test(w.text) && !/\bleft\b/.test(w.text), `${where}: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown`, `${w.text} (track dash ${a.trackDash})`);
+          check(a.pinShare === null && !a.flare && a.reset === "unreported" && a.trackDash !== "none" && w.elapsed === null && w.left === null && w.pace === "unknown" && /no reset time/.test(w.text) && !/\bleft\b/.test(w.text), `${where}: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown`, `${w.text} (track dash ${a.trackDash})`);
           if (isLead) check(shown.status === "no reset time", `${where}: the dial says "no reset time" where the time left would be`, `"${shown.face}"`);
         } else {
           check(w.elapsed === want.elapsed, `${where}: the detail states the share of the weekly window elapsed`, `"${w.elapsed}"`);
@@ -727,30 +948,33 @@ for (const vp of VIEWPORTS) {
         }
         if (isLead) check(shown.figure === percent(m.usedPercent) && shown.face === `${shown.figure} ${providerName} ${shown.status}`, `${where}: at rest the dial shows the provider, one figure and one line under it, and nothing else in words`, `"${shown.face}"`);
         // Stale exactly when the reading is older than one percent of its window: segmented fill, and the age in the detail.
-        check((a.stale === "true") === want.stale && a.segmented === want.stale && (w.stale === "true") === want.stale && (want.stale ? /^stale · read .+ ago$/.test(w.staleText ?? "") && /stale: read .+ ago$/.test(w.meter.valueText.split("; ")[0]) : w.staleText === null && !/stale/.test(w.meter.valueText)) && (!isLead || shown.staleGlyph === want.stale), `${where}: ${want.stale ? "an old reading is drawn in segments and marked stale with its age" : "a current reading is drawn solid and not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
+        check((a.stale === "true") === want.stale && a.segmented === want.stale && (w.stale === "true") === want.stale && (want.stale ? /^stale · read .+ ago$/.test(w.staleText ?? "") && /, stale, read .+ ago$/.test(w.meter.valueText) : w.staleText === null && !/stale/.test(w.meter.valueText)) && (!isLead || shown.staleGlyph === want.stale), `${where}: ${want.stale ? "an old reading is drawn in segments and marked stale with its age" : "a current reading is drawn solid and not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
         if (isLead && shown.needle) check(shown.needle.outline === want.stale && (shown.needle.stale === "true") === want.stale, `${where}: the needle is ${want.stale ? "an outline, as the reading is stale" : "solid, as the reading is current"}`, `outline ${shown.needle.outline}`);
-        // Everything the row used to spell out is in the meter's value text, the provider's percentage unrounded.
-        check(w.meter.valueText.startsWith(`${exact(m.usedPercent)} used, `) && /, read \S/.test(w.meter.valueText) && (want.elapsed === null ? /share of week unknown, reset time not reported, pace unknown/.test(w.meter.valueText) : w.meter.valueText.includes(`${want.elapsed} elapsed, resets `) && w.meter.valueText.includes(`, ${want.left}, ${want.paceText}, read `)) && /^Read \S/.test(w.read ?? ""), `${where}: the meter's value text carries the provider's exact percentage, pace, reset moment and read time`, w.meter.valueText);
-        // The value text is the window's reading, then today's tokens when the detail has them.
-        const [windowWords, ...afterWindow] = w.meter.valueText.split("; ");
-        check(tokenWords ? afterWindow.length === 1 && afterWindow[0] === tokenWords.valued : afterWindow.length === 0, `${where}: the meter's value text ${tokenWords ? "ends with today's token count and what kind of number it is" : "has no token count, as the detail has none"}`, afterWindow.join("; ") || "window reading only");
-        if (want.stale) check(/, stale: read .+ ago$/.test(windowWords), `${where}: the meter's reading ends with how old the stale reading is`, windowWords);
-        // The same, as Chrome computed it: one meter with this name holding the provider's value (and this value text,
-        // when Chrome's tree reports value text at all: see the control). The attributes hold the figure digit for digit.
-        const axMeters = (spoken?.ax.meters ?? []).filter((x) => x.name === w.meter.label);
-        const domMeter = said[id]?.dom.meters.find((x) => x.key === key);
-        check(axMeters.length === 1 && axValueIs(axMeters[0].value, m.usedPercent) && (!AX_REPORTS_VALUE_TEXT || axMeters[0].valueText === w.meter.valueText) && domMeter?.valueText === w.meter.valueText && w.meter.now === String(m.usedPercent) && w.meter.label === `${providerName} ${w.labelText.toLowerCase()} allowance used`, `${where}: the accessibility tree has one meter named "${w.meter.label}" holding the provider's value, and its value attribute is the figure digit for digit`, axMeters[0] ? `tree value ${axMeters[0].value}, aria-valuenow ${w.meter.now}` : `${axMeters.length} such meter(s)`);
-        check((said[id]?.description ?? "").includes(`${w.labelText}: ${windowWords}.`) && windowWords.startsWith(`${exact(m.usedPercent)} used, `), `${where}: the focusable dial's description carries this window's reading word for word, the percentage unrounded`, `${w.labelText}: ${windowWords}.`);
+        // The meter's value text is the window's reading in figures and labels: used share, week share, pace, reset moment, time left.
+        check(w.meter.valueText.startsWith(`${percent(m.usedPercent)} used, `) && (want.elapsed === null ? w.meter.valueText.includes("no reset time, pace unknown") : w.meter.valueText.includes(`, ${want.elapsed}, ${want.paceText}, resets `) && w.meter.valueText.includes(`, ${want.left}`)), `${where}: the meter's value text carries the used share, the week share, pace, the reset moment and the time left`, w.meter.valueText);
+        check(JSON.stringify(w.parts) === JSON.stringify(["allowance-label", "allowance-used", ...(want.elapsed === null ? ["allowance-unknown", "allowance-pace"] : ["allowance-elapsed", "allowance-pace", "allowance-reset", "allowance-left"]), ...(want.stale ? ["allowance-stale"] : [])]) && /^Resets \S/.test(w.reset ?? "Resets -") && w.meter.label === `${providerName} ${w.labelText.toLowerCase()} allowance used`, `${where}: the detail holds the window's label and figures and nothing else`, w.parts.join(", "));
+        if (want.stale) check(/, stale, read .+ ago$/.test(w.meter.valueText), `${where}: the meter's reading ends with how old the stale reading is`, w.meter.valueText);
+        // The focusable dial's description, as Chrome computed it, carries this window's reading word for word.
+        check((said[id]?.description ?? "").includes(`${w.labelText}: ${w.meter.valueText}`), `${where}: the focusable dial's description carries this window's reading word for word`, `${w.labelText}: ${w.meter.valueText}`);
+        // Colour. At or under pace the window is in the provider's brand colour; over pace it is yellow, and red once
+        // the overrun has taken more than half the room there was at the pace line, or the allowance is spent. A stale
+        // reading and one with no reset time are muted. Every part drawn in the window's colour is that one colour.
+        const colour = { brand: brandColour[id], yellow: rgb(YELLOW), red: rgb(RED), muted: rgb(MUTED) }[want.tone];
+        check(a.tone === want.tone && a.colours.length > 0 && a.colours.every((c) => c === colour), `${where}: the window is drawn ${want.tone === "brand" ? `in ${providerName}'s brand colour` : want.tone === "muted" ? "muted" : want.tone}${want.overrun === undefined ? "" : ` (overrun ${(want.overrun * 100).toFixed(1)}% of the room at the pace line)`}`, `tone ${a.tone}, painted ${[...new Set(a.colours)].join(" ")}, wanted ${colour}`);
+        if (isLead) check(shown.figureTone === want.tone && shown.figureBackground === (want.tone === "yellow" || want.tone === "red" ? colour : rgb("#020617")), `${where}: the figure's window ${want.tone === "yellow" || want.tone === "red" ? `is ${want.tone} too` : "carries no warning colour"}`, `${shown.figureBackground}`);
       }
     }
-    // No allotment is derived: the tracker never states tokens "of" a cap or tokens left. The sentence that says
-    // providers report no cap is checked word for word above and left out of this search.
-    check(!/\bof\s+~?[\d.,]+\s*[kM]?\s*(tokens|allowance)|tokens (left|remaining)|\bcap\b|allotment/i.test(t.textWithoutCapNote), `${tag}: no token allotment or tokens-left figure appears`, t.textWithoutCapNote.slice(0, 120));
+    // No allotment is derived: nothing in the tracker, shown or hidden, states tokens "of" a cap, tokens left or a cap.
+    const allotment = t.said.filter((line) => /\bof\s+~?[\d.,]+\s*[kM]?\s*(tokens|allowance)|tokens (left|remaining)|\bcap\b|allotment/i.test(line));
+    check(allotment.length === 0, `${tag}: no token cap, allotment or tokens-left figure appears`, allotment.join(" | "));
     if (name === "mixed") {
       const fable = t.providers[0].windows.find((w) => w.key === "seven_day_fable");
       const fableArc = t.providers[0].arcs.find((a) => a.key === "seven_day_fable");
       check(fable && fableArc && fable.used === "112.4% used" && fable.meter.max === "112.4" && fableArc.fillShare <= 1.001 && fableArc.pegged, `${tag}: use past 100% keeps the provider's figure, a full arc and the end-stop block`, fable ? `${fable.used}, fill ${(fableArc.fillShare * 100).toFixed(0)}%` : "missing");
       check(t.providers[0].arcs[0].pace === "over" && !!t.providers[0].arcs[0].flare && t.providers[1].arcs[0].stale === "true" && t.providers[1].arcs[0].segmented && t.providers[1].arcs[0].pace === "under" && !t.providers[1].arcs[0].flare, `${tag}: Claude is drawn over pace and the old Codex reading is drawn under pace and stale`);
+      // The provider's long figure (37.91723847389221) is given to one decimal place in the detail and as the meter's value.
+      const gemini = t.providers[2].windows.find((w) => w.key === "gemini-weekly");
+      check(gemini?.used === "37.9% used" && gemini.meter.now === "37.9" && t.providers[2].figure === "37.9%", `${tag}: a figure reported with fourteen decimals is given to one, on the face, in the detail and as the meter's value`, gemini ? `${gemini.used}, aria-valuenow ${gemini.meter.now}` : "missing");
     }
     if (name === "expired") {
       // Real zero use, beside the states that are not zero: a solid track with a pin and "0%".
@@ -758,7 +982,7 @@ for (const vp of VIEWPORTS) {
       check(zero.figure === "0%" && zero.arcs[0].fillShare === 0 && zero.arcs[0].pinShare !== null && zero.arcs[0].trackDash === "none" && !zero.arcs[0].hollow && zero.noMeterRing === 0 && !!zero.needle && Math.abs(zero.needle.share) < 0.02 && !zero.needle.outline, `${tag}: zero use is a solid empty track with a pin, a solid needle on the zero stop and the figure 0%`, `"${zero.face}"`);
     }
 
-    // Hover and focus bring the words up, inside the panel and clear of the dial they describe.
+    // Hover and focus bring the figures up, inside the panel and clear of the dial they describe.
     const details = (out.details = {});
     for (const p of name === "live" || name === "mixed" || name === "expired" ? PROVIDERS : PROVIDERS.slice(0, 1)) {
       const rest = await readDetail(p.id);
@@ -770,7 +994,7 @@ for (const vp of VIEWPORTS) {
         await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
         await settle();
         const left = await readDetail(p.id);
-        check(rest.opacity === 0 && hovered.opacity === 1 && left.opacity === 0, `${tag}: ${p.id}'s detail shows while the pointer is on the dial and goes when it leaves`, `opacity ${rest.opacity}, ${hovered.opacity}, ${left.opacity}`);
+        check(!rest.shown && rest.hidden && hovered.shown && !left.shown && left.hidden, `${tag}: ${p.id}'s detail shows while the pointer is on the dial and goes when it leaves`, `shown ${rest.shown}, ${hovered.shown}, ${left.shown}`);
       } else {
         // A phone has no pointer to hover with: a tap on the dial is what brings the detail up.
         const touch = [{ x: Math.round(rest.gaugeCentre.x), y: Math.round(rest.gaugeCentre.y) }];
@@ -786,15 +1010,16 @@ for (const vp of VIEWPORTS) {
         await until(`document.activeElement !== document.querySelector('#station-core [data-provider="${p.id}"] .allowance-dial')`, 10_000);
         await settle();
         const left = await readDetail(p.id);
-        check(rest.opacity === 0 && hovered.focused && hovered.opacity === 1 && !left.focused && left.opacity === 0, `${tag}: a tap on ${p.id}'s dial brings its detail up and a tap elsewhere puts it away`, `opacity ${rest.opacity}, ${hovered.opacity}, ${left.opacity}; dial focused ${hovered.focused}, then ${left.focused}`);
+        check(!rest.shown && hovered.focused && hovered.shown && !left.focused && !left.shown && left.hidden, `${tag}: a tap on ${p.id}'s dial brings its detail up and a tap elsewhere puts it away`, `shown ${rest.shown}, ${hovered.shown}, ${left.shown}; dial focused ${hovered.focused}, then ${left.focused}`);
       }
       await evalJs(`(document.querySelector('#station-core [data-provider="${p.id}"] .allowance-dial').focus(), true)`);
       await settle();
       const focused = await readDetail(p.id);
       details[p.id] = { rest, hovered, focused };
-      check(focused.focused && focused.opacity === 1 && focused.insidePanel && focused.clearOfDial, `${tag}: ${p.id}'s detail shows on focus, inside the panel and clear of its dial`, `${focused.box.width}x${focused.box.height}px at ${focused.box.left},${focused.box.top}`);
+      check(focused.focused && focused.shown && focused.insidePanel && focused.clearOfDial, `${tag}: ${p.id}'s detail shows on focus, inside the panel and clear of its dial`, `${focused.box.width}x${focused.box.height}px at ${focused.box.left},${focused.box.top}`);
       // With the dial focused, the one focused node in Chrome's accessibility tree is that dial, and it carries the
-      // reading: every figure the meters hold unrounded, and the token count the detail shows.
+      // reading: each window's figures as its meter speaks them, and the token figure the detail shows. The detail is
+      // open now, so its meters are in the tree: one per window, by name, holding the figure to one decimal place.
       const atFocus = await readSpoken();
       const onDial = atFocus.dom.providers.find((x) => x.id === p.id) ?? null;
       const axFocused = atFocus.ax.focused;
@@ -802,28 +1027,28 @@ for (const vp of VIEWPORTS) {
       details[p.id].accessible = { focused: axFocused, describedBy: onDial?.describedBy ?? null, meters: onDial?.meters ?? null, consistent: atFocus.consistent, ...(atFocus.consistent ? {} : { domBefore: atFocus.domBefore, dom: atFocus.dom }) };
       check(atFocus.consistent, `${tag}: with ${p.id}'s dial focused, the DOM held still while the accessibility tree was read`, spokenSeen(atFocus));
       check(!!onDial && onDial.focused && axFocused.length === 1 && axFocused[0].role === "group" && axFocused[0].name === `${p.name} weekly allowance` && axFocused[0].description.length > 0 && axFocused[0].description === describedText(onDial)
-        && onDial.meters.every((meter) => axFocused[0].description.includes(`: ${meter.now}% used, `) && axFocused[0].description.includes(meter.valueText.split("; ")[0]))
-        && (tokensShown === null || axFocused[0].description.includes(` ${tokensShown} `)),
-        `${tag}: with ${p.id}'s dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens`, axFocused.length ? axFocused.map((x) => `${x.role} "${x.name}": "${x.description}"`).join(" | ") : "no focused node in the accessibility tree");
+        && onDial.meters.every((meter) => axFocused[0].description.includes(`: ${meter.now}% used, `) && axFocused[0].description.includes(meter.valueText))
+        && (tokensShown === null || axFocused[0].description.endsWith(` ${tokensShown}`)),
+        `${tag}: with ${p.id}'s dial focused, the focused node in the accessibility tree is that dial, described by the percentages, the readings and today's tokens`, axFocused.length ? axFocused.map((x) => `${x.role} "${x.name}": "${x.description}"`).join(" | ") : "no focused node in the accessibility tree");
+      const inTree = (onDial?.meters ?? []).map((meter) => ({ meter, nodes: atFocus.ax.meters.filter((x) => x.name === meter.name) }));
+      check(!!onDial && atFocus.ax.meters.filter(isTrackerMeter).length === onDial.meters.length && inTree.every(({ meter, nodes }) => nodes.length === 1 && /^\d+(\.\d)?$/.test(meter.now) && axValueIs(nodes[0].value, Number(meter.now)) && (!AX_REPORTS_VALUE_TEXT || nodes[0].valueText === meter.valueText)),
+        `${tag}: with ${p.id}'s detail open, the accessibility tree has one meter per weekly window, each holding its figure to one decimal place`, inTree.map(({ meter, nodes }) => `"${meter.name}" aria-valuenow ${meter.now}, tree ${nodes.map((x) => x.value).join(",") || "absent"}`).join("; ") || `${atFocus.ax.meters.length} meter(s) in the tree`);
       if (name !== "unreported") details[p.id].shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-detail-${p.id}.png`);
       await evalJs(`(document.activeElement?.blur(), true)`);
       await settle();
-      check((await readDetail(p.id)).opacity === 0, `${tag}: ${p.id}'s detail goes when focus leaves`);
+      check(!(await readDetail(p.id)).shown, `${tag}: ${p.id}'s detail goes when focus leaves`);
     }
 
     if (name === "live") {
-      // Measured tokens are in the detail, labelled, and match /api/token-usage.
+      // Today's tokens are in the detail as a bare figure under a short label, and agree with /api/token-usage.
       const fmt = (n) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n));
+      const amount = (figure) => { const m = /^~?([\d.]+)([kM]?)$/.exec(figure ?? ""); return m ? Number(m[1]) * { "": 1, k: 1_000, M: 1_000_000 }[m[2]] : NaN; };
       const measured = { claude: tokenUsage.today?.claudeCode, codex: tokenUsage.today?.codex };
-      const shownMeasured = Object.fromEntries(t.providers.map((p) => [p.id, p.detail.measured]));
-      // The token route keeps counting while the page is open; accept the figure before or after the page's read.
-      console.log(`CHECK_NOTE  ${tag}: measured today in the detail ${JSON.stringify(shownMeasured)}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
-      check(["claude", "codex"].every((id) => /measured/i.test(shownMeasured[id] ?? "") && /today/i.test(shownMeasured[id])), `${tag}: Claude's and Codex's details give token counts labelled as measured today`, JSON.stringify(shownMeasured));
-      check(!/measured/i.test(shownMeasured.antigravity ?? ""), `${tag}: Antigravity's figure is never labelled measured (only an estimate exists)`, String(shownMeasured.antigravity));
-      // The exact count is in the note, and so in the dial's description and each meter's value text (checked above
-      // against these same words). The route only counts up through a day, so the page's figure cannot exceed the later read.
-      const counted = Object.fromEntries(["claude", "codex"].map((id) => { const found = /^([\d,]+) tokens, measured from the CLI's own session logs\. Not an allowance\.$/.exec(t.providers.find((p) => p.id === id).detail.measuredNote ?? ""); return [id, found ? Number(found[1].replaceAll(",", "")) : null]; }));
-      check(["claude", "codex"].every((id) => counted[id] !== null && Number.isFinite(measured[id]) && counted[id] <= measured[id] && (said[id]?.description ?? "").includes(t.providers.find((p) => p.id === id).detail.measuredNote)), `${tag}: Claude's and Codex's exact token counts for today are in the detail and in each dial's description`, `shown claude ${counted.claude} codex ${counted.codex}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
+      const shownMeasured = Object.fromEntries(t.providers.map((p) => [p.id, p.detail.measured ? `${p.detail.measuredLabel} ${p.detail.measured}` : null]));
+      console.log(`CHECK_NOTE  ${tag}: today's tokens in the detail ${JSON.stringify(shownMeasured)}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
+      // The route only counts up through a day and was read after the page, so the page's figure is at most the later read's.
+      check(["claude", "codex"].every((id) => { const p = t.providers.find((x) => x.id === id); return p.detail.measuredLabel === "Tokens today" && Number.isFinite(measured[id]) && amount(p.detail.measured) <= amount(fmt(measured[id])); }), `${tag}: Claude's and Codex's details give today's tokens as a bare figure, no more than /api/token-usage reads a moment later`, `${JSON.stringify(shownMeasured)}; later claude ${fmt(measured.claude ?? 0)} codex ${fmt(measured.codex ?? 0)}`);
+      check([null, "Estimated today"].includes(t.providers[2].detail.measuredLabel), `${tag}: Antigravity's figure, an estimate, is labelled as one and never as a token count`, String(shownMeasured.antigravity));
       check(t.providers.every((p) => !/measured|estimated/i.test(p.face)), `${tag}: no token count is on a dial's face`, t.providers.map((p) => `"${p.face}"`).join(", "));
       out.measuredExpected = { claude: measured.claude == null ? null : fmt(measured.claude), codex: measured.codex == null ? null : fmt(measured.codex) };
 
@@ -838,8 +1063,8 @@ for (const vp of VIEWPORTS) {
       await evalJs(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || true`);
       check(await until(`![...document.querySelectorAll('[role="dialog"]')].some((d) => /core activity/i.test(d.innerText))`, 10_000), `${tag}: the modal closes again`);
 
-      // Reduced motion: the fill, the pin, the needle and the detail do not ease.
-      const moving = `[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-pin, #station-core .allowance-needle, #station-core .allowance-detail')].map((el) => getComputedStyle(el).transitionDuration)`;
+      // Reduced motion: the fill, the pin and the needle do not ease. (The detail no longer fades: it is shown or hidden.)
+      const moving = `[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-pin, #station-core .allowance-needle')].map((el) => getComputedStyle(el).transitionDuration)`;
       const motion = await evalJs(moving);
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await painted();
@@ -847,7 +1072,17 @@ for (const vp of VIEWPORTS) {
       await send("Emulation.setEmulatedMedia", { features: [] });
       check(motion.length > 0 && motion.every((d) => parseFloat(d) > 0) && reduced.length === motion.length && reduced.every((d) => parseFloat(d) === 0), `${tag}: the dials ease by default and do not move under prefers-reduced-motion`, `default ${[...new Set(motion)].join(",")}; reduced ${[...new Set(reduced)].join(",")}`);
     }
+    if (COLOUR_STATES.some(([state]) => state === name)) {
+      // The tracker alone, at a finer scale, for the colour-states frame.
+      out.trackerShot = await shotOf({ ...vp, scale: CROP_SCALE }, "#station-core .allowance-tracker", `${name}-${vp.name}-tracker.png`);
+      await send("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: vp.scale, mobile: vp.mobile });
+      await painted();
+    }
+    // Last, because it takes the tracker's rules out of the page: the same panel without them. Measured against the
+    // panel as it stands now, styled, so both reads are of the same moment.
+    await withoutTrackerRules(vp, name, tag, await evalJs(READ_CORE), out);
   }
+  if (AFTER) report[`colourStates-${vp.name}`] = await colourStatesFrame(vp);
 }
 check(exceptions.length === 0, "no uncaught page exception during the run", exceptions.slice(0, 3).join(" | "));
 

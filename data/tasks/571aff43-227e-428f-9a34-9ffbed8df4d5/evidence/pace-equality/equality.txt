@@ -1,0 +1,7 @@
+{"used":10,"elapsed":10,"resetsAt":1796861520000,"elapsedMs":60480000,"usedScaled":6048000000,"elapsedScaled":6048000000,"exactEquality":true,"computedElapsedPercent":10,"actual":"brand","expected":"brand","paceLabel":"on pace","matches":true}
+{"used":33,"elapsed":33,"resetsAt":1796722416000,"elapsedMs":199584000,"usedScaled":19958400000,"elapsedScaled":19958400000,"exactEquality":true,"computedElapsedPercent":33,"actual":"brand","expected":"brand","paceLabel":"on pace","matches":true}
+{"used":40,"elapsed":40,"resetsAt":1796680080000,"elapsedMs":241920000,"usedScaled":24192000000,"elapsedScaled":24192000000,"exactEquality":true,"computedElapsedPercent":40,"actual":"brand","expected":"brand","paceLabel":"on pace","matches":true}
+{"used":50,"elapsed":50,"resetsAt":1796619600000,"elapsedMs":302400000,"usedScaled":30240000000,"elapsedScaled":30240000000,"exactEquality":true,"computedElapsedPercent":50,"actual":"brand","expected":"brand","paceLabel":"on pace","matches":true}
+{"used":50.4,"elapsed":50,"resetsAt":1796619600000,"elapsedMs":302400000,"usedScaled":30481920000,"elapsedScaled":30240000000,"exactEquality":false,"computedElapsedPercent":50,"actual":"yellow","expected":"yellow","paceLabel":"<1 pt over pace","matches":true}
+{"used":99.9,"elapsed":99.6,"resetsAt":1796319619200,"elapsedMs":602380800,"usedScaled":60419520000,"elapsedScaled":60238080000,"exactEquality":false,"computedElapsedPercent":99.6,"actual":"red","expected":"red","paceLabel":"<1 pt over pace","matches":true}
+{"failures":0}
