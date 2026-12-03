@@ -274,6 +274,8 @@ try {
     return false;
   }
   const q = (sel) => `document.querySelector(${JSON.stringify(sel)})`;
+  // The orb button carries the core's state (data-core-state); there is no visible state label.
+  const CORE_ORB = ".praxis-core-presence > button[data-core-state]";
   const qa = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})]`;
   const count = (sel) => evalJs(`${qa(sel)}.length`);
   const rowsOf = (scope) => evalJs(`[...((${scope})?.querySelectorAll('[data-step-status]') ?? [])].map(li => ({ text: li.textContent.replace(/(running|done|failed|did not finish)$/, ''), status: li.dataset.stepStatus }))`);
@@ -295,7 +297,7 @@ try {
   async function hydrated() {
     await waitFor(`!window.__checkOld && (() => { const el = ${q(COMPOSER)}; return !!el && Object.keys(el).some(k => k.startsWith('__reactProps')); })()`, "the chat composer to hydrate", 240_000);
     // A shot taken before presence lands would show a false "Offline" core.
-    await waitFor(`(${q(".praxis-core-label")}?.textContent ?? 'Offline') !== 'Offline'`, "the core to connect", 30_000);
+    await waitFor(`(${q(CORE_ORB)}?.dataset.coreState ?? 'Offline') !== 'Offline'`, "the core to connect", 30_000);
   }
   async function openHome() {
     await evalJs("window.__checkOld = true");
@@ -534,7 +536,7 @@ try {
     await startFresh();
     const core = await fixture.post("core", { active: true });
     check(core.presence?.activity === "thinking" && core.presence?.thinkingTrace, "the fixture's core is thinking with a trace");
-    await waitFor(`${q(".praxis-core-label")}?.textContent === 'Thinking'`, "the core to read Thinking", 15_000);
+    await waitFor(`${q(CORE_ORB)}?.dataset.coreState === 'Thinking'`, "the core to read Thinking", 15_000);
     const column = await evalJs(`${q(".praxis-core-presence")}.textContent`);
     check(!/thought stream/i.test(column ?? ""), "no thought stream box in the left column");
     check(await count('[aria-label="Read full thought trace"]') === 0, "no button opening the thought trace");
@@ -543,10 +545,10 @@ try {
     // Centered: at the top of the page's scroll the sticky site header covers the core.
     await evalJs(`${q(".praxis-core-presence")}.scrollIntoView({ block: 'center' })`);
     await evalJs("new Promise(requestAnimationFrame)");
-    check(await evalJs(`(() => { const r = ${q(".praxis-core-label")}.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!hit?.closest('.praxis-core-label'); })()`), "the core's label is not covered in the shot");
-    note("viewer_left_column", { label: await evalJs(`${q(".praxis-core-label")}.textContent`), screenshot: await capture(PACKAGE, `viewer-left-column-${name}.png`, name) });
+    check(await evalJs(`(() => { const orb = ${q(CORE_ORB)}; const r = orb.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!hit && orb.contains(hit); })()`), "the core's orb is not covered in the shot");
+    note("viewer_left_column", { label: await evalJs(`${q(CORE_ORB)}.dataset.coreState`), screenshot: await capture(PACKAGE, `viewer-left-column-${name}.png`, name) });
     await fixture.post("core", { active: false });
-    await waitFor(`${q(".praxis-core-label")}?.textContent !== 'Thinking'`, "the core to leave Thinking", 15_000);
+    await waitFor(`${q(CORE_ORB)}?.dataset.coreState !== 'Thinking'`, "the core to leave Thinking", 15_000);
   }
 
   await runWidth("desktop");
