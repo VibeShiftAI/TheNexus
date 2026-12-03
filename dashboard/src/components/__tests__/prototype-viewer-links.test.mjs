@@ -122,7 +122,7 @@ test('only http and https open: javascript, data, file, blob, mailto and app sch
     ];
     for (const [href, scheme] of refused) {
       await post(t.frame, linkMessage(href));
-      assert.equal(note(t.host), `Did not open a ${scheme}: link. Only http and https links open from a reviewed document.`, href);
+      assert.equal(note(t.host), `Did not open this ${scheme}: link. Only http and https links open from a reviewed document.`, href);
     }
     for (const unreadable of ['/relative/path', '', 'https://', 42, null, { toString: () => 'https://example.com' }]) {
       await post(t.frame, linkMessage(unreadable));

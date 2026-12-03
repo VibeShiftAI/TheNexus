@@ -108,7 +108,7 @@ export function previewLinkNote(decision: PreviewLinkDecision, via: "shell" | "t
     if (decision.open) return via === "shell" ? `Opened ${decision.host} in your browser.` : `Opened ${decision.host} in a new tab.`;
     switch (decision.reason) {
         case "scheme":
-            return `Did not open a ${decision.scheme}: link. Only http and https links open from a reviewed document.`;
+            return `Did not open this ${decision.scheme}: link. Only http and https links open from a reviewed document.`;
         case "credentials":
             return `Did not open a link to ${decision.host} that carries a user name or password.`;
         case "nexus":
