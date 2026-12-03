@@ -26,10 +26,19 @@
  * colour of the stage the task is in (lib/slot-stage.ts); the same tag in the
  * same colour is on the task's run node on Ops. A task without a number has
  * no tag.
+ *
+ * A card whose task has a live run (working, in QA review, or registered and
+ * being prepared) carries that run's live section under its row
+ * (tactical-run-live.tsx): the model and thinking level it is on, and its
+ * working steps as Praxis reports them, a review's labelled as the review.
+ * The station subscribes once to the page's step store, which the deck's one
+ * live connection feeds (lib/task-run-steps.ts); no card fetches or polls.
+ * The section sits beside the node, not in it, so the wires and the dispatch
+ * flight still measure the row alone.
  */
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { ClipboardList, ArrowUpRight, AlertTriangle, CircleDashed, Radio, CheckCheck, ShieldCheck, ChevronRight, Hourglass, Loader } from "lucide-react";
 import { HudPanel } from "@/components/bridge/hud";
@@ -42,10 +51,15 @@ import { executorLabel, formatDuration } from "@/lib/cli-lane";
 import type { DispatchPrep } from "@/lib/dispatch-flights";
 import { RECENT_RESULT_MS, type SlotBadge } from "@/lib/slot-stage";
 import { useSlotStages } from "@/hooks/use-slot-stages";
+import { useDispatchState } from "@/hooks/use-dispatch-state";
+import { useAvailableModels } from "@/hooks/use-available-models";
+import { getTaskRunSteps, type TaskRunFeed } from "@/lib/task-run-steps";
+import { tacticalLiveRuns, type TacticalLiveRun } from "@/lib/tactical-live-runs";
 
 import { useBridgeActivity } from "./activity-provider";
 import { useDispatchFlightDeck } from "./dispatch-flight-deck";
 import { SlotStageTag } from "./slot-stage-tag";
+import { TacticalRunLive } from "./tactical-run-live";
 import { taskActivityHref, type ActivityItem } from "@/lib/bridge-activity";
 
 const QUEUE_LIMIT = 5;
@@ -62,9 +76,20 @@ const TONE = {
 } as const;
 /** Corner radius where a branch leaves the trunk, in px (the Ops map bends its branches by the same 6px). */
 const WIRE_BEND_PX = 6;
+const NO_FEEDS: ReadonlyMap<string, TaskRunFeed> = new Map();
+
+/** The page's step feeds: one subscription for the whole station, to a store the live connection fills. */
+function useRunFeeds(): ReadonlyMap<string, TaskRunFeed> {
+  const store = getTaskRunSteps();
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => NO_FEEDS);
+}
 
 function taskTitle(t: BoardTask) {
   return (t.title || t.name || "Untitled task").replace(/\s+/g, " ");
+}
+
+function prepTitle(prep: DispatchPrep, task?: BoardTask) {
+  return (prep.title || (task ? taskTitle(task) : "") || "Untitled task").replace(/\s+/g, " ");
 }
 
 function prettyStatus(status?: string) {
@@ -116,6 +141,31 @@ function TacticalNode({ nodeKey, tone, flow = false, origin, launching = false, 
   );
 }
 
+/**
+ * A card: its node, then the live section of each live run its task has (a
+ * worker's, a review's). The wrapper is there with or without a live run, so a
+ * run starting or ending never remounts the node and replays its entrance.
+ */
+function TacticalCard({ cardKey, live, title, children }: { cardKey: string; live: readonly TacticalLiveRun[]; title: string; children: ReactNode }) {
+  return (
+    <div data-tactical-card={cardKey}>
+      {children}
+      {live.map((run) => (
+        <TacticalRunLive
+          key={`${run.runTaskId}@${run.startedAt ?? ""}`}
+          runTaskId={run.runTaskId}
+          review={run.review}
+          executor={run.executor}
+          line={run.line}
+          feed={run.feed}
+          tone={run.review ? TONE.review : TONE.live}
+          taskTitle={title}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** Blocked / failed / awaiting input — glows to pull the eye, like the Ops counter promised. */
 function AttentionRow({ task, slot }: { task: BoardTask; slot?: SlotBadge | null }) {
   return (
@@ -145,7 +195,7 @@ function AttentionRow({ task, slot }: { task: BoardTask; slot?: SlotBadge | null
 function PrepRow({ prep, task, now, launched = false, slot }: { prep: DispatchPrep; task?: BoardTask; now: number; launched?: boolean; slot?: SlotBadge | null }) {
   const since = prep.since ? Date.parse(prep.since) : NaN;
   const waited = Number.isFinite(since) && now ? formatDuration(Math.max(0, now - since)) : null;
-  const title = (prep.title || (task ? taskTitle(task) : "") || "Untitled task").replace(/\s+/g, " ");
+  const title = prepTitle(prep, task);
   const executor = executorLabel(prep.executor);
   // `launched`: the executor has started and the particle is on its way; the row goes when it reaches the hub.
   const stage = launched ? "launched" : prep.stage === "queued" ? `waiting for a lane · #${prep.position}` : "preparing";
@@ -306,6 +356,18 @@ export function TaskBoardStation() {
   const activityFor = (t: BoardTask) => activeItems.find(item => item.taskId?.replace(/^qa--/, "") === t.id);
   const liveCount = active.filter(t => activityFor(t)).length;
 
+  // Each live run with its model line and steps. The dispatch-state store and
+  // the model registry are the deck's shared ones (no request of their own);
+  // the feeds come from the step store the live connection fills.
+  const feeds = useRunFeeds();
+  const { state: dispatchState } = useDispatchState();
+  const { registry } = useAvailableModels();
+  const liveRuns = tacticalLiveRuns({ activeItems, runs: dispatchState?.executors?.runs ?? [], feeds, registry });
+  // A run being prepared shows on its row under "preparing for dispatch", and only there.
+  const preparingRuns = new Set(prep.filter(p => p.stage === "preparing").map(p => p.runTaskId));
+  const liveOf = (taskId: string) => liveRuns.filter(run => run.taskId === taskId && !preparingRuns.has(run.runTaskId));
+  const prepLiveOf = (p: DispatchPrep) => (p.stage === "preparing" ? liveRuns.filter(run => run.runTaskId === p.runTaskId) : []);
+
   // A clear board (nothing queued, nothing active) reads the same whether the
   // fleet is genuinely idle or the dispatch pipeline has silently stalled —
   // the only signal that tells them apart is whether anything dispatched at
@@ -333,6 +395,8 @@ export function TaskBoardStation() {
     loading, attentionOpen ? attention.map(t => t.id).join(",") : attention.length,
     prep.map(p => p.key).join(","), activeShown.map(t => `${t.id}:${activityFor(t)?.channel ?? ""}`).join(","),
     visibleQueued.map(t => t.id).join(","), recentResults.map(r => `${r.id}:${r.status}`).join(","),
+    // A live section appearing or going moves every row below it.
+    liveRuns.map(run => run.runTaskId).join(","),
   ].join("|");
   useLayoutEffect(() => {
     const map = mapRef.current;
@@ -355,7 +419,8 @@ export function TaskBoardStation() {
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(map);
-    for (const el of map.querySelectorAll("[data-tactical-node], .tactical-core")) observer.observe(el);
+    // A live section grows as steps arrive or when it opens; the rows below it move with it.
+    for (const el of map.querySelectorAll("[data-tactical-node], .tactical-core, [data-tactical-live]")) observer.observe(el);
     return () => observer.disconnect();
   }, [layoutKey]);
 
@@ -429,9 +494,11 @@ export function TaskBoardStation() {
                   {attentionOpen && (
                     <div id="tactical-attention-rows" className="space-y-1.5">
                       {attention.map((t) => (
-                        <TacticalNode key={t.id} nodeKey={`attention:${t.id}`} tone={TONE.attention} origin={t.id} launching={launching.has(t.id)}>
-                          <AttentionRow task={t} slot={slotOf(t.id)} />
-                        </TacticalNode>
+                        <TacticalCard key={t.id} cardKey={`attention:${t.id}`} live={liveOf(t.id)} title={taskTitle(t)}>
+                          <TacticalNode nodeKey={`attention:${t.id}`} tone={TONE.attention} origin={t.id} launching={launching.has(t.id)}>
+                            <AttentionRow task={t} slot={slotOf(t.id)} />
+                          </TacticalNode>
+                        </TacticalCard>
                       ))}
                     </div>
                   )}
@@ -442,9 +509,11 @@ export function TaskBoardStation() {
                 <div className="space-y-1.5" data-lane="prep">
                   <SectionLabel tone="text-cyan-300">preparing for dispatch · {prep.length}</SectionLabel>
                   {prep.map((p) => (
-                    <TacticalNode key={p.key} nodeKey={p.key} tone={TONE.prep} origin={p.taskId} launching={launching.has(p.taskId)} entering={entering.has(p.key)} onEntered={() => settle(p.key)}>
-                      <PrepRow prep={p} task={boardTask(p.taskId)} now={now} launched={launching.has(p.taskId)} slot={slotOf(p.taskId)} />
-                    </TacticalNode>
+                    <TacticalCard key={p.key} cardKey={p.key} live={prepLiveOf(p)} title={prepTitle(p, boardTask(p.taskId))}>
+                      <TacticalNode nodeKey={p.key} tone={TONE.prep} origin={p.taskId} launching={launching.has(p.taskId)} entering={entering.has(p.key)} onEntered={() => settle(p.key)}>
+                        <PrepRow prep={p} task={boardTask(p.taskId)} now={now} launched={launching.has(p.taskId)} slot={slotOf(p.taskId)} />
+                      </TacticalNode>
+                    </TacticalCard>
                   ))}
                 </div>
               )}
@@ -455,9 +524,11 @@ export function TaskBoardStation() {
                   {activeShown.map((t) => {
                     const activity = activityFor(t);
                     return (
-                      <TacticalNode key={t.id} nodeKey={`flight:${t.id}`} tone={!activity ? TONE.waiting : activity.channel === "qa" ? TONE.review : TONE.live} flow={Boolean(activity)} origin={t.id} launching={launching.has(t.id)}>
-                        <ActiveRow task={t} activity={activity} slot={slotOf(t.id)} />
-                      </TacticalNode>
+                      <TacticalCard key={t.id} cardKey={`flight:${t.id}`} live={liveOf(t.id)} title={taskTitle(t)}>
+                        <TacticalNode nodeKey={`flight:${t.id}`} tone={!activity ? TONE.waiting : activity.channel === "qa" ? TONE.review : TONE.live} flow={Boolean(activity)} origin={t.id} launching={launching.has(t.id)}>
+                          <ActiveRow task={t} activity={activity} slot={slotOf(t.id)} />
+                        </TacticalNode>
+                      </TacticalCard>
                     );
                   })}
                 </div>
@@ -467,9 +538,11 @@ export function TaskBoardStation() {
                 <div className="space-y-1" data-lane="queued">
                   <SectionLabel tone="text-slate-500">up next · {queuedShown.length}</SectionLabel>
                   {visibleQueued.map((t) => (
-                    <TacticalNode key={t.id} nodeKey={`queued:${t.id}`} tone={TONE.queued} origin={t.id} launching={launching.has(t.id)}>
-                      <QueuedRow task={t} slot={slotOf(t.id)} />
-                    </TacticalNode>
+                    <TacticalCard key={t.id} cardKey={`queued:${t.id}`} live={liveOf(t.id)} title={taskTitle(t)}>
+                      <TacticalNode nodeKey={`queued:${t.id}`} tone={TONE.queued} origin={t.id} launching={launching.has(t.id)}>
+                        <QueuedRow task={t} slot={slotOf(t.id)} />
+                      </TacticalNode>
+                    </TacticalCard>
                   ))}
                   {queuedShown.length > QUEUE_LIMIT && (
                     <Link
