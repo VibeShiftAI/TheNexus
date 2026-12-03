@@ -9,7 +9,8 @@
 //   PREVIEW_QA_ROOT   checkout whose db/ and server/ to load (a git archive of the QA baseline for "before")
 //   PREVIEW_QA_GUARD  "0" leaves the cross-site guard out (the baseline server had none)
 //
-// Prints one `PREVIEW_QA_READY {...}` line with the probe documents' ids once it listens.
+// Prints one `PREVIEW_QA_READY {...}` line with the probe documents' ids once it listens, then a
+// `PREVIEW_QA_REQUEST {...}` line for each answered request and a `PREVIEW_QA_SENTINEL {...}` line for each sentinel hit.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -22,7 +23,8 @@ const ROOT = path.resolve(process.env.PREVIEW_QA_ROOT || path.join(__dirname, '.
 const GUARD = process.env.PREVIEW_QA_GUARD !== '0';
 process.env.NEXUS_DB_PATH = DB_PATH;
 process.env.NEXUS_REVIEW_BLOB_DIR = path.join(QA_DIR, 'blobs');
-process.env.PRAXIS_URL = 'http://127.0.0.1:9'; // nothing here may reach the live Praxis
+// Nothing here may reach the live Praxis: port 9 is the Discard service's port (RFC 863), where nothing listens here.
+process.env.PRAXIS_URL = 'http://127.0.0.1:9';
 
 const express = require(path.join(__dirname, '../../node_modules/express'));
 const db = require(path.join(ROOT, 'db'));
@@ -40,7 +42,19 @@ app.use((req, res, next) => {
         site: req.get('sec-fetch-site') || null, dest: req.get('sec-fetch-dest') || null, mode: req.get('sec-fetch-mode') || null,
         origin: req.get('origin') || null, referer: req.get('referer') || null, status: null,
     };
-    res.on('finish', () => { entry.status = res.statusCode; });
+    // Recorded when the answer is complete, or when the client closes the connection first (Chrome's ORB can cancel
+    // an <img> request once it has the answer's headers): the status is the one sent in those headers, null if none.
+    // Also printed, one line per request, so the check can wait on this server's output.
+    let done = false;
+    const record = (answer) => {
+        if (done) return;
+        done = true;
+        entry.status = res.headersSent ? res.statusCode : null;
+        entry.answer = answer;
+        console.log(`PREVIEW_QA_REQUEST ${JSON.stringify(entry)}`);
+    };
+    res.once('finish', () => record('complete'));
+    res.once('close', () => record(res.writableFinished ? 'complete' : 'connection closed by the client before the answer was complete'));
     log.push(entry);
     next();
 });
@@ -51,10 +65,12 @@ if (GUARD) {
     app.use('/api', createCrossSiteApiGuard());
 }
 app.all('/api/qa-sentinel', express.text({ type: '*/*' }), (req, res) => {
-    sentinel.push({ t: new Date().toISOString(), method: req.method, via: req.query.via || null, site: req.get('sec-fetch-site') || null, dest: req.get('sec-fetch-dest') || null });
+    const hit = { t: new Date().toISOString(), method: req.method, via: req.query.via || null, site: req.get('sec-fetch-site') || null, dest: req.get('sec-fetch-dest') || null };
+    sentinel.push(hit);
+    console.log(`PREVIEW_QA_SENTINEL ${JSON.stringify(hit)}`);
     res.json({ reached: true });
 });
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '50mb' })); // the same body limit as the real API (server/server.js:64)
 app.use('/api/documents', (req, _res, next) => { req.user = { id: 'local_user', role: 'admin', is_service: false }; next(); });
 app.use('/api/documents', createDocumentsRouter({ db, delivery: null }));
 

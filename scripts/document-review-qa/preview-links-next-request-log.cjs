@@ -16,9 +16,17 @@ if (LOG) {
                 site: req.headers['sec-fetch-site'] || null, dest: req.headers['sec-fetch-dest'] || null,
                 mode: req.headers['sec-fetch-mode'] || null, origin: req.headers.origin || null,
             };
-            res.once('finish', () => {
-                try { fs.appendFileSync(LOG, `${JSON.stringify({ ...entry, status: res.statusCode })}\n`); } catch { /* the check reports a missing line */ }
-            });
+            // One line per request: when the answer is complete ('finish'), or when the connection closes first. Chrome's
+            // ORB can cancel an <img> request once it has the answer's headers, before the body is done, and then
+            // 'finish' never fires; the status is the one sent in those headers (null if none were sent).
+            let written = false;
+            const write = (answer) => {
+                if (written) return;
+                written = true;
+                try { fs.appendFileSync(LOG, `${JSON.stringify({ ...entry, status: res.headersSent ? res.statusCode : null, answer })}\n`); } catch { /* the check reports a missing line */ }
+            };
+            res.once('finish', () => write('complete'));
+            res.once('close', () => write(res.writableFinished ? 'complete' : 'connection closed by the client before the answer was complete'));
         }
         return emit.apply(this, arguments);
     };

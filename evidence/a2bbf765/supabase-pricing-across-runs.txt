@@ -1,0 +1,16 @@
+supabase.com/pricing (link 14 of document d6630314) in the three links:chrome-1280 runs of the QA repair round on 2026-12-03,
+each run's LINK line from scripts/document-review-qa/preview-links-browser-check.mjs output, verbatim.
+"differences" compares the tab the preview opened with a direct load; "directTwice" compares that direct load with a second direct load.
+Runs 1 and 2 used earlier revisions of the harness in this round; what changed after them (comments, removal of an unused helper,
+stdout decoding, the probe's go-ahead, the dashboard log's close handling, the tsconfig pre-write, the answer field) does not touch
+the link comparison. The final run is the one recorded in preview-links-browser-check.json.
+
+run 1 (phase ended 2026-12-03T20:17:38Z)
+LINK {"tag":"links:chrome-1280","href":"https://supabase.com/pricing","opened":true,"shell":null,"clean":true,"differences":["visible text 14101 characters, directly 13992"],"directTwice":["visible text 13992 characters, directly 14101"]}
+
+run 2 (between run 1 and the final run)
+LINK {"tag":"links:chrome-1280","href":"https://supabase.com/pricing","opened":true,"shell":null,"clean":true,"differences":["visible text 13992 characters, directly 14101"],"directTwice":["visible text 14101 characters, directly 13992"]}
+
+final run (phase ended 2026-12-03T21:12:36Z, the ranAt in the JSON)
+LINK {"tag":"links:chrome-1280","href":"https://supabase.com/pricing","opened":true,"shell":null,"clean":true,"differences":["visible text 13992 characters, directly 14101"],"directTwice":[]}
+

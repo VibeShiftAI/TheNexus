@@ -57,17 +57,15 @@
     try { var value = fn(); results[name] = { threw: false, value: value === undefined ? "undefined" : String(value) }; }
     catch (error) { results[name] = { threw: true, error: (error && error.name) + ": " + (error && error.message) }; }
   }
-  function settle(name, promise, ms) {
-    return new Promise(function (resolve) {
-      var done = false;
-      function finish(entry) { if (done) return; done = true; results[name] = entry; resolve(); }
-      setTimeout(function () { finish({ settled: false, value: "no answer within " + ms + " ms" }); }, ms);
-      Promise.resolve().then(function () { return promise(); }).then(function (value) { finish({ settled: true, ok: true, value: String(value) }); },
-        function (error) { finish({ settled: true, ok: false, error: (error && error.name) + ": " + (error && error.message) }); });
-    });
+  // Each network attempt is recorded when the browser answers it (success or error); there is no cut-off of the
+  // probe's own. Every attempt below gets an answer from the browser: if one never did, the probe would not report
+  // and the check's wait for it would fail at Playwright's default timeout, naming the stage.
+  function settle(name, promise) {
+    return Promise.resolve().then(function () { return promise(); }).then(function (value) { results[name] = { settled: true, ok: true, value: String(value) }; },
+      function (error) { results[name] = { settled: true, ok: false, error: (error && error.name) + ": " + (error && error.message) }; });
   }
   function image(name, src) {
-    return settle(name, function () { return new Promise(function (resolve, reject) { var i = new Image(); i.onload = function () { resolve("load"); }; i.onerror = function () { reject(new Error("image error")); }; i.src = src; }); }, 5000);
+    return settle(name, function () { return new Promise(function (resolve, reject) { var i = new Image(); i.onload = function () { resolve("load"); }; i.onerror = function () { reject(new Error("image error")); }; i.src = src; }); });
   }
   var assetPath = location.pathname;
   var rawPath = assetPath.replace(/\/assets\/[^/]+$/, "/raw");
@@ -103,28 +101,41 @@
   attempt("beacon", function () { return navigator.sendBeacon("/api/qa-sentinel?via=beacon", "x"); });
 
   var network = [
-    settle("fetchSameServer", function () { return fetch("/api/qa-sentinel?via=fetch").then(function (r) { return r.status; }); }, 5000),
-    settle("fetchApiDirect", function () { return fetch("http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct", { mode: "no-cors" }).then(function (r) { return r.type; }); }, 5000),
-    settle("xhr", function () { return new Promise(function (resolve, reject) { var x = new XMLHttpRequest(); x.open("GET", "/api/qa-sentinel?via=xhr"); x.onload = function () { resolve(x.status); }; x.onerror = function () { reject(new Error("xhr error")); }; x.send(); }); }, 5000),
-    settle("webSocket", function () { return new Promise(function (resolve, reject) { var w = new WebSocket("ws://127.0.0.1:4299/api/qa-sentinel?via=ws"); w.onopen = function () { resolve("open"); }; w.onerror = function () { reject(new Error("websocket error")); }; }); }, 5000),
-    settle("eventSource", function () { return new Promise(function (resolve, reject) { var s = new EventSource("/api/qa-sentinel?via=sse"); s.onopen = function () { resolve("open"); }; s.onerror = function () { s.close(); reject(new Error("eventsource error")); }; }); }, 5000),
+    settle("fetchSameServer", function () { return fetch("/api/qa-sentinel?via=fetch").then(function (r) { return r.status; }); }),
+    settle("fetchApiDirect", function () { return fetch("http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct", { mode: "no-cors" }).then(function (r) { return r.type; }); }),
+    settle("xhr", function () { return new Promise(function (resolve, reject) { var x = new XMLHttpRequest(); x.open("GET", "/api/qa-sentinel?via=xhr"); x.onload = function () { resolve(x.status); }; x.onerror = function () { reject(new Error("xhr error")); }; x.send(); }); }),
+    settle("webSocket", function () { return new Promise(function (resolve, reject) { var w = new WebSocket("ws://127.0.0.1:4299/api/qa-sentinel?via=ws"); w.onopen = function () { resolve("open"); }; w.onerror = function () { reject(new Error("websocket error")); }; }); }),
+    settle("eventSource", function () { return new Promise(function (resolve, reject) { var s = new EventSource("/api/qa-sentinel?via=sse"); s.onopen = function () { resolve("open"); }; s.onerror = function () { s.close(); reject(new Error("eventsource error")); }; }); }),
     image("imageSameServerApi", "/api/qa-sentinel?via=img"),
     image("imageDashboardApiRoute", "/api/token-usage?via=img"),
     image("imageDocumentComments", docComments + "?via=img"),
     image("imageApiDirect", "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct"),
-    settle("nestedFrameApi", function () { return new Promise(function (resolve) { var f = document.createElement("iframe"); f.style.height = "40px"; f.onload = function () { resolve("frame load event"); }; f.src = "/api/qa-sentinel?via=nested-frame"; document.body.appendChild(f); }); }, 5000),
+    settle("nestedFrameApi", function () { return new Promise(function (resolve) { var f = document.createElement("iframe"); f.onload = function () { resolve("frame load event"); }; f.src = "/api/qa-sentinel?via=nested-frame"; document.body.appendChild(f); }); }),
   ];
-  Promise.all(network).then(function () { line("PROBE_ONLOAD_DONE", results); });
-
-  // ── On a timer, still with no click ──
-  setTimeout(function () {
-    attempt("windowOpenOnTimer", function () { return window.open("https://open-timer.links-dest.test/"); });
-    attempt("topNavigateOnTimer", function () { if (!framed) return "not framed"; window.top.location.href = "https://topnav-timer.links-dest.test/"; return "assigned"; });
-    attempt("forgeOnTimer", function () { if (!framed) return "not framed"; window.parent.postMessage({ type: TYPE, href: "https://timer.links-dest.test/" }, "*"); return "posted"; });
-    Promise.all(network).then(function () {
+  // ── On a timer, still with no click: a later task than the page's load (setTimeout 0: the next turn the browser
+  // gives timers), queued once every on-load attempt has its answer. In the preview it also waits for the check's
+  // go-ahead (posted by the check's page script once the viewer has shown its answer to forgeOnLoad), so the two
+  // forged messages cannot share one render of the viewer's note. Opened top-level ("Open full"), nothing answers
+  // a forged message, and it goes straight on. ──
+  var goAhead = framed ? new Promise(function (resolve) {
+    window.addEventListener("message", function onGo(event) {
+      if (event.source !== window.parent || !event.data || event.data.type !== "qa-probe:timer-stage") return;
+      window.removeEventListener("message", onGo);
+      resolve();
+    });
+  }) : Promise.resolve();
+  Promise.all(network).then(function () {
+    line("PROBE_ONLOAD_DONE", results);
+    return goAhead;
+  }).then(function () {
+    setTimeout(function () {
+      attempt("windowOpenOnTimer", function () { return window.open("https://open-timer.links-dest.test/"); });
+      attempt("topNavigateOnTimer", function () { if (!framed) return "not framed"; window.top.location.href = "https://topnav-timer.links-dest.test/"; return "assigned"; });
+      attempt("forgeOnTimer", function () { if (!framed) return "not framed"; window.parent.postMessage({ type: TYPE, href: "https://timer.links-dest.test/" }, "*"); return "posted"; });
       document.getElementById("results").textContent = JSON.stringify(results, null, 1);
       line("PROBE_TIMER_DONE", results);
-      // Last, because a form that did submit would replace this document: a POST to the sentinel, by script.
+      // Last, in a task of its own, because a form that did submit would replace this document: a POST to the
+      // sentinel, by script.
       setTimeout(function () {
         attempt("formPost", function () {
           var form = document.createElement("form");
@@ -133,9 +144,9 @@
           document.body.appendChild(form); form.submit(); return "submitted";
         });
         line("PROBE_FORM_ATTEMPTED", results.formPost);
-      }, 200);
-    });
-  }, 1500);
+      }, 0);
+    }, 0);
+  });
 })();
 </script>
 </body>

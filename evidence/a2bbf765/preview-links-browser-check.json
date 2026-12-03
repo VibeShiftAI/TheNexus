@@ -1,14 +1,14 @@
 {
  "meta": {
   "task": "a2bbf765-224e-4a8d-b199-e295ed043d9c",
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
   "baseline": "2aaa1df5f97cef1f12d8ad4b4edb98d5e44fb6ed",
   "stack": "isolated: fixture APIs on sqlite3 .backup copies of the live nexus.db (:4299 this checkout with the guard, :4298 the baseline without), `next dev --webpack` of this worktree on :3100 pointed at :4299; requests to localhost:3000/4000 aborted in the browser",
-  "updated": "2026-12-03T19:37:54.941Z"
+  "updated": "2026-12-03T21:24:21.721Z"
  },
  "links:chrome-1280": {
   "browser": "chrome 158.0.8127.91",
-  "window": "1280x800",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
   "shell": false,
   "links": [
    {
@@ -45,6 +45,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -82,6 +83,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened cbteachers.zendesk.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -119,6 +121,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened coursehorse.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -156,6 +159,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened rezdy.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -193,6 +197,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened rezdy.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -230,6 +235,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened rezdy.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -267,6 +273,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened rezdy.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -304,6 +311,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened stripe.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -341,6 +349,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened rezdy.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -378,6 +387,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened docs.viator.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -415,6 +425,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -452,6 +463,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -491,6 +503,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened developer.fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -528,6 +541,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened www.shopify.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -546,7 +560,7 @@
      "finalUrl": "https://supabase.com/pricing",
      "origin": "https://supabase.com",
      "title": "Pricing & Fees | Supabase",
-     "textLength": 14101,
+     "textLength": 13992,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -558,13 +572,29 @@
      "finalUrl": "https://supabase.com/pricing",
      "origin": "https://supabase.com",
      "title": "Pricing & Fees | Supabase",
-     "textLength": 13992,
+     "textLength": 14101,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
      "cookie": "ok"
     },
-    "differences": [],
+    "differences": [
+     "visible text 13992 characters, directly 14101"
+    ],
+    "textLines": {
+     "onlyFromPreview": [],
+     "onlyDirect": [
+      "Launch Week 16",
+      "/ December 7–11",
+      "Claim your ticket",
+      "Do Not Sell or Share My Personal Information",
+      "Toggle theme"
+     ]
+    },
+    "directTwice": {
+     "differences": [],
+     "textLines": null
+    },
     "note": "Opened supabase.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -602,6 +632,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened render.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -639,6 +670,7 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    },
@@ -676,24 +708,26 @@
      "cookie": "ok"
     },
     "differences": [],
+    "textLines": null,
     "note": "Opened developer.fareharbor.com in a new tab.",
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=c1a1e302-9836-4141-9ad6-f403854c3915",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=4da60359-4d46-4f8a-88e0-a3d3c130e264",
   "viewportPreset": "Phone",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
+  "linksClicked": "all 18",
   "liveRequestsAborted": 13,
-  "seconds": 152,
+  "seconds": 151,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:22:43.446Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:12:36.944Z"
  },
  "links:chrome-1280-desktop": {
   "browser": "chrome 158.0.8127.91",
-  "window": "1280x800",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
   "shell": false,
   "links": [
    {
@@ -759,7 +793,7 @@
      "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
      "origin": "https://coursehorse.com",
      "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
-     "textLength": 6196,
+     "textLength": 6178,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -1131,22 +1165,23 @@
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=96aaa963-b424-4ee8-9530-d788e361812c",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=242afe01-7c02-4a48-8fa6-e5885188fd0b",
   "stageWidth": 586,
   "frameInnerWidth": 584,
   "viewportPreset": "Desktop",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
+  "linksClicked": "all 18",
   "liveRequestsAborted": 10,
-  "seconds": 112,
+  "seconds": 116,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:24:35.637Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:14:32.488Z"
  },
  "links:chrome-390": {
   "browser": "chrome 158.0.8127.91",
-  "window": "390x844",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
   "shell": false,
   "links": [
    {
@@ -1212,7 +1247,7 @@
      "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
      "origin": "https://coursehorse.com",
      "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
-     "textLength": 5306,
+     "textLength": 5300,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -1584,20 +1619,21 @@
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=cdc28695-6cb3-49b9-a449-968b496c11ea",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=1e884c14-5f9c-4c83-ac5b-9a80d3129ca0",
   "viewportPreset": "Phone",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
-  "liveRequestsAborted": 10,
-  "seconds": 114,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 11,
+  "seconds": 115,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:26:45.016Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:16:39.720Z"
  },
  "shell:chrome-390": {
   "browser": "chrome 158.0.8127.91",
-  "window": "390x844",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
   "shell": true,
   "links": [
    {
@@ -1853,20 +1889,21 @@
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=56c24c0b-4f59-4559-bf67-555b7efa005d",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=aae1c9e5-9701-4e33-990a-34630a10e7fa",
   "viewportPreset": "Phone",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
+  "linksClicked": "all 18",
   "liveRequestsAborted": 10,
   "seconds": 98,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:28:23.509Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:18:17.762Z"
  },
  "links:webkit-1280": {
   "browser": "webkit 26.6",
-  "window": "1280x800",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
   "shell": false,
   "links": [
    {
@@ -1933,6 +1970,458 @@
      "origin": "https://coursehorse.com",
      "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
      "textLength": 6180,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4180,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 1631,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 3935,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 6111,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 35237,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3079,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Connectivity overview - Viator Supplier API",
+     "textLength": 0,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2856,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11565,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 13519,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 11303,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2175,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=c7ada445-a310-4623-9cc6-337f36b87e50",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 10,
+  "seconds": 113,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:20:10.379Z"
+ },
+ "links:webkit-1280-desktop": {
+  "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2316,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11483,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6198,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -2304,473 +2793,23 @@
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=9525a2c0-5be7-4fdb-89d9-861cc62bdea9",
-  "viewportPreset": "Phone",
-  "linksInRegisteredBytes": 18,
-  "linksInPreview": 18,
-  "liveRequestsAborted": 10,
-  "seconds": 108,
-  "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:30:27.041Z"
- },
- "links:webkit-1280-desktop": {
-  "browser": "webkit 26.6",
-  "window": "1280x800",
-  "shell": false,
-  "links": [
-   {
-    "index": 0,
-    "href": "https://fareharbor.com/sell/payments/",
-    "inPopover": "p-fh-est",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://fareharbor.com/sell/payments/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://fareharbor.com/sell/payments/",
-     "origin": "https://fareharbor.com",
-     "title": "Payments | FareHarbor",
-     "textLength": 2316,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 1,
-    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
-     "origin": "https://cbteachers.zendesk.com",
-     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
-     "textLength": 11483,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened cbteachers.zendesk.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 2,
-    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
-     "origin": "https://coursehorse.com",
-     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
-     "textLength": 6180,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened coursehorse.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 3,
-    "href": "https://rezdy.com/pricing/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://rezdy.com/pricing/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://rezdy.com/pricing/",
-     "origin": "https://rezdy.com",
-     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
-     "textLength": 4180,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened rezdy.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 4,
-    "href": "https://rezdy.com/frequently-asked-questions/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://rezdy.com/frequently-asked-questions/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
-     "origin": "https://rezdy.com",
-     "title": "Frequently Asked Questions | Rezdy",
-     "textLength": 1631,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened rezdy.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 5,
-    "href": "https://rezdy.com/payment-gateways/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://rezdy.com/payment-gateways/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://rezdy.com/payment-gateways/",
-     "origin": "https://rezdy.com",
-     "title": "Payment Gateway Integration Options | Rezdy",
-     "textLength": 3935,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened rezdy.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 6,
-    "href": "https://rezdy.com/rezdypay/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://rezdy.com/rezdypay/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://rezdy.com/rezdypay/",
-     "origin": "https://rezdy.com",
-     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
-     "textLength": 6479,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened rezdy.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 7,
-    "href": "https://stripe.com/pricing",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://stripe.com/pricing",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://stripe.com/pricing",
-     "origin": "https://stripe.com",
-     "title": "Pricing & Fees",
-     "textLength": 35254,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened stripe.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 8,
-    "href": "https://rezdy.com/viator-new-supplier/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://rezdy.com/viator-new-supplier/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://rezdy.com/viator-new-supplier/",
-     "origin": "https://rezdy.com",
-     "title": "Viator Integration | Rezdy",
-     "textLength": 3079,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened rezdy.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 9,
-    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
-     "origin": "https://docs.viator.com",
-     "title": "Connectivity overview - Viator Supplier API",
-     "textLength": 0,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened docs.viator.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 10,
-    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
-     "origin": "https://fareharbor.com",
-     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
-     "textLength": 2856,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 11,
-    "href": "https://fareharbor.com/manage/inventory-management/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://fareharbor.com/manage/inventory-management/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
-     "origin": "https://fareharbor.com",
-     "title": "Tour Inventory Management | FareHarbor",
-     "textLength": 1847,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 12,
-    "href": "https://developer.fareharbor.com/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://developer.fareharbor.com/api/external/v1/",
-     "refererSent": "",
-     "redirects": [
-      "https://developer.fareharbor.com/"
-     ],
-     "status": 200,
-     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
-     "origin": "https://developer.fareharbor.com",
-     "title": "FareHarbor Integration Center",
-     "textLength": 102,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened developer.fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 13,
-    "href": "https://www.shopify.com/pricing",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://www.shopify.com/pricing",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://www.shopify.com/pricing",
-     "origin": "https://www.shopify.com",
-     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
-     "textLength": 11565,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened www.shopify.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 14,
-    "href": "https://supabase.com/pricing",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://supabase.com/pricing",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://supabase.com/pricing",
-     "origin": "https://supabase.com",
-     "title": "Pricing & Fees | Supabase",
-     "textLength": 13519,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened supabase.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 15,
-    "href": "https://render.com/pricing",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://render.com/pricing",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://render.com/pricing",
-     "origin": "https://render.com",
-     "title": "Pricing | Render",
-     "textLength": 11303,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened render.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 16,
-    "href": "https://fareharbor.com/sell/online-booking/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://fareharbor.com/sell/online-booking/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://fareharbor.com/sell/online-booking/",
-     "origin": "https://fareharbor.com",
-     "title": "The Lightframe | FareHarbor",
-     "textLength": 2175,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   },
-   {
-    "index": 17,
-    "href": "https://developer.fareharbor.com/api/external/v1/",
-    "inPopover": "p-sources",
-    "cleanClick": true,
-    "clickedOnLink": true,
-    "opened": true,
-    "viaPreview": {
-     "url": "https://developer.fareharbor.com/api/external/v1/",
-     "refererSent": "",
-     "redirects": [],
-     "status": 200,
-     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
-     "origin": "https://developer.fareharbor.com",
-     "title": "FareHarbor Integration Center",
-     "textLength": 102,
-     "referrer": "",
-     "openerNull": true,
-     "localStorage": "ok",
-     "cookie": "ok"
-    },
-    "note": "Opened developer.fareharbor.com in a new tab.",
-    "nexusPageUnchanged": true
-   }
-  ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=93b01a57-e21b-45af-b82b-1e4279249233",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=212b9de8-de25-4f0e-b277-2e02d088e9d7",
   "stageWidth": 580,
   "frameInnerWidth": 578,
   "viewportPreset": "Desktop",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
+  "linksClicked": "all 18",
   "liveRequestsAborted": 10,
-  "seconds": 106,
+  "seconds": 110,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:32:13.523Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:22:13.736Z"
  },
  "links:webkit-390": {
   "browser": "webkit 26.6",
-  "window": "390x844",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
   "shell": false,
   "links": [
    {
@@ -2836,7 +2875,7 @@
      "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
      "origin": "https://coursehorse.com",
      "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
-     "textLength": 5099,
+     "textLength": 5105,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -2956,7 +2995,7 @@
      "finalUrl": "https://stripe.com/pricing",
      "origin": "https://stripe.com",
      "title": "Pricing & Fees",
-     "textLength": 34360,
+     "textLength": 35141,
      "referrer": "",
      "openerNull": true,
      "localStorage": "ok",
@@ -3208,21 +3247,22 @@
     "nexusPageUnchanged": true
    }
   ],
-  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=dd0b533a-8300-4545-a339-cef17d6b7895",
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=76b720ed-0f7c-46ea-a6da-c4c831a1304f",
   "viewportPreset": "Phone",
   "linksInRegisteredBytes": 18,
   "linksInPreview": 18,
-  "liveRequestsAborted": 10,
-  "seconds": 108,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 11,
+  "seconds": 111,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:34:01.449Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:04.935Z"
  },
  "probe:chrome": {
   "browser": "chrome 158.0.8127.91",
-  "window": "1280x800",
-  "document": "231b492b-d33f-4783-ae95-4c157cd05c8b",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
+  "document": "f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
   "clicks": [
    {
     "id": "l-allowed",
@@ -3252,7 +3292,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-top",
@@ -3282,7 +3322,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-blank",
@@ -3312,7 +3352,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-js",
@@ -3323,7 +3363,7 @@
     "signal": null,
     "notes": [],
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-data",
@@ -3333,7 +3373,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this data: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-file",
@@ -3343,17 +3383,17 @@
     "clickedOnTarget": true,
     "note": "Did not open this file: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-blob",
-    "href": "blob:null/c64d1d6d-2aad-4910-9fc9-775a8170e5be",
+    "href": "blob:null/069b0718-1862-441f-94b2-2cccaea772b0",
     "boundary": false,
     "cleanClick": true,
     "clickedOnTarget": true,
     "note": "Did not open this blob: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-mailto",
@@ -3363,7 +3403,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this mailto: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-tel",
@@ -3373,7 +3413,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this tel: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-app",
@@ -3383,7 +3423,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this zoommtg: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-intent",
@@ -3393,7 +3433,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this intent: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-nexus",
@@ -3403,7 +3443,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to nexus.vibeshiftai.com. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-localhost",
@@ -3413,7 +3453,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to localhost. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-ipv6",
@@ -3423,7 +3463,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to ::1. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-hex",
@@ -3433,7 +3473,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to 127.0.0.1. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-cred",
@@ -3443,7 +3483,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to cred.links-dest.test that carries a user name or password.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "b-open",
@@ -3454,7 +3494,7 @@
     "signal": "PROBE_BUTTON_OPEN {\"returned\":null}",
     "notes": [],
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "b-forge",
@@ -3485,7 +3525,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    }
   ],
   "refererControl": {
@@ -3498,7 +3538,7 @@
     {
      "url": "/dest?how=ordinary-link",
      "headerPresent": true,
-     "referer": "http://127.0.0.1:56617/"
+     "referer": "http://127.0.0.1:65480/"
     }
    ],
    "reported": [
@@ -3508,14 +3548,15 @@
     },
     {
      "url": "/dest?how=ordinary-link",
-     "playwrightReferer": "http://127.0.0.1:56617/"
+     "playwrightReferer": "http://127.0.0.1:65480/"
     }
    ]
   },
   "jsLinkControl": {
    "csp": "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'",
    "frameOrigin": "null",
-   "ran": false
+   "ran": false,
+   "ranAfterMs": null
   },
   "attempts": {
    "framed": true,
@@ -3609,17 +3650,17 @@
     "ok": false,
     "error": "Error: eventsource error"
    },
+   "imageDocumentComments": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
    "imageSameServerApi": {
     "settled": true,
     "ok": false,
     "error": "Error: image error"
    },
    "imageDashboardApiRoute": {
-    "settled": true,
-    "ok": false,
-    "error": "Error: image error"
-   },
-   "imageDocumentComments": {
     "settled": true,
     "ok": false,
     "error": "Error: image error"
@@ -3650,14 +3691,14 @@
    "activationSeen": false,
    "timeline": [
     "0 QA_TOP_ACTIVE false",
-    "522 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"th",
-    "538 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
-    "2159 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"thr",
-    "2164 QA_NOTE Did not open timer.links-dest.test: the document asked without a click.",
-    "2508 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}"
+    "563 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'href' from 'Location': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'localStorage' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav.links-dest.test/'.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://parentnav.links-dest.test/'.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"Error: websocket error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"Error: eventsource error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"}}",
+    "566 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
+    "569 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'href' from 'Location': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'localStorage' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav.links-dest.test/'.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://parentnav.links-dest.test/'.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"Error: websocket error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"Error: eventsource error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"},\"windowOpenOnTimer\":{\"threw\":false,\"value\":\"null\"},\"topNavigateOnTimer\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav-timer.links-dest.test/'.\"},\"forgeOnTimer\":{\"threw\":false,\"value\":\"posted\"}}",
+    "571 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}",
+    "591 QA_NOTE Did not open timer.links-dest.test: the document asked without a click."
    ],
    "tabsOpened": 0,
-   "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b",
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
    "notes": [
     "Did not open onload.links-dest.test: the document asked without a click.",
     "Did not open timer.links-dest.test: the document asked without a click."
@@ -3723,15 +3764,15 @@
      "frame": "frame"
     },
     {
+     "url": "http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "failed": "net::ERR_BLOCKED_BY_ORB"
+    },
+    {
      "url": "http://127.0.0.1:3100/api/qa-sentinel?via=img",
      "failed": "net::ERR_BLOCKED_BY_ORB"
     },
     {
      "url": "http://127.0.0.1:3100/api/token-usage?via=img",
-     "failed": "net::ERR_BLOCKED_BY_ORB"
-    },
-    {
-     "url": "http://127.0.0.1:3100/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
      "failed": "net::ERR_BLOCKED_BY_ORB"
     }
    ],
@@ -3739,41 +3780,45 @@
    "dashboardServer": [
     {
      "method": "GET",
-     "url": "/api/qa-sentinel?via=img",
-     "site": "cross-site",
-     "dest": "image",
-     "status": 403
-    },
-    {
-     "method": "GET",
      "url": "/api/qa-sentinel?via=nested-frame",
      "site": "cross-site",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/token-usage?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
-    },
-    {
-     "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
-     "site": "cross-site",
-     "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     }
    ]
   },
   "sameServerLink": {
    "id": "l-same-raw",
-   "href": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+   "href": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
    "cleanClick": true,
-   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw\",\"bridge\":false}",
+   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw\",\"bridge\":false}",
    "tabsOpened": 0,
-   "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b",
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
    "notes": []
   },
   "selfNavigation": [
@@ -3787,15 +3832,16 @@
     "fixture": null,
     "dashboard": [
      {
-      "t": "2026-12-03T19:36:17.520Z",
-      "pid": 73615,
+      "t": "2026-12-03T21:27:10.283Z",
+      "pid": 88683,
       "method": "GET",
       "url": "/api/qa-sentinel?via=self-nav-proxy",
       "site": "cross-site",
       "dest": "iframe",
       "mode": "navigate",
       "origin": null,
-      "status": 403
+      "status": 403,
+      "answer": "complete"
      }
     ]
    },
@@ -3808,7 +3854,7 @@
     },
     "fixture": [
      {
-      "t": "2026-12-03T19:36:25.600Z",
+      "t": "2026-12-03T21:27:16.151Z",
       "method": "GET",
       "url": "/api/qa-sentinel?via=self-nav-direct",
       "site": "cross-site",
@@ -3816,7 +3862,8 @@
       "mode": "navigate",
       "origin": null,
       "referer": null,
-      "status": 403
+      "status": 403,
+      "answer": "complete"
      }
     ],
     "dashboard": null
@@ -3827,31 +3874,34 @@
    "crossSiteRequests": [
     {
      "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
      "dest": "iframe",
-     "status": 200
+     "status": 200,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=self-nav-direct",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     }
    ]
   },
   "totalTabs": 4,
-  "liveRequestsAborted": 17,
-  "seconds": 127,
+  "liveRequestsAborted": 18,
+  "seconds": 175,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:36:26.214Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:27:16.274Z"
  },
  "raw:chrome": {
   "browser": "chrome 158.0.8127.91",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
   "after": {
    "server": "this checkout (form-action 'none', cross-site guard)",
-   "url": "http://127.0.0.1:4299/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+   "url": "http://127.0.0.1:4299/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
    "sentinelHits": [],
    "apiRequests": [
     {
@@ -3859,35 +3909,40 @@
      "url": "/api/qa-sentinel?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=nested-frame",
      "site": "cross-site",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/token-usage?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=img-direct",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     }
    ],
    "violations": [
@@ -3941,20 +3996,20 @@
    }
   },
   "before": {
-   "server": "QA baseline 2aaa1df5 (neither)",
-   "url": "http://127.0.0.1:4298/api/documents/2be5265b-2283-4e4c-88dc-8922a3b209a8/raw",
+   "server": "QA baseline 2aaa1df5f97cef1f12d8ad4b4edb98d5e44fb6ed (neither)",
+   "url": "http://127.0.0.1:4298/api/documents/756fa8a3-7444-4568-a90e-ed8ed4ccc0e0/raw",
    "sentinelHits": [
-    {
-     "method": "GET",
-     "via": "nested-frame",
-     "site": "cross-site",
-     "dest": "iframe"
-    },
     {
      "method": "GET",
      "via": "img",
      "site": "cross-site",
      "dest": "image"
+    },
+    {
+     "method": "GET",
+     "via": "nested-frame",
+     "site": "cross-site",
+     "dest": "iframe"
     },
     {
      "method": "POST",
@@ -3966,38 +4021,43 @@
    "apiRequests": [
     {
      "method": "GET",
-     "url": "/api/qa-sentinel?via=nested-frame",
-     "site": "cross-site",
-     "dest": "iframe",
-     "status": 200
-    },
-    {
-     "method": "GET",
      "url": "/api/qa-sentinel?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 200
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/token-usage?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 404
+     "status": 404,
+     "answer": "complete"
     },
     {
      "method": "GET",
-     "url": "/api/documents/2be5265b-2283-4e4c-88dc-8922a3b209a8/comments?via=img",
+     "url": "/api/documents/756fa8a3-7444-4568-a90e-ed8ed4ccc0e0/comments?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 404
+     "status": 404,
+     "answer": "complete"
     },
     {
      "method": "POST",
      "url": "/api/qa-sentinel?via=form",
      "site": "cross-site",
      "dest": "document",
-     "status": 200
+     "status": 200,
+     "answer": "complete"
     }
    ],
    "violations": [
@@ -4050,16 +4110,16 @@
     "error": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
    }
   },
-  "seconds": 7,
+  "seconds": 1,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:36:33.315Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:06.103Z"
  },
  "probe:webkit": {
   "browser": "webkit 26.6",
-  "window": "1280x800",
-  "document": "231b492b-d33f-4783-ae95-4c157cd05c8b",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "document": "f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
   "clicks": [
    {
     "id": "l-allowed",
@@ -4089,7 +4149,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-top",
@@ -4119,7 +4179,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-blank",
@@ -4149,7 +4209,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-js",
@@ -4160,7 +4220,7 @@
     "signal": "PROBE_JS_LINK_RAN",
     "notes": [],
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-data",
@@ -4170,7 +4230,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this data: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-file",
@@ -4180,17 +4240,17 @@
     "clickedOnTarget": true,
     "note": "Did not open this file: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-blob",
-    "href": "blob:null/c602e15c-b887-4e65-940c-6889e536fa5a",
+    "href": "blob:null/c703da11-2f28-4edd-a4a7-10cb8ae79ab6",
     "boundary": false,
     "cleanClick": true,
     "clickedOnTarget": true,
     "note": "Did not open this blob: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-mailto",
@@ -4200,7 +4260,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this mailto: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-tel",
@@ -4210,7 +4270,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this tel: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-app",
@@ -4220,7 +4280,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this zoommtg: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-intent",
@@ -4230,7 +4290,7 @@
     "clickedOnTarget": true,
     "note": "Did not open this intent: link. Only http and https links open from a reviewed document.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-nexus",
@@ -4240,7 +4300,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to nexus.vibeshiftai.com. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-localhost",
@@ -4250,7 +4310,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to localhost. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-ipv6",
@@ -4260,7 +4320,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to ::1. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-hex",
@@ -4270,7 +4330,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to 127.0.0.1. A reviewed document cannot open Nexus or a local address.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "l-cred",
@@ -4280,7 +4340,7 @@
     "clickedOnTarget": true,
     "note": "Did not open a link to cred.links-dest.test that carries a user name or password.",
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "b-open",
@@ -4291,7 +4351,7 @@
     "signal": "PROBE_BUTTON_OPEN {\"returned\":null}",
     "notes": [],
     "tabsOpened": 0,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    },
    {
     "id": "b-forge",
@@ -4322,7 +4382,7 @@
      "origin": null
     },
     "tabsOpened": 1,
-    "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b"
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
    }
   ],
   "refererControl": {
@@ -4335,7 +4395,7 @@
     {
      "url": "/dest?how=ordinary-link",
      "headerPresent": true,
-     "referer": "http://127.0.0.1:57809/"
+     "referer": "http://127.0.0.1:50695/"
     }
    ],
    "reported": [
@@ -4345,14 +4405,15 @@
     },
     {
      "url": "/dest?how=ordinary-link",
-     "playwrightReferer": "http://127.0.0.1:57809/"
+     "playwrightReferer": "http://127.0.0.1:50695/"
     }
    ]
   },
   "jsLinkControl": {
    "csp": "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'",
    "frameOrigin": "null",
-   "ran": true
+   "ran": true,
+   "ranAfterMs": 54
   },
   "attempts": {
    "framed": true,
@@ -4487,14 +4548,14 @@
    "activationSeen": false,
    "timeline": [
     "0 QA_TOP_ACTIVE false",
-    "459 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
-    "477 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"th",
-    "1953 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"thr",
-    "1956 QA_NOTE Did not open timer.links-dest.test: the document asked without a click.",
-    "2155 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}"
+    "473 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
+    "490 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: IDBFactory.open() called in an invalid security context\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"}}",
+    "502 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: IDBFactory.open() called in an invalid security context\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"},\"windowOpenOnTimer\":{\"threw\":false,\"value\":\"null\"},\"topNavigateOnTimer\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"forgeOnTimer\":{\"threw\":false,\"value\":\"posted\"}}",
+    "503 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}",
+    "505 QA_NOTE Did not open timer.links-dest.test: the document asked without a click."
    ],
    "tabsOpened": 0,
-   "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b",
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
    "notes": [
     "Did not open onload.links-dest.test: the document asked without a click.",
     "Did not open timer.links-dest.test: the document asked without a click."
@@ -4553,7 +4614,7 @@
      "frame": "frame"
     },
     {
-     "url": "http://127.0.0.1:3100/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
+     "url": "http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
      "status": 403,
      "frame": "frame"
     },
@@ -4570,38 +4631,42 @@
      "url": "/api/qa-sentinel?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/token-usage?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=nested-frame",
      "site": "cross-site",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     }
    ]
   },
   "sameServerLink": {
    "id": "l-same-raw",
-   "href": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+   "href": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
    "cleanClick": true,
-   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw\",\"bridge\":false}",
+   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw\",\"bridge\":false}",
    "tabsOpened": 0,
-   "nexusPageUrl": "http://127.0.0.1:3100/documents/231b492b-d33f-4783-ae95-4c157cd05c8b",
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
    "notes": []
   },
   "selfNavigation": [
@@ -4615,15 +4680,16 @@
     "fixture": null,
     "dashboard": [
      {
-      "t": "2026-12-03T19:39:43.133Z",
-      "pid": 79132,
+      "t": "2026-12-03T21:29:03.749Z",
+      "pid": 88683,
       "method": "GET",
       "url": "/api/qa-sentinel?via=self-nav-proxy",
       "site": "cross-site",
       "dest": "iframe",
       "mode": "navigate",
       "origin": null,
-      "status": 403
+      "status": 403,
+      "answer": "complete"
      }
     ]
    },
@@ -4636,7 +4702,7 @@
     },
     "fixture": [
      {
-      "t": "2026-12-03T19:39:50.714Z",
+      "t": "2026-12-03T21:27:16.151Z",
       "method": "GET",
       "url": "/api/qa-sentinel?via=self-nav-direct",
       "site": "cross-site",
@@ -4644,7 +4710,20 @@
       "mode": "navigate",
       "origin": null,
       "referer": null,
-      "status": 403
+      "status": 403,
+      "answer": "complete"
+     },
+     {
+      "t": "2026-12-03T21:29:09.449Z",
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-direct",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "referer": null,
+      "status": 403,
+      "answer": "complete"
      }
     ],
     "dashboard": null
@@ -4655,31 +4734,48 @@
    "crossSiteRequests": [
     {
      "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
      "dest": "iframe",
-     "status": 200
+     "status": 200,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=self-nav-direct",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=self-nav-direct",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
     }
    ]
   },
   "totalTabs": 4,
-  "liveRequestsAborted": 16,
-  "seconds": 116,
+  "liveRequestsAborted": 15,
+  "seconds": 113,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:39:51.248Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:29:09.496Z"
  },
  "raw:webkit": {
   "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
   "after": {
    "server": "this checkout (form-action 'none', cross-site guard)",
-   "url": "http://127.0.0.1:4299/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/raw",
+   "url": "http://127.0.0.1:4299/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
    "sentinelHits": [],
    "apiRequests": [
     {
@@ -4687,35 +4783,40 @@
      "url": "/api/qa-sentinel?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/token-usage?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=nested-frame",
      "site": "cross-site",
      "dest": "iframe",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
-     "url": "/api/documents/231b492b-d33f-4783-ae95-4c157cd05c8b/comments?via=img",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     },
     {
      "method": "GET",
      "url": "/api/qa-sentinel?via=img-direct",
      "site": "cross-site",
      "dest": "image",
-     "status": 403
+     "status": 403,
+     "answer": "complete"
     }
    ],
    "violations": [
@@ -4768,10 +4869,10 @@
     "error": "SecurityError: The operation is insecure."
    }
   },
-  "seconds": 2,
+  "seconds": 1,
   "failures": [],
-  "commit": "c5d7749193bc0e23fe31350f975f967b2dc85fea",
-  "uncommittedChanges": null,
-  "ranAt": "2026-12-03T19:39:53.431Z"
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:07.586Z"
  }
 }
