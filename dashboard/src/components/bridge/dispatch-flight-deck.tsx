@@ -215,10 +215,10 @@ const DIVERT = { msPerPx: 3.2, minMs: 700, maxMs: 1500, easing: "cubic-bezier(.2
 /**
  * The short flight's two legs (lift-off at the row, entry at the hub). Each is
  * at most 120px: longer than the 90px tail, so the whole particle is seen, and
- * no longer than the stretch between the hub and the first executor's mark on
- * a stacked map (124px at 390px wide), so the entry starts above the runs. The
- * tag lies over that mark for the half second it is shown. Slower per pixel
- * than the crossing, because a leg this short would otherwise be over in a blink.
+ * short enough to stay inside the map. Stacked, Tactical is above Ops, so the
+ * entry comes down onto the hub from above it and the tag sits over the top of
+ * the map for the half second it is shown. Slower per pixel than the crossing,
+ * because a leg this short would otherwise be over in a blink.
  */
 const SHORT_LEG_PX = 120;
 const SHORT = { msPerPx: 4, minMs: 360, maxMs: 520, easing: "cubic-bezier(.4,0,.8,.7)" } as const;
