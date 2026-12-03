@@ -1,0 +1,6 @@
+{"used":"50.4%","weekGone":"50%","pace":"over","actual":"yellow","expected":"yellow","matchesCriterion8":true}
+{"used":"99.9%","weekGone":"99.6%","pace":"over","actual":"red","expected":"red","matchesCriterion8":true}
+{"used":"50%","weekGone":"50%","pace":"on","actual":"brand","expected":"brand","matchesCriterion8":true}
+{"used":"75%","weekGone":"50%","pace":"over","actual":"yellow","expected":"yellow","matchesCriterion8":true}
+{"used":"75.1%","weekGone":"50%","pace":"over","actual":"red","expected":"red","matchesCriterion8":true}
+{"used":"100%","weekGone":"50%","pace":"over","actual":"red","expected":"red","matchesCriterion8":true}

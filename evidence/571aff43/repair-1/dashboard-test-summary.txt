@@ -1,0 +1,9 @@
+ℹ tests 1577
+ℹ suites 0
+ℹ pass 1577
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+npm test exit 0
+run in the worktree dashboard/ on the repaired sources; typecheck (tsc --noEmit --incremental false -p tsconfig.json) exit 0

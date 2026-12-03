@@ -1,0 +1,45 @@
+✔ the tracker draws a dial each for Claude, Codex and Antigravity, with the used share and the week share on one arc (73.914708ms)
+✔ at rest a dial shows the provider, one figure and the time left, and nothing else in words (13.745667ms)
+✔ over pace and under pace differ in shape: the fill past the pin is drawn wider (11.376375ms)
+✔ use past 100% keeps the provider's figure, a full arc and a block on the end stop (8.882333ms)
+✔ a reading older than one percent of the week is drawn in segments and marked stale, with its age (11.23325ms)
+✔ a window with no reported reset time has no pin, no week share, no time left and no pace (17.58925ms)
+✔ a reading whose reset time has passed is not shown as current use (9.242625ms)
+✔ a provider with no weekly meter reads as unreported, never 0% (5.325208ms)
+✔ with usage state unreachable every provider reads unknown, with no figure (3.735208ms)
+✔ the detail gives today's tokens as a bare figure under a short label, an estimate labelled as one, and never an allotment (26.646209ms)
+✔ the dial that takes focus is described by its whole reading in figures and labels, and each meter speaks its window (24.588ms)
+✔ none of the boilerplate is said anywhere, no sentence is, and every percentage has one decimal place at most (32.931125ms)
+✔ a third weekly window is drawn as a further arc and the figure stays in the window at the foot of the dial (16.153625ms)
+✔ the Praxis Core panel has no Now strip and no state readout under the orb (0.361834ms)
+✔ the orb's state stays in its accessible name and in the activity modal (0.084167ms)
+✔ the hands ease and stop easing under prefers-reduced-motion; the stylesheet neither sizes, paints nor hides the dials (0.17175ms)
+✔ with no stylesheet at all the dials keep their size, their row and their paint, and the detail stays hidden (35.869791ms)
+✔ the detail opens while a mouse is on the dial or the dial has focus, and at no other time (24.539375ms)
+✔ at or under pace each dial is in its provider's brand colour; over pace it is yellow, then red, and red when spent (64.636875ms)
+✔ over pace by a fraction of a point is already a warning, half way through the week and near its end, and the label says so (7.843ms)
+✔ a stale reading, a window with no reset time, a window that has reset and a provider with no meter are never in a warning colour (11.021375ms)
+✔ always one entry each for Claude, Codex and Antigravity, in that order (0.817667ms)
+✔ pace is the provider's used share against the share of the week elapsed (0.129541ms)
+✔ the provider's percentage is kept as reported, past 100 included (0.05825ms)
+✔ a percentage is given to one decimal place at most (0.151417ms)
+✔ exactly matching the elapsed share keeps the brand colour and reads on pace (0.177209ms)
+✔ at or under pace a window is in its provider's brand colour; over pace it is yellow, then red (0.128334ms)
+✔ the overrun is the share taken of the room left at the pace line: nothing on pace, all of it when spent (1.161083ms)
+✔ a stale reading, a window with no reset time and a window that has reset are muted, never a warning colour (0.087917ms)
+✔ each provider carries its brand colour, from its mark in public/brand, and no warning colour is one of them (1.959375ms)
+✔ a window with no reported reset time has no elapsed share, no time left and no pace (0.183791ms)
+✔ a reading whose reset time has passed describes the previous window (0.05ms)
+✔ a reading is stale once it is older than one percent of the week (0.040792ms)
+✔ a provider with no weekly reading is unreported, never a zero (0.126791ms)
+✔ a reading without a usable percentage is not a reading (0.047208ms)
+✔ every weekly window a provider reports is listed, its main week first, under its own label (0.0945ms)
+✔ time left reads as its two largest units (0.971541ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 716.075708

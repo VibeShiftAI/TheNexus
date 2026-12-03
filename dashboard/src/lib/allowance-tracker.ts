@@ -56,8 +56,12 @@ export interface AllowanceWindow {
   /** Share of the window gone at `asOf`, 0 to 100; null without a reset time. */
   elapsedPercent: number | null;
   msLeft: number | null;
-  /** Used share minus elapsed share, in whole percentage points; null when either is unknown. */
+  /** Used share minus elapsed share, rounded to whole percentage points; null when either is unknown. */
   pacePoints: number | null;
+  /**
+   * Which side of the week's pace the reading is on. "over" is the unrounded comparison (used share greater than the
+   * elapsed share, by any margin), since that is what the warning colours go by; "under" is a whole point or more behind.
+   */
   pace: Pace;
   /** The reading is older than STALE_WINDOW_SHARE of its window. */
   stale: boolean;
@@ -123,9 +127,12 @@ function weeklyWindow(meter: ReportedMeter, asOf: number): AllowanceWindow {
   };
   if (resetsAt === null) return { ...base, elapsedPercent: null, msLeft: null, pacePoints: null, pace: "unknown", expired: false };
   if (resetsAt <= asOf) return { ...base, elapsedPercent: null, msLeft: null, pacePoints: null, pace: "unknown", expired: true };
-  const elapsedPercent = Math.min(100, Math.max(0, (1 - (resetsAt - asOf) / windowMs) * 100));
+  const msLeft = resetsAt - asOf;
+  // Scale elapsed milliseconds before dividing so an exact pace match survives the conversion to percent.
+  const elapsedMs = Math.max(0, windowMs - msLeft);
+  const elapsedPercent = (elapsedMs * 100) / windowMs;
   const pacePoints = Math.round(meter.usedPercent - elapsedPercent);
-  return { ...base, elapsedPercent, msLeft: resetsAt - asOf, pacePoints, pace: pacePoints < 0 ? "under" : pacePoints > 0 ? "over" : "on", expired: false };
+  return { ...base, elapsedPercent, msLeft, pacePoints, pace: meter.usedPercent > elapsedPercent ? "over" : pacePoints < 0 ? "under" : "on", expired: false };
 }
 
 /**
@@ -162,17 +169,18 @@ export function overrunShare(window: Pick<AllowanceWindow, "usedPercent" | "elap
  *     reset: none of those is a current reading against the week, so none of
  *     them warns;
  *   - red when the allowance is spent (100% or more);
- *   - brand at or under pace (the same whole-point pace the label states);
- *   - over pace: yellow while the lead over pace (used - elapsed) is no more
+ *   - brand at or under pace, by the unrounded figures: used share no greater
+ *     than the share of the week gone;
+ *   - over pace by any margin, a fraction of a point included: yellow while the lead over pace (used - elapsed) is no more
  *     than the allowance left (100 - used), red once it is more. On the dial
  *     that is the needle passing the midpoint between the pace pin and the end
  *     stop, which is overrunShare passing one half.
  */
-export function allowanceTone(window: Pick<AllowanceWindow, "usedPercent" | "elapsedPercent" | "pace" | "stale" | "expired">): AllowanceTone {
+export function allowanceTone(window: Pick<AllowanceWindow, "usedPercent" | "elapsedPercent" | "stale" | "expired">): AllowanceTone {
   const { usedPercent: used, elapsedPercent: elapsed } = window;
   if (window.expired || window.stale || elapsed === null) return "muted";
   if (used >= 100) return "red";
-  if (window.pace !== "over") return "brand";
+  if (used <= elapsed) return "brand";
   return used - elapsed > 100 - used ? "red" : "yellow";
 }
 
@@ -196,9 +204,10 @@ export function formatSpan(ms: number): string {
   return minutes > 0 ? `${minutes}m` : "<1m";
 }
 
-export function paceLabel(window: Pick<AllowanceWindow, "pacePoints">): string {
+export function paceLabel(window: Pick<AllowanceWindow, "pacePoints" | "pace">): string {
   const points = window.pacePoints;
   if (points === null) return "pace unknown";
-  if (points === 0) return "on pace";
+  // Over pace by less than half a point rounds to no points; the label still says which side, as the colour does.
+  if (points === 0) return window.pace === "over" ? "<1 pt over pace" : "on pace";
   return `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`;
 }

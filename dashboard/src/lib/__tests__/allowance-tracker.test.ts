@@ -27,8 +27,14 @@ test("pace is the provider's used share against the share of the week elapsed", 
   assert.deepEqual([under.pace, under.pacePoints, paceLabel(under)], ["under", -34, "34 pts under pace"]);
   const over = one(weekly({ usedPercent: 80 }));
   assert.deepEqual([over.pace, over.pacePoints, paceLabel(over)], ["over", 30, "30 pts over pace"]);
-  const on = one(weekly({ usedPercent: 50.4 }));
+  const on = one(weekly({ usedPercent: 50 }));
   assert.deepEqual([on.pace, on.pacePoints, paceLabel(on)], ["on", 0, "on pace"]);
+  // Less than half a point behind rounds to no points and reads on pace.
+  const justUnder = one(weekly({ usedPercent: 49.6 }));
+  assert.deepEqual([justUnder.pace, Math.abs(justUnder.pacePoints as number), paceLabel(justUnder)], ["on", 0, "on pace"]);
+  // Any margin ahead is over pace, and the label says so even when it rounds to no points.
+  const justOver = one(weekly({ usedPercent: 50.4 }));
+  assert.deepEqual([justOver.pace, justOver.pacePoints, paceLabel(justOver)], ["over", 0, "<1 pt over pace"]);
   assert.equal(paceLabel(one(weekly({ usedPercent: 51 }))), "1 pt over pace");
 });
 
@@ -50,12 +56,31 @@ test("a percentage is given to one decimal place at most", () => {
   }
 });
 
+test("exactly matching the elapsed share keeps the brand colour and reads on pace", () => {
+  // A week has 6,048,000 ms per percentage point. Use exact clock offsets.
+  for (const [elapsedMs, usedPercent] of [[60_480_000, 10], [199_584_000, 33], [301_795_200, 49.9]]) {
+    const resetsAt = NOW + WEEK - elapsedMs;
+    const atPace = one(weekly({ usedPercent, resetsAt }));
+    assert.equal(allowanceTone(atPace), "brand");
+    assert.equal(paceLabel(atPace), "on pace");
+
+    // With one more millisecond left, the same usage is genuinely ahead.
+    const ahead = one(weekly({ usedPercent, resetsAt: resetsAt + 1 }));
+    assert.equal(allowanceTone(ahead), "yellow");
+    assert.equal(paceLabel(ahead), "<1 pt over pace");
+  }
+});
+
 test("at or under pace a window is in its provider's brand colour; over pace it is yellow, then red", () => {
   const tone = (over: Partial<ReportedMeter>) => allowanceTone(one(weekly(over)));
   // Half the week gone (the pace line is at 50%).
   assert.equal(tone({ usedPercent: 0 }), "brand");
   assert.equal(tone({ usedPercent: 16 }), "brand");
-  assert.equal(tone({ usedPercent: 50.4 }), "brand", "on pace, to the whole point the label states");
+  assert.equal(tone({ usedPercent: 50 }), "brand", "exactly on pace");
+  assert.equal(tone({ usedPercent: 49.6 }), "brand");
+  // Over pace by a fraction of a point is already a warning: the comparison is on the unrounded shares.
+  assert.equal(tone({ usedPercent: 50.4 }), "yellow");
+  assert.equal(tone({ usedPercent: 50.01 }), "yellow");
   // Over pace: yellow while the lead over pace is no more than the allowance left.
   assert.equal(tone({ usedPercent: 51 }), "yellow");
   assert.equal(tone({ usedPercent: 60 }), "yellow");
@@ -74,6 +99,12 @@ test("at or under pace a window is in its provider's brand colour; over pace it 
   const late = { resetsAt: NOW + 0.1 * WEEK };
   assert.equal(tone({ usedPercent: 94, ...late }), "yellow");
   assert.equal(tone({ usedPercent: 96, ...late }), "red");
+  // Fractional overruns near the end of the week: 99.6% of it gone, so the turn to red is at 99.8% used.
+  const nearEnd = { resetsAt: NOW + 0.004 * WEEK };
+  assert.equal(tone({ usedPercent: 99.5, ...nearEnd }), "brand");
+  assert.equal(tone({ usedPercent: 99.7, ...nearEnd }), "yellow");
+  assert.equal(tone({ usedPercent: 99.9, ...nearEnd }), "red");
+  assert.equal(paceLabel(one(weekly({ usedPercent: 99.9, ...nearEnd }))), "<1 pt over pace");
 });
 
 test("the overrun is the share taken of the room left at the pace line: nothing on pace, all of it when spent", () => {
@@ -91,7 +122,7 @@ test("the overrun is the share taken of the room left at the pace line: nothing 
   for (const elapsed of [0, 10, 33, 50, 90, 99]) {
     for (let used = 0.25; used < 100; used += 0.5) {
       const w = one(weekly({ usedPercent: used, resetsAt: NOW + (1 - elapsed / 100) * WEEK }));
-      const wanted = w.pace !== "over" ? "brand" : (overrunShare(w) as number) > 1 / 2 ? "red" : "yellow";
+      const wanted = used <= (w.elapsedPercent as number) ? "brand" : (overrunShare(w) as number) > 1 / 2 ? "red" : "yellow";
       assert.equal(allowanceTone(w), wanted, `${used}% used, ${elapsed}% of week`);
     }
   }

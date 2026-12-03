@@ -144,15 +144,16 @@ function expectWindow(m, asOf) {
   if (m.resetsAt === null) return { used: `${percent(m.usedPercent)} used`, elapsed: null, left: null, pace: "unknown", stale, tone: "muted" };
   const elapsed = Math.min(100, Math.max(0, (1 - (m.resetsAt - asOf) / windowMs) * 100));
   const points = Math.round(m.usedPercent - elapsed);
-  const pace = points < 0 ? "under" : points > 0 ? "over" : "on";
+  // Over pace is the unrounded comparison, so a fraction of a point ahead already counts; under is a whole point behind.
+  const pace = m.usedPercent > elapsed ? "over" : points < 0 ? "under" : "on";
   // Over pace, the overrun as a share of the room there was at the pace line; red once it has taken more than half
   // of it (the needle nearer the end stop than the pace pin). Spent is red. A stale reading carries no warning.
   const overrun = m.usedPercent >= 100 ? 1 : Math.max(0, (m.usedPercent - elapsed) / (100 - elapsed));
   return {
     used: `${percent(m.usedPercent)} used`, elapsed: `${Math.round(elapsed)}% of week`, left: `${span(m.resetsAt - asOf)} left`,
     pace, overrun,
-    paceText: points === 0 ? "on pace" : `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`,
-    stale, tone: stale ? "muted" : m.usedPercent >= 100 ? "red" : pace !== "over" ? "brand" : overrun > 1 / 2 ? "red" : "yellow",
+    paceText: points === 0 ? (pace === "over" ? "<1 pt over pace" : "on pace") : `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`,
+    stale, tone: stale ? "muted" : m.usedPercent >= 100 ? "red" : m.usedPercent <= elapsed ? "brand" : overrun > 1 / 2 ? "red" : "yellow",
   };
 }
 
@@ -205,10 +206,21 @@ function fixtureState(name) {
       antigravity: at(even[2], { windowId: "gemini-weekly", windowLabel: "Gemini Models weekly" }),
     } };
   }
+  if (name === "fraction") {
+    // Over pace by less than half a point, which rounds to no whole points. Claude half way through the week: yellow.
+    // (Codex is at 99.95% so that it stays past the turn while the scenario runs and the week share creeps up.)
+    // Codex and Antigravity with 99.6% of the week gone, where the turn to red is at 99.8% used: red and yellow.
+    const nearEnd = now + 0.004 * WEEK_MINUTES * MINUTE;
+    return { generatedAt: now, families: {
+      claude: family([weekly({ windowId: "seven_day", windowLabel: "weekly", usedPercent: 50.4, resetsAt: now + 3.5 * DAY })]),
+      codex: family([weekly({ usedPercent: 99.95, resetsAt: nearEnd })]),
+      antigravity: family([weekly({ windowId: "gemini-weekly", windowLabel: "Gemini Models weekly", usedPercent: 99.7, resetsAt: nearEnd })]),
+    } };
+  }
   throw new Error(`no fixture for ${name}`);
 }
 const COLOUR_STATES = [["under", "At or under pace: brand colour"], ["ahead", "Over pace: yellow"], ["far", "Far over pace, or spent: red"]];
-const SCENARIOS = ["live", "mixed", "unreported", "expired", "unavailable", ...COLOUR_STATES.map(([name]) => name)];
+const SCENARIOS = ["live", "mixed", "unreported", "expired", "unavailable", ...COLOUR_STATES.map(([name]) => name), "fraction"];
 let scenario = "live";
 /**
  * Every usage state answer given for the scenario on screen, with the moment it

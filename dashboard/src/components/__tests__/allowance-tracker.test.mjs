@@ -676,9 +676,36 @@ test("at or under pace each dial is in its provider's brand colour; over pace it
         assert.equal(h.count(arc, '.allowance-over'), used > 50 ? 1 : 0, where);
       }
       // The pace colours this replaces are nowhere in the markup.
+      // (Fractional overruns have their own test below.)
       assert.doesNotMatch(h.tracker.innerHTML, /#34d399|#22d3ee|#fbbf24|#fb7185/i);
     } finally { await h.dispose(); }
   }
+});
+
+test('over pace by a fraction of a point is already a warning, half way through the week and near its end, and the label says so', async () => {
+  const now = Date.now();
+  const weekly = (extra) => ({ ts: now - 20_000, windowMinutes: WEEK_MINUTES, ...extra });
+  // 99.6% of the week gone: the turn from yellow to red is at 99.8% used.
+  const nearEnd = now + 0.004 * WEEK_MINUTES * 60_000;
+  const h = await mount({ generatedAt: now, recentDecisions: [], families: {
+    claude: { meterStatus: 'reported', lastObservedAt: now, rateLimits: [weekly({ windowId: 'seven_day', windowLabel: 'weekly', usedPercent: 50.4, resetsAt: now + 3.5 * DAY })] },
+    codex: { meterStatus: 'reported', lastObservedAt: now, rateLimits: [weekly({ usedPercent: 99.95, resetsAt: nearEnd })] },
+    antigravity: { meterStatus: 'reported', lastObservedAt: now, rateLimits: [weekly({ windowId: 'gemini-weekly', windowLabel: 'Gemini Models weekly', usedPercent: 99.7, resetsAt: nearEnd })] },
+  } });
+  try {
+    for (const [id, tone, color] of [['claude', 'yellow', YELLOW], ['codex', 'red', RED], ['antigravity', 'yellow', YELLOW]]) {
+      const arc = h.provider(id).querySelector('.allowance-arc');
+      assert.equal(arc.dataset.tone, tone, id);
+      assert.equal(arc.dataset.pace, 'over', id);
+      const strokes = [...arc.querySelectorAll('.allowance-fill, .allowance-over, .allowance-pegged')].map((el) => el.getAttribute('stroke'));
+      assert.deepEqual([...new Set(strokes)], [color], id);
+      assert.equal(inlineBackground(h.face(id).querySelector('.allowance-figure')), color, id);
+      // Not colour alone: the wider stretch past the pin is drawn, and the label and the screen-reader words name the side.
+      assert.equal(h.count(arc, '.allowance-over'), 1, id);
+      assert.equal(h.text(h.provider(id), '.allowance-pace'), '<1 pt over pace', id);
+      assert.match(h.provider(id).querySelector('[role="meter"]').getAttribute('aria-valuetext'), /, <1 pt over pace, resets /, id);
+    }
+  } finally { await h.dispose(); }
 });
 
 test('a stale reading, a window with no reset time, a window that has reset and a provider with no meter are never in a warning colour', async () => {
