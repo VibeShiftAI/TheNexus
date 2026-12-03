@@ -114,6 +114,17 @@ test("heartbeats bump nothing and stay out of the ring; the ring is capped", () 
     assert.equal((live.state.recentEvents[0] as { eventId?: string }).eventId, `u${MAX_RECENT_EVENTS + 9}`, "newest first");
 });
 
+test("task runs' step frames (every 1.5s while runs work) bump no domain and stay out of the ring; any other unknown type still bumps activity", () => {
+    assert.deepEqual(domainsForEvent("executor.steps"), []);
+    assert.deepEqual(domainsForEvent("some.future.event"), ["activity"]);
+    const live = makeApplier();
+    live.apply(frame("task.updated", "u1"), true);
+    const before = live.state.revisions;
+    for (let i = 0; i < 5; i += 1) live.apply(frame("executor.steps", `s${i}`, { runs: [] }), true);
+    assert.equal(live.state.revisions, before, "no surface refetches for a step");
+    assert.deepEqual(live.state.recentEvents.map((e) => (e as { eventId?: string }).eventId), ["u1"], "the event log and activity never see them");
+});
+
 test("stream.reset (or a praxis:resync) clears the ring to the reset frame alone: nothing held predates a gap nobody can replay", () => {
     const live = makeApplier();
     live.apply(frame("task.started", "s1", { executor: "codex", taskId: "t-old" }), true);

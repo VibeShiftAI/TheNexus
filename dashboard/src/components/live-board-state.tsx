@@ -58,6 +58,7 @@ import {
 } from "@/lib/connection-lifecycle";
 import { getPraxisStreamStore } from "@/hooks/use-praxis-stream";
 import { EMPTY_STREAM_STATE } from "@/lib/praxis-stream-store";
+import { getTaskRunSteps, isRunStepsFrame } from "@/lib/task-run-steps";
 import {
     LIVE_DOMAINS,
     ZERO_REVISIONS,
@@ -192,6 +193,13 @@ export function LiveBoardStateProvider({ children }: { children: ReactNode }) {
     const applyFrame = useCallback((event: StreamEvent, viaSocket: boolean) => {
         if (!markSeen(event.eventId)) return;
         if (event.eventId) lastEventId.current = event.eventId;
+        // Task runs' working steps (every 1.5s while runs work) go to the Tactical
+        // cards' store: they bump no domain, stay out of the ring and re-render nothing here.
+        if (isRunStepsFrame(event)) {
+            getTaskRunSteps().ingest(event);
+            return;
+        }
+        if (event.type === "stream.reset") getTaskRunSteps().noteGap();
         setSocketState((prev) => reduceFrame(prev, event, viaSocket));
     }, [markSeen]);
 
@@ -205,6 +213,7 @@ export function LiveBoardStateProvider({ children }: { children: ReactNode }) {
         // invalidated and each surface's own fetch re-establishes the truth.
         const off = lifecycle.onRecovered(() => {
             setSocketState((prev) => invalidateAll(prev));
+            getTaskRunSteps().noteGap();
         });
         return () => {
             off();
@@ -237,6 +246,7 @@ export function LiveBoardStateProvider({ children }: { children: ReactNode }) {
         const onResync = (payload: { eventId?: string; at?: string } | undefined) => {
             lastEventId.current = null;
             markSeen(payload?.eventId);
+            getTaskRunSteps().noteGap();
             setSocketState((prev) =>
                 reduceFrame(
                     prev,

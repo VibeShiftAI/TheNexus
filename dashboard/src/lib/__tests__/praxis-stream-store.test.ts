@@ -42,7 +42,7 @@ class FakeSource implements EventSourceLike {
     }
 }
 
-function harness() {
+function harness(overrides: Partial<Parameters<typeof createPraxisStreamStore>[0]> = {}) {
     let clock = 1_000_000;
     let phase: LivePhase = "live";
     const sources: FakeSource[] = [];
@@ -71,6 +71,7 @@ function harness() {
         },
         lifecycle,
         now: () => clock,
+        ...overrides,
     });
     return {
         store,
@@ -264,6 +265,26 @@ test("frames: heartbeats stay out of the ring, presence is applied, stream.reset
             await flush();
             assert.equal(h.snapshotFetches(), after + 1);
             assert.equal(h.store.getSnapshot().recentEvents[0].type, "stream.reset");
+        } finally {
+            unsub();
+            h.store.dispose();
+        }
+    }));
+
+test("a task run's step frame goes to the step store: never into the ring the event log reads, and the resume cursor still moves", () =>
+    withTimers(async () => {
+        const handed: unknown[] = [];
+        const h = harness({ onRunSteps: (frame) => void handed.push(frame) });
+        const unsub = h.store.subscribe(() => {});
+        try {
+            await flush();
+            h.sources[0].open();
+            h.sources[0].message({ type: "task.updated", eventId: "u1", at: "x", taskId: "t1" });
+            const steps = { type: "executor.steps", eventId: "s1", at: "x", runs: [{ taskId: "t1", executor: "codex", runStartedAt: "x", seq: 1, steps: [], stepCount: 0 }] };
+            h.sources[0].message(steps);
+            assert.deepEqual(handed, [steps]);
+            assert.deepEqual(h.store.getSnapshot().recentEvents.map((e) => e.type), ["task.updated"]);
+            assert.equal(h.store.getSnapshot().lastEventId, "s1", "a reconnect resumes after the step frame, not before it");
         } finally {
             unsub();
             h.store.dispose();
