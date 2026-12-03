@@ -1,0 +1,603 @@
+{
+  "at": "2026-12-03T17:50:14.929Z",
+  "base": "http://localhost:56355",
+  "dispatch": "fixture events through the Praxis stand-in (queue entry, registry run in phase dispatching, task.started frame); no real dispatch was made",
+  "passes": {
+    "desktop": {
+      "entranceShot": "desktop-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "desktop-02-task-preparing-for-dispatch.png",
+      "flights": [
+        {
+          "id": "da26b510-d196-4e92-a7bb-fcc6404ad85c@2026-12-03T17:50:59.176Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M527.7 184.5 C376.3 184.5 376.3 216 225 216",
+              "from": {
+                "x": 551.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 249,
+                "y": 299.8
+              },
+              "length": 305
+            },
+            {
+              "phase": "divert",
+              "d": "M208 167 C71 167 208 167 71 167 L71 167 H14 Q8 167 8 173 V202 Q8 208 14 208 H14",
+              "from": {
+                "x": 249,
+                "y": 299.8
+              },
+              "to": {
+                "x": 55,
+                "y": 340.8
+              },
+              "length": 242
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 551.65625,
+            "top": 245.75,
+            "right": 924.328125,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 249,
+            "y": 299.8
+          },
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "sampleCount": 24,
+          "firstSample": {
+            "phase": "crossing",
+            "x": 551.7,
+            "y": 268.3
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 54.8,
+            "y": 340.7
+          }
+        }
+      ],
+      "layout": "side by side: the crossing runs sideways",
+      "recording": {
+        "frames": 40,
+        "seconds": 2.54,
+        "fps": 15.74,
+        "folder": null,
+        "recording": "desktop-dispatch-flight.mp4",
+        "sheet": "desktop-dispatch-flight-contact-sheet.jpg"
+      },
+      "afterShot": "desktop-04-after-dispatch.png"
+    },
+    "desktop hold": {
+      "holdShot": "desktop-05-particle-waits-at-the-hub.png",
+      "flights": [
+        {
+          "id": "29e4d269-b448-4ee4-972c-bbce0ebba2ae@2026-12-03T17:51:06.724Z",
+          "executor": "antigravity",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "holding",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M527.7 184.5 C376.3 184.5 376.3 216 225 216",
+              "from": {
+                "x": 551.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 249,
+                "y": 299.8
+              },
+              "length": 305
+            },
+            {
+              "phase": "divert",
+              "d": "M208 167 C71 167 208 119 71 119 L71 119 H14 Q8 119 8 125 V161 Q8 167 14 167 H14",
+              "from": {
+                "x": 249,
+                "y": 299.8
+              },
+              "to": {
+                "x": 55,
+                "y": 299.8
+              },
+              "length": 274
+            }
+          ],
+          "held": true,
+          "removed": true,
+          "origin": {
+            "left": 551.65625,
+            "top": 245.75,
+            "right": 924.328125,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 249,
+            "y": 299.8
+          },
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "sampleCount": 29,
+          "firstSample": {
+            "phase": "crossing",
+            "x": 551.7,
+            "y": 268.3
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 55,
+            "y": 299.7
+          }
+        }
+      ],
+      "layout": "side by side: the crossing runs sideways"
+    },
+    "desktop reduced-motion": {
+      "prepShot": "desktop-reduced-motion-02-task-preparing-for-dispatch.png",
+      "flights": [],
+      "motion": {
+        "sweepShown": 0,
+        "layerDisplay": "none",
+        "looping": [],
+        "traceShown": true,
+        "traceLength": 69
+      },
+      "afterShot": "desktop-reduced-motion-03-after-dispatch-state-visible.png"
+    },
+    "phone": {
+      "entranceShot": "phone-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "phone-02-task-preparing-for-dispatch.png",
+      "captureHeight": 1631,
+      "flights": [
+        {
+          "id": "97c8e8ec-45dc-4a2b-8901-79435b7735f9@2026-12-03T17:51:17.167Z",
+          "executor": "codex",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M205 1107.8 C205 673.4 183 673.4 183 239",
+              "from": {
+                "x": 217,
+                "y": 1179.8
+              },
+              "to": {
+                "x": 195,
+                "y": 311
+              },
+              "length": 869
+            },
+            {
+              "phase": "divert",
+              "d": "M166 190 C166 190 166 502 166 502 L166 502 H318 Q324 502 324 508 V560 Q324 566 318 566 H318",
+              "from": {
+                "x": 195,
+                "y": 311
+              },
+              "to": {
+                "x": 347,
+                "y": 687
+              },
+              "length": 535
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 73,
+            "top": 1179.75,
+            "right": 361,
+            "bottom": 1224.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 195,
+            "y": 311
+          },
+          "viewport": {
+            "width": 390,
+            "height": 1631
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "sampleCount": 47,
+          "firstSample": {
+            "phase": "crossing",
+            "x": 217,
+            "y": 1179.8
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 347.1,
+            "y": 687
+          }
+        }
+      ],
+      "layout": "stacked: the crossing runs upward",
+      "recording": {
+        "frames": 57,
+        "seconds": 4.02,
+        "fps": 14.19,
+        "folder": null,
+        "recording": "phone-dispatch-flight.mp4",
+        "sheet": "phone-dispatch-flight-contact-sheet.jpg"
+      },
+      "afterShot": "phone-04-after-dispatch.png"
+    }
+  },
+  "stations": {
+    "desktop": {
+      "dom": [
+        "station-dispatch",
+        "station-taskboard",
+        "station-knowledge",
+        "station-power"
+      ],
+      "boxes": {
+        "station-dispatch": {
+          "left": 24,
+          "top": 660,
+          "width": 451,
+          "height": 590
+        },
+        "station-taskboard": {
+          "left": 491,
+          "top": 660,
+          "width": 451,
+          "height": 590
+        },
+        "station-knowledge": {
+          "left": 24,
+          "top": 1266,
+          "width": 451,
+          "height": 418
+        },
+        "station-power": {
+          "left": 491,
+          "top": 1266,
+          "width": 451,
+          "height": 418
+        }
+      },
+      "titles": [
+        "OPS — DISPATCH",
+        "TACTICAL — TASK BOARD",
+        "SCIENCE — KNOWLEDGE",
+        "ENGINEERING — POWER"
+      ],
+      "overflowX": 0,
+      "layer": "20"
+    },
+    "phone": {
+      "dom": [
+        "station-dispatch",
+        "station-taskboard",
+        "station-knowledge",
+        "station-power"
+      ],
+      "boxes": {
+        "station-dispatch": {
+          "left": 12,
+          "top": 1382,
+          "width": 366,
+          "height": 901
+        },
+        "station-taskboard": {
+          "left": 12,
+          "top": 2299,
+          "width": 366,
+          "height": 594
+        },
+        "station-knowledge": {
+          "left": 12,
+          "top": 2909,
+          "width": 366,
+          "height": 432
+        },
+        "station-power": {
+          "left": 12,
+          "top": 3357,
+          "width": 366,
+          "height": 280
+        }
+      },
+      "titles": [
+        "OPS — DISPATCH",
+        "TACTICAL — TASK BOARD",
+        "SCIENCE — KNOWLEDGE",
+        "ENGINEERING — POWER"
+      ],
+      "overflowX": 0,
+      "layer": "20"
+    }
+  },
+  "tactical": {
+    "title": "TACTICAL — TASK BOARD",
+    "header": "TACTICAL — TASK BOARD 10 on board kanban 1 LIVE NEEDS YOU 1 PREPARING 0 IN PROGRESS 1 UP NEXT 8 NEEDS YOUR ATTENTION · 1",
+    "links": [
+      {
+        "href": "/task-board",
+        "lane": "header",
+        "text": "kanban"
+      },
+      {
+        "href": "/task/d2a514fd-2750-43a3-b711-6e00937a9449",
+        "lane": "attention",
+        "text": "Decide the retention window for review blobs dispatch-flight-check BLOCKED"
+      },
+      {
+        "href": "/task/c28a8635-62bb-45db-8151-b005e1a21a18",
+        "lane": "flight",
+        "text": "Number the day's schedule slots dispatch-flight-check · on Codex WRITING now"
+      },
+      {
+        "href": "/task/29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "lane": "queued",
+        "text": "Audit the landing page on a phone dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "lane": "queued",
+        "text": "Tidy the vault index projection dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "lane": "queued",
+        "text": "Refresh the model registry fixture dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "lane": "queued",
+        "text": "Rebuild the fleet system map dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "lane": "queued",
+        "text": "Queued fixture task 4 dispatch-flight-check P1"
+      },
+      {
+        "href": "/task-board",
+        "lane": "queued",
+        "text": "+3 more queued on the kanban"
+      }
+    ],
+    "nodes": [
+      {
+        "key": "attention:d2a514fd-2750-43a3-b711-6e00937a9449",
+        "x": 44,
+        "y": 112
+      },
+      {
+        "key": "flight:c28a8635-62bb-45db-8151-b005e1a21a18",
+        "x": 44,
+        "y": 187
+      },
+      {
+        "key": "queued:29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "x": 44,
+        "y": 249
+      },
+      {
+        "key": "queued:e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "x": 44,
+        "y": 277
+      },
+      {
+        "key": "queued:97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "x": 44,
+        "y": 306
+      },
+      {
+        "key": "queued:da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "x": 44,
+        "y": 334
+      },
+      {
+        "key": "queued:d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "x": 44,
+        "y": 363
+      }
+    ],
+    "branches": [
+      {
+        "key": "attention:d2a514fd-2750-43a3-b711-6e00937a9449",
+        "x": 44,
+        "y": 112,
+        "flow": false
+      },
+      {
+        "key": "flight:c28a8635-62bb-45db-8151-b005e1a21a18",
+        "x": 44,
+        "y": 187,
+        "flow": true
+      },
+      {
+        "key": "queued:29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "x": 44,
+        "y": 249,
+        "flow": false
+      },
+      {
+        "key": "queued:e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "x": 44,
+        "y": 277,
+        "flow": false
+      },
+      {
+        "key": "queued:97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "x": 44,
+        "y": 306,
+        "flow": false
+      },
+      {
+        "key": "queued:da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "x": 44,
+        "y": 334,
+        "flow": false
+      },
+      {
+        "key": "queued:d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "x": 44,
+        "y": 363,
+        "flow": false
+      }
+    ],
+    "trunk": true,
+    "tally": [
+      "NEEDS YOU 1",
+      "PREPARING 0",
+      "IN PROGRESS 1",
+      "UP NEXT 8"
+    ],
+    "live": "1",
+    "ringArcs": 3,
+    "toggle": "NEEDS YOUR ATTENTION · 1"
+  },
+  "language": {
+    "ops": {
+      "dash": "2px, 28px",
+      "animation": "module-flow",
+      "duration": "2.4s",
+      "width": "2.5px",
+      "cap": "round"
+    },
+    "tactical": {
+      "dash": "2px, 28px",
+      "animation": "module-flow",
+      "duration": "2.4s",
+      "width": "2.5px",
+      "cap": "round"
+    }
+  },
+  "flows": {
+    "travel": 60,
+    "wires": [
+      {
+        "where": "ops",
+        "wire": "spoke-flow",
+        "dash": "2 28",
+        "period": 30
+      },
+      {
+        "where": "ops",
+        "wire": "run-flow",
+        "dash": "2 28",
+        "period": 30
+      },
+      {
+        "where": "tactical",
+        "wire": "branch-flow",
+        "dash": "2 28",
+        "period": 30
+      }
+    ]
+  },
+  "heartbeat": {
+    "setup": {
+      "phase": "idle",
+      "label": "Ready",
+      "strokes": [
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 0 24 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 8458.9340002276,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 11 13 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 8458.9340002276,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 19 5 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 8458.9340002276,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-lead",
+          "dash": "0.01 147.99",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 8458.9340002276,
+          "name": "chat-pulse-lead"
+        }
+      ],
+      "clip": {
+        "x": 203.25,
+        "y": 832.3125,
+        "width": 92.140625,
+        "height": 83.859375
+      }
+    },
+    "samples": 39,
+    "loops": 2.27,
+    "maxDriftUnits": 0.00048381754402271326,
+    "maxStepErrorUnits": 0.0008571428572050621,
+    "recording": {
+      "frames": 39,
+      "seconds": 9.63,
+      "fps": 4.05,
+      "folder": null,
+      "recording": "desktop-heartbeat.mp4",
+      "sheet": "desktop-heartbeat-contact-sheet.jpg"
+    }
+  },
+  "failures": []
+}
