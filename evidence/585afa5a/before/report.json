@@ -1,0 +1,2310 @@
+{
+  "label": "before",
+  "at": "2026-12-03T19:00:54.448Z",
+  "base": "http://localhost:54299",
+  "dashboard": "/Volumes/Projects/.scratch-585afa5a/baseline/dashboard",
+  "praxis": "http://127.0.0.1:54322",
+  "scenarios": {
+    "desktop live": {
+      "usageStateFile": "usage-state-live-desktop.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:03:01.757Z",
+      "usageStateAnswersSent": 3,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 851,
+          "width": 240,
+          "height": 644
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 851,
+          "width": 627,
+          "height": 644
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 868,
+          "width": 917,
+          "height": 715
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 41,
+            "top": 367,
+            "right": 281,
+            "bottom": 749,
+            "width": 240,
+            "height": 382
+          },
+          "state": "ready",
+          "asOf": 1796324581837,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:03 PMClaude8.5M measured todayWeekly9% used2% of week · 6d 20h left7 pts over paceFable weekly11% used2% of week · 6d 20h left9 pts over paceCodex19.4M measured todayWeekly20% used7% of week · 6d 12h left13 pts over paceAntigravityGemini Models weekly37.9% used36% of week · 4d 12h left2 pts over paceClaude and GPT models weekly0% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:03 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 41,
+                "top": 387,
+                "right": 281,
+                "bottom": 503,
+                "width": 240,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 9% used 2% of week · 6d 20h left 7 pts over pace",
+                  "label": "Weekly",
+                  "used": "9% used",
+                  "elapsed": "2% of week",
+                  "left": "6d 20h left",
+                  "paceText": "7 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "seven_day_fable",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace",
+                  "label": "Fable weekly",
+                  "used": "11% used",
+                  "elapsed": "2% of week",
+                  "left": "6d 20h left",
+                  "paceText": "9 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 41,
+                "top": 511,
+                "right": 281,
+                "bottom": 580,
+                "width": 240,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 20% used 7% of week · 6d 12h left 13 pts over pace",
+                  "label": "Weekly",
+                  "used": "20% used",
+                  "elapsed": "7% of week",
+                  "left": "6d 12h left",
+                  "paceText": "13 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 41,
+                "top": 588,
+                "right": 281,
+                "bottom": 704,
+                "width": 240,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace",
+                  "label": "Gemini Models weekly",
+                  "used": "37.9% used",
+                  "elapsed": "36% of week",
+                  "left": "4d 12h left",
+                  "paceText": "2 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "3p-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Claude and GPT models weekly 0% used reset time not reported pace unknown",
+                  "label": "Claude and GPT models weekly",
+                  "used": "0% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "live-desktop-praxis-core.png"
+    },
+    "desktop mixed": {
+      "usageStateFile": "usage-state-mixed-desktop.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:03:54.405Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 851,
+          "width": 240,
+          "height": 644
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 851,
+          "width": 627,
+          "height": 644
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 868,
+          "width": 917,
+          "height": 715
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 41,
+            "top": 367,
+            "right": 281,
+            "bottom": 749,
+            "width": 240,
+            "height": 382
+          },
+          "state": "ready",
+          "asOf": 1796324634419,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:03 PMClaude8.5M measured todayWeekly80% used50% of week · 3d 11h left30 pts over paceFable weekly112.4% used50% of week · 3d 11h left62 pts over paceCodex19.4M measured todayWeeklystale · read 5h 0m ago16% used71% of week · 1d 23h left55 pts under paceAntigravityGemini Models weekly37.9% used11% of week · 6d 4h left27 pts over paceClaude and GPT models weekly0% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:03 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 41,
+                "top": 387,
+                "right": 281,
+                "bottom": 503,
+                "width": 240,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 80% used 50% of week · 3d 11h left 30 pts over pace",
+                  "label": "Weekly",
+                  "used": "80% used",
+                  "elapsed": "50% of week",
+                  "left": "3d 11h left",
+                  "paceText": "30 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "seven_day_fable",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace",
+                  "label": "Fable weekly",
+                  "used": "112.4% used",
+                  "elapsed": "50% of week",
+                  "left": "3d 11h left",
+                  "paceText": "62 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 41,
+                "top": 511,
+                "right": 281,
+                "bottom": 580,
+                "width": 240,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "under",
+                  "stale": "true",
+                  "expired": null,
+                  "text": "Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace",
+                  "label": "Weekly",
+                  "used": "16% used",
+                  "elapsed": "71% of week",
+                  "left": "1d 23h left",
+                  "paceText": "55 pts under pace",
+                  "staleText": "stale · read 5h 0m ago",
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 41,
+                "top": 588,
+                "right": 281,
+                "bottom": 704,
+                "width": 240,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace",
+                  "label": "Gemini Models weekly",
+                  "used": "37.9% used",
+                  "elapsed": "11% of week",
+                  "left": "6d 4h left",
+                  "paceText": "27 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "3p-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Claude and GPT models weekly 0% used reset time not reported pace unknown",
+                  "label": "Claude and GPT models weekly",
+                  "used": "0% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "mixed-desktop-praxis-core.png"
+    },
+    "desktop unreported": {
+      "usageStateFile": "usage-state-unreported-desktop.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:03:55.994Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today No weekly meter reported Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM) Antigravity No weekly meter reported (provider last heard from at 2:03 PM) used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 729,
+          "width": 240,
+          "height": 522
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 729,
+          "width": 627,
+          "height": 522
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 746,
+          "width": 917,
+          "height": 593
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 41,
+            "top": 367,
+            "right": 281,
+            "bottom": 627,
+            "width": 240,
+            "height": 260
+          },
+          "state": "ready",
+          "asOf": 1796324636024,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today No weekly meter reported Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM) Antigravity No weekly meter reported (provider last heard from at 2:03 PM) used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:03 PMClaude8.5M measured todayNo weekly meter reportedCodex19.4M measured todayNo weekly meter reported (provider last heard from at 2:03 PM)AntigravityNo weekly meter reported (provider last heard from at 2:03 PM) used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:03 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "unreported",
+              "name": "Claude",
+              "box": {
+                "left": 41,
+                "top": 387,
+                "right": 281,
+                "bottom": 437,
+                "width": 240,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today No weekly meter reported",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "codex",
+              "meter": "unreported",
+              "name": "Codex",
+              "box": {
+                "left": 41,
+                "top": 445,
+                "right": 281,
+                "bottom": 510,
+                "width": 240,
+                "height": 64
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM)",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "antigravity",
+              "meter": "unreported",
+              "name": "Antigravity",
+              "box": {
+                "left": 41,
+                "top": 518,
+                "right": 281,
+                "bottom": 582,
+                "width": 240,
+                "height": 64
+              },
+              "logo": true,
+              "text": "Antigravity No weekly meter reported (provider last heard from at 2:03 PM)",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "unreported-desktop-praxis-core.png"
+    },
+    "desktop expired": {
+      "usageStateFile": "usage-state-expired-desktop.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:03:57.874Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week Antigravity Gemini Models weekly 50% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 755,
+          "width": 240,
+          "height": 548
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 755,
+          "width": 627,
+          "height": 548
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 772,
+          "width": 917,
+          "height": 619
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 41,
+            "top": 367,
+            "right": 281,
+            "bottom": 653,
+            "width": 240,
+            "height": 286
+          },
+          "state": "ready",
+          "asOf": 1796324637914,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:03 PM Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week Antigravity Gemini Models weekly 50% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:03 PMClaude8.5M measured todayWeekly0% used1% of week · 6d 21h left1 pt under paceCodex19.4M measured todayWeeklywindow resetAwaiting a reading for the new weekAntigravityGemini Models weekly50% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:03 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 41,
+                "top": 387,
+                "right": 281,
+                "bottom": 455,
+                "width": 240,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "under",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 0% used 1% of week · 6d 21h left 1 pt under pace",
+                  "label": "Weekly",
+                  "used": "0% used",
+                  "elapsed": "1% of week",
+                  "left": "6d 21h left",
+                  "paceText": "1 pt under pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 41,
+                "top": 463,
+                "right": 281,
+                "bottom": 532,
+                "width": 240,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "unknown",
+                  "stale": "true",
+                  "expired": "true",
+                  "text": "Weekly window reset Awaiting a reading for the new week",
+                  "label": "Weekly",
+                  "used": null,
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": null,
+                  "staleText": "window reset",
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 41,
+                "top": 540,
+                "right": 281,
+                "bottom": 608,
+                "width": 240,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 50% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 50% used reset time not reported pace unknown",
+                  "label": "Gemini Models weekly",
+                  "used": "50% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "expired-desktop-praxis-core.png"
+    },
+    "desktop unavailable": {
+      "usageStateFile": "usage-state-unavailable-desktop.json",
+      "usageStateStatus": 503,
+      "usageStateCapturedAt": "2026-12-03T19:03:59.980Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE Claude 8.5M measured today Unknown: usage state is unreachable Codex 19.4M measured today Unknown: usage state is unreachable Antigravity Unknown: usage state is unreachable used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 701,
+          "width": 240,
+          "height": 494
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 701,
+          "width": 627,
+          "height": 494
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 718,
+          "width": 917,
+          "height": 565
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 41,
+            "top": 367,
+            "right": 281,
+            "bottom": 599,
+            "width": 240,
+            "height": 232
+          },
+          "state": "unavailable",
+          "asOf": null,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE Claude 8.5M measured today Unknown: usage state is unreachable Codex 19.4M measured today Unknown: usage state is unreachable Antigravity Unknown: usage state is unreachable used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceClaude8.5M measured todayUnknown: usage state is unreachableCodex19.4M measured todayUnknown: usage state is unreachableAntigravityUnknown: usage state is unreachable used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "unknown",
+              "name": "Claude",
+              "box": {
+                "left": 41,
+                "top": 387,
+                "right": 281,
+                "bottom": 437,
+                "width": 240,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "codex",
+              "meter": "unknown",
+              "name": "Codex",
+              "box": {
+                "left": 41,
+                "top": 445,
+                "right": 281,
+                "bottom": 496,
+                "width": 240,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "antigravity",
+              "meter": "unknown",
+              "name": "Antigravity",
+              "box": {
+                "left": 41,
+                "top": 504,
+                "right": 281,
+                "bottom": 554,
+                "width": 240,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Antigravity Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "unavailable-desktop-praxis-core.png"
+    },
+    "phone live": {
+      "usageStateFile": "usage-state-live-phone.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:04:01.957Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 414,
+            "right": 109,
+            "bottom": 494,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 408,
+          "right": 361,
+          "bottom": 876,
+          "width": 332,
+          "height": 468
+        },
+        "terminal": {
+          "left": 29,
+          "top": 892,
+          "right": 361,
+          "bottom": 1312,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1329,
+          "width": 366,
+          "height": 1007
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 29,
+            "top": 510,
+            "right": 361,
+            "bottom": 876,
+            "width": 332,
+            "height": 366
+          },
+          "state": "ready",
+          "asOf": 1796324641965,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:04 PMClaude8.5M measured todayWeekly9% used2% of week · 6d 20h left7 pts over paceFable weekly11% used2% of week · 6d 20h left9 pts over paceCodex19.4M measured todayWeekly20% used7% of week · 6d 12h left13 pts over paceAntigravityGemini Models weekly37.9% used36% of week · 4d 12h left2 pts over paceClaude and GPT models weekly0% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:04 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 29,
+                "top": 530,
+                "right": 361,
+                "bottom": 646,
+                "width": 332,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 9% used 2% of week · 6d 20h left 7 pts over pace Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 9% used 2% of week · 6d 20h left 7 pts over pace",
+                  "label": "Weekly",
+                  "used": "9% used",
+                  "elapsed": "2% of week",
+                  "left": "6d 20h left",
+                  "paceText": "7 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "seven_day_fable",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Fable weekly 11% used 2% of week · 6d 20h left 9 pts over pace",
+                  "label": "Fable weekly",
+                  "used": "11% used",
+                  "elapsed": "2% of week",
+                  "left": "6d 20h left",
+                  "paceText": "9 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 29,
+                "top": 654,
+                "right": 361,
+                "bottom": 723,
+                "width": 332,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly 20% used 7% of week · 6d 12h left 13 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 20% used 7% of week · 6d 12h left 13 pts over pace",
+                  "label": "Weekly",
+                  "used": "20% used",
+                  "elapsed": "7% of week",
+                  "left": "6d 12h left",
+                  "paceText": "13 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 29,
+                "top": 731,
+                "right": 361,
+                "bottom": 847,
+                "width": 332,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 37.9% used 36% of week · 4d 12h left 2 pts over pace",
+                  "label": "Gemini Models weekly",
+                  "used": "37.9% used",
+                  "elapsed": "36% of week",
+                  "left": "4d 12h left",
+                  "paceText": "2 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "3p-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Claude and GPT models weekly 0% used reset time not reported pace unknown",
+                  "label": "Claude and GPT models weekly",
+                  "used": "0% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "live-phone-praxis-core.png"
+    },
+    "phone mixed": {
+      "usageStateFile": "usage-state-mixed-phone.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:04:04.138Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 414,
+            "right": 109,
+            "bottom": 494,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 408,
+          "right": 361,
+          "bottom": 876,
+          "width": 332,
+          "height": 468
+        },
+        "terminal": {
+          "left": 29,
+          "top": 892,
+          "right": 361,
+          "bottom": 1312,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1329,
+          "width": 366,
+          "height": 1007
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 29,
+            "top": 510,
+            "right": 361,
+            "bottom": 876,
+            "width": 332,
+            "height": 366
+          },
+          "state": "ready",
+          "asOf": 1796324644154,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:04 PMClaude8.5M measured todayWeekly80% used50% of week · 3d 11h left30 pts over paceFable weekly112.4% used50% of week · 3d 11h left62 pts over paceCodex19.4M measured todayWeeklystale · read 5h 0m ago16% used71% of week · 1d 23h left55 pts under paceAntigravityGemini Models weekly37.9% used11% of week · 6d 4h left27 pts over paceClaude and GPT models weekly0% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:04 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 29,
+                "top": 530,
+                "right": 361,
+                "bottom": 646,
+                "width": 332,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 80% used 50% of week · 3d 11h left 30 pts over pace Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 80% used 50% of week · 3d 11h left 30 pts over pace",
+                  "label": "Weekly",
+                  "used": "80% used",
+                  "elapsed": "50% of week",
+                  "left": "3d 11h left",
+                  "paceText": "30 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "seven_day_fable",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Fable weekly 112.4% used 50% of week · 3d 11h left 62 pts over pace",
+                  "label": "Fable weekly",
+                  "used": "112.4% used",
+                  "elapsed": "50% of week",
+                  "left": "3d 11h left",
+                  "paceText": "62 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 29,
+                "top": 654,
+                "right": 361,
+                "bottom": 723,
+                "width": 332,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "under",
+                  "stale": "true",
+                  "expired": null,
+                  "text": "Weekly stale · read 5h 0m ago 16% used 71% of week · 1d 23h left 55 pts under pace",
+                  "label": "Weekly",
+                  "used": "16% used",
+                  "elapsed": "71% of week",
+                  "left": "1d 23h left",
+                  "paceText": "55 pts under pace",
+                  "staleText": "stale · read 5h 0m ago",
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 29,
+                "top": 731,
+                "right": 361,
+                "bottom": 847,
+                "width": 332,
+                "height": 116
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace Claude and GPT models weekly 0% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 2,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "over",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 37.9% used 11% of week · 6d 4h left 27 pts over pace",
+                  "label": "Gemini Models weekly",
+                  "used": "37.9% used",
+                  "elapsed": "11% of week",
+                  "left": "6d 4h left",
+                  "paceText": "27 pts over pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                },
+                {
+                  "key": "3p-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Claude and GPT models weekly 0% used reset time not reported pace unknown",
+                  "label": "Claude and GPT models weekly",
+                  "used": "0% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "mixed-phone-praxis-core.png"
+    },
+    "phone unreported": {
+      "usageStateFile": "usage-state-unreported-phone.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:04:06.182Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today No weekly meter reported Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM) Antigravity No weekly meter reported (provider last heard from at 2:03 PM) used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 414,
+            "right": 109,
+            "bottom": 494,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 408,
+          "right": 361,
+          "bottom": 726,
+          "width": 332,
+          "height": 318
+        },
+        "terminal": {
+          "left": 29,
+          "top": 742,
+          "right": 361,
+          "bottom": 1162,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1179,
+          "width": 366,
+          "height": 857
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 29,
+            "top": 510,
+            "right": 361,
+            "bottom": 726,
+            "width": 332,
+            "height": 216
+          },
+          "state": "ready",
+          "asOf": 1796324646229,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today No weekly meter reported Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM) Antigravity No weekly meter reported (provider last heard from at 2:03 PM) used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:04 PMClaude8.5M measured todayNo weekly meter reportedCodex19.4M measured todayNo weekly meter reported (provider last heard from at 2:03 PM)AntigravityNo weekly meter reported (provider last heard from at 2:03 PM) used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:04 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "unreported",
+              "name": "Claude",
+              "box": {
+                "left": 29,
+                "top": 530,
+                "right": 361,
+                "bottom": 580,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today No weekly meter reported",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "codex",
+              "meter": "unreported",
+              "name": "Codex",
+              "box": {
+                "left": 29,
+                "top": 588,
+                "right": 361,
+                "bottom": 639,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today No weekly meter reported (provider last heard from at 2:03 PM)",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "antigravity",
+              "meter": "unreported",
+              "name": "Antigravity",
+              "box": {
+                "left": 29,
+                "top": 647,
+                "right": 361,
+                "bottom": 697,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Antigravity No weekly meter reported (provider last heard from at 2:03 PM)",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "unreported-phone-praxis-core.png"
+    },
+    "phone expired": {
+      "usageStateFile": "usage-state-expired-phone.json",
+      "usageStateStatus": 200,
+      "usageStateCapturedAt": "2026-12-03T19:04:07.999Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week Antigravity Gemini Models weekly 50% used reset time not reported pace unknown used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 414,
+            "right": 109,
+            "bottom": 494,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 408,
+          "right": 361,
+          "bottom": 780,
+          "width": 332,
+          "height": 372
+        },
+        "terminal": {
+          "left": 29,
+          "top": 796,
+          "right": 361,
+          "bottom": 1216,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1233,
+          "width": 366,
+          "height": 911
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 29,
+            "top": 510,
+            "right": 361,
+            "bottom": 780,
+            "width": 332,
+            "height": 270
+          },
+          "state": "ready",
+          "asOf": 1796324648039,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE as of 2:04 PM Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week Antigravity Gemini Models weekly 50% used reset time not reported pace unknown used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceas of 2:04 PMClaude8.5M measured todayWeekly0% used1% of week · 6d 21h left1 pt under paceCodex19.4M measured todayWeeklywindow resetAwaiting a reading for the new weekAntigravityGemini Models weekly50% usedreset time not reportedpace unknown used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE as of 2:04 PM",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "reported",
+              "name": "Claude",
+              "box": {
+                "left": 29,
+                "top": 530,
+                "right": 361,
+                "bottom": 598,
+                "width": 332,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Weekly 0% used 1% of week · 6d 21h left 1 pt under pace",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "seven_day",
+                  "pace": "under",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Weekly 0% used 1% of week · 6d 21h left 1 pt under pace",
+                  "label": "Weekly",
+                  "used": "0% used",
+                  "elapsed": "1% of week",
+                  "left": "6d 21h left",
+                  "paceText": "1 pt under pace",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "codex",
+              "meter": "reported",
+              "name": "Codex",
+              "box": {
+                "left": 29,
+                "top": 606,
+                "right": 361,
+                "bottom": 675,
+                "width": 332,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Weekly window reset Awaiting a reading for the new week",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "10080",
+                  "pace": "unknown",
+                  "stale": "true",
+                  "expired": "true",
+                  "text": "Weekly window reset Awaiting a reading for the new week",
+                  "label": "Weekly",
+                  "used": null,
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": null,
+                  "staleText": "window reset",
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            },
+            {
+              "id": "antigravity",
+              "meter": "reported",
+              "name": "Antigravity",
+              "box": {
+                "left": 29,
+                "top": 683,
+                "right": 361,
+                "bottom": 751,
+                "width": 332,
+                "height": 68
+              },
+              "logo": true,
+              "text": "Antigravity Gemini Models weekly 50% used reset time not reported pace unknown",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": [
+                {
+                  "key": "gemini-weekly",
+                  "pace": "unknown",
+                  "stale": "false",
+                  "expired": null,
+                  "text": "Gemini Models weekly 50% used reset time not reported pace unknown",
+                  "label": "Gemini Models weekly",
+                  "used": "50% used",
+                  "elapsed": null,
+                  "left": null,
+                  "paceText": "pace unknown",
+                  "staleText": null,
+                  "reset": null,
+                  "read": null,
+                  "previous": null,
+                  "meter": null
+                }
+              ]
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "expired-phone-praxis-core.png"
+    },
+    "phone unavailable": {
+      "usageStateFile": "usage-state-unavailable-phone.json",
+      "usageStateStatus": 503,
+      "usageStateCapturedAt": "2026-12-03T19:04:10.116Z",
+      "usageStateAnswersSent": 1,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 8473335,
+          "codex": 19420138,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 28404374
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T19:01:03.249Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE Default LIVE",
+        "nowLabel": false,
+        "coreLabel": null,
+        "coreSummary": null,
+        "columnText": "WEEKLY ALLOWANCE Claude 8.5M measured today Unknown: usage state is unreachable Codex 19.4M measured today Unknown: usage state is unreachable Antigravity Unknown: usage state is unreachable used week elapsed 5-hour windows and holds → SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 28.4M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 414,
+            "right": 109,
+            "bottom": 494,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Praxis core status: Idle. Standing by. Inspect core activity.",
+          "state": "Idle",
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 408,
+          "right": 361,
+          "bottom": 726,
+          "width": 332,
+          "height": 318
+        },
+        "terminal": {
+          "left": 29,
+          "top": 742,
+          "right": 361,
+          "bottom": 1162,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1179,
+          "width": 366,
+          "height": 857
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 28.4M"
+        ],
+        "tracker": {
+          "box": {
+            "left": 29,
+            "top": 510,
+            "right": 361,
+            "bottom": 726,
+            "width": 332,
+            "height": 216
+          },
+          "state": "unavailable",
+          "asOf": null,
+          "aria": "Weekly token allowance",
+          "text": "WEEKLY ALLOWANCE Claude 8.5M measured today Unknown: usage state is unreachable Codex 19.4M measured today Unknown: usage state is unreachable Antigravity Unknown: usage state is unreachable used week elapsed 5-hour windows and holds →",
+          "textWithoutCapNote": "Weekly allowanceClaude8.5M measured todayUnknown: usage state is unreachableCodex19.4M measured todayUnknown: usage state is unreachableAntigravityUnknown: usage state is unreachable used week elapsed5-hour windows and holds →",
+          "headText": "WEEKLY ALLOWANCE",
+          "warning": null,
+          "links": [
+            {
+              "href": "/model-control",
+              "text": "5-hour windows and holds →",
+              "name": null
+            }
+          ],
+          "minFontPx": 10,
+          "providers": [
+            {
+              "id": "claude",
+              "meter": "unknown",
+              "name": "Claude",
+              "box": {
+                "left": 29,
+                "top": 530,
+                "right": 361,
+                "bottom": 580,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Claude 8.5M measured today Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "codex",
+              "meter": "unknown",
+              "name": "Codex",
+              "box": {
+                "left": 29,
+                "top": 588,
+                "right": 361,
+                "bottom": 639,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Codex 19.4M measured today Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            },
+            {
+              "id": "antigravity",
+              "meter": "unknown",
+              "name": "Antigravity",
+              "box": {
+                "left": 29,
+                "top": 647,
+                "right": 361,
+                "bottom": 697,
+                "width": 332,
+                "height": 50
+              },
+              "logo": true,
+              "text": "Antigravity Unknown: usage state is unreachable",
+              "face": null,
+              "figure": null,
+              "status": null,
+              "absent": null,
+              "resetGlyph": false,
+              "staleGlyph": false,
+              "more": null,
+              "gauge": null,
+              "noMeterRing": 0,
+              "tracks": 1,
+              "dial": null,
+              "detail": null,
+              "arcs": [],
+              "windows": []
+            }
+          ]
+        },
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "unavailable-phone-praxis-core.png"
+    }
+  },
+  "failures": []
+}

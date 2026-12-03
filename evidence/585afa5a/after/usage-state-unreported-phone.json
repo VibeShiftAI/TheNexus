@@ -1,0 +1,25 @@
+{
+  "generatedAt": 1796330348458,
+  "families": {
+    "codex": {
+      "rateLimits": [
+        {
+          "ts": 1796330328458,
+          "windowMinutes": 300,
+          "usedPercent": 12,
+          "resetsAt": 1796337548458
+        }
+      ],
+      "meterStatus": "reported",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796330328458
+    },
+    "antigravity": {
+      "rateLimits": [],
+      "meterStatus": "no_meter",
+      "meterSource": "fixture",
+      "lastObservedAt": 1796330328458,
+      "meterNote": "No current provider percentage or used-and-limit figure. No early warning is available."
+    }
+  }
+}
