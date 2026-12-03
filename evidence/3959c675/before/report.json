@@ -1,0 +1,150 @@
+{
+  "label": "before",
+  "at": "2026-12-03T17:18:16.070Z",
+  "base": "http://localhost:52593",
+  "dashboard": "/Volumes/Projects/.praxis-worktrees/3959c675-7ccd-46cd-aca0-890e702a0286/TheNexus/dashboard",
+  "praxis": "http://127.0.0.1:54322",
+  "scenarios": {
+    "desktop live": {
+      "usageStateFile": null,
+      "usageStateStatus": null,
+      "usageStateCapturedAt": null,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 4649020,
+          "codex": 17435064,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 22594985
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T17:18:24.403Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE NOW Idle Nothing executing — standing by — — Default LIVE",
+        "nowLabel": true,
+        "coreLabel": "Idle",
+        "coreSummary": "Standing by",
+        "columnText": "Idle Standing by SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 22.6M",
+        "orb": {
+          "box": {
+            "left": 86,
+            "top": 207,
+            "right": 236,
+            "bottom": 357,
+            "width": 150,
+            "height": 150
+          },
+          "aria": "Inspect Praxis core activity",
+          "state": null,
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 41,
+          "top": 207,
+          "right": 281,
+          "bottom": 627,
+          "width": 240,
+          "height": 420
+        },
+        "terminal": {
+          "left": 297,
+          "top": 207,
+          "right": 924,
+          "bottom": 627,
+          "width": 627,
+          "height": 420
+        },
+        "station": {
+          "left": 24,
+          "top": 153,
+          "right": 941,
+          "bottom": 644,
+          "width": 917,
+          "height": 491
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 22.6M"
+        ],
+        "tracker": null,
+        "pageOverflowX": 0,
+        "viewport": 1440
+      },
+      "shot": "live-desktop-praxis-core.png"
+    },
+    "phone live": {
+      "usageStateFile": null,
+      "usageStateStatus": null,
+      "usageStateCapturedAt": null,
+      "tokenUsage": {
+        "today": {
+          "date": "2026-12-03",
+          "claudeCode": 4649020,
+          "codex": 17435064,
+          "local": 258320,
+          "cloud": 252581,
+          "total": 22594985
+        },
+        "antigravity": null,
+        "computedAt": "2026-12-03T17:18:24.403Z"
+      },
+      "core": {
+        "headerText": "MAIN VIEWER — PRAXIS CORE NOW Idle Nothing executing — standing by — — Default LIVE",
+        "nowLabel": true,
+        "coreLabel": "Idle",
+        "coreSummary": "Standing by",
+        "columnText": "Idle Standing by SCHEDULED 3 DONE TODAY 5 TOKENS TODAY 22.6M",
+        "orb": {
+          "box": {
+            "left": 29,
+            "top": 409,
+            "right": 109,
+            "bottom": 489,
+            "width": 80,
+            "height": 80
+          },
+          "aria": "Inspect Praxis core activity",
+          "state": null,
+          "canvasAria": "Praxis core status: Idle"
+        },
+        "column": {
+          "left": 29,
+          "top": 409,
+          "right": 361,
+          "bottom": 591,
+          "width": 332,
+          "height": 182
+        },
+        "terminal": {
+          "left": 29,
+          "top": 607,
+          "right": 361,
+          "bottom": 1027,
+          "width": 332,
+          "height": 420
+        },
+        "station": {
+          "left": 12,
+          "top": 322,
+          "right": 378,
+          "bottom": 1044,
+          "width": 366,
+          "height": 722
+        },
+        "tiles": [
+          "SCHEDULED 3",
+          "DONE TODAY 5",
+          "TOKENS TODAY 22.6M"
+        ],
+        "tracker": null,
+        "pageOverflowX": 0,
+        "viewport": 390
+      },
+      "shot": "live-phone-praxis-core.png"
+    }
+  },
+  "failures": []
+}
