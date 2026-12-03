@@ -1,8 +1,10 @@
-CHECK_API http://127.0.0.1:63802 (empty temp database; Praxis stand-in http://127.0.0.1:63801)
-CHECK_BASE http://localhost:63804 (after; dashboard /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/dashboard)
+CHECK_API http://127.0.0.1:57974 (empty temp database; Praxis stand-in http://127.0.0.1:57973)
+CHECK_BASE http://localhost:57996 (after; dashboard /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/dashboard)
+CHECK_OK   control: Chrome's accessibility tree exposes a meter with its value, exactly or in single precision :: value 37.917240142822266 for aria-valuenow 37.91723847389221
+CHECK_NOTE  control: for aria-valuetext "37.91723847389221% used, control" Chrome's accessibility tree reports value text ""; the tree carries no value text for any meter, so the tracker's value text is proved as the attribute, and the same words are read from the tree as the dial's description
 CHECK_OK   desktop live: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   desktop live: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
-CHECK_OK   desktop live: no state label or now-running line under the orb :: WEEKLY ALLOWANCE Model Control → 9% Claude 6d 20h left Claude · weekly allowance
+CHECK_OK   desktop live: no state label or now-running line under the orb :: WEEKLY ALLOWANCE Model Control → 11% Claude 6d 19h left Claude · weekly allowanc
 CHECK_OK   desktop live: the orb button names the core's state for assistive technology :: aria-label "Praxis core status: Idle. Standing by. Inspect core activity."
 CHECK_OK   desktop live: the allowance tracker is in the panel
 CHECK_OK   desktop live: the tracker sits under the orb, inside the core column :: orb bottom 357, tracker top 367
@@ -13,85 +15,134 @@ CHECK_OK   desktop live: the page does not scroll sideways :: overflow 0px at 14
 CHECK_OK   desktop live: every dial lies inside the tracker :: tracker 240px wide
 CHECK_OK   desktop live: tracker text stays at 10px or more :: 10px
 CHECK_OK   desktop live: the viewscreen is as tall as the core column (no gap under it) :: column 420px, viewscreen 420px
-CHECK_OK   desktop live: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   desktop live: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   desktop live: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   desktop live: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   desktop live: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330260039 before and after the tree; panel 1796330260039
+CHECK_OK   desktop live: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop live: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:37 PM. Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:37 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
+CHECK_OK   desktop live: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop live: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
+CHECK_OK   desktop live: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   desktop live: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:37 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:37 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
 CHECK_OK   desktop live: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   desktop live: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 715px to 491px, core column 644px to 420px, tracker 382px to 114px
-CHECK_OK   desktop live: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:19:30.592Z, answer sent 2026-12-03T19:19:30.534Z (3 of 3)
-CHECK_OK   desktop live: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:19 PM.
+CHECK_OK   desktop live: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:37:40.039Z, answer sent 2026-12-03T20:37:40.006Z (3 of 3)
+CHECK_OK   desktop live: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:37 PM.
+CHECK_OK   desktop live: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: claude's dial description ends with when usage state was read :: Usage state as of 3:37 PM.
 CHECK_OK   desktop live: claude names each weekly window the provider reported and no other :: seven_day, seven_day_fable of seven_day, seven_day_fable
 CHECK_OK   desktop live: claude draws every weekly window, the main one outermost :: seven_day:lead, seven_day_fable:inner
-CHECK_OK   desktop live: claude seven_day: the detail states the provider's used percentage :: "9% used" for 9
-CHECK_OK   desktop live: claude seven_day: the arc is filled to the used percentage :: fill 9.0% of the scale
-CHECK_OK   desktop live: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 9
-CHECK_OK   desktop live: claude seven_day: the detail states the share of the weekly window elapsed :: "2% of week"
-CHECK_OK   desktop live: claude seven_day: the detail states the time left until the reported reset :: "6d 20h left" for reset 2026-12-10T15:59:59.722Z
-CHECK_OK   desktop live: claude seven_day: the detail says whether use is ahead of or behind the week :: "7 pts over pace"
-CHECK_OK   desktop live: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 2.0%, elapsed 2.0%
+CHECK_OK   desktop live: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   desktop live: claude seven_day: the detail states the provider's used percentage :: "11% used" for 11
+CHECK_OK   desktop live: claude seven_day: the arc is filled to the used percentage :: fill 11.0% of the scale
+CHECK_OK   desktop live: claude seven_day: the needle points at the used percentage, where the fill ends :: needle 11.0%, fill 11.0%, used 11
+CHECK_OK   desktop live: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "11%"
+CHECK_OK   desktop live: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 11
+CHECK_OK   desktop live: claude seven_day: the detail states the share of the weekly window elapsed :: "3% of week"
+CHECK_OK   desktop live: claude seven_day: the detail states the time left until the reported reset :: "6d 19h left" for reset 2026-12-10T15:59:59.889Z
+CHECK_OK   desktop live: claude seven_day: the detail says whether use is ahead of or behind the week :: "8 pts over pace"
+CHECK_OK   desktop live: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 2.8%, elapsed 2.8%
 CHECK_OK   desktop live: claude seven_day: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   desktop live: claude seven_day: the dial shows the time left until the reset :: "6d 20h left"
-CHECK_OK   desktop live: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "9% Claude 6d 20h left"
+CHECK_OK   desktop live: claude seven_day: the dial shows the time left until the reset :: "6d 19h left"
+CHECK_OK   desktop live: claude seven_day: over pace, the needle stands past the week pin :: needle 11.0%, pin 2.8%
+CHECK_OK   desktop live: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "11% Claude 6d 19h left"
 CHECK_OK   desktop live: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop live: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 9% used, 2% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 20h left, 7 pts over pace, read Thu, Dec 3, 2:19 PM
-CHECK_OK   desktop live: claude seven_day_fable: the detail states the provider's used percentage :: "11% used" for 11
-CHECK_OK   desktop live: claude seven_day_fable: the arc is filled to the used percentage :: fill 11.0% of the scale
-CHECK_OK   desktop live: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 11
-CHECK_OK   desktop live: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "2% of week"
-CHECK_OK   desktop live: claude seven_day_fable: the detail states the time left until the reported reset :: "6d 20h left" for reset 2026-12-10T15:59:59.722Z
-CHECK_OK   desktop live: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "9 pts over pace"
-CHECK_OK   desktop live: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 2.0%, elapsed 2.0%
+CHECK_OK   desktop live: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop live: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:37 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 11, aria-valuenow 11
+CHECK_OK   desktop live: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   desktop live: claude seven_day_fable: the detail states the provider's used percentage :: "15% used" for 15
+CHECK_OK   desktop live: claude seven_day_fable: the arc is filled to the used percentage :: fill 15.0% of the scale
+CHECK_OK   desktop live: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 15
+CHECK_OK   desktop live: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "3% of week"
+CHECK_OK   desktop live: claude seven_day_fable: the detail states the time left until the reported reset :: "6d 19h left" for reset 2026-12-10T15:59:59.890Z
+CHECK_OK   desktop live: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "12 pts over pace"
+CHECK_OK   desktop live: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 2.8%, elapsed 2.8%
 CHECK_OK   desktop live: claude seven_day_fable: over pace, the fill passes the pin and is drawn wider beyond it :: fill 3px wide, 7px wide past the pin
 CHECK_OK   desktop live: claude seven_day_fable: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop live: claude seven_day_fable: the meter's value text carries the percentage, pace, reset moment and read time :: 11% used, 2% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 20h left, 9 pts over pace, read Thu, Dec 3, 2:19 PM
+CHECK_OK   desktop live: claude seven_day_fable: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:37 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: claude seven_day_fable: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: claude seven_day_fable: the accessibility tree has one meter named "Claude fable weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 15, aria-valuenow 15
+CHECK_OK   desktop live: claude seven_day_fable: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   desktop live: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: codex's dial description ends with when usage state was read :: Usage state as of 3:37 PM.
 CHECK_OK   desktop live: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   desktop live: codex draws every weekly window, the main one outermost :: 10080:lead
-CHECK_OK   desktop live: codex 10080: the detail states the provider's used percentage :: "20% used" for 20
-CHECK_OK   desktop live: codex 10080: the arc is filled to the used percentage :: fill 20.0% of the scale
-CHECK_OK   desktop live: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 20
-CHECK_OK   desktop live: codex 10080: the detail states the share of the weekly window elapsed :: "7% of week"
-CHECK_OK   desktop live: codex 10080: the detail states the time left until the reported reset :: "6d 12h left" for reset 2026-12-10T07:28:10.000Z
-CHECK_OK   desktop live: codex 10080: the detail says whether use is ahead of or behind the week :: "13 pts over pace"
-CHECK_OK   desktop live: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 7.1%, elapsed 7.1%
+CHECK_OK   desktop live: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   desktop live: codex 10080: the detail states the provider's used percentage :: "22% used" for 22
+CHECK_OK   desktop live: codex 10080: the arc is filled to the used percentage :: fill 22.0% of the scale
+CHECK_OK   desktop live: codex 10080: the needle points at the used percentage, where the fill ends :: needle 22.0%, fill 22.0%, used 22
+CHECK_OK   desktop live: codex 10080: the figure sits in the scale's opening, inside the dial and under the hub :: "22%"
+CHECK_OK   desktop live: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 22
+CHECK_OK   desktop live: codex 10080: the detail states the share of the weekly window elapsed :: "8% of week"
+CHECK_OK   desktop live: codex 10080: the detail states the time left until the reported reset :: "6d 10h left" for reset 2026-12-10T07:28:10.000Z
+CHECK_OK   desktop live: codex 10080: the detail says whether use is ahead of or behind the week :: "14 pts over pace"
+CHECK_OK   desktop live: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 7.8%, elapsed 7.8%
 CHECK_OK   desktop live: codex 10080: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   desktop live: codex 10080: the dial shows the time left until the reset :: "6d 12h left"
-CHECK_OK   desktop live: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "20% Codex 6d 12h left"
-CHECK_OK   desktop live: codex 10080: a current reading is drawn solid and not marked stale :: read 19m before the page
-CHECK_OK   desktop live: codex 10080: the meter's value text carries the percentage, pace, reset moment and read time :: 20% used, 7% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 12h left, 13 pts over pace, read Thu, Dec 3, 1:59 PM
+CHECK_OK   desktop live: codex 10080: the dial shows the time left until the reset :: "6d 10h left"
+CHECK_OK   desktop live: codex 10080: over pace, the needle stands past the week pin :: needle 22.0%, pin 7.8%
+CHECK_OK   desktop live: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "22% Codex 6d 10h left"
+CHECK_OK   desktop live: codex 10080: a current reading is drawn solid and not marked stale :: read <1m before the page
+CHECK_OK   desktop live: codex 10080: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop live: codex 10080: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM; 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: codex 10080: the meter's value text ends with today's token count and what kind of number it is :: 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop live: codex 10080: the accessibility tree has one meter named "Codex weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 22, aria-valuenow 22
+CHECK_OK   desktop live: codex 10080: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   desktop live: antigravity's dial description ends with when usage state was read :: Usage state as of 3:37 PM.
 CHECK_OK   desktop live: antigravity names each weekly window the provider reported and no other :: gemini-weekly, 3p-weekly of 3p-weekly, gemini-weekly (not weekly: 3p-5h, gemini-5h)
 CHECK_OK   desktop live: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead, 3p-weekly:inner
+CHECK_OK   desktop live: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop live: antigravity 3p-weekly: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   desktop live: antigravity 3p-weekly: the arc is filled to the used percentage :: fill 0.0% of the scale
 CHECK_OK   desktop live: antigravity 3p-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
-CHECK_OK   desktop live: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 2:19 PM (track dash 1px, 2.5px)
+CHECK_OK   desktop live: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 3:37 PM (track dash 1px, 2.5px)
 CHECK_OK   desktop live: antigravity 3p-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop live: antigravity 3p-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:19 PM
-CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.9% used" for 37.91723847389221
+CHECK_OK   desktop live: antigravity 3p-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:37 PM
+CHECK_OK   desktop live: antigravity 3p-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   desktop live: antigravity 3p-weekly: the accessibility tree has one meter named "Antigravity claude and gpt models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   desktop live: antigravity 3p-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.91723847389221% used" for 37.91723847389221
 CHECK_OK   desktop live: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 37.9% of the scale
+CHECK_OK   desktop live: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 37.9%, fill 37.9%, used 37.91723847389221
+CHECK_OK   desktop live: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "37.9%"
 CHECK_OK   desktop live: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 37.91723847389221
-CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "36% of week"
-CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the time left until the reported reset :: "4d 11h left" for reset 2026-12-08T07:12:41.000Z
-CHECK_OK   desktop live: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "2 pts over pace"
-CHECK_OK   desktop live: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 35.8%, elapsed 35.8%
+CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "37% of week"
+CHECK_OK   desktop live: antigravity gemini-weekly: the detail states the time left until the reported reset :: "4d 10h left" for reset 2026-12-08T07:12:41.000Z
+CHECK_OK   desktop live: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "1 pt over pace"
+CHECK_OK   desktop live: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 36.6%, elapsed 36.6%
 CHECK_OK   desktop live: antigravity gemini-weekly: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   desktop live: antigravity gemini-weekly: the dial shows the time left until the reset :: "4d 11h left"
-CHECK_OK   desktop live: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 4d 11h left"
+CHECK_OK   desktop live: antigravity gemini-weekly: the dial shows the time left until the reset :: "4d 10h left"
+CHECK_OK   desktop live: antigravity gemini-weekly: over pace, the needle stands past the week pin :: needle 37.9%, pin 36.6%
+CHECK_OK   desktop live: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 4d 10h left"
 CHECK_OK   desktop live: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop live: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 37.9% used, 36% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 11h left, 2 pts over pace, read Thu, Dec 3, 2:19 PM
-CHECK_OK   desktop live: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →9%Claude6d 20h leftClaude · weekly allowanceWeekly9% used2% of week7 pts over paceResets 
+CHECK_OK   desktop live: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop live: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:37 PM
+CHECK_OK   desktop live: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   desktop live: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 37.917240142822266, aria-valuenow 37.91723847389221
+CHECK_OK   desktop live: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   desktop live: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts ov
 CHECK_OK   desktop live: claude's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop live: claude's detail shows on focus, inside the panel and clear of its dial :: 280x250px at 309,230
+CHECK_OK   desktop live: claude's detail shows on focus, inside the panel and clear of its dial :: 280x264px at 309,216
+CHECK_OK   desktop live: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330260039 before and after the tree
+CHECK_OK   desktop live: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:37 PM. Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:37 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
 CHECK_OK   desktop live: claude's detail goes when focus leaves
 CHECK_OK   desktop live: codex's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
 CHECK_OK   desktop live: codex's detail shows on focus, inside the panel and clear of its dial :: 280x199px at 309,281
+CHECK_OK   desktop live: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330260039 before and after the tree
+CHECK_OK   desktop live: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
 CHECK_OK   desktop live: codex's detail goes when focus leaves
 CHECK_OK   desktop live: antigravity's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop live: antigravity's detail shows on focus, inside the panel and clear of its dial :: 280x204px at 309,276
+CHECK_OK   desktop live: antigravity's detail shows on focus, inside the panel and clear of its dial :: 280x246px at 309,234
+CHECK_OK   desktop live: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330260039 before and after the tree
+CHECK_OK   desktop live: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:37 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:37 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:37 PM."
 CHECK_OK   desktop live: antigravity's detail goes when focus leaves
-CHECK_NOTE  desktop live: measured today in the detail {"claude":"8.5M measured today","codex":"19.4M measured today","antigravity":null}; /api/token-usage a moment later claude 8526507 codex 19420138
-CHECK_OK   desktop live: Claude's and Codex's details give token counts labelled as measured today :: {"claude":"8.5M measured today","codex":"19.4M measured today","antigravity":null}
+CHECK_NOTE  desktop live: measured today in the detail {"claude":"11.7M measured today","codex":"20.7M measured today","antigravity":null}; /api/token-usage a moment later claude 11690084 codex 20657456
+CHECK_OK   desktop live: Claude's and Codex's details give token counts labelled as measured today :: {"claude":"11.7M measured today","codex":"20.7M measured today","antigravity":null}
 CHECK_OK   desktop live: Antigravity's figure is never labelled measured (only an estimate exists) :: null
-CHECK_OK   desktop live: no token count is on a dial's face :: "9% Claude 6d 20h left", "20% Codex 6d 12h left", "37.9% Antigravity 4d 11h left"
+CHECK_OK   desktop live: Claude's and Codex's exact token counts for today are in the detail and in each dial's description :: shown claude 11690084 codex 20657456; /api/token-usage a moment later claude 11690084 codex 20657456
+CHECK_OK   desktop live: no token count is on a dial's face :: "11% Claude 6d 19h left", "22% Codex 6d 10h left", "37.9% Antigravity 4d 10h left"
 CHECK_OK   desktop live: the orb's activity modal states the core's state :: Core state: Idle · Standing by
 CHECK_OK   desktop live: the modal closes again
 CHECK_OK   desktop live: the dials ease by default and do not move under prefers-reduced-motion :: default 0.6s,0.12s; reduced 0s
@@ -108,82 +159,131 @@ CHECK_OK   desktop mixed: the page does not scroll sideways :: overflow 0px at 1
 CHECK_OK   desktop mixed: every dial lies inside the tracker :: tracker 240px wide
 CHECK_OK   desktop mixed: tracker text stays at 10px or more :: 10px
 CHECK_OK   desktop mixed: the viewscreen is as tall as the core column (no gap under it) :: column 420px, viewscreen 420px
-CHECK_OK   desktop mixed: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   desktop mixed: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   desktop mixed: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   desktop mixed: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   desktop mixed: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330300932 before and after the tree; panel 1796330300932
+CHECK_OK   desktop mixed: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop mixed: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop mixed: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop mixed: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop mixed: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   desktop mixed: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop mixed: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   desktop mixed: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 715px to 491px, core column 644px to 420px, tracker 382px to 114px
-CHECK_OK   desktop mixed: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:20:12.698Z, answer sent 2026-12-03T19:20:12.667Z (1 of 1)
-CHECK_OK   desktop mixed: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:20 PM.
+CHECK_OK   desktop mixed: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:38:20.932Z, answer sent 2026-12-03T20:38:20.919Z (1 of 1)
+CHECK_OK   desktop mixed: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:38 PM.
+CHECK_OK   desktop mixed: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: claude's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop mixed: claude names each weekly window the provider reported and no other :: seven_day, seven_day_fable of seven_day, seven_day_fable
 CHECK_OK   desktop mixed: claude draws every weekly window, the main one outermost :: seven_day:lead, seven_day_fable:inner
+CHECK_OK   desktop mixed: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop mixed: claude seven_day: the detail states the provider's used percentage :: "80% used" for 80
 CHECK_OK   desktop mixed: claude seven_day: the arc is filled to the used percentage :: fill 80.0% of the scale
+CHECK_OK   desktop mixed: claude seven_day: the needle points at the used percentage, where the fill ends :: needle 80.0%, fill 80.0%, used 80
+CHECK_OK   desktop mixed: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "80%"
 CHECK_OK   desktop mixed: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 80
 CHECK_OK   desktop mixed: claude seven_day: the detail states the share of the weekly window elapsed :: "50% of week"
-CHECK_OK   desktop mixed: claude seven_day: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T07:20:12.667Z
+CHECK_OK   desktop mixed: claude seven_day: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T08:38:20.919Z
 CHECK_OK   desktop mixed: claude seven_day: the detail says whether use is ahead of or behind the week :: "30 pts over pace"
 CHECK_OK   desktop mixed: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 50.0%, elapsed 50.0%
 CHECK_OK   desktop mixed: claude seven_day: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
 CHECK_OK   desktop mixed: claude seven_day: the dial shows the time left until the reset :: "3d 11h left"
+CHECK_OK   desktop mixed: claude seven_day: over pace, the needle stands past the week pin :: needle 80.0%, pin 50.0%
 CHECK_OK   desktop mixed: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "80% Claude 3d 11h left"
 CHECK_OK   desktop mixed: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop mixed: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 80% used, 50% of week elapsed, resets Mon, Dec 7, 2:20 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 2:19 PM
+CHECK_OK   desktop mixed: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop mixed: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 80, aria-valuenow 80
+CHECK_OK   desktop mixed: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM.
 CHECK_OK   desktop mixed: claude seven_day_fable: the detail states the provider's used percentage :: "112.4% used" for 112.4
 CHECK_OK   desktop mixed: claude seven_day_fable: the arc is filled to the used percentage :: fill 100.0% of the scale
 CHECK_OK   desktop mixed: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block true, used 112.4
 CHECK_OK   desktop mixed: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "50% of week"
-CHECK_OK   desktop mixed: claude seven_day_fable: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T07:20:12.667Z
+CHECK_OK   desktop mixed: claude seven_day_fable: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T08:38:20.919Z
 CHECK_OK   desktop mixed: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "62 pts over pace"
 CHECK_OK   desktop mixed: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 50.0%, elapsed 50.0%
 CHECK_OK   desktop mixed: claude seven_day_fable: over pace, the fill passes the pin and is drawn wider beyond it :: fill 3px wide, 7px wide past the pin
 CHECK_OK   desktop mixed: claude seven_day_fable: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop mixed: claude seven_day_fable: the meter's value text carries the percentage, pace, reset moment and read time :: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 2:20 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 2:19 PM
+CHECK_OK   desktop mixed: claude seven_day_fable: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: claude seven_day_fable: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: claude seven_day_fable: the accessibility tree has one meter named "Claude fable weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 112.4000015258789, aria-valuenow 112.4
+CHECK_OK   desktop mixed: claude seven_day_fable: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   desktop mixed: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: codex's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop mixed: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   desktop mixed: codex draws every weekly window, the main one outermost :: 10080:lead
+CHECK_OK   desktop mixed: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop mixed: codex 10080: the detail states the provider's used percentage :: "16% used" for 16
 CHECK_OK   desktop mixed: codex 10080: the arc is filled to the used percentage :: fill 16.0% of the scale
+CHECK_OK   desktop mixed: codex 10080: the needle points at the used percentage, where the fill ends :: needle 16.0%, fill 16.0%, used 16
+CHECK_OK   desktop mixed: codex 10080: the figure sits in the scale's opening, inside the dial and under the hub :: "16%"
 CHECK_OK   desktop mixed: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 16
 CHECK_OK   desktop mixed: codex 10080: the detail states the share of the weekly window elapsed :: "71% of week"
-CHECK_OK   desktop mixed: codex 10080: the detail states the time left until the reported reset :: "1d 23h left" for reset 2026-12-05T19:20:12.667Z
+CHECK_OK   desktop mixed: codex 10080: the detail states the time left until the reported reset :: "1d 23h left" for reset 2026-12-05T20:38:20.919Z
 CHECK_OK   desktop mixed: codex 10080: the detail says whether use is ahead of or behind the week :: "55 pts under pace"
 CHECK_OK   desktop mixed: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 71.4%, elapsed 71.4%
 CHECK_OK   desktop mixed: codex 10080: not over pace, so no part of the fill is widened :: pace under
 CHECK_OK   desktop mixed: codex 10080: the dial shows the time left until the reset :: "1d 23h left"
+CHECK_OK   desktop mixed: codex 10080: under pace, the needle stands short of the week pin :: needle 16.0%, pin 71.4%
 CHECK_OK   desktop mixed: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "16% Codex 1d 23h left"
 CHECK_OK   desktop mixed: codex 10080: an old reading is drawn in segments and marked stale with its age :: stale · read 5h 0m ago
-CHECK_OK   desktop mixed: codex 10080: the meter's value text carries the percentage, pace, reset moment and read time :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 2:20 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 9:20 AM, stale: read 5h 0m ago
+CHECK_OK   desktop mixed: codex 10080: the needle is an outline, as the reading is stale :: outline true
+CHECK_OK   desktop mixed: codex 10080: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago; 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: codex 10080: the meter's value text ends with today's token count and what kind of number it is :: 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop mixed: codex 10080: the meter's reading ends with how old the stale reading is :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago
+CHECK_OK   desktop mixed: codex 10080: the accessibility tree has one meter named "Codex weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 16, aria-valuenow 16
+CHECK_OK   desktop mixed: codex 10080: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago.
+CHECK_OK   desktop mixed: antigravity's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop mixed: antigravity names each weekly window the provider reported and no other :: gemini-weekly, 3p-weekly of 3p-weekly, gemini-weekly (not weekly: gemini-5h)
 CHECK_OK   desktop mixed: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead, 3p-weekly:inner
+CHECK_OK   desktop mixed: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop mixed: antigravity 3p-weekly: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   desktop mixed: antigravity 3p-weekly: the arc is filled to the used percentage :: fill 0.0% of the scale
 CHECK_OK   desktop mixed: antigravity 3p-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
-CHECK_OK   desktop mixed: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 2:19 PM (track dash 1px, 2.5px)
+CHECK_OK   desktop mixed: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 3:38 PM (track dash 1px, 2.5px)
 CHECK_OK   desktop mixed: antigravity 3p-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop mixed: antigravity 3p-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:19 PM
-CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.9% used" for 37.91723847389221
+CHECK_OK   desktop mixed: antigravity 3p-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM
+CHECK_OK   desktop mixed: antigravity 3p-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   desktop mixed: antigravity 3p-weekly: the accessibility tree has one meter named "Antigravity claude and gpt models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   desktop mixed: antigravity 3p-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.91723847389221% used" for 37.91723847389221
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 37.9% of the scale
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 37.9%, fill 37.9%, used 37.91723847389221
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "37.9%"
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 37.91723847389221
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "11% of week"
-CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail states the time left until the reported reset :: "6d 4h left" for reset 2026-12-10T00:20:12.667Z
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail states the time left until the reported reset :: "6d 4h left" for reset 2026-12-10T01:38:20.919Z
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "27 pts over pace"
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 11.3%, elapsed 11.3%
 CHECK_OK   desktop mixed: antigravity gemini-weekly: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
 CHECK_OK   desktop mixed: antigravity gemini-weekly: the dial shows the time left until the reset :: "6d 4h left"
+CHECK_OK   desktop mixed: antigravity gemini-weekly: over pace, the needle stands past the week pin :: needle 37.9%, pin 11.3%
 CHECK_OK   desktop mixed: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 6d 4h left"
 CHECK_OK   desktop mixed: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop mixed: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 37.9% used, 11% of week elapsed, resets Wed, Dec 9, 7:20 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 2:19 PM
-CHECK_OK   desktop mixed: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →80%Claude3d 11h leftClaude · weekly allowanceWeekly80% used50% of week30 pts over paceRes
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 37.917240142822266, aria-valuenow 37.91723847389221
+CHECK_OK   desktop mixed: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   desktop mixed: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts ov
 CHECK_OK   desktop mixed: use past 100% keeps the provider's figure, a full arc and the end-stop block :: 112.4% used, fill 100%
 CHECK_OK   desktop mixed: Claude is drawn over pace and the old Codex reading is drawn under pace and stale
 CHECK_OK   desktop mixed: claude's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop mixed: claude's detail shows on focus, inside the panel and clear of its dial :: 280x250px at 309,230
+CHECK_OK   desktop mixed: claude's detail shows on focus, inside the panel and clear of its dial :: 280x264px at 309,216
+CHECK_OK   desktop mixed: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330300932 before and after the tree
+CHECK_OK   desktop mixed: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop mixed: claude's detail goes when focus leaves
 CHECK_OK   desktop mixed: codex's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
 CHECK_OK   desktop mixed: codex's detail shows on focus, inside the panel and clear of its dial :: 280x199px at 309,281
+CHECK_OK   desktop mixed: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330300932 before and after the tree
+CHECK_OK   desktop mixed: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop mixed: codex's detail goes when focus leaves
 CHECK_OK   desktop mixed: antigravity's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop mixed: antigravity's detail shows on focus, inside the panel and clear of its dial :: 280x204px at 309,276
+CHECK_OK   desktop mixed: antigravity's detail shows on focus, inside the panel and clear of its dial :: 280x246px at 309,234
+CHECK_OK   desktop mixed: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330300932 before and after the tree
+CHECK_OK   desktop mixed: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop mixed: antigravity's detail goes when focus leaves
 CHECK_OK   desktop unreported: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   desktop unreported: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -198,22 +298,37 @@ CHECK_OK   desktop unreported: the page does not scroll sideways :: overflow 0px
 CHECK_OK   desktop unreported: every dial lies inside the tracker :: tracker 240px wide
 CHECK_OK   desktop unreported: tracker text stays at 10px or more :: 10px
 CHECK_OK   desktop unreported: the viewscreen is as tall as the core column (no gap under it) :: column 420px, viewscreen 420px
-CHECK_OK   desktop unreported: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   desktop unreported: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   desktop unreported: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   desktop unreported: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   desktop unreported: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330309220 before and after the tree; panel 1796330309220
+CHECK_OK   desktop unreported: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop unreported: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "No weekly meter reported 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop unreported: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop unreported: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop unreported: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-cap-note, allowance-key
+CHECK_OK   desktop unreported: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop unreported: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   desktop unreported: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 593px to 491px, core column 522px to 420px, tracker 260px to 114px
-CHECK_OK   desktop unreported: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:20:21.591Z, answer sent 2026-12-03T19:20:21.562Z (1 of 1)
-CHECK_OK   desktop unreported: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:20 PM.
-CHECK_OK   desktop unreported: claude reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Claude not reported Claude · weekly allowance No weekly meter reported 8.5M measured today 8,526,507 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:20 PM.
+CHECK_OK   desktop unreported: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:38:29.220Z, answer sent 2026-12-03T20:38:29.192Z (1 of 1)
+CHECK_OK   desktop unreported: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: claude reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Claude not reported Claude · weekly allowance No weekly meter reported 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: claude, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   desktop unreported: claude's dial says "no meter" where a figure would be :: "no meter Claude not reported"
-CHECK_OK   desktop unreported: codex reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Codex not reported Codex · weekly allowance No weekly meter reported (provider last heard from at 2:20 PM) 19.4M measured today 19,420,138 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:20 PM.
+CHECK_OK   desktop unreported: claude's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: codex reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Codex not reported Codex · weekly allowance No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: codex, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   desktop unreported: codex's dial says "no meter" where a figure would be :: "no meter Codex not reported"
-CHECK_OK   desktop unreported: antigravity reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Antigravity not reported Antigravity · weekly allowance No weekly meter reported (provider last heard from at 2:20 PM) The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:20 PM.
+CHECK_OK   desktop unreported: codex's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: antigravity reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Antigravity not reported Antigravity · weekly allowance No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: antigravity, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   desktop unreported: antigravity's dial says "no meter" where a figure would be :: "no meter Antigravity not reported"
-CHECK_OK   desktop unreported: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →no meterClaudenot reportedClaude · weekly allowanceNo weekly meter reported8.5M measured 
+CHECK_OK   desktop unreported: antigravity's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop unreported: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →no meterClaudenot reportedClaude · weekly allowanceNo weekly meter reported11.7M measured
 CHECK_OK   desktop unreported: claude's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop unreported: claude's detail shows on focus, inside the panel and clear of its dial :: 280x138px at 309,342
+CHECK_OK   desktop unreported: claude's detail shows on focus, inside the panel and clear of its dial :: 280x152px at 309,328
+CHECK_OK   desktop unreported: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330309220 before and after the tree
+CHECK_OK   desktop unreported: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "No weekly meter reported 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop unreported: claude's detail goes when focus leaves
 CHECK_OK   desktop expired: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   desktop expired: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -228,51 +343,87 @@ CHECK_OK   desktop expired: the page does not scroll sideways :: overflow 0px at
 CHECK_OK   desktop expired: every dial lies inside the tracker :: tracker 240px wide
 CHECK_OK   desktop expired: tracker text stays at 10px or more :: 10px
 CHECK_OK   desktop expired: the viewscreen is as tall as the core column (no gap under it) :: column 420px, viewscreen 420px
-CHECK_OK   desktop expired: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   desktop expired: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   desktop expired: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   desktop expired: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   desktop expired: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330313168 before and after the tree; panel 1796330313168
+CHECK_OK   desktop expired: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop expired: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:14 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop expired: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop expired: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:28 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   desktop expired: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   desktop expired: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop expired: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   desktop expired: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 619px to 491px, core column 548px to 420px, tracker 286px to 114px
-CHECK_OK   desktop expired: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:20:24.976Z, answer sent 2026-12-03T19:20:24.940Z (1 of 1)
-CHECK_OK   desktop expired: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:20 PM.
+CHECK_OK   desktop expired: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:38:33.168Z, answer sent 2026-12-03T20:38:33.136Z (1 of 1)
+CHECK_OK   desktop expired: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:38 PM.
+CHECK_OK   desktop expired: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop expired: claude's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop expired: claude names each weekly window the provider reported and no other :: seven_day of seven_day
 CHECK_OK   desktop expired: claude draws every weekly window, the main one outermost :: seven_day:lead
+CHECK_OK   desktop expired: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop expired: claude seven_day: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   desktop expired: claude seven_day: the arc is filled to the used percentage :: fill 0.0% of the scale
+CHECK_OK   desktop expired: claude seven_day: the needle points at the used percentage, where the fill ends :: needle 0.0%, fill 0.0%, used 0
+CHECK_OK   desktop expired: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "0%"
 CHECK_OK   desktop expired: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
 CHECK_OK   desktop expired: claude seven_day: the detail states the share of the weekly window elapsed :: "1% of week"
-CHECK_OK   desktop expired: claude seven_day: the detail states the time left until the reported reset :: "6d 21h left" for reset 2026-12-10T16:56:24.940Z
+CHECK_OK   desktop expired: claude seven_day: the detail states the time left until the reported reset :: "6d 21h left" for reset 2026-12-10T18:14:33.136Z
 CHECK_OK   desktop expired: claude seven_day: the detail says whether use is ahead of or behind the week :: "1 pt under pace"
 CHECK_OK   desktop expired: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 1.4%, elapsed 1.4%
 CHECK_OK   desktop expired: claude seven_day: not over pace, so no part of the fill is widened :: pace under
 CHECK_OK   desktop expired: claude seven_day: the dial shows the time left until the reset :: "6d 21h left"
+CHECK_OK   desktop expired: claude seven_day: under pace, the needle stands short of the week pin :: needle 0.0%, pin 1.4%
 CHECK_OK   desktop expired: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "0% Claude 6d 21h left"
 CHECK_OK   desktop expired: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop expired: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, 1% of week elapsed, resets Thu, Dec 10, 11:56 AM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 2:20 PM
+CHECK_OK   desktop expired: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop expired: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:14 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop expired: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop expired: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   desktop expired: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:14 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   desktop expired: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   desktop expired: codex's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop expired: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   desktop expired: codex draws every weekly window, the main one outermost :: 10080:lead
-CHECK_OK   desktop expired: codex 10080: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading :: Weekly window reset Awaiting a reading for the new week Reset was due Thu, Dec 3, 2:10 PM. The last reading (91%, 3h 0m ago) is from the window before it.
+CHECK_OK   desktop expired: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   desktop expired: codex 10080: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading :: Weekly window reset Awaiting a reading for the new week Reset was due Thu, Dec 3, 3:28 PM. The last reading (91%, 3h 0m ago) is from the window before it.
 CHECK_OK   desktop expired: codex 10080: the dial shows a reset glyph and no figure :: "Codex awaiting read"
+CHECK_OK   desktop expired: codex 10080: a window that has reset has no needle, since there is no reading for the new week :: needle absent
+CHECK_OK   desktop expired: codex 10080: the detail and the dial's description say the window has reset and give the last reading in full as the earlier window's, with no meter value :: Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:28 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM.
+CHECK_OK   desktop expired: antigravity's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   desktop expired: antigravity names each weekly window the provider reported and no other :: gemini-weekly of gemini-weekly
 CHECK_OK   desktop expired: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead
+CHECK_OK   desktop expired: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   desktop expired: antigravity gemini-weekly: the detail states the provider's used percentage :: "50% used" for 50
 CHECK_OK   desktop expired: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 50.0% of the scale
+CHECK_OK   desktop expired: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 50.0%, fill 50.0%, used 50
+CHECK_OK   desktop expired: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "50%"
 CHECK_OK   desktop expired: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 50
-CHECK_OK   desktop expired: antigravity gemini-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Gemini Models weekly 50% used reset time not reported pace unknown Read Thu, Dec 3, 2:20 PM (track dash 1px, 2.5px)
+CHECK_OK   desktop expired: antigravity gemini-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Gemini Models weekly 50% used reset time not reported pace unknown Read Thu, Dec 3, 3:38 PM (track dash 1px, 2.5px)
 CHECK_OK   desktop expired: antigravity gemini-weekly: the dial says "no reset time" where the time left would be :: "50% Antigravity no reset time"
 CHECK_OK   desktop expired: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "50% Antigravity no reset time"
 CHECK_OK   desktop expired: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   desktop expired: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:20 PM
-CHECK_OK   desktop expired: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →0%Claude6d 21h leftClaude · weekly allowanceWeekly0% used1% of week1 pt under paceResets 
-CHECK_OK   desktop expired: zero use is a solid empty track with a pin and the figure 0% :: "0% Claude 6d 21h left"
+CHECK_OK   desktop expired: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   desktop expired: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM
+CHECK_OK   desktop expired: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   desktop expired: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 50, aria-valuenow 50
+CHECK_OK   desktop expired: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   desktop expired: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:14 PM, 6d 21h left, 1 pt under
+CHECK_OK   desktop expired: zero use is a solid empty track with a pin, a solid needle on the zero stop and the figure 0% :: "0% Claude 6d 21h left"
 CHECK_OK   desktop expired: claude's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
-CHECK_OK   desktop expired: claude's detail shows on focus, inside the panel and clear of its dial :: 280x185px at 309,295
+CHECK_OK   desktop expired: claude's detail shows on focus, inside the panel and clear of its dial :: 280x199px at 309,281
+CHECK_OK   desktop expired: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330313168 before and after the tree
+CHECK_OK   desktop expired: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:14 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop expired: claude's detail goes when focus leaves
 CHECK_OK   desktop expired: codex's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
 CHECK_OK   desktop expired: codex's detail shows on focus, inside the panel and clear of its dial :: 280x199px at 309,281
+CHECK_OK   desktop expired: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330313168 before and after the tree
+CHECK_OK   desktop expired: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:28 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop expired: codex's detail goes when focus leaves
 CHECK_OK   desktop expired: antigravity's detail shows while the pointer is on the dial and goes when it leaves :: opacity 0, 1, 0
 CHECK_OK   desktop expired: antigravity's detail shows on focus, inside the panel and clear of its dial :: 280x139px at 309,341
+CHECK_OK   desktop expired: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330313168 before and after the tree
+CHECK_OK   desktop expired: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   desktop expired: antigravity's detail goes when focus leaves
 CHECK_OK   desktop unavailable: the Praxis Core panel is on screen with the scenario :: tracker unavailable
 CHECK_OK   desktop unavailable: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -287,16 +438,25 @@ CHECK_OK   desktop unavailable: the page does not scroll sideways :: overflow 0p
 CHECK_OK   desktop unavailable: every dial lies inside the tracker :: tracker 240px wide
 CHECK_OK   desktop unavailable: tracker text stays at 10px or more :: 10px
 CHECK_OK   desktop unavailable: the viewscreen is as tall as the core column (no gap under it) :: column 420px, viewscreen 420px
-CHECK_OK   desktop unavailable: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   desktop unavailable: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   desktop unavailable: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   desktop unavailable: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   desktop unavailable: the accessibility tree was read on the same usage state reading as the panel :: DOM read null before and after the tree; panel null
+CHECK_OK   desktop unavailable: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop unavailable: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
+CHECK_OK   desktop unavailable: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   desktop unavailable: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
+CHECK_OK   desktop unavailable: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-cap-note, allowance-key
+CHECK_OK   desktop unavailable: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
 CHECK_OK   desktop unavailable: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   desktop unavailable: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 565px to 491px, core column 494px to 420px, tracker 232px to 114px
-CHECK_OK   desktop unavailable: with usage state unreachable every provider reads unknown, with no percentage :: WEEKLY ALLOWANCE Model Control → ? Claude unreachable Claude · weekly allowance Unknown: usage state is unreachable 8.5M measured today 8,526,507 tokens, measur
+CHECK_OK   desktop unavailable: with usage state unreachable every provider reads unknown, with no percentage :: WEEKLY ALLOWANCE Model Control → ? Claude unreachable Claude · weekly allowance Unknown: usage state is unreachable 11.7M measured today 11,690,084 tokens, meas
 CHECK_OK   desktop unavailable: an unreachable provider is a thin dashed ring with a question mark, not an empty track :: "? Claude unreachable", "? Codex unreachable", "? Antigravity unreachable"
+CHECK_OK   desktop unavailable: an unreachable provider has no needle, hub or graduations :: claude: 0 graduations, codex: 0 graduations, antigravity: 0 graduations
+CHECK_OK   desktop unavailable: each dial's description says the reading is unknown, with no percentage and no meter :: Unknown: usage state is unreachable 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone.
 CHECK_OK   phone live: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   phone live: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
-CHECK_OK   phone live: no state label or now-running line under the orb :: WEEKLY ALLOWANCE Model Control → 9% Claude 6d 20h left Claude · weekly allowance
+CHECK_OK   phone live: no state label or now-running line under the orb :: WEEKLY ALLOWANCE Model Control → 11% Claude 6d 19h left Claude · weekly allowanc
 CHECK_OK   phone live: the orb button names the core's state for assistive technology :: aria-label "Praxis core status: Idle. Standing by. Inspect core activity."
 CHECK_OK   phone live: the allowance tracker is in the panel
 CHECK_OK   phone live: the tracker sits under the orb, inside the core column :: orb bottom 494, tracker top 510
@@ -306,85 +466,134 @@ CHECK_OK   phone live: the three dials stand in one row :: claude at 36,528; cod
 CHECK_OK   phone live: the page does not scroll sideways :: overflow 0px at 390px
 CHECK_OK   phone live: every dial lies inside the tracker :: tracker 332px wide
 CHECK_OK   phone live: tracker text stays at 10px or more :: 10px
-CHECK_OK   phone live: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   phone live: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 32.9M
 CHECK_OK   phone live: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   phone live: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   phone live: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330324562 before and after the tree; panel 1796330324562
+CHECK_OK   phone live: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone live: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   phone live: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone live: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   phone live: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   phone live: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone live: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   phone live: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 1007px to 769px, core column 468px to 230px, tracker 366px to 128px
-CHECK_OK   phone live: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:20:38.167Z, answer sent 2026-12-03T19:20:38.165Z (1 of 1)
-CHECK_OK   phone live: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:20 PM.
+CHECK_OK   phone live: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:38:44.562Z, answer sent 2026-12-03T20:38:44.560Z (1 of 1)
+CHECK_OK   phone live: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:38 PM.
+CHECK_OK   phone live: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: claude's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone live: claude names each weekly window the provider reported and no other :: seven_day, seven_day_fable of seven_day, seven_day_fable
 CHECK_OK   phone live: claude draws every weekly window, the main one outermost :: seven_day:lead, seven_day_fable:inner
-CHECK_OK   phone live: claude seven_day: the detail states the provider's used percentage :: "9% used" for 9
-CHECK_OK   phone live: claude seven_day: the arc is filled to the used percentage :: fill 9.0% of the scale
-CHECK_OK   phone live: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 9
-CHECK_OK   phone live: claude seven_day: the detail states the share of the weekly window elapsed :: "2% of week"
-CHECK_OK   phone live: claude seven_day: the detail states the time left until the reported reset :: "6d 20h left" for reset 2026-12-10T15:59:59.722Z
-CHECK_OK   phone live: claude seven_day: the detail says whether use is ahead of or behind the week :: "7 pts over pace"
-CHECK_OK   phone live: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 2.0%, elapsed 2.0%
+CHECK_OK   phone live: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   phone live: claude seven_day: the detail states the provider's used percentage :: "11% used" for 11
+CHECK_OK   phone live: claude seven_day: the arc is filled to the used percentage :: fill 11.0% of the scale
+CHECK_OK   phone live: claude seven_day: the needle points at the used percentage, where the fill ends :: needle 11.0%, fill 11.0%, used 11
+CHECK_OK   phone live: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "11%"
+CHECK_OK   phone live: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 11
+CHECK_OK   phone live: claude seven_day: the detail states the share of the weekly window elapsed :: "3% of week"
+CHECK_OK   phone live: claude seven_day: the detail states the time left until the reported reset :: "6d 19h left" for reset 2026-12-10T15:59:59.889Z
+CHECK_OK   phone live: claude seven_day: the detail says whether use is ahead of or behind the week :: "8 pts over pace"
+CHECK_OK   phone live: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 2.8%, elapsed 2.8%
 CHECK_OK   phone live: claude seven_day: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   phone live: claude seven_day: the dial shows the time left until the reset :: "6d 20h left"
-CHECK_OK   phone live: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "9% Claude 6d 20h left"
+CHECK_OK   phone live: claude seven_day: the dial shows the time left until the reset :: "6d 19h left"
+CHECK_OK   phone live: claude seven_day: over pace, the needle stands past the week pin :: needle 11.0%, pin 2.8%
+CHECK_OK   phone live: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "11% Claude 6d 19h left"
 CHECK_OK   phone live: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone live: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 9% used, 2% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 20h left, 7 pts over pace, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone live: claude seven_day_fable: the detail states the provider's used percentage :: "11% used" for 11
-CHECK_OK   phone live: claude seven_day_fable: the arc is filled to the used percentage :: fill 11.0% of the scale
-CHECK_OK   phone live: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 11
-CHECK_OK   phone live: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "2% of week"
-CHECK_OK   phone live: claude seven_day_fable: the detail states the time left until the reported reset :: "6d 20h left" for reset 2026-12-10T15:59:59.722Z
-CHECK_OK   phone live: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "9 pts over pace"
-CHECK_OK   phone live: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 2.0%, elapsed 2.0%
+CHECK_OK   phone live: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone live: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 11, aria-valuenow 11
+CHECK_OK   phone live: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone live: claude seven_day_fable: the detail states the provider's used percentage :: "15% used" for 15
+CHECK_OK   phone live: claude seven_day_fable: the arc is filled to the used percentage :: fill 15.0% of the scale
+CHECK_OK   phone live: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 15
+CHECK_OK   phone live: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "3% of week"
+CHECK_OK   phone live: claude seven_day_fable: the detail states the time left until the reported reset :: "6d 19h left" for reset 2026-12-10T15:59:59.890Z
+CHECK_OK   phone live: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "12 pts over pace"
+CHECK_OK   phone live: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 2.8%, elapsed 2.8%
 CHECK_OK   phone live: claude seven_day_fable: over pace, the fill passes the pin and is drawn wider beyond it :: fill 3px wide, 7px wide past the pin
 CHECK_OK   phone live: claude seven_day_fable: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone live: claude seven_day_fable: the meter's value text carries the percentage, pace, reset moment and read time :: 11% used, 2% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 20h left, 9 pts over pace, read Thu, Dec 3, 2:20 PM
+CHECK_OK   phone live: claude seven_day_fable: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: claude seven_day_fable: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: claude seven_day_fable: the accessibility tree has one meter named "Claude fable weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 15, aria-valuenow 15
+CHECK_OK   phone live: claude seven_day_fable: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone live: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: codex's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone live: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   phone live: codex draws every weekly window, the main one outermost :: 10080:lead
-CHECK_OK   phone live: codex 10080: the detail states the provider's used percentage :: "20% used" for 20
-CHECK_OK   phone live: codex 10080: the arc is filled to the used percentage :: fill 20.0% of the scale
-CHECK_OK   phone live: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 20
-CHECK_OK   phone live: codex 10080: the detail states the share of the weekly window elapsed :: "7% of week"
-CHECK_OK   phone live: codex 10080: the detail states the time left until the reported reset :: "6d 12h left" for reset 2026-12-10T07:28:10.000Z
-CHECK_OK   phone live: codex 10080: the detail says whether use is ahead of or behind the week :: "13 pts over pace"
-CHECK_OK   phone live: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 7.1%, elapsed 7.1%
+CHECK_OK   phone live: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   phone live: codex 10080: the detail states the provider's used percentage :: "22% used" for 22
+CHECK_OK   phone live: codex 10080: the arc is filled to the used percentage :: fill 22.0% of the scale
+CHECK_OK   phone live: codex 10080: the needle points at the used percentage, where the fill ends :: needle 22.0%, fill 22.0%, used 22
+CHECK_OK   phone live: codex 10080: the figure sits in the scale's opening, inside the dial and under the hub :: "22%"
+CHECK_OK   phone live: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 22
+CHECK_OK   phone live: codex 10080: the detail states the share of the weekly window elapsed :: "8% of week"
+CHECK_OK   phone live: codex 10080: the detail states the time left until the reported reset :: "6d 10h left" for reset 2026-12-10T07:28:10.000Z
+CHECK_OK   phone live: codex 10080: the detail says whether use is ahead of or behind the week :: "14 pts over pace"
+CHECK_OK   phone live: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 7.8%, elapsed 7.8%
 CHECK_OK   phone live: codex 10080: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   phone live: codex 10080: the dial shows the time left until the reset :: "6d 12h left"
-CHECK_OK   phone live: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "20% Codex 6d 12h left"
-CHECK_OK   phone live: codex 10080: a current reading is drawn solid and not marked stale :: read 21m before the page
-CHECK_OK   phone live: codex 10080: the meter's value text carries the percentage, pace, reset moment and read time :: 20% used, 7% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 12h left, 13 pts over pace, read Thu, Dec 3, 1:59 PM
+CHECK_OK   phone live: codex 10080: the dial shows the time left until the reset :: "6d 10h left"
+CHECK_OK   phone live: codex 10080: over pace, the needle stands past the week pin :: needle 22.0%, pin 7.8%
+CHECK_OK   phone live: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "22% Codex 6d 10h left"
+CHECK_OK   phone live: codex 10080: a current reading is drawn solid and not marked stale :: read 1m before the page
+CHECK_OK   phone live: codex 10080: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone live: codex 10080: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM; 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: codex 10080: the meter's value text ends with today's token count and what kind of number it is :: 20.7M measured today: 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone live: codex 10080: the accessibility tree has one meter named "Codex weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 22, aria-valuenow 22
+CHECK_OK   phone live: codex 10080: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM.
+CHECK_OK   phone live: antigravity's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone live: antigravity names each weekly window the provider reported and no other :: gemini-weekly, 3p-weekly of 3p-weekly, gemini-weekly (not weekly: 3p-5h, gemini-5h)
 CHECK_OK   phone live: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead, 3p-weekly:inner
+CHECK_OK   phone live: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone live: antigravity 3p-weekly: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   phone live: antigravity 3p-weekly: the arc is filled to the used percentage :: fill 0.0% of the scale
 CHECK_OK   phone live: antigravity 3p-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
-CHECK_OK   phone live: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 2:20 PM (track dash 1px, 2.5px)
+CHECK_OK   phone live: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 3:38 PM (track dash 1px, 2.5px)
 CHECK_OK   phone live: antigravity 3p-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone live: antigravity 3p-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone live: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.9% used" for 37.91723847389221
+CHECK_OK   phone live: antigravity 3p-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM
+CHECK_OK   phone live: antigravity 3p-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   phone live: antigravity 3p-weekly: the accessibility tree has one meter named "Antigravity claude and gpt models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   phone live: antigravity 3p-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone live: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.91723847389221% used" for 37.91723847389221
 CHECK_OK   phone live: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 37.9% of the scale
+CHECK_OK   phone live: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 37.9%, fill 37.9%, used 37.91723847389221
+CHECK_OK   phone live: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "37.9%"
 CHECK_OK   phone live: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 37.91723847389221
-CHECK_OK   phone live: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "36% of week"
-CHECK_OK   phone live: antigravity gemini-weekly: the detail states the time left until the reported reset :: "4d 11h left" for reset 2026-12-08T07:12:41.000Z
-CHECK_OK   phone live: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "2 pts over pace"
-CHECK_OK   phone live: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 35.8%, elapsed 35.8%
+CHECK_OK   phone live: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "37% of week"
+CHECK_OK   phone live: antigravity gemini-weekly: the detail states the time left until the reported reset :: "4d 10h left" for reset 2026-12-08T07:12:41.000Z
+CHECK_OK   phone live: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "1 pt over pace"
+CHECK_OK   phone live: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 36.6%, elapsed 36.6%
 CHECK_OK   phone live: antigravity gemini-weekly: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
-CHECK_OK   phone live: antigravity gemini-weekly: the dial shows the time left until the reset :: "4d 11h left"
-CHECK_OK   phone live: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 4d 11h left"
+CHECK_OK   phone live: antigravity gemini-weekly: the dial shows the time left until the reset :: "4d 10h left"
+CHECK_OK   phone live: antigravity gemini-weekly: over pace, the needle stands past the week pin :: needle 37.9%, pin 36.6%
+CHECK_OK   phone live: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 4d 10h left"
 CHECK_OK   phone live: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone live: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 37.9% used, 36% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 11h left, 2 pts over pace, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone live: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →9%Claude6d 20h leftClaude · weekly allowanceWeekly9% used2% of week7 pts over paceResets 
+CHECK_OK   phone live: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone live: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:38 PM
+CHECK_OK   phone live: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   phone live: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 37.917240142822266, aria-valuenow 37.91723847389221
+CHECK_OK   phone live: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone live: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts ov
 CHECK_OK   phone live: a tap on claude's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone live: claude's detail shows on focus, inside the panel and clear of its dial :: 332x250px at 29,642
+CHECK_OK   phone live: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330324562 before and after the tree
+CHECK_OK   phone live: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 11% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 8 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 15% used, 3% of week elapsed, resets Thu, Dec 10, 10:59 AM, 6d 19h left, 12 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,690,084 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone live: claude's detail goes when focus leaves
 CHECK_OK   phone live: a tap on codex's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone live: codex's detail shows on focus, inside the panel and clear of its dial :: 332x185px at 29,642
+CHECK_OK   phone live: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330324562 before and after the tree
+CHECK_OK   phone live: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: 22% used, 8% of week elapsed, resets Thu, Dec 10, 2:28 AM, 6d 10h left, 14 pts over pace, read Thu, Dec 3, 3:37 PM. 20.7M measured today 20,657,456 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone live: codex's detail goes when focus leaves
 CHECK_OK   phone live: a tap on antigravity's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone live: antigravity's detail shows on focus, inside the panel and clear of its dial :: 332x204px at 29,642
+CHECK_OK   phone live: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330324562 before and after the tree
+CHECK_OK   phone live: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 37.91723847389221% used, 37% of week elapsed, resets Tue, Dec 8, 2:12 AM, 4d 10h left, 1 pt over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone live: antigravity's detail goes when focus leaves
-CHECK_NOTE  phone live: measured today in the detail {"claude":"8.5M measured today","codex":"19.4M measured today","antigravity":null}; /api/token-usage a moment later claude 8534413 codex 19420138
-CHECK_OK   phone live: Claude's and Codex's details give token counts labelled as measured today :: {"claude":"8.5M measured today","codex":"19.4M measured today","antigravity":null}
+CHECK_NOTE  phone live: measured today in the detail {"claude":"11.7M measured today","codex":"20.7M measured today","antigravity":null}; /api/token-usage a moment later claude 11727177 codex 20736219
+CHECK_OK   phone live: Claude's and Codex's details give token counts labelled as measured today :: {"claude":"11.7M measured today","codex":"20.7M measured today","antigravity":null}
 CHECK_OK   phone live: Antigravity's figure is never labelled measured (only an estimate exists) :: null
-CHECK_OK   phone live: no token count is on a dial's face :: "9% Claude 6d 20h left", "20% Codex 6d 12h left", "37.9% Antigravity 4d 11h left"
+CHECK_OK   phone live: Claude's and Codex's exact token counts for today are in the detail and in each dial's description :: shown claude 11690084 codex 20657456; /api/token-usage a moment later claude 11727177 codex 20736219
+CHECK_OK   phone live: no token count is on a dial's face :: "11% Claude 6d 19h left", "22% Codex 6d 10h left", "37.9% Antigravity 4d 10h left"
 CHECK_OK   phone live: the orb's activity modal states the core's state :: Core state: Idle · Standing by
 CHECK_OK   phone live: the modal closes again
 CHECK_OK   phone live: the dials ease by default and do not move under prefers-reduced-motion :: default 0.6s,0.12s; reduced 0s
@@ -400,82 +609,131 @@ CHECK_OK   phone mixed: the three dials stand in one row :: claude at 36,528; co
 CHECK_OK   phone mixed: the page does not scroll sideways :: overflow 0px at 390px
 CHECK_OK   phone mixed: every dial lies inside the tracker :: tracker 332px wide
 CHECK_OK   phone mixed: tracker text stays at 10px or more :: 10px
-CHECK_OK   phone mixed: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   phone mixed: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 33.0M
 CHECK_OK   phone mixed: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   phone mixed: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   phone mixed: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330336481 before and after the tree; panel 1796330336481
+CHECK_OK   phone mixed: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone mixed: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   phone mixed: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone mixed: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago. 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
+CHECK_OK   phone mixed: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   phone mixed: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone mixed: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   phone mixed: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 1007px to 769px, core column 468px to 230px, tracker 366px to 128px
-CHECK_OK   phone mixed: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:20:55.370Z, answer sent 2026-12-03T19:20:55.333Z (1 of 1)
-CHECK_OK   phone mixed: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:20 PM.
+CHECK_OK   phone mixed: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:38:56.481Z, answer sent 2026-12-03T20:38:56.452Z (1 of 1)
+CHECK_OK   phone mixed: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:38 PM.
+CHECK_OK   phone mixed: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: claude's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone mixed: claude names each weekly window the provider reported and no other :: seven_day, seven_day_fable of seven_day, seven_day_fable
 CHECK_OK   phone mixed: claude draws every weekly window, the main one outermost :: seven_day:lead, seven_day_fable:inner
+CHECK_OK   phone mixed: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone mixed: claude seven_day: the detail states the provider's used percentage :: "80% used" for 80
 CHECK_OK   phone mixed: claude seven_day: the arc is filled to the used percentage :: fill 80.0% of the scale
+CHECK_OK   phone mixed: claude seven_day: the needle points at the used percentage, where the fill ends :: needle 80.0%, fill 80.0%, used 80
+CHECK_OK   phone mixed: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "80%"
 CHECK_OK   phone mixed: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 80
 CHECK_OK   phone mixed: claude seven_day: the detail states the share of the weekly window elapsed :: "50% of week"
-CHECK_OK   phone mixed: claude seven_day: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T07:20:55.333Z
+CHECK_OK   phone mixed: claude seven_day: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T08:38:56.452Z
 CHECK_OK   phone mixed: claude seven_day: the detail says whether use is ahead of or behind the week :: "30 pts over pace"
 CHECK_OK   phone mixed: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 50.0%, elapsed 50.0%
 CHECK_OK   phone mixed: claude seven_day: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
 CHECK_OK   phone mixed: claude seven_day: the dial shows the time left until the reset :: "3d 11h left"
+CHECK_OK   phone mixed: claude seven_day: over pace, the needle stands past the week pin :: needle 80.0%, pin 50.0%
 CHECK_OK   phone mixed: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "80% Claude 3d 11h left"
 CHECK_OK   phone mixed: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone mixed: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 80% used, 50% of week elapsed, resets Mon, Dec 7, 2:20 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 2:20 PM
+CHECK_OK   phone mixed: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone mixed: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 80, aria-valuenow 80
+CHECK_OK   phone mixed: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM.
 CHECK_OK   phone mixed: claude seven_day_fable: the detail states the provider's used percentage :: "112.4% used" for 112.4
 CHECK_OK   phone mixed: claude seven_day_fable: the arc is filled to the used percentage :: fill 100.0% of the scale
 CHECK_OK   phone mixed: claude seven_day_fable: the end-stop block is drawn exactly when use is at or past 100% :: block true, used 112.4
 CHECK_OK   phone mixed: claude seven_day_fable: the detail states the share of the weekly window elapsed :: "50% of week"
-CHECK_OK   phone mixed: claude seven_day_fable: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T07:20:55.333Z
+CHECK_OK   phone mixed: claude seven_day_fable: the detail states the time left until the reported reset :: "3d 11h left" for reset 2026-12-07T08:38:56.452Z
 CHECK_OK   phone mixed: claude seven_day_fable: the detail says whether use is ahead of or behind the week :: "62 pts over pace"
 CHECK_OK   phone mixed: claude seven_day_fable: the pin stands on the arc at the elapsed share of the week :: pin 50.0%, elapsed 50.0%
 CHECK_OK   phone mixed: claude seven_day_fable: over pace, the fill passes the pin and is drawn wider beyond it :: fill 3px wide, 7px wide past the pin
 CHECK_OK   phone mixed: claude seven_day_fable: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone mixed: claude seven_day_fable: the meter's value text carries the percentage, pace, reset moment and read time :: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 2:20 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 2:20 PM
+CHECK_OK   phone mixed: claude seven_day_fable: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: claude seven_day_fable: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: claude seven_day_fable: the accessibility tree has one meter named "Claude fable weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 112.4000015258789, aria-valuenow 112.4
+CHECK_OK   phone mixed: claude seven_day_fable: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone mixed: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: codex's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone mixed: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   phone mixed: codex draws every weekly window, the main one outermost :: 10080:lead
+CHECK_OK   phone mixed: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone mixed: codex 10080: the detail states the provider's used percentage :: "16% used" for 16
 CHECK_OK   phone mixed: codex 10080: the arc is filled to the used percentage :: fill 16.0% of the scale
+CHECK_OK   phone mixed: codex 10080: the needle points at the used percentage, where the fill ends :: needle 16.0%, fill 16.0%, used 16
+CHECK_OK   phone mixed: codex 10080: the figure sits in the scale's opening, inside the dial and under the hub :: "16%"
 CHECK_OK   phone mixed: codex 10080: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 16
 CHECK_OK   phone mixed: codex 10080: the detail states the share of the weekly window elapsed :: "71% of week"
-CHECK_OK   phone mixed: codex 10080: the detail states the time left until the reported reset :: "1d 23h left" for reset 2026-12-05T19:20:55.333Z
+CHECK_OK   phone mixed: codex 10080: the detail states the time left until the reported reset :: "1d 23h left" for reset 2026-12-05T20:38:56.452Z
 CHECK_OK   phone mixed: codex 10080: the detail says whether use is ahead of or behind the week :: "55 pts under pace"
 CHECK_OK   phone mixed: codex 10080: the pin stands on the arc at the elapsed share of the week :: pin 71.4%, elapsed 71.4%
 CHECK_OK   phone mixed: codex 10080: not over pace, so no part of the fill is widened :: pace under
 CHECK_OK   phone mixed: codex 10080: the dial shows the time left until the reset :: "1d 23h left"
+CHECK_OK   phone mixed: codex 10080: under pace, the needle stands short of the week pin :: needle 16.0%, pin 71.4%
 CHECK_OK   phone mixed: codex 10080: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "16% Codex 1d 23h left"
 CHECK_OK   phone mixed: codex 10080: an old reading is drawn in segments and marked stale with its age :: stale · read 5h 0m ago
-CHECK_OK   phone mixed: codex 10080: the meter's value text carries the percentage, pace, reset moment and read time :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 2:20 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 9:20 AM, stale: read 5h 0m ago
+CHECK_OK   phone mixed: codex 10080: the needle is an outline, as the reading is stale :: outline true
+CHECK_OK   phone mixed: codex 10080: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago; 20.7M measured today: 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: codex 10080: the meter's value text ends with today's token count and what kind of number it is :: 20.7M measured today: 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone mixed: codex 10080: the meter's reading ends with how old the stale reading is :: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago
+CHECK_OK   phone mixed: codex 10080: the accessibility tree has one meter named "Codex weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 16, aria-valuenow 16
+CHECK_OK   phone mixed: codex 10080: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago.
+CHECK_OK   phone mixed: antigravity's dial description ends with when usage state was read :: Usage state as of 3:38 PM.
 CHECK_OK   phone mixed: antigravity names each weekly window the provider reported and no other :: gemini-weekly, 3p-weekly of 3p-weekly, gemini-weekly (not weekly: gemini-5h)
 CHECK_OK   phone mixed: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead, 3p-weekly:inner
+CHECK_OK   phone mixed: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone mixed: antigravity 3p-weekly: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   phone mixed: antigravity 3p-weekly: the arc is filled to the used percentage :: fill 0.0% of the scale
 CHECK_OK   phone mixed: antigravity 3p-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
-CHECK_OK   phone mixed: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 2:20 PM (track dash 1px, 2.5px)
+CHECK_OK   phone mixed: antigravity 3p-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Claude and GPT models weekly 0% used reset time not reported pace unknown Read Thu, Dec 3, 3:38 PM (track dash 1px, 2.5px)
 CHECK_OK   phone mixed: antigravity 3p-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone mixed: antigravity 3p-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone mixed: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.9% used" for 37.91723847389221
+CHECK_OK   phone mixed: antigravity 3p-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM
+CHECK_OK   phone mixed: antigravity 3p-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   phone mixed: antigravity 3p-weekly: the accessibility tree has one meter named "Antigravity claude and gpt models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   phone mixed: antigravity 3p-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone mixed: antigravity gemini-weekly: the detail states the provider's used percentage :: "37.91723847389221% used" for 37.91723847389221
 CHECK_OK   phone mixed: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 37.9% of the scale
+CHECK_OK   phone mixed: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 37.9%, fill 37.9%, used 37.91723847389221
+CHECK_OK   phone mixed: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "37.9%"
 CHECK_OK   phone mixed: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 37.91723847389221
 CHECK_OK   phone mixed: antigravity gemini-weekly: the detail states the share of the weekly window elapsed :: "11% of week"
-CHECK_OK   phone mixed: antigravity gemini-weekly: the detail states the time left until the reported reset :: "6d 4h left" for reset 2026-12-10T00:20:55.333Z
+CHECK_OK   phone mixed: antigravity gemini-weekly: the detail states the time left until the reported reset :: "6d 4h left" for reset 2026-12-10T01:38:56.452Z
 CHECK_OK   phone mixed: antigravity gemini-weekly: the detail says whether use is ahead of or behind the week :: "27 pts over pace"
 CHECK_OK   phone mixed: antigravity gemini-weekly: the pin stands on the arc at the elapsed share of the week :: pin 11.3%, elapsed 11.3%
 CHECK_OK   phone mixed: antigravity gemini-weekly: over pace, the fill passes the pin and is drawn wider beyond it :: fill 6px wide, 10px wide past the pin
 CHECK_OK   phone mixed: antigravity gemini-weekly: the dial shows the time left until the reset :: "6d 4h left"
+CHECK_OK   phone mixed: antigravity gemini-weekly: over pace, the needle stands past the week pin :: needle 37.9%, pin 11.3%
 CHECK_OK   phone mixed: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "37.9% Antigravity 6d 4h left"
 CHECK_OK   phone mixed: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone mixed: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 37.9% used, 11% of week elapsed, resets Wed, Dec 9, 7:20 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone mixed: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →80%Claude3d 11h leftClaude · weekly allowanceWeekly80% used50% of week30 pts over paceRes
+CHECK_OK   phone mixed: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone mixed: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM
+CHECK_OK   phone mixed: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   phone mixed: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 37.917240142822266, aria-valuenow 37.91723847389221
+CHECK_OK   phone mixed: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone mixed: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts ov
 CHECK_OK   phone mixed: use past 100% keeps the provider's figure, a full arc and the end-stop block :: 112.4% used, fill 100%
 CHECK_OK   phone mixed: Claude is drawn over pace and the old Codex reading is drawn under pace and stale
 CHECK_OK   phone mixed: a tap on claude's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone mixed: claude's detail shows on focus, inside the panel and clear of its dial :: 332x250px at 29,642
+CHECK_OK   phone mixed: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330336481 before and after the tree
+CHECK_OK   phone mixed: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 80% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 30 pts over pace, read Thu, Dec 3, 3:38 PM. Fable weekly: 112.4% used, 50% of week elapsed, resets Mon, Dec 7, 3:38 AM, 3d 11h left, 62 pts over pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone mixed: claude's detail goes when focus leaves
 CHECK_OK   phone mixed: a tap on codex's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone mixed: codex's detail shows on focus, inside the panel and clear of its dial :: 332x185px at 29,642
+CHECK_OK   phone mixed: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330336481 before and after the tree
+CHECK_OK   phone mixed: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: 16% used, 71% of week elapsed, resets Sat, Dec 5, 3:38 PM, 1d 23h left, 55 pts under pace, read Thu, Dec 3, 10:38 AM, stale: read 5h 0m ago. 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone mixed: codex's detail goes when focus leaves
 CHECK_OK   phone mixed: a tap on antigravity's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone mixed: antigravity's detail shows on focus, inside the panel and clear of its dial :: 332x204px at 29,642
+CHECK_OK   phone mixed: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330336481 before and after the tree
+CHECK_OK   phone mixed: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 37.91723847389221% used, 11% of week elapsed, resets Wed, Dec 9, 8:38 PM, 6d 4h left, 27 pts over pace, read Thu, Dec 3, 3:38 PM. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:38 PM."
 CHECK_OK   phone mixed: antigravity's detail goes when focus leaves
 CHECK_OK   phone unreported: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   phone unreported: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -489,22 +747,37 @@ CHECK_OK   phone unreported: the three dials stand in one row :: claude at 36,52
 CHECK_OK   phone unreported: the page does not scroll sideways :: overflow 0px at 390px
 CHECK_OK   phone unreported: every dial lies inside the tracker :: tracker 332px wide
 CHECK_OK   phone unreported: tracker text stays at 10px or more :: 10px
-CHECK_OK   phone unreported: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   phone unreported: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 33.0M
 CHECK_OK   phone unreported: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   phone unreported: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   phone unreported: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330348492 before and after the tree; panel 1796330348492
+CHECK_OK   phone unreported: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone unreported: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "No weekly meter reported 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
+CHECK_OK   phone unreported: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone unreported: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
+CHECK_OK   phone unreported: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-cap-note, allowance-key
+CHECK_OK   phone unreported: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone unreported: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   phone unreported: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 857px to 769px, core column 318px to 230px, tracker 216px to 128px
-CHECK_OK   phone unreported: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:21:08.082Z, answer sent 2026-12-03T19:21:08.071Z (1 of 1)
-CHECK_OK   phone unreported: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:21 PM.
-CHECK_OK   phone unreported: claude reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Claude not reported Claude · weekly allowance No weekly meter reported 8.5M measured today 8,534,413 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:21 PM.
+CHECK_OK   phone unreported: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:39:08.492Z, answer sent 2026-12-03T20:39:08.458Z (1 of 1)
+CHECK_OK   phone unreported: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: claude reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Claude not reported Claude · weekly allowance No weekly meter reported 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: claude, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   phone unreported: claude's dial says "no meter" where a figure would be :: "no meter Claude not reported"
-CHECK_OK   phone unreported: codex reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Codex not reported Codex · weekly allowance No weekly meter reported (provider last heard from at 2:20 PM) 19.4M measured today 19,420,138 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:21 PM.
+CHECK_OK   phone unreported: claude's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: codex reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Codex not reported Codex · weekly allowance No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: codex, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   phone unreported: codex's dial says "no meter" where a figure would be :: "no meter Codex not reported"
-CHECK_OK   phone unreported: antigravity reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Antigravity not reported Antigravity · weekly allowance No weekly meter reported (provider last heard from at 2:20 PM) The provider reports a share used, never a token cap. Arc: share used. Pin: share of the week gone. Usage state as of 2:21 PM.
+CHECK_OK   phone unreported: codex's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported (provider last heard from at 3:38 PM) 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: antigravity reports no weekly meter and reads as unreported, with no percentage and no track :: no meter Antigravity not reported Antigravity · weekly allowance No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: antigravity, with no meter, has no needle, hub or graduations :: 0 graduations
 CHECK_OK   phone unreported: antigravity's dial says "no meter" where a figure would be :: "no meter Antigravity not reported"
-CHECK_OK   phone unreported: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →no meterClaudenot reportedClaude · weekly allowanceNo weekly meter reported8.5M measured 
+CHECK_OK   phone unreported: antigravity's dial is described as having no weekly meter, with no percentage and no meter :: No weekly meter reported (provider last heard from at 3:38 PM) The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone unreported: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →no meterClaudenot reportedClaude · weekly allowanceNo weekly meter reported11.7M measured
 CHECK_OK   phone unreported: a tap on claude's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone unreported: claude's detail shows on focus, inside the panel and clear of its dial :: 332x138px at 29,642
+CHECK_OK   phone unreported: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330348492 before and after the tree
+CHECK_OK   phone unreported: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "No weekly meter reported 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone unreported: claude's detail goes when focus leaves
 CHECK_OK   phone expired: the Praxis Core panel is on screen with the scenario :: tracker ready
 CHECK_OK   phone expired: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -518,51 +791,87 @@ CHECK_OK   phone expired: the three dials stand in one row :: claude at 36,528; 
 CHECK_OK   phone expired: the page does not scroll sideways :: overflow 0px at 390px
 CHECK_OK   phone expired: every dial lies inside the tracker :: tracker 332px wide
 CHECK_OK   phone expired: tracker text stays at 10px or more :: 10px
-CHECK_OK   phone expired: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   phone expired: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 33.0M
 CHECK_OK   phone expired: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   phone expired: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   phone expired: the accessibility tree was read on the same usage state reading as the panel :: DOM read 1796330352194 before and after the tree; panel 1796330352194
+CHECK_OK   phone expired: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone expired: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:15 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
+CHECK_OK   phone expired: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone expired: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:29 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
+CHECK_OK   phone expired: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-reading, allowance-cap-note, allowance-key
+CHECK_OK   phone expired: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone expired: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   phone expired: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 911px to 769px, core column 372px to 230px, tracker 270px to 128px
-CHECK_OK   phone expired: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T19:21:12.510Z, answer sent 2026-12-03T19:21:12.465Z (1 of 1)
-CHECK_OK   phone expired: each detail states when usage state was read and that no token cap is reported :: Usage state as of 2:21 PM.
+CHECK_OK   phone expired: the tracker's stated read time is the moment it received the usage state it shows :: read 2026-12-03T20:39:12.194Z, answer sent 2026-12-03T20:39:12.160Z (1 of 1)
+CHECK_OK   phone expired: each detail states when usage state was read and that no token cap is reported :: Usage state as of 3:39 PM.
+CHECK_OK   phone expired: claude's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone expired: claude's dial description ends with when usage state was read :: Usage state as of 3:39 PM.
 CHECK_OK   phone expired: claude names each weekly window the provider reported and no other :: seven_day of seven_day
 CHECK_OK   phone expired: claude draws every weekly window, the main one outermost :: seven_day:lead
+CHECK_OK   phone expired: claude's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone expired: claude seven_day: the detail states the provider's used percentage :: "0% used" for 0
 CHECK_OK   phone expired: claude seven_day: the arc is filled to the used percentage :: fill 0.0% of the scale
+CHECK_OK   phone expired: claude seven_day: the needle points at the used percentage, where the fill ends :: needle -0.0%, fill 0.0%, used 0
+CHECK_OK   phone expired: claude seven_day: the figure sits in the scale's opening, inside the dial and under the hub :: "0%"
 CHECK_OK   phone expired: claude seven_day: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 0
 CHECK_OK   phone expired: claude seven_day: the detail states the share of the weekly window elapsed :: "1% of week"
-CHECK_OK   phone expired: claude seven_day: the detail states the time left until the reported reset :: "6d 21h left" for reset 2026-12-10T16:57:12.465Z
+CHECK_OK   phone expired: claude seven_day: the detail states the time left until the reported reset :: "6d 21h left" for reset 2026-12-10T18:15:12.160Z
 CHECK_OK   phone expired: claude seven_day: the detail says whether use is ahead of or behind the week :: "1 pt under pace"
 CHECK_OK   phone expired: claude seven_day: the pin stands on the arc at the elapsed share of the week :: pin 1.4%, elapsed 1.4%
 CHECK_OK   phone expired: claude seven_day: not over pace, so no part of the fill is widened :: pace under
 CHECK_OK   phone expired: claude seven_day: the dial shows the time left until the reset :: "6d 21h left"
+CHECK_OK   phone expired: claude seven_day: under pace, the needle stands short of the week pin :: needle -0.0%, pin 1.4%
 CHECK_OK   phone expired: claude seven_day: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "0% Claude 6d 21h left"
 CHECK_OK   phone expired: claude seven_day: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone expired: claude seven_day: the meter's value text carries the percentage, pace, reset moment and read time :: 0% used, 1% of week elapsed, resets Thu, Dec 10, 11:57 AM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 2:20 PM
+CHECK_OK   phone expired: claude seven_day: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone expired: claude seven_day: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:15 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM; 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone expired: claude seven_day: the meter's value text ends with today's token count and what kind of number it is :: 11.7M measured today: 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone expired: claude seven_day: the accessibility tree has one meter named "Claude weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 0, aria-valuenow 0
+CHECK_OK   phone expired: claude seven_day: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:15 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone expired: codex's dial description gives today's token count, what kind of number it is, and that no cap is reported :: 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance.
+CHECK_OK   phone expired: codex's dial description ends with when usage state was read :: Usage state as of 3:39 PM.
 CHECK_OK   phone expired: codex names each weekly window the provider reported and no other :: 10080 of 10080
 CHECK_OK   phone expired: codex draws every weekly window, the main one outermost :: 10080:lead
-CHECK_OK   phone expired: codex 10080: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading :: Weekly window reset Awaiting a reading for the new week Reset was due Thu, Dec 3, 2:11 PM. The last reading (91%, 3h 0m ago) is from the window before it.
+CHECK_OK   phone expired: codex's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
+CHECK_OK   phone expired: codex 10080: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading :: Weekly window reset Awaiting a reading for the new week Reset was due Thu, Dec 3, 3:29 PM. The last reading (91%, 3h 0m ago) is from the window before it.
 CHECK_OK   phone expired: codex 10080: the dial shows a reset glyph and no figure :: "Codex awaiting read"
+CHECK_OK   phone expired: codex 10080: a window that has reset has no needle, since there is no reading for the new week :: needle absent
+CHECK_OK   phone expired: codex 10080: the detail and the dial's description say the window has reset and give the last reading in full as the earlier window's, with no meter value :: Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:29 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM.
+CHECK_OK   phone expired: antigravity's dial description ends with when usage state was read :: Usage state as of 3:39 PM.
 CHECK_OK   phone expired: antigravity names each weekly window the provider reported and no other :: gemini-weekly of gemini-weekly
 CHECK_OK   phone expired: antigravity draws every weekly window, the main one outermost :: gemini-weekly:lead
+CHECK_OK   phone expired: antigravity's scale has a graduation at every tenth, longer at the ends and the half :: 11 graduations, 3 longer
 CHECK_OK   phone expired: antigravity gemini-weekly: the detail states the provider's used percentage :: "50% used" for 50
 CHECK_OK   phone expired: antigravity gemini-weekly: the arc is filled to the used percentage :: fill 50.0% of the scale
+CHECK_OK   phone expired: antigravity gemini-weekly: the needle points at the used percentage, where the fill ends :: needle 50.0%, fill 50.0%, used 50
+CHECK_OK   phone expired: antigravity gemini-weekly: the figure sits in the scale's opening, inside the dial and under the hub :: "50%"
 CHECK_OK   phone expired: antigravity gemini-weekly: the end-stop block is drawn exactly when use is at or past 100% :: block false, used 50
-CHECK_OK   phone expired: antigravity gemini-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Gemini Models weekly 50% used reset time not reported pace unknown Read Thu, Dec 3, 2:20 PM (track dash 1px, 2.5px)
+CHECK_OK   phone expired: antigravity gemini-weekly: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown :: Gemini Models weekly 50% used reset time not reported pace unknown Read Thu, Dec 3, 3:38 PM (track dash 1px, 2.5px)
 CHECK_OK   phone expired: antigravity gemini-weekly: the dial says "no reset time" where the time left would be :: "50% Antigravity no reset time"
 CHECK_OK   phone expired: antigravity gemini-weekly: at rest the dial shows the provider, one figure and one line under it, and nothing else in words :: "50% Antigravity no reset time"
 CHECK_OK   phone expired: antigravity gemini-weekly: a current reading is drawn solid and not marked stale :: read <1m before the page
-CHECK_OK   phone expired: antigravity gemini-weekly: the meter's value text carries the percentage, pace, reset moment and read time :: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 2:20 PM
-CHECK_OK   phone expired: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →0%Claude6d 21h leftClaude · weekly allowanceWeekly0% used1% of week1 pt under paceResets 
-CHECK_OK   phone expired: zero use is a solid empty track with a pin and the figure 0% :: "0% Claude 6d 21h left"
+CHECK_OK   phone expired: antigravity gemini-weekly: the needle is solid, as the reading is current :: outline false
+CHECK_OK   phone expired: antigravity gemini-weekly: the meter's value text carries the provider's exact percentage, pace, reset moment and read time :: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM
+CHECK_OK   phone expired: antigravity gemini-weekly: the meter's value text has no token count, as the detail has none :: window reading only
+CHECK_OK   phone expired: antigravity gemini-weekly: the accessibility tree has one meter named "Antigravity gemini models weekly allowance used" holding the provider's value, and its value attribute is the figure digit for digit :: tree value 50, aria-valuenow 50
+CHECK_OK   phone expired: antigravity gemini-weekly: the focusable dial's description carries this window's reading word for word, the percentage unrounded :: Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM.
+CHECK_OK   phone expired: no token allotment or tokens-left figure appears :: Weekly allowanceModel Control →Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:15 PM, 6d 21h left, 1 pt under
+CHECK_OK   phone expired: zero use is a solid empty track with a pin, a solid needle on the zero stop and the figure 0% :: "0% Claude 6d 21h left"
 CHECK_OK   phone expired: a tap on claude's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone expired: claude's detail shows on focus, inside the panel and clear of its dial :: 332x185px at 29,642
+CHECK_OK   phone expired: with claude's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330352194 before and after the tree
+CHECK_OK   phone expired: with claude's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Claude weekly allowance": "Weekly: 0% used, 1% of week elapsed, resets Thu, Dec 10, 1:15 PM, 6d 21h left, 1 pt under pace, read Thu, Dec 3, 3:38 PM. 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone expired: claude's detail goes when focus leaves
 CHECK_OK   phone expired: a tap on codex's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone expired: codex's detail shows on focus, inside the panel and clear of its dial :: 332x185px at 29,642
+CHECK_OK   phone expired: with codex's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330352194 before and after the tree
+CHECK_OK   phone expired: with codex's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Codex weekly allowance": "Weekly: window reset, awaiting a reading for the new week, reset was due Thu, Dec 3, 3:29 PM, the last reading (91%, 3h 0m ago) is from the window before it. 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone expired: codex's detail goes when focus leaves
 CHECK_OK   phone expired: a tap on antigravity's dial brings its detail up and a tap elsewhere puts it away :: opacity 0, 1, 0; dial focused true, then false
 CHECK_OK   phone expired: antigravity's detail shows on focus, inside the panel and clear of its dial :: 332x139px at 29,642
+CHECK_OK   phone expired: with antigravity's dial focused, the DOM held still while the accessibility tree was read :: DOM read 1796330352194 before and after the tree
+CHECK_OK   phone expired: with antigravity's dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens :: group "Antigravity weekly allowance": "Gemini Models weekly: 50% used, share of week unknown, reset time not reported, pace unknown, read Thu, Dec 3, 3:38 PM. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone. Usage state as of 3:39 PM."
 CHECK_OK   phone expired: antigravity's detail goes when focus leaves
 CHECK_OK   phone unavailable: the Praxis Core panel is on screen with the scenario :: tracker unavailable
 CHECK_OK   phone unavailable: the header row has no Now strip :: MAIN VIEWER — PRAXIS CORE Default LIVE
@@ -576,12 +885,21 @@ CHECK_OK   phone unavailable: the three dials stand in one row :: claude at 36,5
 CHECK_OK   phone unavailable: the page does not scroll sideways :: overflow 0px at 390px
 CHECK_OK   phone unavailable: every dial lies inside the tracker :: tracker 332px wide
 CHECK_OK   phone unavailable: tracker text stays at 10px or more :: 10px
-CHECK_OK   phone unavailable: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 28.5M
+CHECK_OK   phone unavailable: the stat tiles are still there :: SCHEDULED 3 | DONE TODAY 5 | TOKENS TODAY 33.0M
 CHECK_OK   phone unavailable: the tracker keeps one link to Model Control :: [{"href":"/model-control","text":"Model Control →","name":"Model Control: 5-hour windows and holds"}]
 CHECK_OK   phone unavailable: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus :: claude opacity 0, codex opacity 0, antigravity opacity 0
+CHECK_OK   phone unavailable: the accessibility tree was read on the same usage state reading as the panel :: DOM read null before and after the tree; panel null
+CHECK_OK   phone unavailable: claude's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone unavailable: claude's focusable dial is exposed as a group named "Claude weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
+CHECK_OK   phone unavailable: codex's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-measured, allowance-cap-note, allowance-key
+CHECK_OK   phone unavailable: codex's focusable dial is exposed as a group named "Codex weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable 20.7M measured today 20,736,219 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
+CHECK_OK   phone unavailable: antigravity's dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time :: allowance-note, allowance-cap-note, allowance-key
+CHECK_OK   phone unavailable: antigravity's focusable dial is exposed as a group named "Antigravity weekly allowance" and described by its whole reading :: description "Unknown: usage state is unreachable The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone."
 CHECK_OK   phone unavailable: the before run measured this scenario on the tree before the redraw :: report /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/before/report.json
 CHECK_OK   phone unavailable: the Praxis Core section, its core column and the tracker are no taller than before the redraw :: section 857px to 769px, core column 318px to 230px, tracker 216px to 128px
-CHECK_OK   phone unavailable: with usage state unreachable every provider reads unknown, with no percentage :: WEEKLY ALLOWANCE Model Control → ? Claude unreachable Claude · weekly allowance Unknown: usage state is unreachable 8.5M measured today 8,534,413 tokens, measur
+CHECK_OK   phone unavailable: with usage state unreachable every provider reads unknown, with no percentage :: WEEKLY ALLOWANCE Model Control → ? Claude unreachable Claude · weekly allowance Unknown: usage state is unreachable 11.7M measured today 11,727,177 tokens, meas
 CHECK_OK   phone unavailable: an unreachable provider is a thin dashed ring with a question mark, not an empty track :: "? Claude unreachable", "? Codex unreachable", "? Antigravity unreachable"
+CHECK_OK   phone unavailable: an unreachable provider has no needle, hub or graduations :: claude: 0 graduations, codex: 0 graduations, antigravity: 0 graduations
+CHECK_OK   phone unavailable: each dial's description says the reading is unknown, with no percentage and no meter :: Unknown: usage state is unreachable 11.7M measured today 11,727,177 tokens, measured from the CLI's own session logs. Not an allowance. The provider reports a share used, never a token cap. Needle and arc: share used. Pin: share of the week gone.
 CHECK_OK   no uncaught page exception during the run
 CHECK_RESULT pass (after); screenshots, usage state and report.json in /Volumes/Projects/.praxis-worktrees/585afa5a-41c4-4ad9-8d19-20e85d769301/TheNexus/evidence/585afa5a/after
