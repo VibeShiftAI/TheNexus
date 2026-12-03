@@ -54,9 +54,16 @@ function withheldLabel(row: WithheldRow) {
 }
 /**
  * Every row of a status report kept out of the client copy, with the reason
- * and how to bring it in. Only Robert sees this list; it is never sent.
+ * and how to bring it in. Only Robert sees this list; it is never sent. The
+ * project's report history shows it for a report that was skipped.
  */
-function WithheldList({ rows }: { rows: WithheldRow[] }) {
+export function WithheldList({
+  rows,
+  note = "Only you see this list; it is not part of the message. A row stays out until its recorded audience says client.",
+}: {
+  rows: WithheldRow[];
+  note?: string;
+}) {
   return (
     <section
       aria-label="Kept out of the client copy"
@@ -65,10 +72,7 @@ function WithheldList({ rows }: { rows: WithheldRow[] }) {
       <p className="text-slate-200">
         Kept out of the client copy ({rows.length})
       </p>
-      <p className="mt-1 text-xs text-slate-400">
-        Only you see this list; it is not part of the message. A row stays out
-        until its recorded audience says client.
-      </p>
+      <p className="mt-1 text-xs text-slate-400">{note}</p>
       <ul className="mt-2 space-y-2">
         {rows.map((row) => (
           <li
