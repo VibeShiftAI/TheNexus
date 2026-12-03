@@ -5,7 +5,13 @@
  * foot of the screen, unattached to the work it described; a task's working
  * steps now show on its Tactical card. The dock keeps what the ticker carried
  * that is not about one task:
- *   - the connection state, Live or Offline, always shown;
+ *   - the connection state, Live or Offline, always shown. Live needs a
+ *     transport that is up and an API that answers: a transport can read open
+ *     after the API has gone (the SSE stream rides next dev's /api proxy,
+ *     which keeps the browser's side open when the API process dies, and the
+ *     relay's heartbeat is an SSE comment the page never sees), so the
+ *     connection lifecycle's probe has the last word, the same phase that
+ *     puts "Nexus unreachable" in the connection banner;
  *   - the alert, on every page: input needed (amber), a recent task failure or
  *     a critical request (red), with its text and its link;
  *   - a link to pending input the alert is not about, and to the Inbox when
@@ -37,7 +43,8 @@ const FRAME = {
 } as const;
 
 export function StatusDock() {
-  const { recentEvents, connected } = useLiveBoardState();
+  const { recentEvents, connected: transportUp, phase } = useLiveBoardState();
+  const connected = transportUp && phase !== "offline";
   const { pendingRequests, refreshing: inboxLoading, error: inboxError } = useHitlInbox();
   const [logOpen, setLogOpen] = useState(false);
   // A failure keeps the dock red for ten minutes: re-check every 30s so it ends on time without a new event.

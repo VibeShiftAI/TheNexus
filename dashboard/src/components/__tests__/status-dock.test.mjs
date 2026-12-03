@@ -14,7 +14,7 @@ import { LiveBoardStateProvider } from "../live-board-state.tsx";
 import { MAX_RECENT_EVENTS } from "../live-board-state-logic.ts";
 import { HitlInboxProvider } from "../../hooks/use-hitl-inbox.ts";
 import { StatusDock } from "../status-dock.tsx";
-import { __setConnectionLifecycleForTests, createConnectionLifecycle } from "../../lib/connection-lifecycle.ts";
+import { __setConnectionLifecycleForTests, COALESCE_MS, createConnectionLifecycle, RETRY_BASE_MS } from "../../lib/connection-lifecycle.ts";
 import { createPraxisStreamStore } from "../../lib/praxis-stream-store.ts";
 import { __setPraxisStreamStoreForTests } from "../../hooks/use-praxis-stream.ts";
 import { FAILURE_ALERT_WINDOW_MS } from "../../lib/event-log.ts";
@@ -46,10 +46,10 @@ const ASK = {
 };
 const CRITICAL = { id: "q-crit", question: "Service down: acknowledge?", reason: "explicit_request", priority: "critical", requestedAt: iso(-30_000), options: ["acknowledged"], metadata: { kind: "red-alert" } };
 
-function harness(t, inbox) {
+function harness(t, inbox, api = { outcome: "ok" }) {
     t.mock.timers.enable({ apis: ["Date", "setTimeout", "setInterval"], now: T0 });
     const lifecycle = createConnectionLifecycle({
-        probe: async () => "ok",
+        probe: async () => api.outcome,
         target: window,
         isVisible: () => true,
         currentHref: () => "http://localhost/",
@@ -73,6 +73,7 @@ function harness(t, inbox) {
     const root = createRoot(container);
     const dock = () => container.querySelector("[data-status-dock]");
     return {
+        lifecycle,
         dock,
         text: () => dock().textContent,
         link: (label) => [...dock().querySelectorAll("a")].find((a) => a.textContent.includes(label)) ?? null,
@@ -172,6 +173,33 @@ test("a critical request outranks a failure as request pending; an inbox that ca
         assert.match(h.text(), /recent failure/, "with the inbox unreadable only the failure is certain");
         assert.equal(h.link("Request status unavailable").getAttribute("href"), "/inbox");
         assert.equal(h.link("Acknowledge in Inbox"), null);
+    } finally {
+        await h.cleanup();
+    }
+});
+
+test("the dock says Offline once the API stops answering, even while a transport still reads open, and Live again when it answers", async (t) => {
+    const api = { outcome: "ok" };
+    const h = harness(t, { requests: [] }, api);
+    try {
+        await h.mount();
+        await h.connect();
+        const chip = () => h.dock().querySelector("[data-status-connection]");
+        assert.equal(chip().textContent, "Live");
+
+        // The socket stays connected here, as the SSE stream through next dev's /api proxy does when the API process dies.
+        api.outcome = "unreachable";
+        await h.settle(() => h.lifecycle.signal("manual"));
+        await h.step(COALESCE_MS);
+        assert.equal(h.socket().connected, true, "the transport still reads open");
+        assert.equal(h.lifecycle.getState().phase, "offline");
+        assert.equal(chip().textContent, "Offline", "the lifecycle's probe has the last word, as in the connection banner");
+        assert.equal(chip().dataset.statusConnection, "offline");
+
+        api.outcome = "ok";
+        await h.step(RETRY_BASE_MS); // the lifecycle's own retry probes again
+        assert.equal(h.lifecycle.getState().phase, "live");
+        assert.equal(chip().textContent, "Live", "Live again once the API answers");
     } finally {
         await h.cleanup();
     }
