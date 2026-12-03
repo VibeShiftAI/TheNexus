@@ -1636,7 +1636,7 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
         }
     })();
 
-    // The rails stick where they start, just below the header, and end above the floating ticker, audio, voice and
+    // The rails stick where they start, just below the header, and end above the floating status dock, audio, voice and
     // feedback controls (lib/floating-controls), so their last controls, Finish review among them, scroll into open space
     // whether or not the page has scrolled. vh is divided by the display scale: under the body zoom 100vh is taller than
     // the window. Too short a window for that and they scroll with the page, which ends past the controls (layout
@@ -1848,7 +1848,7 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
             </div>
 
             {/* Phone bar: the navigator and the review open from here, so they stay one tap away however far the page has
-                scrolled. It sits on the floating controls' reserve (lib/floating-controls), above the ticker and voice dock,
+                scrolled. It sits on the floating controls' reserve (lib/floating-controls), above the status and voice docks,
                 and under the sheets and drawers, whose overlays cover it. */}
             <div className="fixed inset-x-0 z-[60] flex gap-2 border-t border-slate-800/80 bg-slate-950/95 px-4 py-2 backdrop-blur-md lg:hidden" style={{ bottom: "var(--nexus-floating-bottom, 0px)" }} data-phone-bar="">
                 <button type="button" onClick={() => setOutlineOpen(true)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-md border border-slate-700 bg-slate-900 py-2 text-xs text-slate-200" data-open-navigator="">

@@ -1,22 +1,31 @@
 /**
  * Space planning for the controls that float over the bottom of every page.
  *
- * The event ticker, the audio mini player, the voice dock and (in the travel
- * shell on https pages) the Praxis feedback launcher are all fixed to the
- * bottom right. Each was placed on its own, so they stacked on top of one
- * another and over whatever the page had down there: on 2026-10-19 they hid
- * "Finish review" at the bottom of the document review rail, and the feedback
- * launcher sat on the mini player's stop button (task 7fe1005f).
+ * The status dock (bottom left: connection, alerts, event log, display size),
+ * the audio mini player, the voice dock and (in the travel shell on https
+ * pages) the Praxis feedback launcher (both bottom right) are fixed to the
+ * foot of the page. Each was placed on its own once, so they stacked on top
+ * of one another and over whatever the page had down there: on 2026-10-19
+ * they hid "Finish review" at the bottom of the document review rail, and the
+ * feedback launcher sat on the mini player's stop button (task 7fe1005f).
  *
- * The plan puts the mini player just above the ticker and the dock beside it
- * when the row has room (above it otherwise, as on a phone), steps either one
- * left of the feedback launcher when they would overlap it, and
- * publishes the height they take as CSS variables so pages keep their own
- * controls above them:
+ * The plan keeps the mini player and the voice dock on the bottom row beside
+ * the status dock when the row has room for all of them, and puts them just
+ * above it otherwise (as on a phone); it sets the voice dock beside the mini
+ * player when the row has room (above it otherwise), steps either one left of
+ * the feedback launcher when they would overlap it, keeps the status dock's
+ * right end clear of the launcher, and publishes the height they take as CSS
+ * variables so pages keep their own controls above them:
  *
  *   --nexus-floating-bottom          bottom space covered by all of them
  *   --nexus-floating-overlay-bottom  the part that stays over sheets and drawers (mini player, launcher)
- *   --nexus-audio-bottom / -right, --nexus-voice-bottom / -right, --nexus-ticker-right
+ *   --nexus-audio-bottom / -right, --nexus-voice-bottom / -right
+ *   --nexus-status-right             room the status dock leaves on its right (the launcher's corner)
+ *   --nexus-status-top               just above the status dock, for anything else pinned bottom left
+ *
+ * Until task 488d899a (2026-12-03) the bottom row was a full-width event
+ * ticker; its alerts, event log and display size control moved to the status
+ * dock and a task's live steps to its Tactical card.
  *
  * Values are CSS px in the zoomed body's own units (offset sizes and computed
  * insets), so they stay correct at every display scale. This module holds no
@@ -24,7 +33,7 @@
  * boundaries (see voice-dock-preferences.ts).
  */
 
-export type FloatingControlKind = "ticker" | "audio" | "voice";
+export type FloatingControlKind = "status" | "audio" | "voice";
 
 export interface FloatingBox {
   width: number;
@@ -42,30 +51,34 @@ export interface FloatingPlan {
   audioRight: number;
   voiceBottom: number;
   voiceRight: number;
-  tickerRight: number;
+  /** Room the status dock leaves on its right: past the launcher when the two share rows, else the edge. */
+  statusRight: number;
+  /** Bottom offset just above the status dock (the gap alone without one). */
+  statusTop: number;
   reserve: number;
   overlayReserve: number;
 }
 
-/** Space between stacked controls and above the last one. */
+/** Space between stacked controls and above the last one; also the status dock's distance from the bottom. */
 export const FLOATING_GAP = 8;
-/** Distance of the stack from the right edge of the viewport. */
+/** Distance of the stack from the right edge of the viewport, and of the status dock from the left edge. */
 export const FLOATING_EDGE = 12;
 /** The feedback widget's host element (vibeshiftai feedback-widget, injected by the travel shell). */
 export const FEEDBACK_LAUNCHER_HOST_ID = "praxis-feedback-host";
 
 export function planFloatingControls({
-  ticker = 0,
+  status = null,
   audio = null,
   voice = null,
   launcher = null,
   viewportWidth = 0,
 }: {
-  ticker?: number;
+  /** The status dock, fixed FLOATING_EDGE from the left and FLOATING_GAP from the bottom. */
+  status?: FloatingBox | null;
   audio?: FloatingBox | null;
   voice?: FloatingBox | null;
   launcher?: LauncherBox | null;
-  /** Layout width of the page; when the dock fits beside the mini player it shares its row, which saves height on short windows. */
+  /** Layout width of the page: the right stack shares the status dock's row, and the voice dock the mini player's, only where the row has room, which saves height on short windows. */
   viewportWidth?: number;
 }): FloatingPlan {
   const launcherTop = launcher ? launcher.bottom + launcher.height : 0;
@@ -74,31 +87,42 @@ export function planFloatingControls({
     !!launcher && bottom < launcherTop && launcher.bottom < bottom + height;
   const rightFor = (bottom: number, height: number) => (overlapsLauncher(bottom, height) ? clearOfLauncher : FLOATING_EDGE);
 
-  const row = ticker + FLOATING_GAP;
-  let next = row;
-  const audioBottom = row;
-  const audioRight = audio ? rightFor(audioBottom, audio.height) : FLOATING_EDGE;
-  if (audio) next += audio.height + FLOATING_GAP;
-  let voiceBottom = next;
-  let voiceRight = voice ? rightFor(voiceBottom, voice.height) : FLOATING_EDGE;
-  const besideAudio = audio ? audioRight + audio.width + FLOATING_GAP : 0;
-  if (audio && voice && besideAudio + voice.width + FLOATING_EDGE <= viewportWidth) {
-    voiceBottom = row;
-    voiceRight = besideAudio;
-    next = row + Math.max(audio.height, voice.height) + FLOATING_GAP;
-  } else if (voice) {
-    next += voice.height + FLOATING_GAP;
-  }
+  /** The right stack with its lowest row at `row`; `reach` is how far that row extends from the right edge. */
+  const stackFrom = (row: number) => {
+    let next = row;
+    const audioBottom = row;
+    const audioRight = audio ? rightFor(audioBottom, audio.height) : FLOATING_EDGE;
+    if (audio) next += audio.height + FLOATING_GAP;
+    let voiceBottom = next;
+    let voiceRight = voice ? rightFor(voiceBottom, voice.height) : FLOATING_EDGE;
+    const besideAudio = audio ? audioRight + audio.width + FLOATING_GAP : 0;
+    if (audio && voice && besideAudio + voice.width + FLOATING_EDGE <= viewportWidth) {
+      voiceBottom = row;
+      voiceRight = besideAudio;
+      next = row + Math.max(audio.height, voice.height) + FLOATING_GAP;
+    } else if (voice) {
+      next += voice.height + FLOATING_GAP;
+    }
+    const reach = voice && voiceBottom === row ? voiceRight + voice.width : audio ? audioRight + audio.width : 0;
+    return { audioBottom, audioRight, voiceBottom, voiceRight, next, reach };
+  };
+
+  // The stack shares the status dock's row when the row has room for both; otherwise it stands on top of the dock.
+  const statusTop = status ? FLOATING_GAP + status.height + FLOATING_GAP : FLOATING_GAP;
+  const low = stackFrom(FLOATING_GAP);
+  const roomBeside = !status || low.reach === 0 || FLOATING_EDGE + status.width + FLOATING_GAP + low.reach <= viewportWidth;
+  const stack = roomBeside ? low : stackFrom(statusTop);
 
   const launcherReserve = launcher ? launcherTop + FLOATING_GAP : 0;
-  const overlayReserve = Math.max(audio ? audioBottom + audio.height + FLOATING_GAP : 0, launcherReserve);
+  const overlayReserve = Math.max(audio ? stack.audioBottom + audio.height + FLOATING_GAP : 0, launcherReserve);
   return {
-    audioBottom,
-    audioRight,
-    voiceBottom,
-    voiceRight,
-    tickerRight: launcher && launcher.bottom < ticker ? clearOfLauncher : 0,
-    reserve: Math.ceil(Math.max(next, ticker, overlayReserve)),
+    audioBottom: stack.audioBottom,
+    audioRight: stack.audioRight,
+    voiceBottom: stack.voiceBottom,
+    voiceRight: stack.voiceRight,
+    statusRight: status ? rightFor(FLOATING_GAP, status.height) : FLOATING_EDGE,
+    statusTop,
+    reserve: Math.ceil(Math.max(stack.next, statusTop, overlayReserve)),
     overlayReserve: Math.ceil(overlayReserve),
   };
 }
@@ -112,7 +136,8 @@ export function floatingControlVariables(plan: FloatingPlan): Record<string, str
     "--nexus-audio-right": px(plan.audioRight),
     "--nexus-voice-bottom": px(plan.voiceBottom),
     "--nexus-voice-right": px(plan.voiceRight),
-    "--nexus-ticker-right": px(plan.tickerRight),
+    "--nexus-status-right": px(plan.statusRight),
+    "--nexus-status-top": px(plan.statusTop),
   };
 }
 
@@ -148,7 +173,7 @@ export function measureFloatingControls(doc: Document = document): FloatingPlan 
   // Offset sizes are in the zoomed body's units; the viewport is not, so divide it by the display scale.
   const zoom = parseFloat(doc.defaultView?.getComputedStyle(doc.body).zoom ?? "") || 1;
   const plan = planFloatingControls({
-    ticker: box("ticker")?.height ?? 0,
+    status: box("status"),
     audio: box("audio"),
     voice: box("voice"),
     launcher: measureFeedbackLauncher(doc),

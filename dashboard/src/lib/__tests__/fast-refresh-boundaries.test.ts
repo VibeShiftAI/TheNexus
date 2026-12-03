@@ -57,7 +57,9 @@ test('every module the root layout imports is a Fast Refresh boundary, except th
   for (const [name, exportsFound] of Object.entries(offenders)) {
     assert.ok(KNOWN_FULL_RELOAD_MODULES.has(name), `${name} exports ${exportsFound.join(', ')}: a save of it now reloads every open page. Move the value to a lib module.`);
   }
-  for (const name of ['global-voice-dock', 'display-scale', 'bridge/event-ticker', 'mobile-shell-bridge']) {
+  // The status dock replaced bridge/event-ticker in the layout (task 488d899a) and inherits its place on this list.
+  assert.ok(modules.includes('status-dock'), 'the layout mounts the status dock');
+  for (const name of ['global-voice-dock', 'display-scale', 'status-dock', 'mobile-shell-bridge']) {
     assert.equal(offenders[name], undefined, `${name} must stay component-only`);
   }
 });
