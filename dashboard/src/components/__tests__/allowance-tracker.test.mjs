@@ -50,6 +50,20 @@ async function mount(usageState, tokenUsage = null) {
     arc: (id, key) => provider(id).querySelector(`.allowance-arc[data-window="${key}"]`),
     /** The words for one weekly window, in the hover and focus detail. */
     window: (id, key) => provider(id).querySelector(`.allowance-window[data-window="${key}"]`),
+    /**
+     * The elements a provider's dial names in aria-describedby, in order. Each
+     * must exist, once, inside that dial. (What a browser computes from them is
+     * read from its accessibility tree in the browser check.)
+     */
+    describedBy: (id) => {
+      const dial = provider(id).querySelector('.allowance-dial');
+      return (dial.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean).map((ref) => {
+        const matches = [...document.querySelectorAll('[id]')].filter((el) => el.id === ref);
+        assert.equal(matches.length, 1, `${id}: exactly one element has the id ${ref}`);
+        assert.ok(dial.contains(matches[0]), `${id}: ${ref} is inside the dial`);
+        return matches[0];
+      });
+    },
     dispose: async () => { await act(async () => root.unmount()); node.remove(); globalThis.fetch = originalFetch; },
   };
 }
@@ -80,7 +94,13 @@ test('the tracker draws a dial each for Claude, Codex and Antigravity, with the 
     assert.deepEqual([...h.tracker.querySelectorAll('.allowance-provider-name')].map((n) => n.textContent), ['Claude', 'Codex', 'Antigravity']);
     for (const id of ['claude', 'codex', 'antigravity']) {
       assert.equal(h.count(h.provider(id), '.allowance-gauge > svg'), 1, `${id} is drawn`);
-      assert.equal(h.count(h.provider(id), '.allowance-logo [data-logo]'), 1, `${id} carries its vendor mark`);
+      assert.equal(h.count(h.provider(id), '.allowance-nameplate .allowance-logo [data-logo]'), 1, `${id} carries its vendor mark beside its name`);
+      // A dial face: a graduation at every tenth of the scale, longer at the ends and the half, one needle and one hub.
+      assert.equal(h.count(h.provider(id), '.allowance-ticks .allowance-tick'), 11, `${id} has its graduations`);
+      assert.equal(h.count(h.provider(id), '.allowance-tick[data-major="true"]'), 3, id);
+      assert.equal(h.count(h.provider(id), '.allowance-needle'), 1, `${id} has one needle, for its main window`);
+      assert.equal(h.count(h.provider(id), '.allowance-hub'), 1, id);
+      assert.equal(h.count(h.provider(id), '.allowance-gauge > .allowance-readout > .allowance-figure'), 1, `${id} has its figure in the window at the foot of the dial`);
     }
 
     // The drawing: the arc is filled to the used share and pinned at the elapsed share, on the same scale.
@@ -96,6 +116,15 @@ test('the tracker draws a dial each for Claude, Codex and Antigravity, with the 
     // Half way round a 270 degree scale that starts at 135 degrees.
     assert.match(pin.getAttribute('style'), /rotate\(270\.0\ddeg\)/);
     assert.equal(h.count(pin, '.allowance-pin-head'), 1);
+    // The needle points at the used share on that same scale: 80% of 270 degrees on from 135.
+    const needle = h.provider('claude').querySelector('.allowance-needle');
+    assert.equal(needle.dataset.used, '80');
+    assert.equal(needle.dataset.stale, 'false');
+    assert.match(needle.getAttribute('style'), /rotate\(351\.0\ddeg\)/);
+    assert.equal(h.count(needle, 'polygon.allowance-needle-hand'), 1);
+    // Antigravity's needle reads its main (Gemini) window; a further window has an arc and a pin, never a needle.
+    assert.match(h.provider('antigravity').querySelector('.allowance-needle').getAttribute('style'), /rotate\(237\.3\ddeg\)/);
+    assert.equal(h.count(h.arc('claude', 'seven_day_fable'), '.allowance-needle'), 0);
 
     // The words, in the detail.
     const claude = h.window('claude', 'seven_day');
@@ -119,7 +148,12 @@ test('the tracker draws a dial each for Claude, Codex and Antigravity, with the 
       assert.deepEqual([...h.provider(id).querySelectorAll('.allowance-arc')].map((w) => w.dataset.window), keys, id);
       assert.deepEqual([...h.provider(id).querySelectorAll('.allowance-arc')].map((w) => w.dataset.ring), keys.map((_, i) => (i ? 'inner' : 'lead')), id);
     }
-    assert.equal(h.text(h.window('antigravity', 'gemini-weekly'), '.allowance-used'), '37.9% used');
+    // The detail and the meter give the provider's figure digit for digit; only the dial's face rounds it.
+    const gemini = h.window('antigravity', 'gemini-weekly');
+    assert.equal(h.text(gemini, '.allowance-used'), '37.91723847389221% used');
+    assert.equal(gemini.getAttribute('aria-valuenow'), '37.91723847389221');
+    assert.match(gemini.getAttribute('aria-valuetext'), /^37\.91723847389221% used, /);
+    assert.equal(h.text(h.face('antigravity'), '.allowance-figure'), '37.9%');
     assert.equal(h.count(h.provider('claude'), '.allowance-more'), 0, 'no window is left undrawn');
   } finally { await h.dispose(); }
 });
@@ -196,6 +230,11 @@ test('a reading older than one percent of the week is drawn in segments and mark
     const figure = h.face('codex').querySelector('.allowance-figure');
     assert.equal(figure.dataset.stale, 'true');
     assert.equal(h.count(figure, 'svg'), 1);
+    // Its needle is marked stale too (drawn as an outline), still pointing at the last figure.
+    const needle = h.provider('codex').querySelector('.allowance-needle');
+    assert.equal(needle.dataset.stale, 'true');
+    assert.equal(needle.dataset.used, '16');
+    assert.equal(h.provider('claude').querySelector('.allowance-needle').dataset.stale, 'false');
     // A current reading has none of it.
     assert.equal(h.count(h.arc('claude', 'seven_day'), 'mask'), 0);
     assert.equal(h.arc('claude', 'seven_day').querySelector('.allowance-fill').getAttribute('mask'), null);
@@ -228,6 +267,8 @@ test('a window with no reported reset time has no pin, no week share, no time le
   try {
     assert.equal(lone.face('codex').textContent, '0%Codexno reset time');
     assert.equal(lone.count(lone.arc('codex', String(WEEK_MINUTES)), '.allowance-pin'), 0);
+    // The use is known, so the needle is there, on the zero stop (the scale's start angle).
+    assert.match(lone.provider('codex').querySelector('.allowance-needle').getAttribute('style'), /rotate\(135\.00deg\)/);
   } finally { await lone.dispose(); }
 });
 
@@ -244,6 +285,9 @@ test('a reading whose reset time has passed is not shown as current use', async 
     // At rest: a reset glyph where the figure would be, and no percentage.
     assert.equal(h.count(h.face('codex'), '.allowance-figure'), 0);
     assert.equal(h.count(h.face('codex'), '.allowance-reset-glyph'), 1);
+    // No needle either: there is no reading for the new week to point at. The scale stays.
+    assert.equal(h.count(h.face('codex'), '.allowance-needle, .allowance-hub, .allowance-readout'), 0);
+    assert.equal(h.count(h.face('codex'), '.allowance-tick'), 11);
     assert.equal(h.face('codex').textContent, 'Codexawaiting read');
     const w = h.window('codex', String(WEEK_MINUTES));
     assert.equal(w.dataset.expired, 'true');
@@ -274,7 +318,7 @@ test('a provider with no weekly meter reads as unreported, never 0%', async () =
       assert.match(h.text(p, '.allowance-note'), /^No weekly meter reported/, id);
       // A thin dashed ring, and neither a track nor a fill.
       assert.equal(h.count(p, '.allowance-track-none'), 1, id);
-      assert.equal(h.count(p, '.allowance-track, .allowance-fill, .allowance-pin'), 0, id);
+      assert.equal(h.count(p, '.allowance-track, .allowance-fill, .allowance-pin, .allowance-needle, .allowance-hub, .allowance-tick, .allowance-readout'), 0, id);
       assert.equal(h.face(id).textContent, `no meter${h.text(p, '.allowance-provider-name')}not reported`, id);
       assert.doesNotMatch(p.textContent, /\d\s*%/, id);
     }
@@ -333,7 +377,73 @@ test('the detail carries the read time, the token counts labelled measured or es
   } finally { await h.dispose(); }
 });
 
-test('a third weekly window is drawn as a further arc and the figure moves out of the centre', async () => {
+test('the dial that takes focus is described by its whole reading, and each meter speaks the exact figure and the tokens measured today', async () => {
+  const now = Date.now();
+  const day = { date: '2026-12-03', claudeCode: 4_991_442, codex: 17_435_064, local: 0, cloud: 0, total: 22_426_506 };
+  const usage = { today: day, record: { date: day.date, total: day.total }, days: [day], antigravity: { today: 340_000, estimated: true }, windowDays: 30, computedAt: new Date(now).toISOString() };
+  const words = (els) => els.map((el) => el.textContent.replace(/\s+/g, ' ').trim()).join(' ');
+  const state = usageState(now);
+  let h = await mount(state, usage);
+  try {
+    // Claude: two current windows, one of them past 100%.
+    let parts = h.describedBy('claude');
+    assert.deepEqual(parts.map((el) => el.className), ['allowance-reading', 'allowance-measured', 'allowance-cap-note', 'allowance-key']);
+    // The windows' words are a description only: not rendered, so they are neither seen nor read a second time.
+    assert.equal(parts[0].hidden, true);
+    assert.equal(parts[0].closest('.allowance-detail'), null);
+    let said = words(parts);
+    assert.match(said, /^Weekly: 80% used, 50% of week elapsed, resets .+, 3d 1[12]h left, 30 pts over pace, read [^.]+\. Fable weekly: 112\.4% used, 50% of week elapsed, resets .+, 3d 1[12]h left, 62 pts over pace, read [^.]+\. 5\.0M measured today 4,991,442 tokens, measured from the CLI's own session logs\. Not an allowance\. The provider reports a share used, never a token cap\. Needle and arc: share used\. Pin: share of the week gone\. Usage state as of \d.+\.$/);
+    // Each meter says its window's part of that word for word, then the tokens.
+    for (const key of ['seven_day', 'seven_day_fable']) {
+      const meter = h.window('claude', key);
+      const [windowPart, tokenPart, ...more] = meter.getAttribute('aria-valuetext').split('; ');
+      assert.equal(more.length, 0, key);
+      assert.ok(parts[0].textContent.includes(`${h.text(meter, '.allowance-label')}: ${windowPart}.`), key);
+      assert.equal(tokenPart, "5.0M measured today: 4,991,442 tokens, measured from the CLI's own session logs. Not an allowance.", key);
+    }
+
+    // Codex: a stale reading keeps its age in both.
+    parts = h.describedBy('codex');
+    said = words(parts);
+    assert.match(said, /^Weekly: 16% used, 75% of week elapsed, resets .+, 1d 1[78]h left, 59 pts under pace, read .+, stale: read 5h 0m ago\. 17\.4M measured today 17,435,064 tokens, /);
+    assert.match(h.window('codex', String(WEEK_MINUTES)).getAttribute('aria-valuetext'), /, stale: read 5h 0m ago; 17\.4M measured today: 17,435,064 tokens, measured from the CLI's own session logs\. Not an allowance\.$/);
+
+    // Antigravity: the unrounded figure, a window with no reset time, and an estimate that is never called measured.
+    parts = h.describedBy('antigravity');
+    said = words(parts);
+    assert.match(said, /^Gemini Models weekly: 37\.91723847389221% used, 14% of week elapsed, resets .+, (5d 23h|6d 0h) left, 24 pts over pace, read [^.]+\. Claude and GPT models weekly: 0% used, share of week unknown, reset time not reported, pace unknown, read [^.]+\. ~340k estimated today Antigravity reports no token counts\./);
+    assert.doesNotMatch(said, /measured today/);
+    assert.match(h.window('antigravity', 'gemini-weekly').getAttribute('aria-valuetext'), /^37\.91723847389221% used, .+; ~340k estimated today: Antigravity reports no token counts\. This is an estimate from text volume \(characters \/ 4\), not a measurement\.$/);
+  } finally { await h.dispose(); }
+
+  // A window whose reset has passed: the description says so, and gives the old figure only as the last window's.
+  state.families.codex.rateLimits = [{ ts: now - 3 * HOUR, windowMinutes: WEEK_MINUTES, usedPercent: 91.25, resetsAt: now - 10 * 60_000 }];
+  h = await mount(state, usage);
+  try {
+    assert.match(words(h.describedBy('codex')), /^Weekly: window reset, awaiting a reading for the new week, reset was due .+, the last reading \(91\.25%, 3h 0m ago\) is from the window before it\. 17\.4M measured today /);
+    assert.match(h.text(h.window('codex', String(WEEK_MINUTES)), '.allowance-previous'), /The last reading \(91\.25%, 3h 0m ago\) is from the window before it\.$/);
+  } finally { await h.dispose(); }
+
+  // No weekly meter: the dial is described by the sentence that says so, with no percentage.
+  h = await mount({ generatedAt: now, recentDecisions: [], families: { antigravity: { meterStatus: 'no_meter', lastObservedAt: now - 30_000, rateLimits: [] } } });
+  try {
+    for (const id of ['claude', 'codex', 'antigravity']) {
+      const parts = h.describedBy(id);
+      assert.deepEqual(parts.map((el) => el.className), ['allowance-note', 'allowance-cap-note', 'allowance-key'], id);
+      assert.match(words(parts), /^No weekly meter reported/, id);
+      assert.doesNotMatch(words(parts), /\d\s*%/, id);
+      assert.equal(h.count(h.provider(id), '.allowance-reading'), 0, id);
+    }
+  } finally { await h.dispose(); }
+
+  // Usage state unreachable: described as unknown.
+  h = await mount('down');
+  try {
+    for (const id of ['claude', 'codex', 'antigravity']) assert.match(words(h.describedBy(id)), /^Unknown: usage state is unreachable The provider reports a share used, never a token cap\. Needle and arc: share used\. Pin: share of the week gone\.$/, id);
+  } finally { await h.dispose(); }
+});
+
+test('a third weekly window is drawn as a further arc and the figure stays in the window at the foot of the dial', async () => {
   const now = Date.now();
   const state = usageState(now);
   const extra = (i) => ({ ts: now - 20_000, windowMinutes: WEEK_MINUTES, windowId: `extra-${i}`, windowLabel: `extra ${i} weekly`, usedPercent: 10 * i, resetsAt: now + 3.5 * DAY });
@@ -341,8 +451,9 @@ test('a third weekly window is drawn as a further arc and the figure moves out o
   let h = await mount(state);
   try {
     assert.deepEqual([...h.provider('claude').querySelectorAll('.allowance-arc')].map((w) => w.dataset.window), ['seven_day', 'seven_day_fable', 'extra-1']);
-    assert.equal(h.count(h.provider('claude'), '.allowance-center .allowance-figure'), 0);
-    assert.match(h.face('claude').textContent, /^Claude80%3d 1[12]h left$/);
+    assert.equal(h.count(h.provider('claude'), '.allowance-center'), 0, 'nothing but the hub is at the centre of a dial with a reading');
+    assert.equal(h.count(h.provider('claude'), '.allowance-readout > .allowance-figure'), 1);
+    assert.match(h.face('claude').textContent, /^80%Claude3d 1[12]h left$/);
   } finally { await h.dispose(); }
   // More windows than the dial has room for: the count left undrawn is stated, and every window keeps its words.
   for (let i = 2; i <= 5; i++) state.families.claude.rateLimits.push(extra(i));
@@ -381,7 +492,8 @@ test('the dials stop easing under prefers-reduced-motion, and the detail shows o
   const css = read('src/app/globals.css');
   assert.match(css, /\.allowance-fill \{[^}]*transition: stroke-dasharray/);
   assert.match(css, /\.allowance-pin \{[^}]*transition: transform/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.allowance-fill, \.allowance-pin, \.allowance-detail \{ transition: none; \} \}/);
+  assert.match(css, /\.allowance-needle \{[^}]*transition: transform/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.allowance-fill, \.allowance-pin, \.allowance-needle, \.allowance-detail \{ transition: none; \} \}/);
   // Hidden by opacity only, so it is never out of the accessibility tree.
   assert.match(css, /\.allowance-detail \{[^}]*opacity: 0;/);
   assert.doesNotMatch(css.match(/\.allowance-detail \{[^}]*\}/)[0], /display: none|visibility/);
