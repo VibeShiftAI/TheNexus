@@ -10,7 +10,9 @@
 //   links:chrome-1280 links:chrome-390 links:webkit-1280 links:webkit-390
 //                     every source link of document d6630314 clicked (tapped at 390) as a reader: the tab, its
 //                     opener, its referrer and the Referer it sent; chrome-1280 also loads each destination directly
-//                     and compares the two pages
+//                     and compares the two pages. The viewer opens on its Phone preset at every window size.
+//   links:chrome-1280-desktop links:webkit-1280-desktop
+//                     the same at 1280 after the reader picks the viewer's Desktop preset (the document's wide layout)
 //   shell:chrome-390  the same links with the Android shell's bridge stood in: each must go to the shell as
 //                     open-external, and no tab opens in the WebView
 //   probe:chrome probe:webkit
@@ -46,7 +48,7 @@ const DASH = "http://127.0.0.1:3100";
 const DIST = ".next-preview-links-qa";
 const NEXT_LOG = join(QA_DIR, "next-api-requests.jsonl"); // written by preview-links-next-request-log.cjs in the :3100 next dev
 const nextLog = () => (existsSync(NEXT_LOG) ? readFileSync(NEXT_LOG, "utf8") : "").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-const ALL = ["links:chrome-1280", "links:chrome-390", "links:webkit-1280", "links:webkit-390", "shell:chrome-390", "probe:chrome", "probe:webkit", "raw:chrome", "raw:webkit"];
+const ALL = ["links:chrome-1280", "links:chrome-1280-desktop", "links:chrome-390", "links:webkit-1280", "links:webkit-1280-desktop", "links:webkit-390", "shell:chrome-390", "probe:chrome", "probe:webkit", "raw:chrome", "raw:webkit"];
 const PHASES = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 // PREVIEW_QA_LINKS=first-last (0-based) clicks only those source links, so a links phase can be split across runs
 // that each stay short; their entries merge into the phase's report by index.
@@ -309,11 +311,11 @@ function compare(a, b) {
 }
 
 // ── Phases ──
-async function linksPhase(pw, engine, width, { shell = false } = {}) {
+async function linksPhase(pw, engine, width, { shell = false, preset = null } = {}) {
   const height = width < 600 ? 844 : 800;
   const s = await session(pw, engine, { width, height, shell });
-  const full = !shell && engine === "chrome" && width === 1280;
-  const tag = `${shell ? "shell" : "links"}:${engine}-${width}`;
+  const full = !shell && !preset && engine === "chrome" && width === 1280;
+  const tag = `${shell ? "shell" : "links"}:${engine}-${width}${preset ? `-${preset.toLowerCase()}` : ""}`;
   const result = { browser: `${engine} ${s.version}`, window: `${width}x${height}`, shell, links: [] };
   try {
     await s.page.goto(`${DASH}/documents/${DOC}`);
@@ -321,6 +323,13 @@ async function linksPhase(pw, engine, width, { shell = false } = {}) {
     await frame.waitForLoadState("load");
     await frame.waitForSelector("script[data-nexus-preview-links]", { state: "attached", timeout: 30000 });
     result.frameUrl = frame.url();
+    if (preset) {
+      await s.page.locator("[data-prototype-viewer] button", { hasText: preset }).first().click();
+      await s.page.waitForFunction((label) => [...document.querySelectorAll("[data-prototype-viewer] button[aria-pressed=true]")].some((b) => b.textContent.trim() === label), preset, { timeout: 10000 });
+      const stage = await s.page.locator("[data-prototype-stage]").boundingBox();
+      result.stageWidth = stage ? Math.round(stage.width) : null;
+      result.frameInnerWidth = await frame.evaluate(() => innerWidth);
+    }
     result.viewportPreset = (await s.page.locator('[data-prototype-viewer] button[aria-pressed="true"]').first().textContent({ timeout: 5000 }).catch(() => null))?.trim() ?? null;
     const links = await frame.evaluate(() => [...document.querySelectorAll("a[href]")].filter((a) => /^https?:/i.test(a.getAttribute("href"))).map((a) => ({ attr: a.getAttribute("href"), href: a.href, popover: a.closest("[popover]")?.id || null })));
     const registered = await (await fetch(`http://127.0.0.1:4299/api/documents/${DOC}/raw`)).text();
@@ -647,7 +656,7 @@ async function rawPhase(pw, engine, api) {
 
 async function run(pw, phase, api) {
   const [kind, target] = phase.split(":");
-  if (kind === "links") return linksPhase(pw, target.split("-")[0], Number(target.split("-")[1]));
+  if (kind === "links") return linksPhase(pw, target.split("-")[0], Number(target.split("-")[1]), { preset: target.endsWith("-desktop") ? "Desktop" : null });
   if (kind === "shell") return linksPhase(pw, "chrome", 390, { shell: true });
   if (kind === "probe") return probePhase(pw, target, api);
   return rawPhase(pw, target, api);
@@ -681,6 +690,9 @@ try {
     report[phase] = await run(pw, phase, api);
     report[phase].seconds = Math.round((Date.now() - started) / 1000);
     report[phase].failures = failures.slice(before);
+    report[phase].commit = report.meta.commit;
+    report[phase].uncommittedChanges = execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--", "dashboard/src", "server", "db", "scripts/document-review-qa"]).toString().trim() || null;
+    report[phase].ranAt = new Date().toISOString();
     if (process.env.PREVIEW_QA_LINKS && previous?.links && report[phase].links) {
       // Keep the earlier runs' links (and the failures that name one of them); phase-wide checks come from this run.
       const fresh = new Set(report[phase].links.map((l) => l.index));
