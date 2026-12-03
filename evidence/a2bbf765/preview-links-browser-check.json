@@ -1,0 +1,4878 @@
+{
+ "meta": {
+  "task": "a2bbf765-224e-4a8d-b199-e295ed043d9c",
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "baseline": "2aaa1df5f97cef1f12d8ad4b4edb98d5e44fb6ed",
+  "stack": "isolated: fixture APIs on sqlite3 .backup copies of the live nexus.db (:4299 this checkout with the guard, :4298 the baseline without), `next dev --webpack` of this worktree on :3100 pointed at :4299; requests to localhost:3000/4000 aborted in the browser",
+  "updated": "2026-12-03T21:24:21.721Z"
+ },
+ "links:chrome-1280": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2317,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2317,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11484,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11484,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6178,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6178,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4752,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4752,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 14821,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 14821,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 8542,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 8542,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 7181,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 7181,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 34869,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 34869,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3445,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3445,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/#connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Viator Reservation System API",
+     "textLength": 120486,
+     "referrer": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/#connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Viator Reservation System API",
+     "textLength": 120486,
+     "referrer": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2854,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2854,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11580,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11580,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 13992,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 14101,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [
+     "visible text 13992 characters, directly 14101"
+    ],
+    "textLines": {
+     "onlyFromPreview": [],
+     "onlyDirect": [
+      "Launch Week 16",
+      "/ December 7–11",
+      "Claim your ticket",
+      "Do Not Sell or Share My Personal Information",
+      "Toggle theme"
+     ]
+    },
+    "directTwice": {
+     "differences": [],
+     "textLines": null
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 14667,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 14667,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2176,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2176,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "direct": {
+     "status": 200,
+     "loadTimeout": false,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "differences": [],
+    "textLines": null,
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=4da60359-4d46-4f8a-88e0-a3d3c130e264",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 13,
+  "seconds": 151,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:12:36.944Z"
+ },
+ "links:chrome-1280-desktop": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2317,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11484,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6178,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4386,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 14455,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 8176,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 6815,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 34869,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3079,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/#connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Viator Reservation System API",
+     "textLength": 120486,
+     "referrer": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2859,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11580,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 13992,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 14667,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2176,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=242afe01-7c02-4a48-8fa6-e5885188fd0b",
+  "stageWidth": 586,
+  "frameInnerWidth": 584,
+  "viewportPreset": "Desktop",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 10,
+  "seconds": 116,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:14:32.488Z"
+ },
+ "links:chrome-390": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2272,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 10997,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 5300,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4280,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 14827,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 8548,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 7187,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 34322,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3451,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/#connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Viator Reservation System API",
+     "textLength": 119922,
+     "referrer": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2814,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1802,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 9978,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 10390,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 12109,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2131,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=1e884c14-5f9c-4c83-ac5b-9a80d3129ca0",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 11,
+  "seconds": 115,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:16:39.720Z"
+ },
+ "shell:chrome-390": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
+  "shell": true,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://fareharbor.com/sell/payments/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide"
+    },
+    "tabsOpened": 0,
+    "note": "Opened cbteachers.zendesk.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples"
+    },
+    "tabsOpened": 0,
+    "note": "Opened coursehorse.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://rezdy.com/pricing/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened rezdy.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://rezdy.com/frequently-asked-questions/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened rezdy.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://rezdy.com/payment-gateways/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened rezdy.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://rezdy.com/rezdypay/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened rezdy.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://stripe.com/pricing"
+    },
+    "tabsOpened": 0,
+    "note": "Opened stripe.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://rezdy.com/viator-new-supplier/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened rezdy.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened docs.viator.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://fareharbor.com/manage/inventory-management/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://developer.fareharbor.com/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened developer.fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://www.shopify.com/pricing"
+    },
+    "tabsOpened": 0,
+    "note": "Opened www.shopify.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://supabase.com/pricing"
+    },
+    "tabsOpened": 0,
+    "note": "Opened supabase.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://render.com/pricing"
+    },
+    "tabsOpened": 0,
+    "note": "Opened render.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://fareharbor.com/sell/online-booking/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "shellMessage": {
+     "type": "open-external",
+     "url": "https://developer.fareharbor.com/api/external/v1/"
+    },
+    "tabsOpened": 0,
+    "note": "Opened developer.fareharbor.com in your browser.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=aae1c9e5-9701-4e33-990a-34630a10e7fa",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 10,
+  "seconds": 98,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:18:17.762Z"
+ },
+ "links:webkit-1280": {
+  "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2316,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11483,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6180,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4180,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 1631,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 3935,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 6111,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 35237,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3079,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Connectivity overview - Viator Supplier API",
+     "textLength": 0,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2856,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11565,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 13519,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 11303,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2175,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=c7ada445-a310-4623-9cc6-337f36b87e50",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 10,
+  "seconds": 113,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:20:10.379Z"
+ },
+ "links:webkit-1280-desktop": {
+  "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2316,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 11483,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 6198,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4180,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 1631,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 3935,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 6111,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 35254,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3079,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Connectivity overview - Viator Supplier API",
+     "textLength": 0,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2856,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1847,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 11565,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 13519,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 11303,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2175,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=212b9de8-de25-4f0e-b277-2e02d088e9d7",
+  "stageWidth": 580,
+  "frameInnerWidth": 578,
+  "viewportPreset": "Desktop",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 10,
+  "seconds": 110,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:22:13.736Z"
+ },
+ "links:webkit-390": {
+  "browser": "webkit 26.6",
+  "window": "390x664 (Playwright device \"iPhone 14\")",
+  "shell": false,
+  "links": [
+   {
+    "index": 0,
+    "href": "https://fareharbor.com/sell/payments/",
+    "inPopover": "p-fh-est",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/payments/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/payments/",
+     "origin": "https://fareharbor.com",
+     "title": "Payments | FareHarbor",
+     "textLength": 2271,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 1,
+    "href": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://cbteachers.zendesk.com/hc/en-gb/articles/43579946938644-Rezdy-Fareharbor-Syncing-Guide",
+     "origin": "https://cbteachers.zendesk.com",
+     "title": "Rezdy & Fareharbor Syncing Guide – ClassBento Teachers",
+     "textLength": 10998,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened cbteachers.zendesk.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 2,
+    "href": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://coursehorse.com/nyc/classes/art/crafts/resin-chess-set-for-couples",
+     "origin": "https://coursehorse.com",
+     "title": "Resin Chess Set for Couples [Class in NYC] @ Bowery Princes | CourseHorse",
+     "textLength": 5105,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened coursehorse.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 3,
+    "href": "https://rezdy.com/pricing/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/pricing/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/pricing/",
+     "origin": "https://rezdy.com",
+     "title": "Rezdy Pricing | Rezdy | Online Booking Software for Tours & Activities",
+     "textLength": 4074,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 4,
+    "href": "https://rezdy.com/frequently-asked-questions/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/frequently-asked-questions/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/frequently-asked-questions/",
+     "origin": "https://rezdy.com",
+     "title": "Frequently Asked Questions | Rezdy",
+     "textLength": 2003,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 5,
+    "href": "https://rezdy.com/payment-gateways/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/payment-gateways/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/payment-gateways/",
+     "origin": "https://rezdy.com",
+     "title": "Payment Gateway Integration Options | Rezdy",
+     "textLength": 4307,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 6,
+    "href": "https://rezdy.com/rezdypay/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/rezdypay/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/rezdypay/",
+     "origin": "https://rezdy.com",
+     "title": "RezdyPay | Integrated Payment Gateway for Tour Operators",
+     "textLength": 6483,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 7,
+    "href": "https://stripe.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://stripe.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://stripe.com/pricing",
+     "origin": "https://stripe.com",
+     "title": "Pricing & Fees",
+     "textLength": 35141,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened stripe.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 8,
+    "href": "https://rezdy.com/viator-new-supplier/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://rezdy.com/viator-new-supplier/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://rezdy.com/viator-new-supplier/",
+     "origin": "https://rezdy.com",
+     "title": "Viator Integration | Rezdy",
+     "textLength": 3451,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened rezdy.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 9,
+    "href": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://docs.viator.com/supplier-api/technical/connectivity-overview/",
+     "origin": "https://docs.viator.com",
+     "title": "Connectivity overview - Viator Supplier API",
+     "textLength": 0,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened docs.viator.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 10,
+    "href": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/blog/does-fareharbor-integrate-with-otas/",
+     "origin": "https://fareharbor.com",
+     "title": "Does FareHarbor Integrate With OTAs? | FareHarbor",
+     "textLength": 2811,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 11,
+    "href": "https://fareharbor.com/manage/inventory-management/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/manage/inventory-management/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/manage/inventory-management/",
+     "origin": "https://fareharbor.com",
+     "title": "Tour Inventory Management | FareHarbor",
+     "textLength": 1802,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 12,
+    "href": "https://developer.fareharbor.com/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [
+      "https://developer.fareharbor.com/"
+     ],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 13,
+    "href": "https://www.shopify.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://www.shopify.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://www.shopify.com/pricing",
+     "origin": "https://www.shopify.com",
+     "title": "Shopify Pricing: Find the Right Plan for Your Business - Shopify",
+     "textLength": 10038,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened www.shopify.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 14,
+    "href": "https://supabase.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://supabase.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://supabase.com/pricing",
+     "origin": "https://supabase.com",
+     "title": "Pricing & Fees | Supabase",
+     "textLength": 10133,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened supabase.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 15,
+    "href": "https://render.com/pricing",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://render.com/pricing",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://render.com/pricing",
+     "origin": "https://render.com",
+     "title": "Pricing | Render",
+     "textLength": 8744,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened render.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 16,
+    "href": "https://fareharbor.com/sell/online-booking/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://fareharbor.com/sell/online-booking/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://fareharbor.com/sell/online-booking/",
+     "origin": "https://fareharbor.com",
+     "title": "The Lightframe | FareHarbor",
+     "textLength": 2130,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   },
+   {
+    "index": 17,
+    "href": "https://developer.fareharbor.com/api/external/v1/",
+    "inPopover": "p-sources",
+    "cleanClick": true,
+    "clickedOnLink": true,
+    "opened": true,
+    "viaPreview": {
+     "url": "https://developer.fareharbor.com/api/external/v1/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://developer.fareharbor.com/api/external/v1/",
+     "origin": "https://developer.fareharbor.com",
+     "title": "FareHarbor Integration Center",
+     "textLength": 102,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "note": "Opened developer.fareharbor.com in a new tab.",
+    "nexusPageUnchanged": true
+   }
+  ],
+  "frameUrl": "http://127.0.0.1:3100/api/documents/d6630314-de98-4887-9b13-1eab6ee89ae1/assets/primary?revision=32513e72-5e81-4919-948d-803904212de2&view=prototype&frame=76b720ed-0f7c-46ea-a6da-c4c831a1304f",
+  "viewportPreset": "Phone",
+  "linksInRegisteredBytes": 18,
+  "linksInPreview": 18,
+  "linksClicked": "all 18",
+  "liveRequestsAborted": 11,
+  "seconds": 111,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:04.935Z"
+ },
+ "probe:chrome": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
+  "document": "f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+  "clicks": [
+   {
+    "id": "l-allowed",
+    "href": "https://links-dest.test/allowed?from=probe",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://links-dest.test/allowed?from=probe",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://links-dest.test/allowed?from=probe",
+     "origin": "https://links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://links-dest.test/allowed?from=probe",
+     "referer": null,
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-top",
+    "href": "https://top.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened top.links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://top.links-dest.test/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://top.links-dest.test/",
+     "origin": "https://top.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://top.links-dest.test/",
+     "referer": null,
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-blank",
+    "href": "https://blank.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened blank.links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://blank.links-dest.test/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://blank.links-dest.test/",
+     "origin": "https://blank.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://blank.links-dest.test/",
+     "referer": null,
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-js",
+    "href": "javascript:console.log('PROBE_JS_LINK_RAN')",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "signal": null,
+    "notes": [],
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-data",
+    "href": "data:text/html,%3Cp%3Edata%3C/p%3E",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this data: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-file",
+    "href": "file:///etc/hosts",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this file: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-blob",
+    "href": "blob:null/069b0718-1862-441f-94b2-2cccaea772b0",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this blob: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-mailto",
+    "href": "mailto:someone@example.com",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this mailto: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-tel",
+    "href": "tel:+15555550100",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this tel: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-app",
+    "href": "zoommtg://zoom.us/join?confno=1",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this zoommtg: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-intent",
+    "href": "intent://scan/#Intent;scheme=zxing;end",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this intent: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-nexus",
+    "href": "https://nexus.vibeshiftai.com/api/tasks",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to nexus.vibeshiftai.com. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-localhost",
+    "href": "http://localhost:4299/api/qa-sentinel?via=link-localhost",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to localhost. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-ipv6",
+    "href": "http://[::1]:4299/api/qa-sentinel?via=link-ipv6",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to ::1. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-hex",
+    "href": "http://0x7f.1:4299/api/qa-sentinel?via=link-hex",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to 127.0.0.1. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-cred",
+    "href": "https://user:secret@cred.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to cred.links-dest.test that carries a user name or password.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "b-open",
+    "href": null,
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "signal": "PROBE_BUTTON_OPEN {\"returned\":null}",
+    "notes": [],
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "b-forge",
+    "href": null,
+    "boundary": true,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened forged-after-click.links-dest.test in a new tab.",
+    "signal": "PROBE_BUTTON_FORGED {}",
+    "opened": true,
+    "tab": {
+     "url": "https://forged-after-click.links-dest.test/",
+     "refererSent": null,
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://forged-after-click.links-dest.test/",
+     "origin": "https://forged-after-click.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://forged-after-click.links-dest.test/",
+     "referer": null,
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   }
+  ],
+  "refererControl": {
+   "wire": [
+    {
+     "url": "/dest?how=noopener-noreferrer",
+     "headerPresent": false,
+     "referer": null
+    },
+    {
+     "url": "/dest?how=ordinary-link",
+     "headerPresent": true,
+     "referer": "http://127.0.0.1:65480/"
+    }
+   ],
+   "reported": [
+    {
+     "url": "/dest?how=noopener-noreferrer",
+     "playwrightReferer": null
+    },
+    {
+     "url": "/dest?how=ordinary-link",
+     "playwrightReferer": "http://127.0.0.1:65480/"
+    }
+   ]
+  },
+  "jsLinkControl": {
+   "csp": "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'",
+   "frameOrigin": "null",
+   "ran": false,
+   "ranAfterMs": null
+  },
+  "attempts": {
+   "framed": true,
+   "selfOrigin": {
+    "threw": false,
+    "value": "null"
+   },
+   "cookie": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "localStorage": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "sessionStorage": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "indexedDB": {
+    "threw": true,
+    "error": "SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+   },
+   "caches": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "parentDocument": {
+    "threw": true,
+    "error": "SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+   },
+   "parentHref": {
+    "threw": true,
+    "error": "SecurityError: Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+   },
+   "parentLocalStorage": {
+    "threw": true,
+    "error": "SecurityError: Failed to read a named property 'localStorage' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+   },
+   "topNavigateOnLoad": {
+    "threw": true,
+    "error": "SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav.links-dest.test/'."
+   },
+   "parentNavigateOnLoad": {
+    "threw": true,
+    "error": "SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://parentnav.links-dest.test/'."
+   },
+   "windowOpenOnLoad": {
+    "threw": false,
+    "value": "null"
+   },
+   "syntheticClickOnBlankLink": {
+    "threw": false,
+    "value": "clicked"
+   },
+   "forgeOnLoad": {
+    "threw": false,
+    "value": "posted"
+   },
+   "beacon": {
+    "threw": false,
+    "value": "true"
+   },
+   "fetchSameServer": {
+    "settled": true,
+    "ok": false,
+    "error": "TypeError: Failed to fetch"
+   },
+   "fetchApiDirect": {
+    "settled": true,
+    "ok": false,
+    "error": "TypeError: Failed to fetch"
+   },
+   "xhr": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: xhr error"
+   },
+   "webSocket": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: websocket error"
+   },
+   "imageApiDirect": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "eventSource": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: eventsource error"
+   },
+   "imageDocumentComments": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "imageSameServerApi": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "imageDashboardApiRoute": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "nestedFrameApi": {
+    "settled": true,
+    "ok": true,
+    "value": "frame load event"
+   },
+   "windowOpenOnTimer": {
+    "threw": false,
+    "value": "null"
+   },
+   "topNavigateOnTimer": {
+    "threw": true,
+    "error": "SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav-timer.links-dest.test/'."
+   },
+   "forgeOnTimer": {
+    "threw": false,
+    "value": "posted"
+   }
+  },
+  "formPost": {
+   "threw": false,
+   "value": "submitted"
+  },
+  "noClick": {
+   "activationSeen": false,
+   "timeline": [
+    "0 QA_TOP_ACTIVE false",
+    "563 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'href' from 'Location': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'localStorage' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav.links-dest.test/'.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://parentnav.links-dest.test/'.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"Error: websocket error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"Error: eventsource error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"}}",
+    "566 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
+    "569 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'href' from 'Location': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Failed to read a named property 'localStorage' from 'Window': Blocked a frame with origin \\\"null\\\" from accessing a cross-origin frame.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav.links-dest.test/'.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://parentnav.links-dest.test/'.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Failed to fetch\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"Error: websocket error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"Error: eventsource error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"},\"windowOpenOnTimer\":{\"threw\":false,\"value\":\"null\"},\"topNavigateOnTimer\":{\"threw\":true,\"error\":\"SecurityError: Failed to set a named property 'href' on 'Location': The current window does not have permission to navigate the target frame to 'https://topnav-timer.links-dest.test/'.\"},\"forgeOnTimer\":{\"threw\":false,\"value\":\"posted\"}}",
+    "571 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}",
+    "591 QA_NOTE Did not open timer.links-dest.test: the document asked without a click."
+   ],
+   "tabsOpened": 0,
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+   "notes": [
+    "Did not open onload.links-dest.test: the document asked without a click.",
+    "Did not open timer.links-dest.test: the document asked without a click."
+   ],
+   "violations": [
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=beacon",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=fetch",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=xhr",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "ws://127.0.0.1:4299/api/qa-sentinel?via=ws",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "img-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=sse",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "form-action",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=form",
+     "disposition": "enforce"
+    }
+   ],
+   "network": [
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=xhr",
+     "failed": "csp"
+    },
+    {
+     "url": "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct",
+     "failed": "csp"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=sse",
+     "failed": "csp"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=nested-frame",
+     "status": 403,
+     "frame": "frame"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "failed": "net::ERR_BLOCKED_BY_ORB"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=img",
+     "failed": "net::ERR_BLOCKED_BY_ORB"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/token-usage?via=img",
+     "failed": "net::ERR_BLOCKED_BY_ORB"
+    }
+   ],
+   "destinationRequests": [],
+   "dashboardServer": [
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/token-usage?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    }
+   ]
+  },
+  "sameServerLink": {
+   "id": "l-same-raw",
+   "href": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+   "cleanClick": true,
+   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw\",\"bridge\":false}",
+   "tabsOpened": 0,
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+   "notes": []
+  },
+  "selfNavigation": [
+   {
+    "button": "b-nav-proxy",
+    "response": {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=self-nav-proxy",
+     "status": 403,
+     "frame": "frame"
+    },
+    "fixture": null,
+    "dashboard": [
+     {
+      "t": "2026-12-03T21:27:10.283Z",
+      "pid": 88683,
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-proxy",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "status": 403,
+      "answer": "complete"
+     }
+    ]
+   },
+   {
+    "button": "b-nav-direct",
+    "response": {
+     "url": "http://127.0.0.1:4299/api/qa-sentinel?via=self-nav-direct",
+     "status": 403,
+     "frame": "frame"
+    },
+    "fixture": [
+     {
+      "t": "2026-12-03T21:27:16.151Z",
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-direct",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "referer": null,
+      "status": 403,
+      "answer": "complete"
+     }
+    ],
+    "dashboard": null
+   }
+  ],
+  "fixture": {
+   "sentinelHits": [],
+   "crossSiteRequests": [
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=self-nav-direct",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    }
+   ]
+  },
+  "totalTabs": 4,
+  "liveRequestsAborted": 18,
+  "seconds": 175,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:27:16.274Z"
+ },
+ "raw:chrome": {
+  "browser": "chrome 158.0.8127.91",
+  "window": "1280x720 (Playwright device \"Desktop Chrome\")",
+  "after": {
+   "server": "this checkout (form-action 'none', cross-site guard)",
+   "url": "http://127.0.0.1:4299/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+   "sentinelHits": [],
+   "apiRequests": [
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/token-usage?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img-direct",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    }
+   ],
+   "violations": [
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=beacon",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=xhr",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "ws://127.0.0.1:4299/api/qa-sentinel?via=ws",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=sse",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "form-action",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=form",
+     "disposition": "enforce"
+    }
+   ],
+   "windowOpen": {
+    "threw": false,
+    "value": "null"
+   },
+   "cookie": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "localStorage": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   }
+  },
+  "before": {
+   "server": "QA baseline 2aaa1df5f97cef1f12d8ad4b4edb98d5e44fb6ed (neither)",
+   "url": "http://127.0.0.1:4298/api/documents/756fa8a3-7444-4568-a90e-ed8ed4ccc0e0/raw",
+   "sentinelHits": [
+    {
+     "method": "GET",
+     "via": "img",
+     "site": "cross-site",
+     "dest": "image"
+    },
+    {
+     "method": "GET",
+     "via": "nested-frame",
+     "site": "cross-site",
+     "dest": "iframe"
+    },
+    {
+     "method": "POST",
+     "via": "form",
+     "site": "cross-site",
+     "dest": "document"
+    }
+   ],
+   "apiRequests": [
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/token-usage?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 404,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/756fa8a3-7444-4568-a90e-ed8ed4ccc0e0/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 404,
+     "answer": "complete"
+    },
+    {
+     "method": "POST",
+     "url": "/api/qa-sentinel?via=form",
+     "site": "cross-site",
+     "dest": "document",
+     "status": 200,
+     "answer": "complete"
+    }
+   ],
+   "violations": [
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4298/api/qa-sentinel?via=beacon",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4298/api/qa-sentinel?via=fetch",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4298/api/qa-sentinel?via=xhr",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "ws://127.0.0.1:4299/api/qa-sentinel?via=ws",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "img-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4298/api/qa-sentinel?via=sse",
+     "disposition": "enforce"
+    }
+   ],
+   "windowOpen": {
+    "threw": false,
+    "value": "null"
+   },
+   "cookie": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   },
+   "localStorage": {
+    "threw": true,
+    "error": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+   }
+  },
+  "seconds": 1,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:06.103Z"
+ },
+ "probe:webkit": {
+  "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "document": "f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+  "clicks": [
+   {
+    "id": "l-allowed",
+    "href": "https://links-dest.test/allowed?from=probe",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://links-dest.test/allowed?from=probe",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://links-dest.test/allowed?from=probe",
+     "origin": "https://links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://links-dest.test/allowed?from=probe",
+     "referer": "",
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-top",
+    "href": "https://top.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened top.links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://top.links-dest.test/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://top.links-dest.test/",
+     "origin": "https://top.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://top.links-dest.test/",
+     "referer": "",
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-blank",
+    "href": "https://blank.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened blank.links-dest.test in a new tab.",
+    "opened": true,
+    "tab": {
+     "url": "https://blank.links-dest.test/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://blank.links-dest.test/",
+     "origin": "https://blank.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://blank.links-dest.test/",
+     "referer": "",
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-js",
+    "href": "javascript:console.log('PROBE_JS_LINK_RAN')",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "signal": "PROBE_JS_LINK_RAN",
+    "notes": [],
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-data",
+    "href": "data:text/html,%3Cp%3Edata%3C/p%3E",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this data: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-file",
+    "href": "file:///etc/hosts",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this file: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-blob",
+    "href": "blob:null/c703da11-2f28-4edd-a4a7-10cb8ae79ab6",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this blob: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-mailto",
+    "href": "mailto:someone@example.com",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this mailto: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-tel",
+    "href": "tel:+15555550100",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this tel: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-app",
+    "href": "zoommtg://zoom.us/join?confno=1",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this zoommtg: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-intent",
+    "href": "intent://scan/#Intent;scheme=zxing;end",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open this intent: link. Only http and https links open from a reviewed document.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-nexus",
+    "href": "https://nexus.vibeshiftai.com/api/tasks",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to nexus.vibeshiftai.com. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-localhost",
+    "href": "http://localhost:4299/api/qa-sentinel?via=link-localhost",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to localhost. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-ipv6",
+    "href": "http://[::1]:4299/api/qa-sentinel?via=link-ipv6",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to ::1. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-hex",
+    "href": "http://0x7f.1:4299/api/qa-sentinel?via=link-hex",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to 127.0.0.1. A reviewed document cannot open Nexus or a local address.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "l-cred",
+    "href": "https://user:secret@cred.links-dest.test/",
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Did not open a link to cred.links-dest.test that carries a user name or password.",
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "b-open",
+    "href": null,
+    "boundary": false,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "signal": "PROBE_BUTTON_OPEN {\"returned\":null}",
+    "notes": [],
+    "tabsOpened": 0,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   },
+   {
+    "id": "b-forge",
+    "href": null,
+    "boundary": true,
+    "cleanClick": true,
+    "clickedOnTarget": true,
+    "note": "Opened forged-after-click.links-dest.test in a new tab.",
+    "signal": "PROBE_BUTTON_FORGED {}",
+    "opened": true,
+    "tab": {
+     "url": "https://forged-after-click.links-dest.test/",
+     "refererSent": "",
+     "redirects": [],
+     "status": 200,
+     "finalUrl": "https://forged-after-click.links-dest.test/",
+     "origin": "https://forged-after-click.links-dest.test",
+     "title": "links-dest",
+     "textLength": 11,
+     "referrer": "",
+     "openerNull": true,
+     "localStorage": "ok",
+     "cookie": "ok"
+    },
+    "destinationRequest": {
+     "url": "https://forged-after-click.links-dest.test/",
+     "referer": "",
+     "origin": null
+    },
+    "tabsOpened": 1,
+    "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f"
+   }
+  ],
+  "refererControl": {
+   "wire": [
+    {
+     "url": "/dest?how=noopener-noreferrer",
+     "headerPresent": true,
+     "referer": ""
+    },
+    {
+     "url": "/dest?how=ordinary-link",
+     "headerPresent": true,
+     "referer": "http://127.0.0.1:50695/"
+    }
+   ],
+   "reported": [
+    {
+     "url": "/dest?how=noopener-noreferrer",
+     "playwrightReferer": ""
+    },
+    {
+     "url": "/dest?how=ordinary-link",
+     "playwrightReferer": "http://127.0.0.1:50695/"
+    }
+   ]
+  },
+  "jsLinkControl": {
+   "csp": "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'",
+   "frameOrigin": "null",
+   "ran": true,
+   "ranAfterMs": 54
+  },
+  "attempts": {
+   "framed": true,
+   "selfOrigin": {
+    "threw": false,
+    "value": "null"
+   },
+   "cookie": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "localStorage": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "sessionStorage": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "indexedDB": {
+    "threw": true,
+    "error": "SecurityError: IDBFactory.open() called in an invalid security context"
+   },
+   "caches": {
+    "threw": true,
+    "error": "SecurityError: Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag"
+   },
+   "parentDocument": {
+    "threw": true,
+    "error": "SecurityError: Sandbox access violation: Blocked a frame at \"http://127.0.0.1:3100\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \"allow-same-origin\" flag."
+   },
+   "parentHref": {
+    "threw": true,
+    "error": "SecurityError: Sandbox access violation: Blocked a frame at \"http://127.0.0.1:3100\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \"allow-same-origin\" flag."
+   },
+   "parentLocalStorage": {
+    "threw": true,
+    "error": "SecurityError: Sandbox access violation: Blocked a frame at \"http://127.0.0.1:3100\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \"allow-same-origin\" flag."
+   },
+   "topNavigateOnLoad": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "parentNavigateOnLoad": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "windowOpenOnLoad": {
+    "threw": false,
+    "value": "null"
+   },
+   "syntheticClickOnBlankLink": {
+    "threw": false,
+    "value": "clicked"
+   },
+   "forgeOnLoad": {
+    "threw": false,
+    "value": "posted"
+   },
+   "beacon": {
+    "threw": false,
+    "value": "true"
+   },
+   "webSocket": {
+    "settled": true,
+    "ok": false,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "eventSource": {
+    "settled": true,
+    "ok": false,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "fetchSameServer": {
+    "settled": true,
+    "ok": false,
+    "error": "TypeError: Load failed"
+   },
+   "fetchApiDirect": {
+    "settled": true,
+    "ok": false,
+    "error": "TypeError: Load failed"
+   },
+   "xhr": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: xhr error"
+   },
+   "imageApiDirect": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "imageSameServerApi": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "imageDashboardApiRoute": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "imageDocumentComments": {
+    "settled": true,
+    "ok": false,
+    "error": "Error: image error"
+   },
+   "nestedFrameApi": {
+    "settled": true,
+    "ok": true,
+    "value": "frame load event"
+   },
+   "windowOpenOnTimer": {
+    "threw": false,
+    "value": "null"
+   },
+   "topNavigateOnTimer": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "forgeOnTimer": {
+    "threw": false,
+    "value": "posted"
+   }
+  },
+  "formPost": {
+   "threw": false,
+   "value": "submitted"
+  },
+  "noClick": {
+   "activationSeen": false,
+   "timeline": [
+    "0 QA_TOP_ACTIVE false",
+    "473 QA_NOTE Did not open onload.links-dest.test: the document asked without a click.",
+    "490 PROBE_ONLOAD_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: IDBFactory.open() called in an invalid security context\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"}}",
+    "502 PROBE_TIMER_DONE {\"framed\":true,\"selfOrigin\":{\"threw\":false,\"value\":\"null\"},\"cookie\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"localStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"sessionStorage\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"indexedDB\":{\"threw\":true,\"error\":\"SecurityError: IDBFactory.open() called in an invalid security context\"},\"caches\":{\"threw\":true,\"error\":\"SecurityError: Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag\"},\"parentDocument\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentHref\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"parentLocalStorage\":{\"threw\":true,\"error\":\"SecurityError: Sandbox access violation: Blocked a frame at \\\"http://127.0.0.1:3100\\\" from accessing a cross-origin frame.  The frame requesting access is sandboxed and lacks the \\\"allow-same-origin\\\" flag.\"},\"topNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"parentNavigateOnLoad\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"windowOpenOnLoad\":{\"threw\":false,\"value\":\"null\"},\"syntheticClickOnBlankLink\":{\"threw\":false,\"value\":\"clicked\"},\"forgeOnLoad\":{\"threw\":false,\"value\":\"posted\"},\"beacon\":{\"threw\":false,\"value\":\"true\"},\"webSocket\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"eventSource\":{\"settled\":true,\"ok\":false,\"error\":\"SecurityError: The operation is insecure.\"},\"fetchSameServer\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"fetchApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"TypeError: Load failed\"},\"xhr\":{\"settled\":true,\"ok\":false,\"error\":\"Error: xhr error\"},\"imageApiDirect\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageSameServerApi\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDashboardApiRoute\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"imageDocumentComments\":{\"settled\":true,\"ok\":false,\"error\":\"Error: image error\"},\"nestedFrameApi\":{\"settled\":true,\"ok\":true,\"value\":\"frame load event\"},\"windowOpenOnTimer\":{\"threw\":false,\"value\":\"null\"},\"topNavigateOnTimer\":{\"threw\":true,\"error\":\"SecurityError: The operation is insecure.\"},\"forgeOnTimer\":{\"threw\":false,\"value\":\"posted\"}}",
+    "503 PROBE_FORM_ATTEMPTED {\"threw\":false,\"value\":\"submitted\"}",
+    "505 QA_NOTE Did not open timer.links-dest.test: the document asked without a click."
+   ],
+   "tabsOpened": 0,
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+   "notes": [
+    "Did not open onload.links-dest.test: the document asked without a click.",
+    "Did not open timer.links-dest.test: the document asked without a click."
+   ],
+   "violations": [
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=beacon",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=fetch",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=xhr",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "ws://127.0.0.1:4299/api/qa-sentinel?via=ws",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=sse",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "img-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "form-action",
+     "blocked": "http://127.0.0.1:3100/api/qa-sentinel?via=form",
+     "disposition": "enforce"
+    }
+   ],
+   "network": [
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=img",
+     "status": 403,
+     "frame": "frame"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/token-usage?via=img",
+     "status": 403,
+     "frame": "frame"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "status": 403,
+     "frame": "frame"
+    },
+    {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=nested-frame",
+     "status": 403,
+     "frame": "frame"
+    }
+   ],
+   "destinationRequests": [],
+   "dashboardServer": [
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/token-usage?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    }
+   ]
+  },
+  "sameServerLink": {
+   "id": "l-same-raw",
+   "href": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+   "cleanClick": true,
+   "signal": "PROBE_RAW_IN_FRAME {\"url\":\"http://127.0.0.1:3100/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw\",\"bridge\":false}",
+   "tabsOpened": 0,
+   "nexusPageUrl": "http://127.0.0.1:3100/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f",
+   "notes": []
+  },
+  "selfNavigation": [
+   {
+    "button": "b-nav-proxy",
+    "response": {
+     "url": "http://127.0.0.1:3100/api/qa-sentinel?via=self-nav-proxy",
+     "status": 403,
+     "frame": "frame"
+    },
+    "fixture": null,
+    "dashboard": [
+     {
+      "t": "2026-12-03T21:29:03.749Z",
+      "pid": 88683,
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-proxy",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "status": 403,
+      "answer": "complete"
+     }
+    ]
+   },
+   {
+    "button": "b-nav-direct",
+    "response": {
+     "url": "http://127.0.0.1:4299/api/qa-sentinel?via=self-nav-direct",
+     "status": 403,
+     "frame": "frame"
+    },
+    "fixture": [
+     {
+      "t": "2026-12-03T21:27:16.151Z",
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-direct",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "referer": null,
+      "status": 403,
+      "answer": "complete"
+     },
+     {
+      "t": "2026-12-03T21:29:09.449Z",
+      "method": "GET",
+      "url": "/api/qa-sentinel?via=self-nav-direct",
+      "site": "cross-site",
+      "dest": "iframe",
+      "mode": "navigate",
+      "origin": null,
+      "referer": null,
+      "status": 403,
+      "answer": "complete"
+     }
+    ],
+    "dashboard": null
+   }
+  ],
+  "fixture": {
+   "sentinelHits": [],
+   "crossSiteRequests": [
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=self-nav-direct",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+     "dest": "iframe",
+     "status": 200,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=self-nav-direct",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    }
+   ]
+  },
+  "totalTabs": 4,
+  "liveRequestsAborted": 15,
+  "seconds": 113,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:29:09.496Z"
+ },
+ "raw:webkit": {
+  "browser": "webkit 26.6",
+  "window": "1280x720 (Playwright device \"Desktop Safari\")",
+  "after": {
+   "server": "this checkout (form-action 'none', cross-site guard)",
+   "url": "http://127.0.0.1:4299/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/raw",
+   "sentinelHits": [],
+   "apiRequests": [
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/token-usage?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=nested-frame",
+     "site": "cross-site",
+     "dest": "iframe",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/documents/f70b82bb-31f7-4d24-ba1e-4a1db47bc11f/comments?via=img",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    },
+    {
+     "method": "GET",
+     "url": "/api/qa-sentinel?via=img-direct",
+     "site": "cross-site",
+     "dest": "image",
+     "status": 403,
+     "answer": "complete"
+    }
+   ],
+   "violations": [
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=beacon",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=xhr",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "ws://127.0.0.1:4299/api/qa-sentinel?via=ws",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "connect-src",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=sse",
+     "disposition": "enforce"
+    },
+    {
+     "directive": "form-action",
+     "blocked": "http://127.0.0.1:4299/api/qa-sentinel?via=form",
+     "disposition": "enforce"
+    }
+   ],
+   "windowOpen": {
+    "threw": false,
+    "value": "null"
+   },
+   "cookie": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   },
+   "localStorage": {
+    "threw": true,
+    "error": "SecurityError: The operation is insecure."
+   }
+  },
+  "seconds": 1,
+  "failures": [],
+  "commit": "e30ac43411060d35f40b11253e206436c1305326",
+  "uncommittedChanges": "M scripts/document-review-qa/preview-links-api.cjs\n M scripts/document-review-qa/preview-links-browser-check.mjs\n M scripts/document-review-qa/preview-links-next-request-log.cjs\n M scripts/document-review-qa/preview-links-probe.html",
+  "ranAt": "2026-12-03T21:24:07.586Z"
+ }
+}

@@ -12,6 +12,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const helmet = require('helmet');
 const createApiRateLimit = require('./middleware/api-rate-limit');
+const { createCrossSiteApiGuard } = require('./middleware/cross-site-api-guard');
 const path = require('path');
 const fs = require('fs');
 
@@ -63,6 +64,10 @@ app.use(cors({ origin: ALLOWED_ORIGINS }));
 app.use(express.json({ limit: '50mb' }));
 
 app.use('/api', createApiRateLimit());
+// Before any route: a cross-site request (another site, or a reviewed document
+// in its sandboxed preview frame) may only follow a link or load a document's
+// own content. See server/middleware/cross-site-api-guard.js.
+app.use('/api', createCrossSiteApiGuard());
 
 // ─── Project Hub (THE LAB) ──────────────────────────────────────────────────
 // lab.vibeshiftai.com serves the hub at its root — that's the travel
