@@ -209,14 +209,16 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
               const to = at.runs[run.key];
               if (!to) return null;
               const d = branchPath(at.logo, at.trunkX, to);
-              return <g key={run.key}>
+              // data-run-wire names the branch so the dispatch particle can follow it (dispatch-flight-deck.tsx).
+              return <g key={run.key} data-run-wire={run.key}>
                 <path data-wire="run" d={d} fill="none" stroke={ROLE_COLOR[run.role]} strokeOpacity=".55" strokeWidth="1" />
                 <path data-wire="run-flow" d={d} fill="none" stroke={ROLE_COLOR[run.role]} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 28" className="module-flow" />
               </g>;
             })}
           </g>;
         })}
-        {hub && layout?.local && <path data-wire="local" d={`M${hub.x} ${hub.y + 60} L${layout.local.x} ${layout.local.y}`} stroke={localBusy ? "#34d399" : "#334155"} strokeDasharray="3 6" className={localBusy ? "module-flow" : undefined} />}
+        {/* Dash period 10: the shared module-flow keyframe moves a wire 60 units a cycle, so every flowing dash period must divide 60 or the loop jumps. */}
+        {hub && layout?.local && <path data-wire="local" d={`M${hub.x} ${hub.y + 60} L${layout.local.x} ${layout.local.y}`} stroke={localBusy ? "#34d399" : "#334155"} strokeDasharray="3 7" className={localBusy ? "module-flow" : undefined} />}
       </svg>
 
       <div className="dispatch-council-wrap">
