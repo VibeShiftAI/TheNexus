@@ -6,7 +6,7 @@
  * Two window CustomEvents drive it (dispatched by ai-terminal / cortex-provider):
  *
  *  - "praxis:morning-kickoff"  → the bridge POWER-UP sequence: panels light up
- *    in order (core viewer → dispatch → knowledge → taskboard → power →
+ *    in order (core viewer → dispatch → taskboard → knowledge → power →
  *    inbox rail → activity) with a staggered glow sweep.
  *  - "praxis:status-condition" ({ detail: { condition: "GREEN"|"YELLOW"|"RED" } })
  *    → the header tints the report's condition color, pulsing in and then
@@ -25,8 +25,8 @@ export const STATUS_CONDITION_EVENT = "praxis:status-condition";
 const POWER_UP_SEQUENCE = [
   "station-core",
   "station-dispatch",
-  "station-knowledge",
   "station-taskboard",
+  "station-knowledge",
   "station-power",
   "panel-inbox",
   "panel-activity",

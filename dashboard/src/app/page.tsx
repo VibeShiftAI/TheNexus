@@ -13,6 +13,7 @@ import { useLiveRefetch } from "@/components/live-board-state";
 import { ActivityFeed } from "@/components/activity-feed";
 import { PraxisCore } from "@/components/bridge/praxis-core";
 import { DispatchStation } from "@/components/bridge/dispatch-station";
+import { DispatchFlightDeck } from "@/components/bridge/dispatch-flight-deck";
 import { KnowledgeStation } from "@/components/bridge/knowledge-station";
 import { PowerStation } from "@/components/bridge/power-station";
 import { TaskBoardStation } from "@/components/bridge/taskboard-station";
@@ -173,23 +174,25 @@ export default function Home() {
             </div>
 
 
-            {/* Stations, 2-up: Dispatch and Knowledge sit directly under the
-                core. Rows stretch so paired stations stay flush — Dispatch and
-                Knowledge both fill their row height (h-full panels). */}
-            <div className="order-3 grid min-w-0 gap-4 md:grid-cols-2 xl:order-none">
+            {/* Stations, 2-up: Dispatch and Tactical sit directly under the
+                core, side by side, then Knowledge and Power. Rows stretch so
+                paired stations stay flush (h-full panels). The flight deck is
+                the grid itself plus a layer above it: a dispatch leaves its
+                task on Tactical and flies to the Ops hub across that layer. */}
+            <DispatchFlightDeck className="order-3 grid min-w-0 gap-4 md:grid-cols-2 xl:order-none">
               <div id="station-dispatch">
                 <DispatchStation />
-              </div>
-              <div id="station-knowledge">
-                <KnowledgeStation />
               </div>
               <div id="station-taskboard">
                 <TaskBoardStation />
               </div>
+              <div id="station-knowledge">
+                <KnowledgeStation />
+              </div>
               <div id="station-power">
                 <PowerStation />
               </div>
-            </div>
+            </DispatchFlightDeck>
           </div>
 
           {/* Right column — schedule / inbox / activity rail */}

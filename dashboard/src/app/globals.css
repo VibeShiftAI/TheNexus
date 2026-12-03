@@ -561,3 +561,80 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
     min-width: var(--nexus-mermaid-min, 0);
   }
 }
+
+/* Tactical as the Ops map's companion, the dispatch flight between them, and
+   the PRAXIS CHAT heartbeat (task 1143ee5d, 2026-12-03). Everything this task
+   adds to the stylesheet is in this one block; the shared module-flow keyframe
+   above is unchanged.
+
+   Tactical (taskboard-station.tsx): a board core with a trunk wire running down
+   from it and one branch per task, measured from the laid-out rows like the Ops
+   wires. The trunk runs through the middle of the 60px core ring, so the lanes
+   are inset by the ring's half width plus a 14px branch. */
+.tactical-map { container: tactical-map / inline-size; position: relative; isolation: isolate; display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+.tactical-wires { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tactical-core { display: flex; align-items: center; gap: 12px; }
+.tactical-core-ring { position: relative; display: flex; flex-direction: column; flex-shrink: 0; align-items: center; justify-content: center; gap: 1px; width: 60px; height: 60px; }
+.tactical-core-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tactical-core-count { position: relative; font-size: 17px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.tactical-core-caption { position: relative; font-size: 7px; line-height: 1; letter-spacing: .2em; text-transform: uppercase; color: #64748b; }
+.tactical-tally { display: grid; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; min-width: 0; margin: 0; }
+.tactical-tally > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 6px; border-left: 2px solid var(--module-color); }
+.tactical-tally > div[data-empty=true] { border-left-color: #334155; }
+.tactical-tally dt { font-size: 8px; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
+.tactical-tally dd { margin: 0; font-size: 14px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #e2e8f0; }
+.tactical-tally > div[data-empty=true] dd { color: #64748b; }
+.tactical-lanes { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; padding-left: 44px; }
+.tactical-node { position: relative; border-radius: 7px; }
+/* A task is a node on its branch: the lane colour runs down its left edge, as a run's does on the Ops map. */
+.tactical-node > a { border-left: 2px solid var(--module-color); }
+/* Narrow station (a phone): the four lane counts would squeeze their labels, so they sit two by two. */
+@container tactical-map (max-width: 399px) {
+  .tactical-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A task entering "preparing for dispatch" slides in from the far side, lit in
+   its lane colour; the row a particle leaves flashes once. Both play once, on
+   the element the flight deck marks. */
+@keyframes tactical-arrive {
+  0% { opacity: 0; transform: translateX(36px) scale(.94); filter: brightness(2.2); box-shadow: 0 0 0 1px var(--module-color), 0 0 26px var(--module-color); }
+  60% { opacity: 1; transform: translateX(0) scale(1.015); filter: brightness(1.5); box-shadow: 0 0 0 1px var(--module-color), 0 0 18px var(--module-color); }
+  100% { opacity: 1; transform: none; filter: none; box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }
+}
+@keyframes tactical-launch {
+  0% { filter: brightness(1.9); box-shadow: 0 0 0 1px var(--module-color), 0 0 22px var(--module-color); }
+  100% { filter: none; box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }
+}
+.tactical-node[data-entering] { animation: tactical-arrive .7s cubic-bezier(.2, .8, .2, 1) both; }
+.tactical-node[data-launching] { animation: tactical-launch .65s ease-out both; }
+
+/* The flight layer lies over both stations (dispatch-flight-deck.tsx). The
+   particle's movement is set in script, from the measured wires; these rules
+   only place the layer and light the particle. */
+.dispatch-flight-deck { position: relative; }
+.dispatch-flight-layer { position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dispatch-flight-tail { filter: drop-shadow(0 0 3px currentColor); }
+.dispatch-flight-head { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor); }
+.dispatch-flight-hold { filter: drop-shadow(0 0 6px currentColor); }
+.dispatch-flight-burst { transform-box: fill-box; transform-origin: center; }
+
+/* PRAXIS CHAT heartbeat (chat-session-core.tsx). The trace is 100 units long
+   (pathLength); the trail's dash pattern repeats every 148 and one cycle moves
+   it exactly 148, so the loop has no seam. The leading point is a second stroke
+   on the same path with the same period. */
+@keyframes chat-pulse-trail { from { stroke-dashoffset: 24; } to { stroke-dashoffset: -124; } }
+@keyframes chat-pulse-lead { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -148; } }
+.chat-pulse-trail { animation: chat-pulse-trail var(--chat-pulse-ms, 2100ms) linear infinite; }
+.chat-pulse-lead { animation: chat-pulse-lead var(--chat-pulse-ms, 2100ms) linear infinite; filter: drop-shadow(0 0 2px currentColor); }
+/* One beat when a dispatch particle strikes the hub: the spike draws once and a ring opens around the chat core. */
+@keyframes chat-pulse-beat { 0% { stroke-dashoffset: 100; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes chat-pulse-ring { from { opacity: .9; transform: scale(.82); } to { opacity: 0; transform: scale(1.12); } }
+.chat-pulse-beat { stroke-dasharray: 100 100; animation: chat-pulse-beat .7s ease-out both; filter: drop-shadow(0 0 3px currentColor); }
+.chat-pulse-ring { position: absolute; inset: 0; border: 2px solid currentColor; border-radius: 50%; pointer-events: none; animation: chat-pulse-ring .7s ease-out both; }
+/* Reduced motion: no flight, no entrance, no sweeping trace and no beat. What
+   changed stays on screen as state: the task's lane and executor on Tactical,
+   the run node on Ops, and a still trace whose height is the chat phase. */
+@media (prefers-reduced-motion: reduce) {
+  .tactical-node[data-entering], .tactical-node[data-launching] { animation: none; }
+  .chat-pulse-trail, .chat-pulse-lead, .chat-pulse-beat, .chat-pulse-ring { animation: none; }
+  .dispatch-flight-layer, .chat-pulse-sweep, .chat-pulse-beat, .chat-pulse-ring { display: none; }
+}
