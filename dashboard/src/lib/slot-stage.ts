@@ -61,35 +61,34 @@ export function slotBadge(number: number, stage: SlotStage): SlotBadge {
   return { number, tag: `S${number}`, stage, label, color, spoken: `Slot ${number}: ${label}` };
 }
 
-/** The fields of a dispatch-state answer that carry slot numbers. */
+/** The field of a dispatch-state answer that carries the day's slot numbers. */
 export interface SlotNumberSource {
-  slotNumbers?: { day?: string; tasks?: Record<string, unknown> } | null;
-  executors?: {
-    runs?: readonly { taskId: string; slotNumber?: unknown }[];
-    cliQueue?: readonly ({ taskId?: string | null; slotNumber?: unknown } | null | undefined)[];
-  };
+  slotNumbers?: { day?: unknown; tasks?: unknown } | null;
 }
 
 /**
  * Today's number for each task, keyed by board task id (a review run
- * `qa--<task>` counts for `<task>`). The day's ledger is the authority; a
- * number carried on a run or a queue entry fills in a task the ledger block
- * does not list (a Praxis that does not send the block yet). `fresh` false
- * (the answer failed or is stale) numbers nothing, so a number from an answer
- * that may be an earlier day's is never drawn.
+ * `qa--<task>` counts for `<task>`). The only source is the ledger block
+ * Praxis sends for its current schedule day (`slotNumbers`): a task it does
+ * not list has no number today. The numbers that runs and queue entries carry
+ * are deliberately not read here. Praxis keeps finished runs in the same
+ * answer with the number they held on the day they ran, so a run's number can
+ * be an earlier day's, and this page has no way of its own to tell which day
+ * is Praxis's current one. An answer without the block (a Praxis that does not
+ * send it yet) therefore numbers nothing, and so does `fresh` false (the
+ * answer failed or is stale).
  */
 export function slotNumbersFrom(state: SlotNumberSource | null | undefined, fresh: boolean): Map<string, number> {
   const numbers = new Map<string, number>();
-  if (!state || !fresh) return numbers;
-  const note = (taskId: string | null | undefined, value: unknown) => {
+  const ledger = fresh ? state?.slotNumbers : null;
+  // A ledger names its day and maps task ids to numbers; anything else is not one.
+  if (!ledger || typeof ledger.day !== "string" || !ledger.day || !ledger.tasks || typeof ledger.tasks !== "object" || Array.isArray(ledger.tasks)) return numbers;
+  for (const [taskId, value] of Object.entries(ledger.tasks as Record<string, unknown>)) {
     // A slot number is a positive integer; anything else is "no number".
-    if (!taskId || typeof value !== "number" || !Number.isInteger(value) || value <= 0) return;
+    if (!taskId || typeof value !== "number" || !Number.isInteger(value) || value <= 0) continue;
     const owner = ownerTaskId(taskId);
     if (!numbers.has(owner)) numbers.set(owner, value);
-  };
-  for (const [taskId, value] of Object.entries(state.slotNumbers?.tasks ?? {})) note(taskId, value);
-  for (const run of state.executors?.runs ?? []) note(run.taskId, run.slotNumber);
-  for (const entry of state.executors?.cliQueue ?? []) note(entry?.taskId, entry?.slotNumber);
+  }
   return numbers;
 }
 

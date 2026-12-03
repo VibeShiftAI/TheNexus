@@ -125,13 +125,43 @@ test('every Tactical lane shows the slot tag of a numbered task in its stage col
     assert.deepEqual([next['prep:Task waiting'].tag, next['prep:Task waiting'].stage, next['prep:Task waiting'].color], ['S2', 'preparing', SLOT_STAGE.preparing.color]);
     assert.deepEqual([next['flight:Task working'].tag, next['flight:Task working'].stage, next['flight:Task working'].color], ['S4', 'review', SLOT_STAGE.review.color]);
 
-    // A new day's ledger does not list yesterday's tasks: their tags go, and nothing is carried over.
-    state = dispatchState({ slotNumbers: { day: '2026-12-04', tasks: { next: 1 } } });
-    state.executors.runs = [];
-    state.executors.cliQueue = [];
+    // A new day. Praxis keeps yesterday's finished runs in its answer with the numbers they held yesterday (its
+    // registry preserves them), and yesterday's unfinished run and queue entry are still there too. The new day's
+    // ledger lists two tasks: "next", and "working", which Praxis renumbered because it is still running. Only those
+    // two wear a tag, with the ledger's number; every other row stays on the board without one, the passed and
+    // failed results included. (QA round 1: this step used to clear the runs, which hid a stale S9 on a result row.)
+    state = dispatchState({ slotNumbers: { day: '2026-12-04', tasks: { next: 1, working: 2 } } });
+    state.executors.runs = [
+      run('working', { slotNumber: 4, slotDay: '2026-12-03' }),
+      run('qa--reviewing', { slotNumber: 5, slotDay: '2026-12-03', phase: 'testing' }),
+      run('passed', { status: 'completed', phase: 'completed', updatedAt: ago(30_000), slotNumber: 8, slotDay: '2026-12-03' }),
+      run('broke', { status: 'failed', phase: 'failed', updatedAt: ago(20_000), slotNumber: 9, slotDay: '2026-12-03' }),
+    ];
+    state.executors.cliQueue = [{ taskId: 'waiting', title: 'Task waiting', executor: 'codex', enqueuedAt: ago(9_000), slotNumber: 2, slotDay: '2026-12-03' }];
     await settle();
-    const tomorrow = rowsOf(container);
-    assert.deepEqual(tomorrow.filter((row) => row.tag).map((row) => [row.title, row.tag]), [['Task next', 'S1']]);
+    const tomorrow = Object.fromEntries(rowsOf(container).map((row) => [`${row.lane}:${row.title}`, row.tag]));
+    assert.deepEqual(tomorrow, {
+      'attention:Task blocked': null,
+      'prep:Task waiting': null,
+      'flight:Task working': 'S2',
+      'flight:Task reviewing': null,
+      'flight:Task idle': null,
+      'flight:Task broke': null,
+      'queued:Task next': 'S1',
+      'queued:Task preparing': null,
+      'queued:Task bare': null,
+      'results:Task passed': null,
+      'results:Task broke': null,
+    });
+
+    // A Praxis that does not send the ledger block yet: the same runs number nobody on Tactical.
+    state = { executors: state.executors };
+    await settle();
+    assert.deepEqual(rowsOf(container).filter((row) => row.tag), []);
+    assert.ok(rowsOf(container).some((row) => row.lane === 'results'), 'the results rows themselves stay');
+    state = dispatchState({ slotNumbers: { day: '2026-12-04', tasks: { next: 1 } } });
+    await settle();
+    assert.deepEqual(rowsOf(container).filter((row) => row.tag).map((row) => [row.title, row.tag]), [['Task next', 'S1']]);
 
     // An answer that failed says nothing about today: no tag is drawn from the last good one.
     dispatchFails = true;

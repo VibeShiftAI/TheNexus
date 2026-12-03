@@ -1,0 +1,35 @@
+Command (dashboard working directory): node --import=./test/register.mjs ../data/tasks/bf889b8a-217a-4272-851f-2f5ac3cd0250/evidence/reviewer-slot-rollover.mjs
+Run after the QA repair (slot-stage.ts reads only the ledger block):
+{
+  "currentLedger": {
+    "day": "2026-12-04",
+    "tasks": {
+      "today": 1
+    }
+  },
+  "retainedHistoricalRun": {
+    "taskId": "yesterday",
+    "status": "completed",
+    "slotDay": "2026-12-03",
+    "slotNumber": 9
+  },
+  "expectedYesterdayBadge": null,
+  "actualYesterdayBadge": null,
+  "renderedTag": null
+}
+{
+  "mountedRecentResults": [
+    {
+      "text": "Yesterday finished task",
+      "href": "/task/yesterday",
+      "tag": null
+    }
+  ]
+}
+Exit code: 0
+
+Command: npm test (dashboard)
+ℹ tests 1572
+ℹ pass 1572
+ℹ fail 0
+exit 0

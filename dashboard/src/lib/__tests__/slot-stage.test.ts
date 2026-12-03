@@ -15,25 +15,38 @@ test("the day's numbers come from Praxis's ledger block, keyed by board task", (
   assert.deepEqual([...numbers], [["a", 1], ["b", 2], ["c", 3]]);
 });
 
-test("a run or queue entry's own number fills in a task the ledger block does not list, and never overrides it", () => {
-  const state = {
-    slotNumbers: { day: "2026-12-03", tasks: { a: 1 } },
-    executors: {
-      runs: [{ taskId: "a", slotNumber: 9 }, { taskId: "qa--b", slotNumber: 2 }, { taskId: "plain" }],
-      cliQueue: [{ taskId: "c", slotNumber: 3 }, null, { taskId: null, slotNumber: 4 }],
-    },
+// QA round 1 (2026-12-03): Praxis keeps finished runs in the answer with the number they held on the day they ran,
+// so a run's number may be an earlier day's. The ledger block is the only source; a run or queue entry never
+// numbers a task, whether it is finished, failed, still running or queued, and whatever day it says it is from.
+test("the ledger block alone numbers a task: a number carried on a run or a queue entry is never read", () => {
+  const executors = {
+    runs: [
+      { taskId: "a", status: "active", slotNumber: 9, slotDay: "2026-12-04" },
+      { taskId: "yesterday", status: "completed", slotNumber: 9, slotDay: "2026-12-03" },
+      { taskId: "broke", status: "failed", slotNumber: 7, slotDay: "2026-12-03" },
+      { taskId: "qa--b", status: "active", slotNumber: 2, slotDay: "2026-12-04" },
+      { taskId: "undated", status: "completed", slotNumber: 5 },
+    ],
+    cliQueue: [{ taskId: "c", slotNumber: 3, slotDay: "2026-12-04" }, null, { taskId: null, slotNumber: 4 }],
   };
-  assert.deepEqual([...slotNumbersFrom(state, true)], [["a", 1], ["b", 2], ["c", 3]]);
-  // A Praxis that does not send the block yet: the runs and the queue still number their tasks.
-  assert.deepEqual([...slotNumbersFrom({ executors: state.executors }, true)], [["a", 9], ["b", 2], ["c", 3]]);
+  const state = { slotNumbers: { day: "2026-12-04", tasks: { a: 1 } }, executors };
+  assert.deepEqual([...slotNumbersFrom(state, true)], [["a", 1]]);
+  // A Praxis that does not send the block yet gives no day to hold a run's number against: nothing is numbered.
+  assert.equal(slotNumbersFrom({ executors }, true).size, 0);
+  // A block that names no day, or whose task list is not a map, is not a ledger.
+  assert.equal(slotNumbersFrom({ slotNumbers: { tasks: { a: 1 } }, executors }, true).size, 0);
+  assert.equal(slotNumbersFrom({ slotNumbers: { day: "2026-12-04", tasks: [1, 2] }, executors }, true).size, 0);
+  assert.equal(slotNumbersFrom({ slotNumbers: { day: "2026-12-04" }, executors }, true).size, 0);
+  // An empty ledger is still a ledger: the day has numbered nobody yet.
+  assert.equal(slotNumbersFrom({ slotNumbers: { day: "2026-12-04", tasks: {} }, executors }, true).size, 0);
 });
 
 test("nothing is numbered from a stale or failed answer, from no answer, or from a value that is not a slot number", () => {
-  const state = { slotNumbers: { day: "2026-12-02", tasks: { a: 1 } }, executors: { runs: [{ taskId: "b", slotNumber: 2 }] } };
+  const state = { slotNumbers: { day: "2026-12-02", tasks: { a: 1 } } };
   assert.equal(slotNumbersFrom(state, false).size, 0, "an answer that may be an earlier day's numbers nothing");
   assert.equal(slotNumbersFrom(null, true).size, 0);
   assert.equal(slotNumbersFrom({}, true).size, 0);
-  const odd = slotNumbersFrom({ slotNumbers: { tasks: { zero: 0, negative: -1, half: 1.5, text: "4", none: null, ok: 4 } } }, true);
+  const odd = slotNumbersFrom({ slotNumbers: { day: "2026-12-03", tasks: { zero: 0, negative: -1, half: 1.5, text: "4", none: null, ok: 4 } } }, true);
   assert.deepEqual([...odd], [["ok", 4]]);
 });
 
