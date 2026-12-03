@@ -4,7 +4,10 @@
  * Core orb. Task 3959c675 (2026-12-03) put the tracker there and removed the
  * Now indicator; task 585afa5a (2026-12-03) redrew it as three dials, one each
  * for Claude, Codex and Antigravity, with the words moved to a detail that
- * shows on hover and focus.
+ * shows on hover and focus. What a keyboard or screen reader user is given is
+ * read from Chrome's computed accessibility tree (the dial's name and
+ * description, each meter's name, value and value text), not inferred from
+ * the DOM.
  *
  * One foreground process owns the stack and tears it down by process group
  * (the same shape as ops-graphic-browser-check.mjs):
@@ -100,17 +103,20 @@ const span = (ms) => {
   const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000), m = Math.floor((ms % 3_600_000) / MINUTE);
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m` : "<1m";
 };
+/** The figure on a dial's face: the provider's percentage to one decimal place. */
 const percent = (p) => `${Math.round(p * 10) / 10}%`;
+/** The provider's percentage as the usage state gave it, digit for digit: what the detail and the accessible text must say. */
+const exact = (p) => `${p}%`;
 /** The figures one weekly reading should show when the page read it at `asOf`. */
 function expectWindow(m, asOf) {
   const windowMs = m.windowMinutes * MINUTE;
   if (m.resetsAt !== null && m.resetsAt <= asOf) return { expired: true };
   const stale = asOf - m.ts > windowMs / 100;
-  if (m.resetsAt === null) return { used: `${percent(m.usedPercent)} used`, elapsed: null, left: null, pace: "unknown", stale };
+  if (m.resetsAt === null) return { used: `${exact(m.usedPercent)} used`, elapsed: null, left: null, pace: "unknown", stale };
   const elapsed = Math.min(100, Math.max(0, (1 - (m.resetsAt - asOf) / windowMs) * 100));
   const points = Math.round(m.usedPercent - elapsed);
   return {
-    used: `${percent(m.usedPercent)} used`, elapsed: `${Math.round(elapsed)}% of week`, left: `${span(m.resetsAt - asOf)} left`,
+    used: `${exact(m.usedPercent)} used`, elapsed: `${Math.round(elapsed)}% of week`, left: `${span(m.resetsAt - asOf)} left`,
     pace: points < 0 ? "under" : points > 0 ? "over" : "on",
     paceText: points === 0 ? "on pace" : `${Math.abs(points)} ${Math.abs(points) === 1 ? "pt" : "pts"} ${points < 0 ? "under" : "over"} pace`,
     stale,
@@ -394,6 +400,21 @@ const READ_CORE = `(() => {
           // What is on screen at rest.
           face: text(p, '.allowance-face'), figure: text(p, '.allowance-figure'), status: text(p, '.allowance-status'), absent: text(p, '.allowance-absent'),
           resetGlyph: !!p.querySelector('.allowance-reset-glyph'), staleGlyph: !!p.querySelector('.allowance-figure svg'), more: text(p, '.allowance-more'),
+          // The dial face: the needle (where it points on the scale, and whether it is an outline), its hub, the
+          // graduations, and whether the figure's window sits in the scale's opening (inside the dial, under the hub).
+          needle: (() => {
+            const nd = p.querySelector('.allowance-needle');
+            const hand = nd?.querySelector('.allowance-needle-hand');
+            if (!nd || !hand) return null;
+            return { share: scaleShare(svg, hand), stale: nd.dataset.stale, outline: getComputedStyle(hand).fill === getComputedStyle(p.querySelector('.allowance-hub')).fill, length: hand.getBBox().width, transition: getComputedStyle(nd).transitionDuration };
+          })(),
+          hubs: p.querySelectorAll('.allowance-hub').length, ticks: p.querySelectorAll('.allowance-tick').length, majorTicks: p.querySelectorAll('.allowance-tick[data-major="true"]').length,
+          figureInOpening: (() => {
+            const f = p.querySelector('.allowance-readout .allowance-figure'), hub = p.querySelector('.allowance-hub');
+            if (!f || !hub || !svg) return null;
+            const fr = f.getBoundingClientRect(), hr = hub.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+            return fr.top >= hr.bottom && fr.bottom <= sr.bottom + 1 && fr.left >= sr.left && fr.right <= sr.right;
+          })(),
           gauge: svg ? rect(svg) : null, noMeterRing: p.querySelectorAll('.allowance-track-none').length, tracks: p.querySelectorAll('.allowance-track').length,
           dial: dial ? { role: dial.getAttribute('role'), name: dial.getAttribute('aria-label'), tabindex: dial.getAttribute('tabindex'), faceHidden: p.querySelector('.allowance-face')?.getAttribute('aria-hidden') ?? null } : null,
           detail: detail ? {
@@ -419,7 +440,7 @@ const READ_CORE = `(() => {
           }) : [],
           windows: [...p.querySelectorAll('.allowance-window')].map((w) => ({
             key: w.dataset.window, pace: w.dataset.pace, stale: w.dataset.stale, expired: w.dataset.expired ?? null, text: flat(w),
-            label: text(w, '.allowance-label'), used: text(w, '.allowance-used'), elapsed: text(w, '.allowance-elapsed'), left: text(w, '.allowance-left'), paceText: text(w, '.allowance-pace'), staleText: text(w, '.allowance-stale'),
+            label: text(w, '.allowance-label'), labelText: w.querySelector('.allowance-label')?.textContent ?? null, used: text(w, '.allowance-used'), elapsed: text(w, '.allowance-elapsed'), left: text(w, '.allowance-left'), paceText: text(w, '.allowance-pace'), staleText: text(w, '.allowance-stale'),
             reset: text(w, '.allowance-reset'), read: text(w, '.allowance-read'), previous: text(w, '.allowance-previous'),
             meter: w.getAttribute('role') === 'meter' ? { now: w.getAttribute('aria-valuenow'), max: w.getAttribute('aria-valuemax'), valueText: w.getAttribute('aria-valuetext'), label: w.getAttribute('aria-label') } : null,
           })),
@@ -446,7 +467,91 @@ const readDetail = (id) => evalJs(`(() => {
   };
 })()`);
 
-const report = { label: LABEL, at: new Date().toISOString(), base: BASE, dashboard: DASHBOARD, praxis: REAL_PRAXIS, scenarios: {} };
+/**
+ * What the page hands assistive technology for each dial, as the DOM states
+ * it: the dial's name, the elements its aria-describedby names (in order),
+ * and each meter's attributes. Read on either side of the accessibility tree
+ * so the two are known to be the same render.
+ */
+const READ_WORDS = `(() => {
+  const tracker = document.querySelector('#station-core .allowance-tracker');
+  const flat = (s) => (s ?? '').replace(/\\s+/g, ' ').trim();
+  return {
+    asOf: Number(tracker?.dataset.asOf) || null,
+    providers: [...(tracker?.querySelectorAll('[data-provider]') ?? [])].map((p) => {
+      const dial = p.querySelector('.allowance-dial');
+      return {
+        id: p.dataset.provider, name: dial.getAttribute('aria-label'), focused: document.activeElement === dial,
+        describedBy: (dial.getAttribute('aria-describedby') ?? '').split(/\\s+/).filter(Boolean).map((ref) => {
+          const found = [...document.querySelectorAll('[id]')].filter((el) => el.id === ref);
+          return found.length === 1
+            ? { ref, cls: found[0].className, inDial: dial.contains(found[0]), rendered: getComputedStyle(found[0]).display !== 'none', text: flat(found[0].textContent) }
+            : { ref, found: found.length };
+        }),
+        meters: [...p.querySelectorAll('[role="meter"]')].map((w) => ({ key: w.dataset.window, name: w.getAttribute('aria-label'), now: w.getAttribute('aria-valuenow'), valueText: w.getAttribute('aria-valuetext') })),
+      };
+    }),
+  };
+})()`;
+await send("Accessibility.enable");
+/** The tracker's dials and meters as Chrome computed them for assistive technology. */
+async function readAx() {
+  const { result } = await send("Accessibility.getFullAXTree");
+  const flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+  const prop = (node, name) => node.properties?.find((p) => p.name === name)?.value?.value ?? null;
+  const nodes = (result?.nodes ?? []).filter((node) => !node.ignored);
+  return {
+    dials: nodes.filter((node) => / weekly allowance$/.test(node.name?.value ?? "")).map((node) => ({ role: node.role?.value ?? null, name: node.name.value, description: flat(node.description?.value), focusable: prop(node, "focusable") === true, focused: prop(node, "focused") === true })),
+    meters: nodes.filter((node) => node.role?.value === "meter").map((node) => ({ name: node.name?.value ?? null, value: node.value?.value ?? null, valueText: prop(node, "valuetext") })),
+    focused: nodes.filter((node) => prop(node, "focused") === true && node.role?.value !== "RootWebArea").map((node) => ({ role: node.role?.value ?? null, name: node.name?.value ?? null, description: flat(node.description?.value) })),
+  };
+}
+/**
+ * One capture of the accessibility tree, bracketed by the DOM's words: the DOM
+ * is read once before the tree and once after it. The page re-reads usage
+ * state and token usage while it is open, so a render can land in between;
+ * when the two DOM reads differ the capture says so (`consistent` false) and
+ * keeps both reads. It is never taken again: the caller's check fails and
+ * prints what was observed.
+ */
+async function readSpoken() {
+  const domBefore = await evalJs(READ_WORDS);
+  const ax = await readAx();
+  const dom = await evalJs(READ_WORDS);
+  const consistent = JSON.stringify(domBefore) === JSON.stringify(dom);
+  return consistent ? { consistent, dom, ax } : { consistent, dom, ax, domBefore };
+}
+/** What an inconsistent capture saw, for a failing check's detail. */
+const spokenSeen = (capture) => (capture.consistent
+  ? `DOM read ${capture.dom.asOf} before and after the tree`
+  : `the DOM changed while the tree was read: before ${JSON.stringify(capture.domBefore)}, after ${JSON.stringify(capture.dom)}`);
+/**
+ * Control: what Chrome's accessibility tree reports for a meter at all, read
+ * from a one-element page before the dashboard is opened. Chrome 158 (the
+ * one on this machine on 2026-12-03) gives the numeric value in single
+ * precision and an empty "valuetext", whatever aria-valuetext says; a meter,
+ * a progressbar and a slider all came back that way. So for the tracker's meters
+ * the tree proves the role, the name and the value to that precision; the
+ * value text is compared with the tree only when this control shows Chrome
+ * reporting one, and is otherwise proved as the attribute the page set. The
+ * dial's description, which carries the same words, is always read from the tree.
+ */
+const CONTROL = { name: "control meter", now: 37.91723847389221, valueText: "37.91723847389221% used, control" };
+await navigate(`data:text/html,${encodeURIComponent(`<div role="meter" aria-label="${CONTROL.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${CONTROL.now}" aria-valuetext="${CONTROL.valueText}"></div>`)}`);
+const controlMeter = (await readAx()).meters.find((meter) => meter.name === CONTROL.name) ?? null;
+const AX_REPORTS_VALUE_TEXT = controlMeter?.valueText === CONTROL.valueText;
+const AX_VALUE_IS_EXACT = Number(controlMeter?.value) === CONTROL.now;
+if (AFTER) {
+  check(!!controlMeter && (AX_VALUE_IS_EXACT || Number(controlMeter.value) === Math.fround(CONTROL.now)), "control: Chrome's accessibility tree exposes a meter with its value, exactly or in single precision", controlMeter ? `value ${controlMeter.value} for aria-valuenow ${CONTROL.now}` : "no meter in the tree");
+  console.log(`CHECK_NOTE  control: for aria-valuetext "${CONTROL.valueText}" Chrome's accessibility tree reports value text ${JSON.stringify(controlMeter?.valueText ?? null)}; ${AX_REPORTS_VALUE_TEXT ? "the tracker's meters are compared with the tree's value text" : "the tree carries no value text for any meter, so the tracker's value text is proved as the attribute, and the same words are read from the tree as the dial's description"}`);
+}
+/** True when the tree's numeric value is the provider's figure, to the precision Chrome keeps (see the control). */
+const axValueIs = (value, figure) => Number(value) === (AX_VALUE_IS_EXACT ? figure : Math.fround(figure));
+
+/** A dial's description as its aria-describedby spells it: the named elements' text, in order. */
+const describedText = (provider) => provider.describedBy.map((part) => part.text ?? "").join(" ").replace(/\s+/g, " ").trim();
+
+const report = { label: LABEL, accessibilityControl: { set: CONTROL, tree: controlMeter, treeReportsValueText: AX_REPORTS_VALUE_TEXT, treeValueIsExact: AX_VALUE_IS_EXACT }, at: new Date().toISOString(), base: BASE, dashboard: DASHBOARD, praxis: REAL_PRAXIS, scenarios: {} };
 // The tracker's settled states (the tree before the redraw has the same attribute).
 const TRACKER_SETTLED = `['ready', 'unavailable'].includes(document.querySelector('#station-core .allowance-tracker')?.dataset.state)`;
 const TILES_SHOWN = `[...document.querySelectorAll('#station-core .praxis-core-presence a[href]')].some((a) => /Tokens today/i.test(a.innerText))`;
@@ -468,6 +573,9 @@ for (const vp of VIEWPORTS) {
     const ready = await until(TRACKER_SETTLED);
     await settle();
     const core = await evalJs(READ_CORE);
+    // The accessibility tree, captured once straight after the panel was measured. Whether it is from the same
+    // reading of usage state as the panel is checked below, and a capture that is not fails there.
+    const spoken = AFTER && core?.tracker ? await readSpoken() : null;
     const tokenUsage = await evalJs(`fetch('/api/token-usage', { cache: 'no-store' }).then((r) => r.json()).then((u) => ({ today: u.today, antigravity: u.antigravity, computedAt: u.computedAt })).catch((e) => ({ error: String(e) }))`);
     // The answer on screen: the last one sent before the tracker's stated read time.
     const shownAt = core?.tracker?.asOf ?? null;
@@ -511,6 +619,21 @@ for (const vp of VIEWPORTS) {
     check(t.links.length === 1 && t.links[0].href === "/model-control" && /5-hour windows and holds/.test(t.links[0].name ?? ""), `${tag}: the tracker keeps one link to Model Control`, JSON.stringify(t.links));
     // The words are out of the resting view but never out of reach of assistive technology.
     check(t.providers.every((p) => p.detail && p.detail.opacity === 0 && !p.detail.hiddenFromAT && p.dial?.role === "group" && p.dial.name === `${p.name} weekly allowance` && p.dial.tabindex === "0" && p.dial.faceHidden === "true"), `${tag}: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus`, t.providers.map((p) => `${p.id} opacity ${p.detail?.opacity}`).join(", "));
+    // What the dial that takes focus gives a screen reader, from Chrome's computed accessibility tree: its name, and
+    // as its description the whole reading. The description must be exactly the text of the elements the dial names.
+    out.spoken = spoken;
+    const said = {};
+    if (check(!!spoken && spoken.consistent && spoken.dom.asOf === t.asOf, `${tag}: the accessibility tree was read on the same usage state reading as the panel`, spoken ? `${spokenSeen(spoken)}; panel ${t.asOf}` : "no capture: the panel had no tracker")) {
+      for (const p of t.providers) {
+        const dom = spoken.dom.providers.find((x) => x.id === p.id);
+        const nodes = spoken.ax.dials.filter((d) => d.name === `${p.name} weekly allowance`);
+        const node = nodes[0] ?? null;
+        const wanted = dom ? describedText(dom) : "";
+        const parts = dom?.describedBy ?? [];
+        check(parts.length >= 3 && parts.every((part) => part.inDial === true && part.text) && parts.filter((part) => part.cls === "allowance-reading").every((part) => part.rendered === false), `${tag}: ${p.id}'s dial names the parts of its reading, each one element inside the dial, and the windows' words are not drawn a second time`, parts.map((part) => part.cls ?? `${part.ref} found ${part.found}`).join(", "));
+        if (check(nodes.length === 1 && node.role === "group" && node.focusable && wanted.length > 0 && node.description === wanted, `${tag}: ${p.id}'s focusable dial is exposed as a group named "${p.name} weekly allowance" and described by its whole reading`, node ? `description "${node.description}"` : `${nodes.length} such node(s) in the accessibility tree`)) said[p.id] = { description: node.description, dom };
+      }
+    }
     // No taller than the tracker this replaces (main at fde8ab8d), measured by the before run on the same scenario.
     const was = before?.scenarios?.[tag]?.core;
     if (check(!!was?.station && !!was?.tracker, `${tag}: the before run measured this scenario on the tree before the redraw`, was ? `report ${BEFORE_REPORT}` : `no ${BEFORE_REPORT}; run with CHECK_LABEL=before and CHECK_DASHBOARD=<baseline>/dashboard first`)) {
@@ -521,6 +644,8 @@ for (const vp of VIEWPORTS) {
     if (name === "unavailable") {
       check(t.state === "unavailable" && !/\d\s*%/.test(t.text) && t.providers.every((p) => p.meter === "unknown" && p.windows.length === 0 && p.arcs.length === 0), `${tag}: with usage state unreachable every provider reads unknown, with no percentage`, t.text.slice(0, 160));
       check(t.providers.every((p) => p.noMeterRing === 1 && p.tracks === 0 && p.face === `? ${p.name} unreachable` && /usage state is unreachable/.test(p.detail.note ?? "")), `${tag}: an unreachable provider is a thin dashed ring with a question mark, not an empty track`, t.providers.map((p) => `"${p.face}"`).join(", "));
+      check(t.providers.every((p) => p.needle === null && p.hubs === 0 && p.ticks === 0), `${tag}: an unreachable provider has no needle, hub or graduations`, t.providers.map((p) => `${p.id}: ${p.ticks} graduations`).join(", "));
+      check(t.providers.every((p) => /^Unknown: usage state is unreachable /.test(said[p.id]?.description ?? "") && !/\d\s*%/.test(said[p.id].description) && spoken.ax.meters.length === 0), `${tag}: each dial's description says the reading is unknown, with no percentage and no meter`, said.claude?.description);
       continue;
     }
     const asOf = t.asOf;
@@ -537,14 +662,22 @@ for (const vp of VIEWPORTS) {
       if (!weekly.length) {
         // An unreported meter is unknown, never a zero: no track, no fill, no figure.
         check(shown.meter === "unreported" && shown.windows.length === 0 && shown.arcs.length === 0 && shown.noMeterRing === 1 && shown.tracks === 0 && !/\d\s*%/.test(shown.text) && /no weekly/i.test(shown.detail.note ?? ""), `${tag}: ${id} reports no weekly meter and reads as unreported, with no percentage and no track`, shown.text);
+        check(shown.needle === null && shown.hubs === 0 && shown.ticks === 0, `${tag}: ${id}, with no meter, has no needle, hub or graduations`, `${shown.ticks} graduations`);
         check(shown.face === `no meter ${providerName} not reported`, `${tag}: ${id}'s dial says "no meter" where a figure would be`, `"${shown.face}"`);
+        check(/^No weekly meter reported/.test(said[id]?.description ?? "") && !/\d\s*%/.test(said[id].description) && !spoken.ax.meters.some((x) => x.name?.startsWith(`${providerName} `)), `${tag}: ${id}'s dial is described as having no weekly meter, with no percentage and no meter`, said[id]?.description);
         continue;
       }
+      // Today's tokens, as the detail shows them: the same words must be in the dial's description and after each meter's reading.
+      const tokenWords = shown.detail.measured ? { described: `${shown.detail.measured} ${shown.detail.measuredNote}`, valued: `${shown.detail.measured}: ${shown.detail.measuredNote}` } : null;
+      if (tokenWords) check(said[id]?.description.includes(` ${tokenWords.described} The provider reports a share used, never a token cap.`) === true, `${tag}: ${id}'s dial description gives today's token count, what kind of number it is, and that no cap is reported`, tokenWords.described);
+      check(/ Usage state as of \d[^.]*\.$/.test(said[id]?.description ?? "") && said[id].description.endsWith(` ${shown.detail.asOf}`), `${tag}: ${id}'s dial description ends with when usage state was read`, shown.detail.asOf);
       const keys = weekly.map(windowKey);
       check(shown.meter === "reported" && shown.windows.length === weekly.length && keys.every((k) => shown.windows.some((w) => w.key === k)), `${tag}: ${id} names each weekly window the provider reported and no other`, `${shown.windows.map((w) => w.key).join(", ")} of ${keys.join(", ")}${others.length ? ` (not weekly: ${others.map(windowKey).join(", ")})` : ""}`);
       // Every weekly window is drawn: the main one as the outer arc, the rest inside it.
       const leadKey = keys.includes(lead) ? lead : keys[0];
       check(shown.arcs.length === weekly.length && shown.more === null && shown.arcs[0].key === leadKey && shown.arcs[0].ring === "lead" && shown.arcs.slice(1).every((a) => a.ring === "inner" && keys.includes(a.key)), `${tag}: ${id} draws every weekly window, the main one outermost`, shown.arcs.map((a) => `${a.key}:${a.ring}`).join(", "));
+      // A dial face: a graduation at every tenth of the scale (eleven, the ends and the half longer).
+      check(shown.ticks === 11 && shown.majorTicks === 3, `${tag}: ${id}'s scale has a graduation at every tenth, longer at the ends and the half`, `${shown.ticks} graduations, ${shown.majorTicks} longer`);
       for (const m of weekly) {
         const key = windowKey(m);
         const w = shown.windows.find((x) => x.key === key);
@@ -558,11 +691,21 @@ for (const vp of VIEWPORTS) {
           // A reading from a window that has since reset is not shown as the current use.
           check(a.expired === "true" && a.fillShare === null && a.pinShare === null && a.hollow && w.expired === "true" && w.used === null && w.left === null && w.meter === null && /window reset/i.test(w.text) && /Awaiting a reading for the new week/.test(w.text), `${where}: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading`, w.text);
           if (isLead) check(shown.face === `${providerName} awaiting read` && shown.resetGlyph && shown.figure === null, `${where}: the dial shows a reset glyph and no figure`, `"${shown.face}"`);
+          if (isLead) check(shown.needle === null && shown.hubs === 0, `${where}: a window that has reset has no needle, since there is no reading for the new week`, `needle ${shown.needle ? "drawn" : "absent"}`);
+          // The old figure is kept, in full, only in the sentence that says which window it belongs to: in the detail and in the description.
+          const last = `the last reading (${exact(m.usedPercent)}, ${span(asOf - m.ts)} ago) is from the window before it`;
+          check((w.previous ?? "").includes(`T${last.slice(1)}.`) && (said[id]?.description ?? "").includes(`${w.labelText}: window reset, awaiting a reading for the new week, reset was due `) && said[id].description.includes(`, ${last}.`) && !spoken.ax.meters.some((x) => x.name === `${providerName} ${w.labelText.toLowerCase()} allowance used`), `${where}: the detail and the dial's description say the window has reset and give the last reading in full as the earlier window's, with no meter value`, said[id]?.description);
           continue;
         }
         // The provider's percentage: in words, as the meter's value, and as the length of the fill.
         check(w.used === want.used, `${where}: the detail states the provider's used percentage`, `"${w.used}" for ${m.usedPercent}`);
         check(w.meter && Number(w.meter.now) === m.usedPercent && a.fillAlongTrack && Math.abs(a.fillShare - Math.min(100, m.usedPercent) / 100) < 0.02, `${where}: the arc is filled to the used percentage`, `fill ${(a.fillShare * 100).toFixed(1)}% of the scale`);
+        if (isLead) {
+          // The needle, measured where it is painted: it points at the used percentage on the same scale as the fill, from one hub, short of the arc.
+          const usedShare = Math.min(100, m.usedPercent) / 100;
+          check(!!shown.needle && shown.hubs === 1 && Math.abs(shown.needle.share - usedShare) < 0.02 && Math.abs(shown.needle.share - a.fillShare) < 0.02, `${where}: the needle points at the used percentage, where the fill ends`, shown.needle ? `needle ${(shown.needle.share * 100).toFixed(1)}%, fill ${(a.fillShare * 100).toFixed(1)}%, used ${m.usedPercent}` : "no needle");
+          check(shown.figureInOpening === true, `${where}: the figure sits in the scale's opening, inside the dial and under the hub`, `"${shown.figure}"`);
+        }
         check(a.pegged === m.usedPercent >= 100, `${where}: the end-stop block is drawn exactly when use is at or past 100%`, `block ${a.pegged}, used ${m.usedPercent}`);
         if (want.elapsed === null) {
           // No reported reset: no pin, no elapsed share, no time left, no pace, and a dotted track.
@@ -579,12 +722,25 @@ for (const vp of VIEWPORTS) {
           if (want.pace === "over" && usedShare > elapsedShare) check(!!a.flare && a.flare.width > a.flare.fillWidth && a.flare.length > 0 && a.fillShare > a.pinShare, `${where}: over pace, the fill passes the pin and is drawn wider beyond it`, a.flare ? `fill ${a.flare.fillWidth}px wide, ${a.flare.width}px wide past the pin` : "no wider part");
           else check(!a.flare, `${where}: not over pace, so no part of the fill is widened`, `pace ${want.pace}`);
           if (isLead) check(shown.status === want.left, `${where}: the dial shows the time left until the reset`, `"${shown.status}"`);
+          // The same without colour, on the two hands: the needle stands past the pin when over pace and short of it when under.
+          if (isLead && shown.needle && want.pace !== "on") check(want.pace === "over" ? shown.needle.share > a.pinShare : shown.needle.share < a.pinShare, `${where}: ${want.pace} pace, the needle stands ${want.pace === "over" ? "past" : "short of"} the week pin`, `needle ${(shown.needle.share * 100).toFixed(1)}%, pin ${(a.pinShare * 100).toFixed(1)}%`);
         }
         if (isLead) check(shown.figure === percent(m.usedPercent) && shown.face === `${shown.figure} ${providerName} ${shown.status}`, `${where}: at rest the dial shows the provider, one figure and one line under it, and nothing else in words`, `"${shown.face}"`);
         // Stale exactly when the reading is older than one percent of its window: segmented fill, and the age in the detail.
-        check((a.stale === "true") === want.stale && a.segmented === want.stale && (w.stale === "true") === want.stale && (want.stale ? /^stale · read .+ ago$/.test(w.staleText ?? "") && /stale: read .+ ago$/.test(w.meter.valueText) : w.staleText === null) && (!isLead || shown.staleGlyph === want.stale), `${where}: ${want.stale ? "an old reading is drawn in segments and marked stale with its age" : "a current reading is drawn solid and not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
-        // Everything the row used to spell out is in the meter's value text.
-        check(w.meter.valueText.startsWith(`${want.used}, `) && /, read \S/.test(w.meter.valueText) && (want.elapsed === null ? /share of week unknown, reset time not reported, pace unknown/.test(w.meter.valueText) : w.meter.valueText.includes(`${want.elapsed} elapsed, resets `) && w.meter.valueText.includes(`, ${want.left}, ${want.paceText}, read `)) && /^Read \S/.test(w.read ?? ""), `${where}: the meter's value text carries the percentage, pace, reset moment and read time`, w.meter.valueText);
+        check((a.stale === "true") === want.stale && a.segmented === want.stale && (w.stale === "true") === want.stale && (want.stale ? /^stale · read .+ ago$/.test(w.staleText ?? "") && /stale: read .+ ago$/.test(w.meter.valueText.split("; ")[0]) : w.staleText === null && !/stale/.test(w.meter.valueText)) && (!isLead || shown.staleGlyph === want.stale), `${where}: ${want.stale ? "an old reading is drawn in segments and marked stale with its age" : "a current reading is drawn solid and not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
+        if (isLead && shown.needle) check(shown.needle.outline === want.stale && (shown.needle.stale === "true") === want.stale, `${where}: the needle is ${want.stale ? "an outline, as the reading is stale" : "solid, as the reading is current"}`, `outline ${shown.needle.outline}`);
+        // Everything the row used to spell out is in the meter's value text, the provider's percentage unrounded.
+        check(w.meter.valueText.startsWith(`${exact(m.usedPercent)} used, `) && /, read \S/.test(w.meter.valueText) && (want.elapsed === null ? /share of week unknown, reset time not reported, pace unknown/.test(w.meter.valueText) : w.meter.valueText.includes(`${want.elapsed} elapsed, resets `) && w.meter.valueText.includes(`, ${want.left}, ${want.paceText}, read `)) && /^Read \S/.test(w.read ?? ""), `${where}: the meter's value text carries the provider's exact percentage, pace, reset moment and read time`, w.meter.valueText);
+        // The value text is the window's reading, then today's tokens when the detail has them.
+        const [windowWords, ...afterWindow] = w.meter.valueText.split("; ");
+        check(tokenWords ? afterWindow.length === 1 && afterWindow[0] === tokenWords.valued : afterWindow.length === 0, `${where}: the meter's value text ${tokenWords ? "ends with today's token count and what kind of number it is" : "has no token count, as the detail has none"}`, afterWindow.join("; ") || "window reading only");
+        if (want.stale) check(/, stale: read .+ ago$/.test(windowWords), `${where}: the meter's reading ends with how old the stale reading is`, windowWords);
+        // The same, as Chrome computed it: one meter with this name holding the provider's value (and this value text,
+        // when Chrome's tree reports value text at all: see the control). The attributes hold the figure digit for digit.
+        const axMeters = (spoken?.ax.meters ?? []).filter((x) => x.name === w.meter.label);
+        const domMeter = said[id]?.dom.meters.find((x) => x.key === key);
+        check(axMeters.length === 1 && axValueIs(axMeters[0].value, m.usedPercent) && (!AX_REPORTS_VALUE_TEXT || axMeters[0].valueText === w.meter.valueText) && domMeter?.valueText === w.meter.valueText && w.meter.now === String(m.usedPercent) && w.meter.label === `${providerName} ${w.labelText.toLowerCase()} allowance used`, `${where}: the accessibility tree has one meter named "${w.meter.label}" holding the provider's value, and its value attribute is the figure digit for digit`, axMeters[0] ? `tree value ${axMeters[0].value}, aria-valuenow ${w.meter.now}` : `${axMeters.length} such meter(s)`);
+        check((said[id]?.description ?? "").includes(`${w.labelText}: ${windowWords}.`) && windowWords.startsWith(`${exact(m.usedPercent)} used, `), `${where}: the focusable dial's description carries this window's reading word for word, the percentage unrounded`, `${w.labelText}: ${windowWords}.`);
       }
     }
     // No allotment is derived: the tracker never states tokens "of" a cap or tokens left. The sentence that says
@@ -599,7 +755,7 @@ for (const vp of VIEWPORTS) {
     if (name === "expired") {
       // Real zero use, beside the states that are not zero: a solid track with a pin and "0%".
       const zero = t.providers[0];
-      check(zero.figure === "0%" && zero.arcs[0].fillShare === 0 && zero.arcs[0].pinShare !== null && zero.arcs[0].trackDash === "none" && !zero.arcs[0].hollow && zero.noMeterRing === 0, `${tag}: zero use is a solid empty track with a pin and the figure 0%`, `"${zero.face}"`);
+      check(zero.figure === "0%" && zero.arcs[0].fillShare === 0 && zero.arcs[0].pinShare !== null && zero.arcs[0].trackDash === "none" && !zero.arcs[0].hollow && zero.noMeterRing === 0 && !!zero.needle && Math.abs(zero.needle.share) < 0.02 && !zero.needle.outline, `${tag}: zero use is a solid empty track with a pin, a solid needle on the zero stop and the figure 0%`, `"${zero.face}"`);
     }
 
     // Hover and focus bring the words up, inside the panel and clear of the dial they describe.
@@ -637,6 +793,18 @@ for (const vp of VIEWPORTS) {
       const focused = await readDetail(p.id);
       details[p.id] = { rest, hovered, focused };
       check(focused.focused && focused.opacity === 1 && focused.insidePanel && focused.clearOfDial, `${tag}: ${p.id}'s detail shows on focus, inside the panel and clear of its dial`, `${focused.box.width}x${focused.box.height}px at ${focused.box.left},${focused.box.top}`);
+      // With the dial focused, the one focused node in Chrome's accessibility tree is that dial, and it carries the
+      // reading: every figure the meters hold unrounded, and the token count the detail shows.
+      const atFocus = await readSpoken();
+      const onDial = atFocus.dom.providers.find((x) => x.id === p.id) ?? null;
+      const axFocused = atFocus.ax.focused;
+      const tokensShown = t.providers.find((x) => x.id === p.id).detail.measured;
+      details[p.id].accessible = { focused: axFocused, describedBy: onDial?.describedBy ?? null, meters: onDial?.meters ?? null, consistent: atFocus.consistent, ...(atFocus.consistent ? {} : { domBefore: atFocus.domBefore, dom: atFocus.dom }) };
+      check(atFocus.consistent, `${tag}: with ${p.id}'s dial focused, the DOM held still while the accessibility tree was read`, spokenSeen(atFocus));
+      check(!!onDial && onDial.focused && axFocused.length === 1 && axFocused[0].role === "group" && axFocused[0].name === `${p.name} weekly allowance` && axFocused[0].description.length > 0 && axFocused[0].description === describedText(onDial)
+        && onDial.meters.every((meter) => axFocused[0].description.includes(`: ${meter.now}% used, `) && axFocused[0].description.includes(meter.valueText.split("; ")[0]))
+        && (tokensShown === null || axFocused[0].description.includes(` ${tokensShown} `)),
+        `${tag}: with ${p.id}'s dial focused, the focused node in the accessibility tree is that dial, described by the exact percentages, the readings and today's tokens`, axFocused.length ? axFocused.map((x) => `${x.role} "${x.name}": "${x.description}"`).join(" | ") : "no focused node in the accessibility tree");
       if (name !== "unreported") details[p.id].shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-detail-${p.id}.png`);
       await evalJs(`(document.activeElement?.blur(), true)`);
       await settle();
@@ -652,6 +820,10 @@ for (const vp of VIEWPORTS) {
       console.log(`CHECK_NOTE  ${tag}: measured today in the detail ${JSON.stringify(shownMeasured)}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
       check(["claude", "codex"].every((id) => /measured/i.test(shownMeasured[id] ?? "") && /today/i.test(shownMeasured[id])), `${tag}: Claude's and Codex's details give token counts labelled as measured today`, JSON.stringify(shownMeasured));
       check(!/measured/i.test(shownMeasured.antigravity ?? ""), `${tag}: Antigravity's figure is never labelled measured (only an estimate exists)`, String(shownMeasured.antigravity));
+      // The exact count is in the note, and so in the dial's description and each meter's value text (checked above
+      // against these same words). The route only counts up through a day, so the page's figure cannot exceed the later read.
+      const counted = Object.fromEntries(["claude", "codex"].map((id) => { const found = /^([\d,]+) tokens, measured from the CLI's own session logs\. Not an allowance\.$/.exec(t.providers.find((p) => p.id === id).detail.measuredNote ?? ""); return [id, found ? Number(found[1].replaceAll(",", "")) : null]; }));
+      check(["claude", "codex"].every((id) => counted[id] !== null && Number.isFinite(measured[id]) && counted[id] <= measured[id] && (said[id]?.description ?? "").includes(t.providers.find((p) => p.id === id).detail.measuredNote)), `${tag}: Claude's and Codex's exact token counts for today are in the detail and in each dial's description`, `shown claude ${counted.claude} codex ${counted.codex}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
       check(t.providers.every((p) => !/measured|estimated/i.test(p.face)), `${tag}: no token count is on a dial's face`, t.providers.map((p) => `"${p.face}"`).join(", "));
       out.measuredExpected = { claude: measured.claude == null ? null : fmt(measured.claude), codex: measured.codex == null ? null : fmt(measured.codex) };
 
@@ -666,8 +838,8 @@ for (const vp of VIEWPORTS) {
       await evalJs(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || true`);
       check(await until(`![...document.querySelectorAll('[role="dialog"]')].some((d) => /core activity/i.test(d.innerText))`, 10_000), `${tag}: the modal closes again`);
 
-      // Reduced motion: the fill, the pin and the detail do not ease.
-      const moving = `[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-pin, #station-core .allowance-detail')].map((el) => getComputedStyle(el).transitionDuration)`;
+      // Reduced motion: the fill, the pin, the needle and the detail do not ease.
+      const moving = `[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-pin, #station-core .allowance-needle, #station-core .allowance-detail')].map((el) => getComputedStyle(el).transitionDuration)`;
       const motion = await evalJs(moving);
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await painted();
