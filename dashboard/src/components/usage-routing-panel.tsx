@@ -235,6 +235,8 @@ export function UsageRoutingPanel() {
                                             <th className="px-2 py-1.5 font-medium">Time</th>
                                             <th className="px-2 py-1.5 font-medium">Task</th>
                                             <th className="px-2 py-1.5 font-medium">Cx</th>
+                                            <th className="px-2 py-1.5 font-medium">Risk</th>
+                                            <th className="px-2 py-1.5 font-medium">Pos</th>
                                             <th className="px-2 py-1.5 font-medium">Model @ thinking</th>
                                             <th className="px-2 py-1.5 font-medium">Applied</th>
                                         </tr>
@@ -250,6 +252,17 @@ export function UsageRoutingPanel() {
                                                     {d.complexity ?? "—"}
                                                     {d.scorer === "heuristic" ? <span className="text-slate-600">*</span> : null}
                                                 </td>
+                                                <td className="px-2 py-1.5">
+                                                    {typeof d.risk === "number" ? (
+                                                        <>
+                                                            {d.risk}
+                                                            {d.risk_scorer === "heuristic" ? <span className="text-slate-600">*</span> : null}
+                                                        </>
+                                                    ) : (
+                                                        <span className="text-slate-600">not scored</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-2 py-1.5">{d.ladder_position ?? ""}</td>
                                                 <td className="whitespace-nowrap px-2 py-1.5">
                                                     {d.model ?? "—"}
                                                     {d.thinking_level ? <span className="text-slate-500"> @ {d.thinking_level}</span> : null}
@@ -262,7 +275,7 @@ export function UsageRoutingPanel() {
                             </div>
                         )}
                         <p className="mt-1 text-[10px] text-slate-600">
-                            * heuristic fallback score (Fable scorer unavailable). Hover a row for the full rationale.
+                            Pos is the ladder position the pick ran at: the higher of complexity and risk; blank on a decision made before it was recorded. * scored by the keyword heuristic (the scorer was unavailable, or the risk beside a council complexity). Hover a row for the full rationale.
                         </p>
                     </div>
                 </>

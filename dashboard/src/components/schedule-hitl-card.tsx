@@ -60,6 +60,14 @@ interface SlotRoutingMeta {
   thinkingLevel: string;
   complexity: number;
   scorer: string;
+  /**
+   * The router's risk score beside complexity (1-5) and who scored it; null or
+   * absent on a slot routed before 2026-12-03, shown as "risk not scored".
+   */
+  risk?: number | null;
+  riskScorer?: string | null;
+  /** The ladder position the pick was made at: the higher of complexity and risk. */
+  position?: number | null;
   rationale: string[];
   recommendedAt: string;
 }
@@ -224,6 +232,47 @@ function ComplexityBadge({ value }: { value: number | null | undefined }) {
       className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--hitl-fs-11,0.6875rem)] font-semibold ${tone}`}
     >
       🧩 {level}/5
+    </span>
+  );
+}
+
+/**
+ * The router's risk score beside complexity, and the position the pick runs
+ * at when risk raised it (the higher of the two, 2026-12-03). A slot routed
+ * before risk was scored reads "risk not scored", never low.
+ */
+function RoutingRiskBadge({ routing, complexity }: { routing: SlotRoutingMeta | null | undefined; complexity: number | null | undefined }) {
+  const risk = routing?.risk;
+  if (typeof risk !== "number" || !Number.isFinite(risk)) {
+    return (
+      <span
+        title={routing ? "The router scored this slot before risk was scored beside complexity." : "The router did not score this slot."}
+        className="text-[length:var(--hitl-fs-10,0.625rem)] text-slate-500"
+      >
+        risk not scored
+      </span>
+    );
+  }
+  const level = Math.min(5, Math.max(1, Math.round(risk)));
+  const tone =
+    level <= 2
+      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+      : level === 3
+        ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+        : "border-rose-500/40 bg-rose-500/10 text-rose-300";
+  const position = typeof routing?.position === "number" ? routing.position : null;
+  const raised = position !== null && typeof complexity === "number" && position > Math.round(complexity);
+  return (
+    <span className="inline-flex flex-col gap-0.5">
+      <span
+        title={`Routing risk ${level}/5${routing?.riskScorer ? ` (${routing.riskScorer})` : ""}. The router runs the higher of complexity and risk${position !== null ? `: position ${position}` : ""}.`}
+        className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--hitl-fs-11,0.6875rem)] font-semibold ${tone}`}
+      >
+        risk {level}/5
+      </span>
+      {raised ? (
+        <span className="text-[length:var(--hitl-fs-10,0.625rem)] text-slate-400">runs at position {position}</span>
+      ) : null}
     </span>
   );
 }
@@ -471,7 +520,10 @@ export function ScheduleHitlCard({
                       <RiskBadge risk={slot.risk} />
                     </td>
                     <td className="px-2 py-1">
-                      <ComplexityBadge value={slot.complexity} />
+                      <span className="inline-flex flex-wrap items-start gap-1">
+                        <ComplexityBadge value={slot.complexity} />
+                        <RoutingRiskBadge routing={slot.routing} complexity={slot.complexity ?? slot.routing?.complexity} />
+                      </span>
                     </td>
                     <td className="px-2 py-1 text-slate-300">{followup ? "After approval" : formatTime(slot.startTime)}</td>
                     <td className="px-2 py-1">
