@@ -199,14 +199,19 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 /** Head colours: a building run is the Ops map's cyan, a review run its violet (dispatch-map.tsx, ROLE_COLOR), one step lighter so the head reads over the wire. */
 const FLIGHT_COLOR = { building: "#67e8f9", reviewing: "#c4b5fd" } as const;
 /**
- * Design timings, chosen by eye on the 1440px desktop where the crossing is
- * about 480px: fast enough to read as a shot, slow enough to follow. The legs
- * are timed by their length so the phone's longer, vertical crossing keeps a
- * similar speed, inside a floor and a ceiling.
+ * Design timings, chosen by eye: fast enough to read as a shot, slow enough to
+ * follow. The legs are timed by their length, inside a floor and a ceiling.
+ * With Tactical on the left and the Ops hub on the left of its map, the
+ * crossing on the 1440px desktop is short (about 120px, from the row's right
+ * edge to the hub), so it runs at its floor.
  */
 const CROSS = { msPerPx: 1.7, minMs: 650, maxMs: 1500, easing: "cubic-bezier(.5,0,.9,.6)" } as const;
-/** The divert is slower per pixel: it runs along a wire the eye is meant to trace. */
-const DIVERT = { msPerPx: 3.2, minMs: 520, maxMs: 1500, easing: "cubic-bezier(.2,.6,.3,1)" } as const;
+/**
+ * The divert is slower per pixel: it runs along a wire the eye is meant to
+ * trace. Its floor is 700ms because the wire to the nearest executor is short
+ * now (about 160px on the desktop) and was over too quickly at the earlier 520ms.
+ */
+const DIVERT = { msPerPx: 3.2, minMs: 700, maxMs: 1500, easing: "cubic-bezier(.2,.6,.3,1)" } as const;
 /**
  * The short flight's two legs (lift-off at the row, entry at the hub). Each is
  * at most 120px: longer than the 90px tail, so the whole particle is seen, and
@@ -299,9 +304,24 @@ function runFlight(
     };
   };
 
-  /** Animate a tailed particle along `d` (in the group's coordinates). `onHead` fires when the head reaches the end. */
-  const fly = (d: string, offset: Point, timing: { msPerPx: number; minMs: number; maxMs: number; easing: string }, onHead: (end: Point) => void) => {
+  /**
+   * Animate a tailed particle along `d` (in the group's coordinates). `onHead` fires when the head reaches the end.
+   * `anchor` is where the path's own origin lies in the deck. Given as a function, it is read again on every frame,
+   * so a leg drawn in the Ops map's coordinates stays on the map's wires when the map moves under it (stacked,
+   * Tactical is above Ops, and its height changes as the launched task changes lane).
+   */
+  const fly = (d: string, anchor: Point | (() => Point), timing: { msPerPx: number; minMs: number; maxMs: number; easing: string }, onHead: (end: Point) => void) => {
+    let offset = typeof anchor === "function" ? anchor() : anchor;
     const leg = svg("g", { transform: `translate(${offset.x} ${offset.y})` });
+    if (typeof anchor === "function" && typeof requestAnimationFrame === "function") {
+      const follow = () => {
+        if (finished || !leg.isConnected) return;
+        const now = anchor();
+        if (now.x !== offset.x || now.y !== offset.y) { offset = now; leg.setAttribute("transform", `translate(${now.x} ${now.y})`); }
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
+    }
     const probe = svg("path", { d, fill: "none" });
     leg.append(probe);
     group.append(leg);
@@ -363,7 +383,7 @@ function runFlight(
     // Its opening move becomes a line to the same point, so the rest of its commands follow on unchanged.
     const d = `${spoke.getAttribute("d")}${branch ? ` ${(branch.getAttribute("d") ?? "").replace(/^\s*M/, "L")}` : ""}`;
     group.dataset.phase = "divert";
-    const { drained } = fly(d, mapOffset(), DIVERT, (end) => {
+    const { drained } = fly(d, mapOffset, DIVERT, (end) => {
       group.dataset.phase = "landed";
       void Promise.all([burst(end, "land"), drained]).then(finish);
     });
@@ -441,9 +461,11 @@ function runFlight(
   const line = (a: Point, b: Point) => `M${round(a.x)} ${round(a.y)} L${round(b.x)} ${round(b.y)}`;
   const away: Point = { x: -toward.x, y: -toward.y };
   const entryReach = reach(hub, away);
-  const entryFrom: Point = { x: hub.x + away.x * entryReach, y: hub.y + away.y * entryReach };
   const enter = () => {
     group.dataset.phase = "entry";
+    // The hub as it is now: the lift-off has played since the flight was planned.
+    const hubNow = hubPoint() ?? hub;
+    const entryFrom: Point = { x: hubNow.x + away.x * entryReach, y: hubNow.y + away.y * entryReach };
     tag = document.createElement("div");
     tag.className = "dispatch-flight-tag";
     tag.setAttribute("aria-hidden", "true");
@@ -468,12 +490,12 @@ function runFlight(
     }
     deck.append(tag);
     // Beside the point the particle enters from, on the far side from the hub, and inside the deck.
-    const above = entryFrom.y < hub.y;
+    const above = entryFrom.y < hubNow.y;
     tag.style.left = `${round(clamp(entryFrom.x - tag.offsetWidth / 2, 8, Math.max(8, deck.clientWidth - tag.offsetWidth - 8)))}px`;
     tag.style.top = `${round(above ? entryFrom.y - tag.offsetHeight - 6 : entryFrom.y + 6)}px`;
     const shown = tag;
     animations.add(shown.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TAG_FADE_MS, easing: "ease-out", fill: "forwards" }));
-    fly(line(entryFrom, hub), { x: 0, y: 0 }, SHORT, (at) => {
+    fly(line(entryFrom, hubNow), { x: 0, y: 0 }, SHORT, (at) => {
       const fade = shown.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BURST_MS, easing: "ease-in", fill: "forwards" });
       animations.add(fade);
       void fade.finished.then(() => { shown.remove(); }, () => {});

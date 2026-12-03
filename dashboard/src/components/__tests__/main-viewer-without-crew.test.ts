@@ -24,7 +24,8 @@ test("the executor drill-down stays reachable from the Ops graphic: provider nod
   assert.match(station, /\{inspecting && <ExecutorDetailModal executor=\{inspecting\}/);
   const map = read("src/components/bridge/dispatch-map.tsx");
   assert.match(map, /className="dispatch-provider-button"/);
-  assert.match(map, /<RunNode run=\{run\} provider=\{n\.label\} onOpen=\{\(\) => onInspect\(n\.id\)\} \/>/);
+  // The run node also takes its slot tag now (task bf889b8a); it still opens its own provider's drill-down.
+  assert.match(map, /<RunNode run=\{run\} provider=\{n\.label\} slot=\{[^\n]*\} onOpen=\{\(\) => onInspect\(n\.id\)\} \/>/);
 });
 
 test("the Ops graphic has no fixed maximum on run nodes", () => {
