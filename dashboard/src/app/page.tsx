@@ -174,17 +174,19 @@ export default function Home() {
             </div>
 
 
-            {/* Stations, 2-up: Dispatch and Tactical sit directly under the
-                core, side by side, then Knowledge and Power. Rows stretch so
-                paired stations stay flush (h-full panels). The flight deck is
-                the grid itself plus a layer above it: a dispatch leaves its
-                task on Tactical and flies to the Ops hub across that layer. */}
+            {/* Stations, 2-up: Tactical and Dispatch sit directly under the
+                core, side by side, then Knowledge and Power. Tactical is on
+                the left (above, when the stations stack) so a dispatch reads
+                left to right: out of its task on Tactical, across to the Ops
+                hub, on to the executor. Rows stretch so paired stations stay
+                flush (h-full panels). The flight deck is the grid itself plus
+                a layer above it, where that flight is drawn. */}
             <DispatchFlightDeck className="order-3 grid min-w-0 gap-4 md:grid-cols-2 xl:order-none">
-              <div id="station-dispatch">
-                <DispatchStation />
-              </div>
               <div id="station-taskboard">
                 <TaskBoardStation />
+              </div>
+              <div id="station-dispatch">
+                <DispatchStation />
               </div>
               <div id="station-knowledge">
                 <KnowledgeStation />

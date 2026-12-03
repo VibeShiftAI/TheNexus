@@ -25,6 +25,7 @@ import { getBoardLaneId } from "@/lib/task-board";
 import { isDayWellUnderway } from "@/lib/day-underway";
 import { useCouncilSessions } from "@/hooks/use-council-sessions";
 import { dispatchStateIsFresh, useDispatchState } from "@/hooks/use-dispatch-state";
+import { useSlotStages } from "@/hooks/use-slot-stages";
 import { deriveCliLane } from "@/lib/cli-lane";
 import { describeLocalActivity, type LocalActivityQueue, type LocalStudioState } from "@/lib/local-model";
 import type {
@@ -160,6 +161,12 @@ export interface DispatchStateResponse {
   system?: {
     memory?: { totalBytes?: number; availBytes?: number; availPct?: number; swapUsedBytes?: number | null };
   };
+  /**
+   * The current schedule day and the slot number each task holds on it, from
+   * Praxis's day ledger (src/scheduler/slot-numbers.ts). Absent on a Praxis
+   * that does not send it yet; runs and queue entries still carry their own.
+   */
+  slotNumbers?: { day?: string; tasks?: Record<string, number> };
 }
 
 /** "38.2 GB" — host-memory readouts. */
@@ -301,6 +308,8 @@ export function DispatchStation() {
   const lastCouncil = councilSessions?.[0] ?? null;
 
   const cliLane = useMemo(() => deriveCliLane(state ?? {}, now), [state, now]);
+  // The slot tags on the run nodes and the queue take the colour of the task's stage, the same lookup Tactical's rows use.
+  const slotOf = useSlotStages();
 
   // Headline for the status line when no council sits: the freshest active run.
   const activeRun = useMemo(() => {
@@ -363,6 +372,7 @@ export function DispatchStation() {
             arbiter={arbiter}
             onSetArbiter={handleSetArbiter}
             onInspect={setInspecting}
+            slotOf={slotOf}
             now={now}
           />
 

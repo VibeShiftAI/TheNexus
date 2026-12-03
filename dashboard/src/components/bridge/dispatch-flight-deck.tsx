@@ -7,7 +7,9 @@
  * Praxis is preparing (context). When a dispatch launches it draws one
  * particle with a tail: out of the task's row on Tactical, across to the Ops
  * hub, then along the hub's own wire to the executor that holds the run and
- * down that executor's branch to the new run node. The Ops wires are read back
+ * down that executor's branch to the new run node. Tactical is on the left and
+ * the hub on the left of Ops, with the executors to its right, so the whole
+ * path runs left to right. The Ops wires are read back
  * from the map's SVG (dispatch-map.tsx), so the particle follows the lines
  * that are on screen, at any width.
  *
@@ -15,8 +17,9 @@
  * preparation is given that row first, and the flight starts once the row is
  * on the page. When the row and the hub cannot be seen together (a phone,
  * where the stations stack), the flight is the short version: a lift-off at
- * the row, then an entry at the hub under a tag naming the task, each inside
- * the screen; from the hub on it is the same.
+ * the row, then an entry at the hub beside a tag naming the task (with its
+ * slot tag, when it has a number today), each inside the screen; from the hub
+ * on it is the same.
  *
  * What starts a flight, and why it starts once, is in lib/dispatch-flights.ts.
  * Nothing here runs on a timer: a flight begins on a launch the tracker
@@ -34,6 +37,7 @@ import { dispatchStateIsFresh, useDispatchState } from "@/hooks/use-dispatch-sta
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { createDispatchFlightTracker, type DispatchFlight, type DispatchFlightTracker, type DispatchPrep } from "@/lib/dispatch-flights";
 import { strikeHub } from "@/lib/hub-strike";
+import { slotBadge, slotNumbersFrom } from "@/lib/slot-stage";
 import { useBridgeActivity } from "./activity-provider";
 
 interface FlightDeckValue {
@@ -82,6 +86,8 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
   /** Flight ids whose run the registry still lists as active; a particle waiting at the hub gives up when its run is gone. */
   const liveRuns = useRef<Set<string>>(new Set());
   const cancels = useRef<Set<() => void>>(new Set());
+  /** Today's slot number per board task, from the last fresh dispatch answer; the short flight's tag carries it. */
+  const slotNumbers = useRef<Map<string, number>>(new Map());
   const dispatch = useDispatchState();
   const { recentEvents } = useLiveBoardState();
   const { now } = useBridgeActivity();
@@ -100,9 +106,11 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
     const tracker = (trackerRef.current ??= createDispatchFlightTracker());
     const executors = state?.executors;
     const runs = executors?.runs ?? [];
+    // An answer can arrive after the activity provider's last one-second tick; judged against that older tick it would look future-dated, and so like a gap.
+    const registryFresh = state != null && dispatchStateIsFresh({ updatedAt, error }, Math.max(now, Date.now()));
+    slotNumbers.current = slotNumbersFrom(state, registryFresh);
     const result = tracker.observe({
-      // An answer can arrive after the activity provider's last one-second tick; judged against that older tick it would look future-dated, and so like a gap.
-      registryFresh: state != null && dispatchStateIsFresh({ updatedAt, error }, Math.max(now, Date.now())),
+      registryFresh,
       runs,
       queue: executors?.cliQueue ?? [],
       events: recentEvents.flatMap((e) => (e.type === "task.started" ? [{ type: e.type, at: e.at, taskId: e.taskId }] : [])),
@@ -145,6 +153,7 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
           setDeparting((prev) => (prev.some((entry) => entry.runTaskId === flight.runTaskId) ? prev.filter((entry) => entry.runTaskId !== flight.runTaskId) : prev));
         },
         isLive: () => liveRuns.current.has(flight.id),
+        slotNumber: () => slotNumbers.current.get(flight.taskId) ?? null,
         onDone: () => { handle.done = true; if (handle.cancel) cancels.current.delete(handle.cancel); },
       });
       if (!handle.done) cancels.current.add(handle.cancel);
@@ -239,7 +248,7 @@ function runFlight(
   deck: HTMLElement,
   layer: SVGSVGElement,
   flight: DispatchFlight,
-  hooks: { onLeft: () => void; isLive: () => boolean; onDone: () => void },
+  hooks: { onLeft: () => void; isLive: () => boolean; slotNumber: () => number | null; onDone: () => void },
 ): () => void {
   const group = svg("g", { class: "dispatch-flight", "data-flight": flight.id, "data-executor": flight.executor });
   group.style.color = flight.review ? FLIGHT_COLOR.reviewing : FLIGHT_COLOR.building;
@@ -395,7 +404,8 @@ function runFlight(
   const d0 = deckBox();
   const box = origin.getBoundingClientRect();
   const centre: Point = { x: box.left - d0.left + box.width / 2, y: box.top - d0.top + box.height / 2 };
-  // Leave from the edge of the row that faces the hub: sideways when the stations sit side by side, upwards when they stack.
+  // Leave from the edge of the row that faces the hub: its right edge when the stations sit side by side (Tactical
+  // is on the left), its lower edge when they stack (Tactical is above).
   const sideways = Math.abs(centre.x - hub.x) > Math.abs(centre.y - hub.y);
   const from: Point = sideways
     ? { x: centre.x + (hub.x < centre.x ? -1 : 1) * box.width / 2, y: centre.y }
@@ -444,6 +454,18 @@ function runFlight(
     const title = document.createElement("span");
     title.textContent = flight.title;
     tag.append(kind, title);
+    // The task's slot tag, when it holds a number today, in the colour of the stage this dispatch puts it in
+    // (in QA review, or working): the tag the run node on Ops and the row on Tactical wear.
+    const number = hooks.slotNumber();
+    if (number != null) {
+      const badge = slotBadge(number, flight.review ? "review" : "working");
+      const slot = document.createElement("span");
+      slot.className = "dispatch-run-slot";
+      slot.dataset.slotStage = badge.stage;
+      slot.style.setProperty("--module-color", badge.color);
+      slot.textContent = badge.tag;
+      kind.after(slot);
+    }
     deck.append(tag);
     // Beside the point the particle enters from, on the far side from the hub, and inside the deck.
     const above = entryFrom.y < hub.y;

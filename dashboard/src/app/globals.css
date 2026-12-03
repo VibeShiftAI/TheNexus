@@ -504,11 +504,15 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    stays as the floor, the height the station had when every provider was one
    fixed pod. The wires are measured from the laid-out nodes (dispatch-map.tsx). */
 .dispatch-map-frame { container: dispatch-map / inline-size; flex-shrink: 0; }
-.dispatch-map { grid-template-columns: minmax(0,1.1fr) minmax(120px,1fr) minmax(0,1.1fr); grid-template-areas: 'council council council' 'left hub right' 'local local local' 'queue queue queue'; grid-template-rows: 100px auto minmax(36px, auto) minmax(58px, auto); height: auto; min-height: 410px; max-height: none; overflow: visible; }
+/* Read left to right (task bf889b8a, 2026-12-03): the hub on the left, where
+   a dispatch arrives from the Tactical board beside it, and every provider in
+   one column to its right. The hub column keeps the width it had between the
+   two provider columns (120px floor, 1 share of 3.2); the provider column
+   takes the two shares the side columns had, so a run node is about twice as
+   wide as before. */
+.dispatch-map { grid-template-columns: minmax(120px,1fr) minmax(0,2.2fr); grid-template-areas: 'council council' 'hub providers' 'local local' 'queue queue'; grid-template-rows: 100px auto minmax(36px, auto) minmax(58px, auto); height: auto; min-height: 410px; max-height: none; overflow: visible; }
 .dispatch-wires { inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dispatch-column { display: flex; flex-direction: column; gap: 10px; min-width: 0; align-self: start; padding-bottom: 8px; }
-.dispatch-column[data-side=left] { grid-area: left; }
-.dispatch-column[data-side=right] { grid-area: right; }
+.dispatch-column { grid-area: providers; display: flex; flex-direction: column; gap: 10px; min-width: 0; align-self: start; padding-bottom: 8px; }
 .dispatch-hub { align-self: start; }
 /* The queue grows with the map now, so its rows are all on the page instead of inside a 58px scroller. */
 .dispatch-queue { height: auto; min-height: 58px; overflow: visible; }
@@ -518,8 +522,11 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    it. The row is the 30px logo plus 4px above and below for the hover plate
    and focus ring; the verdict-writer pin sits on the same line. */
 .dispatch-provider { --dispatch-logo-row: 38px; }
-.dispatch-provider-button { justify-content: center; height: var(--dispatch-logo-row); min-height: 0; padding: 4px 1px; }
-.dispatch-arbiter { top: calc(var(--dispatch-logo-row) / 2); transform: translateY(-50%); }
+/* The logo stands at the start of its row: the hub's wire reaches it from the
+   left and the trunk to its runs drops straight down from it. The verdict
+   writer pin follows it, 8px clear of the 30px logo. */
+.dispatch-provider-button { align-items: flex-start; justify-content: center; height: var(--dispatch-logo-row); min-height: 0; padding: 4px 1px; }
+.dispatch-arbiter { top: calc(var(--dispatch-logo-row) / 2); right: auto; left: 39px; transform: translateY(-50%); }
 .dispatch-logo { position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--module-color) 55%, #1e293b); background: #07101c; color: #e2e8f0; transition: box-shadow .3s, border-color .3s; }
 .dispatch-provider[data-active=true] .dispatch-logo { box-shadow: 0 0 12px color-mix(in srgb, var(--module-color) 50%, transparent); }
 /* Trouble without words: a heavier ring in the trouble's colour and a corner
@@ -547,14 +554,13 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-logo-glyph { font-size: 14px; line-height: 1; color: var(--module-color); }
 .dispatch-local .dispatch-logo-mask { flex-shrink: 0; }
 .dispatch-runs { list-style: none; display: grid; gap: 4px; margin: 2px 0 0; padding: 0; }
-/* The gutter on the column's outer edge is where the trunk wire runs. */
-.dispatch-provider[data-side=left] .dispatch-runs { padding-left: 12px; }
-.dispatch-provider[data-side=right] .dispatch-runs { padding-right: 12px; }
+/* The run list is inset past the logo's centre (16px in: 1px padding plus half
+   the 30px logo), leaving 12px for the branch to turn off the trunk into a node. */
+.dispatch-runs { padding-left: 28px; }
 /* A run node is one wrapping row: slot tag (or role stand-in), model, effort,
    role, phase, elapsed. No title line (task 52b5db3d); the title is on hover. */
 .dispatch-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; color: #94a3b8; font-size: 10px; line-height: 1.4; width: 100%; min-width: 0; padding: 4px 6px; text-align: left; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--module-color) 38%, #1e293b); background: #07101ce6; transition: background .2s; }
-.dispatch-provider[data-side=left] .dispatch-run { border-left: 2px solid var(--module-color); }
-.dispatch-provider[data-side=right] .dispatch-run { border-right: 2px solid var(--module-color); }
+.dispatch-run { border-left: 2px solid var(--module-color); }
 .dispatch-run:hover { background: #1e293b; }
 .dispatch-run:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
 .dispatch-run-slot { flex-shrink: 0; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--module-color, #67e8f9); background: color-mix(in srgb, var(--module-color, #67e8f9) 18%, transparent); }
@@ -565,15 +571,16 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-run-role { color: var(--module-color); }
 .dispatch-run-phase { color: #94a3b8; }
 .dispatch-run-elapsed { margin-left: auto; font-variant-numeric: tabular-nums; }
-/* Narrow station (a phone, or the 2-up row on a small desktop): the columns
-   stack under the hub so a run node keeps the full width. 400px is where the
-   side columns of the three-column grid fall under 125px (400 * 1.1 / 3.2 less
-   the trunk gutter), too narrow for a run's model, role and phase to share a line. */
+/* Narrow station (a phone, or the 2-up row on a small desktop): the provider
+   column stacks under the hub so a run node keeps the full width. Under 400px
+   the provider column beside a 120px hub is narrower than 250px once the run
+   list's inset is taken off, too narrow for a run's slot, model, role and
+   phase to share a line. */
 @container dispatch-map (max-width: 399px) {
-  .dispatch-map { grid-template-columns: minmax(0,1fr); grid-template-areas: 'council' 'hub' 'left' 'right' 'local' 'queue'; grid-template-rows: 100px auto auto auto minmax(36px, auto) minmax(58px, auto); }
+  .dispatch-map { grid-template-columns: minmax(0,1fr); grid-template-areas: 'council' 'hub' 'providers' 'local' 'queue'; grid-template-rows: 100px auto auto minmax(36px, auto) minmax(58px, auto); }
   .dispatch-hub { max-width: 170px; }
   .dispatch-column { padding-bottom: 0; margin-top: 10px; }
-  /* Stacked, the hub wire runs straight down through every provider's logo; the node has no text for it to cross. */
+  /* Stacked, the hub's wires fan down to the logos at the start of each row. */
 }
 
 /* Mermaid diagrams drawn from ```mermaid fences in the document reader
@@ -632,11 +639,12 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 @container tactical-map (max-width: 399px) {
   .tactical-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* A task entering "preparing for dispatch" slides in from the far side, lit in
-   its lane colour; the row a particle leaves flashes once. Both play once, on
+/* A task entering "preparing for dispatch" slides in from the left, the side
+   away from Ops, so it moves the way its dispatch will; it is lit in its lane
+   colour; the row a particle leaves flashes once. Both play once, on
    the element the flight deck marks. */
 @keyframes tactical-arrive {
-  0% { opacity: 0; transform: translateX(36px) scale(.94); filter: brightness(2.2); box-shadow: 0 0 0 1px var(--module-color), 0 0 26px var(--module-color); }
+  0% { opacity: 0; transform: translateX(-36px) scale(.94); filter: brightness(2.2); box-shadow: 0 0 0 1px var(--module-color), 0 0 26px var(--module-color); }
   60% { opacity: 1; transform: translateX(0) scale(1.015); filter: brightness(1.5); box-shadow: 0 0 0 1px var(--module-color), 0 0 18px var(--module-color); }
   100% { opacity: 1; transform: none; filter: none; box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }
 }
@@ -662,6 +670,11 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-flight-tag { position: absolute; z-index: 20; display: flex; align-items: baseline; gap: .375rem; max-width: calc(100% - 1rem); padding: .125rem .5rem; border: 1px solid currentColor; border-radius: 9999px; background: rgb(2 6 23 / .9); font-size: 10px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
 .dispatch-flight-tag > span:first-child { flex: none; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 .dispatch-flight-tag > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; }
+
+/* Slot tags coloured by stage (task bf889b8a, 2026-12-03; slot-stage-tag.tsx,
+   lib/slot-stage.ts) add no rule here: the tag on a Tactical row and in the
+   flight's tag is the Ops map's .dispatch-run-slot, and its colour is the
+   stage's, set on the tag itself as --module-color. */
 
 /* PRAXIS CHAT heartbeat (chat-session-core.tsx). The trace is 100 units long
    (pathLength); the trail's dash pattern repeats every 148 and one cycle moves
