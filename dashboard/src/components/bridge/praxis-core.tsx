@@ -1,11 +1,13 @@
 /**
  * PraxisCore — the bridge "main viewer": the living core orb (shared with
- * ambient mode via CoreCanvas) with live stat readouts on the left, and the
- * Praxis terminal embedded as the viewscreen
- * beside it — presence and conversation are one station. The viewscreen is
- * kept dashboard-sized; a maximize toggle blows it up to full screen without
- * losing conversation state. Which executor runs what is the Ops station's
- * job (bridge/dispatch-map.tsx); the executor drill-down opens from there.
+ * ambient mode via CoreCanvas) with the weekly allowance tracker and live stat
+ * readouts under it on the left, and the Praxis terminal embedded as the
+ * viewscreen beside it: presence and conversation are one station. The
+ * viewscreen is kept dashboard-sized; a maximize toggle blows it up to full
+ * screen without losing conversation state. Which executor runs what is the
+ * Ops station's job (bridge/dispatch-map.tsx); the executor drill-down opens
+ * from there. The orb carries no visible state label: its state is in the orb
+ * button's accessible name and at the top of the activity modal it opens.
  */
 "use client";
 
@@ -22,7 +24,7 @@ import { fmtTokens } from "@/lib/token-usage";
 import { CoreCanvas } from "@/components/bridge/core-canvas";
 import { HudPanel, HudErrorBoundary, HudModal } from "@/components/bridge/hud";
 import { AITerminal, type AITerminalHandle } from "@/components/ai-terminal";
-import { NowStrip } from "@/components/bridge/now-strip";
+import { AllowanceTracker } from "@/components/bridge/allowance-tracker";
 import { ChatModelControl } from "@/components/bridge/chat-model-control";
 
 const COUNCIL_PHASE_LABEL: Record<string, string> = {
@@ -53,6 +55,11 @@ export function PraxisCore() {
   const [activityDetail, setActivityDetail] = useState<ActivityItem | null>(null);
   const [viewscreenMax, setViewscreenMax] = useState(false);
   const terminalRef = useRef<AITerminalHandle>(null);
+  // What the core is doing, in words: the dispatch-correlated "what is
+  // actually running" signal first, since presence.summary can describe a
+  // finished flow until the producer hands presence off.
+  const coreDetail =
+    work.taskLabel ?? presence?.summary ?? (connected ? "Connecting…" : "Signal lost — attempting to re-establish link");
 
   const stats = (
     [
@@ -95,7 +102,6 @@ export function PraxisCore() {
       title="MAIN VIEWER — PRAXIS CORE"
       accent="cyan"
       className="overflow-hidden"
-      headerCenter={<NowStrip bare />}
       headerRight={
         <>
           {chatControls}
@@ -122,21 +128,11 @@ export function PraxisCore() {
       <div className="flex flex-col gap-4 lg:flex-row">
         {/* Core column: presence and vitals */}
         <div className="praxis-core-presence flex w-full shrink-0 flex-col items-center lg:w-[240px]">
-          <button type="button" onClick={() => {setActivityOpen(true); setActivityDetail(null);}} aria-label="Inspect Praxis core activity" className="rounded-full transition hover:bg-cyan-300/5 focus-visible:outline-2 focus-visible:outline-cyan-300"><CoreCanvas state={core} size={150} /></button>
+          {/* The button's name replaces the canvas's own for assistive
+              technology, so it carries the state the canvas would announce. */}
+          <button type="button" onClick={() => {setActivityOpen(true); setActivityDetail(null);}} data-core-state={core.label} aria-label={`Praxis core status: ${core.label}. ${coreDetail}. Inspect core activity.`} className="rounded-full transition hover:bg-cyan-300/5 focus-visible:outline-2 focus-visible:outline-cyan-300"><CoreCanvas state={core} size={150} /></button>
 
-          <div className={`praxis-core-label text-lg font-bold tracking-tight ${core.textClass}`}>{core.label}</div>
-          {/* Sub-line prefers the dispatch-correlated "what is actually
-              running" signal (same source as the NOW strip) over
-              presence.summary, which can describe a finished flow until the
-              producer hands presence off. */}
-          <div
-            className="praxis-core-summary mt-0.5 line-clamp-2 text-center text-[11px] text-slate-400"
-            title={work.taskLabel ?? presence?.summary}
-          >
-            {work.taskLabel ??
-              presence?.summary ??
-              (connected ? "Connecting…" : "Signal lost — attempting to re-establish link")}
-          </div>
+          <AllowanceTracker />
 
           {/* Live deliberation readout — the seats around the orb, named. */}
           {core.council && (
@@ -157,7 +153,7 @@ export function PraxisCore() {
           )}
 
           {stats.length > 0 && (
-            <div className="mt-2.5 grid w-full grid-cols-2 gap-1.5">
+            <div className="praxis-core-stats mt-2.5 grid w-full grid-cols-2 gap-1.5">
               {stats.map((s) => (
                 <Link href={s.href} key={s.label} className="transition hover:border-cyan-400/40 rounded-md border border-slate-800 bg-slate-950/50 px-2 py-1">
                   <div className="text-[9px] uppercase tracking-wide text-slate-500">{s.label}</div>
@@ -193,7 +189,11 @@ export function PraxisCore() {
           className={
             viewscreenMax
               ? "hud-scanlines fixed inset-4 z-[71] flex min-h-0 flex-col rounded-lg border border-slate-700 bg-slate-950/95 p-3 shadow-2xl sm:p-4"
-              : "flex h-[420px] max-h-[65dvh] min-h-0 min-w-0 flex-none flex-col border-t border-slate-800/70 pt-3 lg:max-h-none lg:flex-1 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0"
+              // Beside the core column (lg) the viewscreen is as tall as that
+              // column and never shorter than 420px. contain:size keeps the
+              // conversation's own height out of the row's height, so a long
+              // chat scrolls inside instead of stretching the panel.
+              : "flex h-[420px] max-h-[65dvh] min-h-0 min-w-0 flex-none flex-col border-t border-slate-800/70 pt-3 lg:h-auto lg:max-h-none lg:min-h-[420px] lg:flex-1 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0 lg:[contain:size]"
           }
         >
           <HudErrorBoundary label="viewscreen">
@@ -214,7 +214,7 @@ export function PraxisCore() {
         </div>
       </div>
 
-      {activityOpen && <HudModal title="Praxis core activity" onClose={() => setActivityOpen(false)} wide>{activityDetail ? <><button className="mb-4 text-sm text-cyan-300" onClick={() => setActivityDetail(null)}>← All events</button><ActivityDetails item={activityDetail}/></> : <ActivityList onSelect={setActivityDetail}/>}<Link href="/activity" className="mt-4 block text-sm text-cyan-300">Full activity report →</Link></HudModal>}
+      {activityOpen && <HudModal title="Praxis core activity" onClose={() => setActivityOpen(false)} wide><p className="mb-4 text-sm text-slate-400" data-core-state={core.label}><span className="text-slate-500">Core state: </span><span className={`font-semibold ${core.textClass}`}>{core.label}</span> · {coreDetail}</p>{activityDetail ? <><button className="mb-4 text-sm text-cyan-300" onClick={() => setActivityDetail(null)}>← All events</button><ActivityDetails item={activityDetail}/></> : <ActivityList onSelect={setActivityDetail}/>}<Link href="/activity" className="mt-4 block text-sm text-cyan-300">Full activity report →</Link></HudModal>}
     </HudPanel>
   );
 }

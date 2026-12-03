@@ -224,11 +224,7 @@ test('measured token counts are labelled differently from estimated ones', async
   }
 });
 
-// ── Now strip: coverage must reach the UI, not stop at the API ───────────
-// /api/dispatches/active reports tokensCountedRuns / tokensTotalRuns. The
-// strip previously rendered the cumulative sum bare, so a total drawn from 1
-// of 8 runs read exactly like one drawn from 8 of 8.
-import {NowStrip} from '../bridge/now-strip.tsx';
+// ── Rollup widgets: coverage must reach the UI, not stop at the API ──────
 import {LLMActivityWidget} from '../llm-activity-widget.tsx';
 import {PowerStation} from '../bridge/power-station.tsx';
 
@@ -250,55 +246,6 @@ async function mountWith(element, handler) {
     },
   };
 }
-
-const activeDispatch = (over) => ({
-  id: 'd1', taskId: 'task-1', projectId: 'p1', executor: 'claude-code', kind: 'task',
-  model: 'claude-opus-5', tokens: 12_345, tokensEstimated: false,
-  tokensCountedRuns: 1, tokensTotalRuns: 8, title: 'A task',
-  startedAt: new Date().toISOString(), ...over,
-});
-
-const activeFetch = (dispatch) => async (url) =>
-  String(url).includes('/api/dispatches/active')
-    ? ok({active: dispatch ? [dispatch] : []})
-    : ok({});
-
-test('the now strip qualifies a cumulative total that covers only some runs', async () => {
-  const h = await mountWith(React.createElement(NowStrip), activeFetch(activeDispatch()));
-  try {
-    // The number is still shown, but never on its own.
-    assert.match(h.node.textContent, /12\.3k/);
-    assert.match(h.node.textContent, /1\/8 runs/);
-  } finally {
-    await h.dispose();
-  }
-});
-
-test('the now strip adds no coverage caveat when every run reported usage', async () => {
-  const h = await mountWith(
-    React.createElement(NowStrip),
-    activeFetch(activeDispatch({tokensCountedRuns: 8, tokensTotalRuns: 8})),
-  );
-  try {
-    assert.match(h.node.textContent, /12\.3k/);
-    // Full coverage earns a clean figure: the caveat is information, not decoration.
-    assert.doesNotMatch(h.node.textContent, /8\/8 runs/);
-  } finally {
-    await h.dispose();
-  }
-});
-
-test('the now strip says unavailable, not a dash, when no run reported usage', async () => {
-  const h = await mountWith(
-    React.createElement(NowStrip),
-    activeFetch(activeDispatch({tokens: null, tokensCountedRuns: 0, tokensTotalRuns: 5})),
-  );
-  try {
-    assert.match(h.node.textContent, /unavailable/);
-  } finally {
-    await h.dispose();
-  }
-});
 
 // ── LLM rollup widgets: both consume the same coverage caveat ────────────
 const llmLog = (missing) => ok({

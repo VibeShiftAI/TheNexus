@@ -4,7 +4,6 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { resolveUsageSource } from '../../lib/usage-source.ts';
 import { CommitRow } from '../activity-feed.tsx';
-import { NowStrip } from '../bridge/now-strip.tsx';
 import { ActivityReport } from '../project-brief/activity-report.tsx';
 import { MissionBrief } from '../project-brief/mission-brief.tsx';
 import { RoutingEconomicsPanel } from '../routing-economics-panel.tsx';
@@ -63,39 +62,6 @@ for (const [name, over, expected, forbidden] of [
     } finally { await h.dispose(); }
   });
 }
-
-// ── Now strip ─────────────────────────────────────────────────────────────
-const activeFetch = (dispatch) => async (url) => ({
-  ok: true,
-  json: async () => (String(url).includes('/api/dispatches/active') ? { active: [dispatch] } : {}),
-});
-const active = (over) => ({
-  id: 'd1', taskId: 'task-1', projectId: 'p1', executor: 'claude-code', kind: 'task', model: 'claude-opus-5',
-  tokens: 12_345, tokensEstimated: false, tokensSource: 'measured', tokensCountedRuns: 2, tokensTotalRuns: 2,
-  title: 'A task', startedAt: new Date().toISOString(), ...over,
-});
-
-test('now strip: an estimated task total carries a visible est tag', async () => {
-  const h = await mount(React.createElement(NowStrip), activeFetch(active({ tokensEstimated: true, tokensSource: 'estimated' })));
-  try { assert.match(h.text(), /~12\.3kest/); } finally { await h.dispose(); }
-});
-
-test('now strip: a measured task total carries no estimate tag', async () => {
-  const h = await mount(React.createElement(NowStrip), activeFetch(active()));
-  try {
-    assert.match(h.text(), /12\.3k/);
-    assert.doesNotMatch(h.text(), /~|est\b/);
-  } finally { await h.dispose(); }
-});
-
-test('now strip: a running task with no usage yet reads unavailable, not a dash or zero', async () => {
-  const h = await mount(React.createElement(NowStrip),
-    activeFetch(active({ tokens: null, tokensSource: 'unavailable', tokensCountedRuns: 0, tokensTotalRuns: 1 })));
-  try {
-    assert.match(h.text(), /unavailable/);
-    assert.doesNotMatch(h.text(), /—$/);
-  } finally { await h.dispose(); }
-});
 
 // ── Mission brief + ops log (project pulse) ──────────────────────────────
 const project = { id: 'p1', name: 'TheNexus', status: 'active', description: null, tags: [] };

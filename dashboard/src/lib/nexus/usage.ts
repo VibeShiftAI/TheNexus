@@ -106,6 +106,19 @@ export interface UsageRateLimit {
     usedPercent: number;
     resetsAt: number | null;
     planType?: string;
+    /** Set when a provider reports more than one window of the same length. */
+    windowId?: string;
+    windowLabel?: string;
+    source?: string;
+}
+
+/** What Praxis adds to each family from the provider's own meter reports. */
+export interface UsageMeterFields {
+    meterStatus?: "reported" | "no_meter";
+    meterSource?: string;
+    /** When Praxis last heard from the provider's meter; null when it never has. */
+    lastObservedAt?: number | null;
+    meterNote?: string;
 }
 
 export interface UsageFamilyState {
@@ -141,7 +154,12 @@ export interface RoutingDecision {
 
 export interface UsageMonitorState {
     generatedAt: number;
-    families: { claude: UsageFamilyState; codex: UsageFamilyState };
+    families: {
+        claude: UsageFamilyState & UsageMeterFields;
+        codex: UsageFamilyState & UsageMeterFields;
+        /** Antigravity has provider meters only: no token accounting. */
+        antigravity?: { rateLimits: UsageRateLimit[] } & UsageMeterFields;
+    };
     recentDecisions: RoutingDecision[];
 }
 

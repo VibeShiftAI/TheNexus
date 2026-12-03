@@ -87,7 +87,6 @@ export function HudPanel({
   title,
   accent = "cyan",
   headerRight,
-  headerCenter,
   className = "",
   activity = "idle",
   children,
@@ -96,7 +95,6 @@ export function HudPanel({
   title: string;
   accent?: HudAccent;
   headerRight?: ReactNode;
-  headerCenter?: ReactNode;
   className?: string;
   activity?: "idle" | "active";
   children: ReactNode;
@@ -114,7 +112,7 @@ export function HudPanel({
           <span className={a.text}>{icon}</span>
           <h3 className="truncate text-sm font-bold tracking-tight text-white">{title}</h3>
         </div>
-        {headerCenter ? <div className="min-w-0 flex-1">{headerCenter}</div> : <div className="flex-1" />}
+        <div className="flex-1" />
         {headerRight ? <div className="flex max-w-full flex-wrap items-center gap-2">{headerRight}</div> : null}
       </div>
       {children}
