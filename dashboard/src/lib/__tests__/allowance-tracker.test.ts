@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { STALE_WINDOW_SHARE, WEEK_MINUTES, buildAllowance, formatPercent, formatSpan, paceLabel, type ReportedMeter } from "../allowance-tracker";
+import fs from "node:fs";
+import path from "node:path";
+
+import { MUTED_COLOR, STALE_WINDOW_SHARE, WARNING_COLORS, WEEK_MINUTES, allowanceTone, buildAllowance, formatPercent, formatSpan, overrunShare, paceLabel, roundPercent, type ReportedMeter } from "../allowance-tracker";
 
 const NOW = Date.parse("2026-12-03T17:00:00Z");
 const HOUR = 3_600_000;
@@ -36,6 +39,89 @@ test("the provider's percentage is kept as reported, past 100 included", () => {
   assert.equal(formatPercent(37.91723847389221), "37.9%");
   assert.equal(formatPercent(2), "2%");
   assert.equal(formatPercent(0), "0%");
+});
+
+test("a percentage is given to one decimal place at most", () => {
+  assert.equal(roundPercent(37.91723847389221), 37.9);
+  assert.equal(roundPercent(0.04), 0);
+  assert.equal(roundPercent(99.96), 100);
+  for (const value of [0, 2, 16, 37.91723847389221, 50.05, 91.25, 99.949, 112.4, 100 / 3]) {
+    assert.match(formatPercent(value), /^\d+(\.\d)?%$/, String(value));
+  }
+});
+
+test("at or under pace a window is in its provider's brand colour; over pace it is yellow, then red", () => {
+  const tone = (over: Partial<ReportedMeter>) => allowanceTone(one(weekly(over)));
+  // Half the week gone (the pace line is at 50%).
+  assert.equal(tone({ usedPercent: 0 }), "brand");
+  assert.equal(tone({ usedPercent: 16 }), "brand");
+  assert.equal(tone({ usedPercent: 50.4 }), "brand", "on pace, to the whole point the label states");
+  // Over pace: yellow while the lead over pace is no more than the allowance left.
+  assert.equal(tone({ usedPercent: 51 }), "yellow");
+  assert.equal(tone({ usedPercent: 60 }), "yellow");
+  // 75% used: 25 points over pace, 25 left. Not yet more than what is left.
+  assert.equal(tone({ usedPercent: 75 }), "yellow");
+  assert.equal(tone({ usedPercent: 75.1 }), "red");
+  assert.equal(tone({ usedPercent: 80 }), "red");
+  // Spent is red, at any point of the week.
+  assert.equal(tone({ usedPercent: 100 }), "red");
+  assert.equal(tone({ usedPercent: 112.4 }), "red");
+  assert.equal(tone({ usedPercent: 100, resetsAt: NOW + 1 }), "red", "spent as the week ends");
+  // The turn to red moves with the week: it is the midpoint between the pace line and the end stop.
+  const early = { resetsAt: NOW + 0.9 * WEEK };
+  assert.equal(tone({ usedPercent: 55, ...early }), "yellow");
+  assert.equal(tone({ usedPercent: 55.1, ...early }), "red");
+  const late = { resetsAt: NOW + 0.1 * WEEK };
+  assert.equal(tone({ usedPercent: 94, ...late }), "yellow");
+  assert.equal(tone({ usedPercent: 96, ...late }), "red");
+});
+
+test("the overrun is the share taken of the room left at the pace line: nothing on pace, all of it when spent", () => {
+  const share = (over: Partial<ReportedMeter>) => overrunShare(one(weekly(over)));
+  assert.equal(share({ usedPercent: 16 }), 0);
+  assert.equal(share({ usedPercent: 50 }), 0);
+  assert.equal(share({ usedPercent: 60 }), 0.2);
+  assert.equal(share({ usedPercent: 75 }), 0.5);
+  assert.equal(share({ usedPercent: 100 }), 1);
+  assert.equal(share({ usedPercent: 112.4 }), 1);
+  assert.equal(share({ usedPercent: 40, resetsAt: null }), null);
+  assert.equal(share({ usedPercent: 91, resetsAt: NOW - 60_000 }), null);
+  // Red is exactly the overrun passing one half, for any week share and any use short of spent. (Quarter points, so
+  // no sample sits on the turn itself, where the two ways of writing the rule could round apart.)
+  for (const elapsed of [0, 10, 33, 50, 90, 99]) {
+    for (let used = 0.25; used < 100; used += 0.5) {
+      const w = one(weekly({ usedPercent: used, resetsAt: NOW + (1 - elapsed / 100) * WEEK }));
+      const wanted = w.pace !== "over" ? "brand" : (overrunShare(w) as number) > 1 / 2 ? "red" : "yellow";
+      assert.equal(allowanceTone(w), wanted, `${used}% used, ${elapsed}% of week`);
+    }
+  }
+});
+
+test("a stale reading, a window with no reset time and a window that has reset are muted, never a warning colour", () => {
+  const tone = (over: Partial<ReportedMeter>) => allowanceTone(one(weekly(over)));
+  for (const usedPercent of [0, 16, 60, 80, 100, 112.4]) {
+    assert.equal(tone({ usedPercent, ts: NOW - 5 * HOUR }), "muted", `stale at ${usedPercent}%`);
+    assert.equal(tone({ usedPercent, resetsAt: null }), "muted", `no reset time at ${usedPercent}%`);
+    assert.equal(tone({ usedPercent, resetsAt: NOW - 60_000 }), "muted", `reset passed at ${usedPercent}%`);
+  }
+});
+
+test("each provider carries its brand colour, from its mark in public/brand, and no warning colour is one of them", () => {
+  const brand = Object.fromEntries(buildAllowance(null, NOW).map((p) => [p.id, p.brand]));
+  const fills = (file: string) => [...fs.readFileSync(path.join(process.cwd(), "public/brand", file), "utf8").matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1].toUpperCase());
+  assert.deepEqual(fills("claude-color.svg"), [brand.claude], "Claude's is the one fill of its mark");
+  assert.ok(fills("antigravity-color.svg").includes(brand.antigravity), "Antigravity's is one of the fills of its mark");
+  // codex.svg has no colour of its own; the dashboard gives the mark this one.
+  assert.deepEqual(fills("codex.svg"), []);
+  const css = fs.readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+  assert.match(css, new RegExp(`\\.allowance-logo \\.dispatch-logo-mask \\{ color: ${brand.codex}; \\}`, "i"));
+  const taken = [...Object.values(brand), MUTED_COLOR].map((c) => c.toUpperCase());
+  assert.equal(new Set(taken).size, taken.length);
+  for (const warning of Object.values(WARNING_COLORS)) assert.ok(!taken.includes(warning.toUpperCase()), warning);
+  // The pace colours this replaces (green under pace, cyan on pace) are gone from the tracker's styles.
+  const block = css.slice(css.indexOf("Weekly allowance tracker"), css.indexOf("On a phone, put the stat tiles"));
+  assert.ok(block.length > 0);
+  assert.doesNotMatch(block, /#34d399|#22d3ee|--allowance-fill/i);
 });
 
 test("a window with no reported reset time has no elapsed share, no time left and no pace", () => {

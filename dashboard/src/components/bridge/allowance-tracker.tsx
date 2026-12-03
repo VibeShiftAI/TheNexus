@@ -2,7 +2,7 @@
  * AllowanceTracker: the weekly token allowance instruments under the Praxis
  * Core orb. One dial each for Claude, Codex and Antigravity.
  *
- * How a dial reads (the drawing is the statement; the words are on hover,
+ * How a dial reads (the drawing is the statement; the figures are on hover,
  * focus and in the accessible text: the focused dial is described by its
  * whole reading, and each window's meter speaks the same as its value text):
  *   - the scale is a 270 degree arc with a graduation at every tenth. The
@@ -12,8 +12,11 @@
  *     of the pin is under pace. A needle past it is over pace, and the fill
  *     between pin and needle is drawn wider, so the two differ in shape and
  *     position, not only in colour;
+ *   - at or under pace the arc is in the provider's brand colour. Over pace
+ *     it is yellow, then red (lib/allowance-tracker.ts allowanceTone has the
+ *     rule), and the figure's window takes the same colour;
  *   - the figure in the window at the foot of the dial is the needle's
- *     reading, rounded;
+ *     reading;
  *   - a block at the end stop means the provider's figure is 100% or more;
  *   - each further weekly window is a thinner arc inside the first, with its
  *     own pin;
@@ -22,40 +25,47 @@
  *     dotted track and no pin; a window whose reset has passed has an
  *     outlined, empty track, no needle, and a reset glyph instead of a
  *     figure; a provider with no meter has a thin dashed ring and no scale,
- *     track or needle at all. None of these can pass for 0% used, which is a
- *     solid empty track with a pin on it and a solid needle on the zero stop.
+ *     track or needle at all. These are drawn muted and never in a warning
+ *     colour. None of them can pass for 0% used, which is a solid empty track
+ *     with a pin on it and a solid needle on the zero stop.
+ *
+ * The dial holds its shape without its stylesheet. Its size, the row the
+ * three stand in, and every stroke and fill are attributes and inline styles
+ * here, and the detail is kept out of sight by the `hidden` attribute, which
+ * this component lifts on hover and focus. The "Weekly allowance tracker"
+ * block in app/globals.css adds only type, the detail's box and its place,
+ * and the easing of the hands. (On 2026-12-03 a stale stylesheet chunk drew
+ * these dials as page-wide black discs over all of their detail text.)
  *
  * Providers report a percentage, not a token cap: the token count in the
- * detail is today's measured throughput (the Tokens today tile's source),
- * never an allotment. The model and its rules are in lib/allowance-tracker.ts;
- * the styles are the "Weekly allowance tracker" block in app/globals.css.
+ * detail is today's throughput (the Tokens today tile's source), never an
+ * allotment. The model and its rules are in lib/allowance-tracker.ts.
  * Shorter (5-hour) windows and usage holds are on the Model Control page.
  */
 "use client";
 
-import { useId } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { History, RotateCcw } from "lucide-react";
 import { ProviderLogo } from "@/components/bridge/provider-logo";
 import { useTokenUsage } from "@/hooks/use-token-usage";
 import { useUsageMeters } from "@/hooks/use-usage-meters";
-import { buildAllowance, formatPercent, formatSpan, paceLabel, type AllowanceWindow, type ProviderAllowance } from "@/lib/allowance-tracker";
+import { MUTED_COLOR, WARNING_COLORS, allowanceTone, buildAllowance, formatPercent, formatSpan, paceLabel, roundPercent, type AllowanceTone, type AllowanceWindow, type ProviderAllowance } from "@/lib/allowance-tracker";
 import { fmtTokens, type TokenUsage } from "@/lib/token-usage";
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const moment = (ms: number) => new Date(ms).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/** Today's token count for a provider, with what kind of number it is. */
+type Measured = { label: string; figure: string };
+
+/** Today's token count for a provider, under a label that says what kind of number it is. */
 function measuredToday(id: ProviderAllowance["id"], usage: TokenUsage | null): Measured | null {
   if (!usage) return null;
   if (id === "antigravity") {
-    // The agy CLI emits no token signal; the only figure is a text-volume estimate.
-    return usage.antigravity
-      ? { text: `~${fmtTokens(usage.antigravity.today)} estimated today`, note: "Antigravity reports no token counts. This is an estimate from text volume (characters / 4), not a measurement." }
-      : null;
+    // The agy CLI emits no token signal; the only figure is an estimate from text volume, and is labelled as one.
+    return usage.antigravity ? { label: "Estimated today", figure: `~${fmtTokens(usage.antigravity.today)}` } : null;
   }
-  const tokens = id === "claude" ? usage.today.claudeCode : usage.today.codex;
-  return { text: `${fmtTokens(tokens)} measured today`, note: `${tokens.toLocaleString()} tokens, measured from the CLI's own session logs. Not an allowance.` };
+  return { label: "Tokens today", figure: fmtTokens(id === "claude" ? usage.today.claudeCode : usage.today.codex) };
 }
 
 // ── dial geometry, in the SVG's own units (viewBox 0 0 80 68) ──
@@ -78,6 +88,31 @@ const TICK = { from: LEAD.r + LEAD.width / 2 + 2.5, minor: 1.5, major: 2.5 };
 const NEEDLE = { tail: 5, tip: LEAD.r - LEAD.width / 2 - 1, base: 1.5, point: 0.5 };
 const HUB_R = 3;
 
+// ── size and paint, stated here so they hold with no stylesheet ──
+/** The widest a dial is drawn, whatever the width of what holds it: 1.2 times the 80-unit drawing. A narrower column shrinks it. */
+const DIAL_MAX_PX = 96;
+/** The panel's own dark, for outlines and the figure's window; and the light the hands are drawn in. */
+const INK = "#020617";
+const HAND = "#F8FAFC";
+const PAINT = { track: "#1E293B", dotted: "#475569", hollow: "#64748B", hollowCore: "#0B1220", tick: "#475569", tickMajor: "#94A3B8", figure: "#E2E8F0", figureStale: "#CBD5E1" };
+/** The hands turn about the dial's centre. */
+const TURN_ORIGIN = `${CX}px ${CY}px`;
+const turned = (share: number): CSSProperties => ({ transform: `rotate(${n(START_DEG + SWEEP_DEG * share)}deg)`, transformOrigin: TURN_ORIGIN });
+const STYLE = {
+  tracker: { fontSize: 10, lineHeight: 1.4 },
+  // One row of three, however wide the tracker is.
+  row: { position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", listStyle: "none", margin: "4px 0 0", padding: 0 },
+  face: { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" },
+  gauge: { position: "relative", width: "100%", maxWidth: DIAL_MAX_PX },
+  svg: { display: "block", width: "100%", height: "auto", overflow: "visible" },
+  // Centred on the arcs' centre, CY of VIEW_H down the dial.
+  centre: { position: "absolute", left: "50%", top: `${(CY / VIEW_H) * 100}%`, transform: "translate(-50%, -50%)", display: "grid", justifyItems: "center", whiteSpace: "nowrap" },
+  // The figure's window, in the scale's opening: centred 60 of VIEW_H down the dial.
+  readout: { position: "absolute", left: "50%", top: `${(60 / VIEW_H) * 100}%`, transform: "translate(-50%, -50%)", display: "grid" },
+} satisfies Record<string, CSSProperties>;
+
+const toneColor = (tone: AllowanceTone, brand: string) => (tone === "brand" ? brand : tone === "muted" ? MUTED_COLOR : WARNING_COLORS[tone]);
+
 const n = (value: number) => value.toFixed(2);
 function point(r: number, share: number): [number, number] {
   const a = ((START_DEG + SWEEP_DEG * share) * Math.PI) / 180;
@@ -98,34 +133,35 @@ function Graduations() {
         const major = i === 0 || i === TENTHS || i * 2 === TENTHS;
         const [x0, y0] = point(TICK.from, i / TENTHS);
         const [x1, y1] = point(TICK.from + (major ? TICK.major : TICK.minor), i / TENTHS);
-        return <line key={i} className="allowance-tick" data-major={major ? "true" : undefined} x1={n(x0)} y1={n(y0)} x2={n(x1)} y2={n(y1)} />;
+        return <line key={i} className="allowance-tick" data-major={major ? "true" : undefined} x1={n(x0)} y1={n(y0)} x2={n(x1)} y2={n(y1)} fill="none" stroke={major ? PAINT.tickMajor : PAINT.tick} strokeWidth={major ? 1 : 0.75} />;
       })}
     </g>
   );
 }
 
-/** The needle for the main weekly window: drawn at the scale's zero angle, then turned to the share used, and stopped at the end of the scale. */
+/** The needle for the main weekly window: drawn at the scale's zero angle, then turned to the share used, and stopped at the end of the scale. A stale reading's needle is an outline. */
 function Needle({ window: w }: { window: AllowanceWindow }) {
   const used = Math.min(100, w.usedPercent);
   return (
     <>
-      <g className="allowance-needle" data-used={used} data-stale={String(w.stale)} style={{ transform: `rotate(${n(START_DEG + (SWEEP_DEG * used) / 100)}deg)` }}>
-        <polygon className="allowance-needle-hand" points={`${CX - NEEDLE.tail},${CY - NEEDLE.base} ${CX + NEEDLE.tip},${CY - NEEDLE.point} ${CX + NEEDLE.tip},${CY + NEEDLE.point} ${CX - NEEDLE.tail},${CY + NEEDLE.base}`} />
+      <g className="allowance-needle" data-used={used} data-stale={String(w.stale)} style={turned(used / 100)}>
+        <polygon className="allowance-needle-hand" points={`${CX - NEEDLE.tail},${CY - NEEDLE.base} ${CX + NEEDLE.tip},${CY - NEEDLE.point} ${CX + NEEDLE.tip},${CY + NEEDLE.point} ${CX - NEEDLE.tail},${CY + NEEDLE.base}`} fill={w.stale ? INK : HAND} stroke={w.stale ? HAND : INK} strokeWidth={0.75} strokeLinejoin="round" />
       </g>
-      <circle className="allowance-hub" cx={CX} cy={CY} r={HUB_R} />
+      <circle className="allowance-hub" cx={CX} cy={CY} r={HUB_R} fill={INK} stroke={HAND} strokeWidth={1.5} />
     </>
   );
 }
 
 /** One weekly window as an arc: track, fill, over-pace flare, end-stop block and week pin. */
-function WindowArc({ window: w, r, width, lead, maskId }: { window: AllowanceWindow; r: number; width: number; lead: boolean; maskId: string }) {
+function WindowArc({ window: w, r, width, lead, maskId, brand }: { window: AllowanceWindow; r: number; width: number; lead: boolean; maskId: string; brand: string }) {
   const track = arc(r, 0, 1);
+  const tone = allowanceTone(w);
   if (w.expired) {
-    // The reset time has passed: no fill, and an outlined track.
+    // The reset time has passed: no fill, and an outlined track (the core stroke hollows it out).
     return (
-      <g className="allowance-arc" data-window={w.key} data-ring={lead ? "lead" : "inner"} data-pace="unknown" data-stale="true" data-expired="true">
-        <path className="allowance-track allowance-track-hollow" d={track} strokeWidth={width} />
-        <path className="allowance-track-core" d={track} strokeWidth={width - 2} />
+      <g className="allowance-arc" data-window={w.key} data-ring={lead ? "lead" : "inner"} data-pace="unknown" data-tone={tone} data-stale="true" data-expired="true">
+        <path className="allowance-track allowance-track-hollow" d={track} fill="none" stroke={PAINT.hollow} strokeWidth={width} strokeDasharray="4 2" />
+        <path className="allowance-track-core" d={track} fill="none" stroke={PAINT.hollowCore} strokeWidth={width - 2} />
       </g>
     );
   }
@@ -134,96 +170,89 @@ function WindowArc({ window: w, r, width, lead, maskId }: { window: AllowanceWin
   const [sx0, sy0] = point(r - width, 1);
   const [sx1, sy1] = point(r + width, 1);
   const mask = w.stale ? `url(#${maskId})` : undefined;
+  const color = toneColor(tone, brand);
+  // No reported reset time: the scale has no week on it, so the track is dotted and carries no pin.
+  const unreported = w.resetsAt === null;
   return (
-    <g className="allowance-arc" data-window={w.key} data-ring={lead ? "lead" : "inner"} data-pace={w.pace} data-spent={w.usedPercent >= 100 ? "true" : undefined} data-stale={String(w.stale)} data-reset={w.resetsAt === null ? "unreported" : "reported"}>
+    <g className="allowance-arc" data-window={w.key} data-ring={lead ? "lead" : "inner"} data-pace={w.pace} data-tone={tone} data-spent={w.usedPercent >= 100 ? "true" : undefined} data-stale={String(w.stale)} data-reset={unreported ? "unreported" : "reported"}>
       {w.stale && (
         // A stale fill is cut into segments along the arc.
         <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={VIEW_W} height={VIEW_H}>
           <path d={track} fill="none" stroke="#fff" strokeWidth={width + 8} strokeDasharray="2.5 2.5" />
         </mask>
       )}
-      <path className="allowance-track" d={track} strokeWidth={width} />
-      <path className="allowance-fill" d={track} pathLength={100} strokeWidth={width} strokeDasharray={`${used} 100`} data-used={used} mask={mask} />
-      {flare && <path className="allowance-over" d={flare} strokeWidth={width + 4} mask={mask} />}
-      {w.usedPercent >= 100 && <path className="allowance-pegged" d={`M${n(sx0)} ${n(sy0)}L${n(sx1)} ${n(sy1)}`} strokeWidth={lead ? 4 : 3} />}
+      <path className="allowance-track" d={track} fill="none" stroke={unreported ? PAINT.dotted : PAINT.track} strokeWidth={width} strokeDasharray={unreported ? "1 2.5" : undefined} />
+      <path className="allowance-fill" d={track} pathLength={100} fill="none" stroke={color} strokeWidth={width} strokeDasharray={`${used} 100`} data-used={used} mask={mask} />
+      {/* Use beyond the week's pace: the same colour, wider than the track. */}
+      {flare && <path className="allowance-over" d={flare} fill="none" stroke={color} strokeWidth={width + 4} mask={mask} />}
+      {/* At or past 100%: a block on the end stop, across the track. */}
+      {w.usedPercent >= 100 && <path className="allowance-pegged" d={`M${n(sx0)} ${n(sy0)}L${n(sx1)} ${n(sy1)}`} fill="none" stroke={color} strokeWidth={lead ? 4 : 3} />}
       {w.elapsedPercent !== null && (
-        // Drawn at the scale's zero angle, then turned to the elapsed share of the week.
-        <g className="allowance-pin" data-elapsed={w.elapsedPercent} style={{ transform: `rotate(${n(START_DEG + (SWEEP_DEG * w.elapsedPercent) / 100)}deg)` }}>
-          <line className="allowance-pin-edge" x1={CX + r - width / 2 - 2.5} y1={CY} x2={CX + r + width / 2 + 2.5} y2={CY} />
-          <line className="allowance-pin-stem" x1={CX + r - width / 2 - 2} y1={CY} x2={CX + r + width / 2 + 2} y2={CY} />
-          {lead && <circle className="allowance-pin-head" cx={CX + r + width / 2 + 4} cy={CY} r={2.5} />}
+        // Drawn at the scale's zero angle, then turned to the elapsed share of the week. Outlined in the panel's dark so it reads on the fill and off it.
+        <g className="allowance-pin" data-elapsed={w.elapsedPercent} style={turned(w.elapsedPercent / 100)}>
+          <line className="allowance-pin-edge" x1={CX + r - width / 2 - 2.5} y1={CY} x2={CX + r + width / 2 + 2.5} y2={CY} fill="none" stroke={INK} strokeWidth={4} />
+          <line className="allowance-pin-stem" x1={CX + r - width / 2 - 2} y1={CY} x2={CX + r + width / 2 + 2} y2={CY} fill="none" stroke={HAND} strokeWidth={2} />
+          {lead && <circle className="allowance-pin-head" cx={CX + r + width / 2 + 4} cy={CY} r={2.5} fill={HAND} stroke={INK} strokeWidth={1} />}
         </g>
       )}
     </g>
   );
 }
 
-/**
- * The provider's percentage digit for digit, as it reported it. Only the
- * figure on the dial's face is rounded (formatPercent); the detail and the
- * accessible text give this one.
- */
-const exactPercent = (w: AllowanceWindow) => `${w.usedPercent}%`;
 const elapsedWords = (w: AllowanceWindow) => (w.elapsedPercent === null ? null : `${Math.round(w.elapsedPercent)}% of week`);
 const leftWords = (w: AllowanceWindow) => (w.msLeft === null ? null : `${formatSpan(w.msLeft)} left`);
 
 /**
- * One weekly window's reading as a single phrase: the meter's value text, and
- * that window's part of the description of the dial that takes focus.
+ * One weekly window's reading as a run of figures and labels: the meter's
+ * value text, and that window's part of the description of the dial that
+ * takes focus. Percentages are to one decimal place at most.
  */
 function windowWords(w: AllowanceWindow, asOf: number): string {
   const age = formatSpan(asOf - w.readAt);
-  if (w.expired) {
-    return `window reset, awaiting a reading for the new week, reset was due ${moment(w.resetsAt ?? asOf)}, the last reading (${exactPercent(w)}, ${age} ago) is from the window before it`;
-  }
-  const elapsed = elapsedWords(w);
+  if (w.expired) return `window reset, awaiting read, due ${moment(w.resetsAt ?? asOf)}, previous window ${formatPercent(w.usedPercent)}, ${age} ago`;
   return [
-    `${exactPercent(w)} used`,
-    elapsed ? `${elapsed} elapsed` : "share of week unknown",
-    w.resetsAt === null ? "reset time not reported" : `resets ${moment(w.resetsAt)}, ${leftWords(w)}`,
-    paceLabel(w),
-    `read ${moment(w.readAt)}`,
-    w.stale ? `stale: read ${age} ago` : null,
+    `${formatPercent(w.usedPercent)} used`,
+    ...(w.resetsAt === null ? ["no reset time", paceLabel(w)] : [elapsedWords(w), paceLabel(w), `resets ${moment(w.resetsAt)}`, leftWords(w)]),
+    w.stale ? `stale, read ${age} ago` : null,
   ].filter(Boolean).join(", ");
 }
 
-type Measured = { text: string; note: string };
-
-/** The words for one weekly window, shown in the detail. Its meter speaks the same, and today's token count after it. */
-function WindowDetail({ provider, window: w, asOf, measured }: { provider: string; window: AllowanceWindow; asOf: number; measured: Measured | null }) {
+/** The figures for one weekly window, shown in the detail. Its meter speaks the same. */
+function WindowDetail({ provider, window: w, asOf }: { provider: string; window: AllowanceWindow; asOf: number }) {
   const age = formatSpan(asOf - w.readAt);
   if (w.expired) {
     return (
       <div className="allowance-window" data-window={w.key} data-pace="unknown" data-stale="true" data-expired="true">
         <span className="allowance-label">{w.label}</span>
         <span className="allowance-stale">window reset</span>
-        <span className="allowance-note">Awaiting a reading for the new week</span>
-        <span className="allowance-previous">Reset was due {moment(w.resetsAt ?? asOf)}. The last reading ({exactPercent(w)}, {age} ago) is from the window before it.</span>
+        <span className="allowance-due">Due {moment(w.resetsAt ?? asOf)}</span>
+        <span className="allowance-awaiting">awaiting read</span>
+        <span className="allowance-previous-label">previous window</span>
+        <span className="allowance-previous">{formatPercent(w.usedPercent)} · {age} ago</span>
       </div>
     );
   }
-  const used = exactPercent(w);
+  const shown = roundPercent(w.usedPercent);
   const elapsed = elapsedWords(w);
   const left = leftWords(w);
   const pace = paceLabel(w);
-  const words = windowWords(w, asOf);
-  const spoken = measured ? `${words}; ${measured.text}: ${measured.note}` : words;
   return (
     <div
       className="allowance-window"
       data-window={w.key}
       data-pace={w.pace}
+      data-tone={allowanceTone(w)}
       data-spent={w.usedPercent >= 100 ? "true" : undefined}
       data-stale={String(w.stale)}
       role="meter"
       aria-label={`${provider} ${w.label.toLowerCase()} allowance used`}
       aria-valuemin={0}
-      aria-valuemax={Math.max(100, w.usedPercent)}
-      aria-valuenow={w.usedPercent}
-      aria-valuetext={spoken}
+      aria-valuemax={Math.max(100, shown)}
+      aria-valuenow={shown}
+      aria-valuetext={windowWords(w, asOf)}
     >
       <span className="allowance-label">{w.label}</span>
-      <span className="allowance-used">{used} used</span>
+      <span className="allowance-used">{formatPercent(w.usedPercent)} used</span>
       {elapsed && left && w.resetsAt !== null ? (
         <>
           <span className="allowance-elapsed">{elapsed}</span>
@@ -233,11 +262,10 @@ function WindowDetail({ provider, window: w, asOf, measured }: { provider: strin
         </>
       ) : (
         <>
-          <span className="allowance-unknown">reset time not reported</span>
+          <span className="allowance-unknown">no reset time</span>
           <span className="allowance-pace">{pace}</span>
         </>
       )}
-      <span className="allowance-read">Read {moment(w.readAt)}</span>
       {w.stale && <span className="allowance-stale">stale · read {age} ago</span>}
     </div>
   );
@@ -245,20 +273,29 @@ function WindowDetail({ provider, window: w, asOf, measured }: { provider: strin
 
 function ProviderDial({ provider: p, asOf, loading, usage }: { provider: ProviderAllowance; asOf: number; loading: boolean; usage: TokenUsage | null }) {
   const measured = measuredToday(p.id, usage);
+  // The detail is out of sight (the `hidden` attribute) until a mouse is on the dial or the dial has focus. Only a
+  // mouse counts as hovering: a touch screen reports a pointer entering on a tap and none leaving, which would hold the
+  // detail open after focus had left. There a tap focuses the dial, and a tap elsewhere takes the focus away.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const open = hovered || focused;
   // The dial is what takes focus, so the whole reading is its description: the
-  // windows' words (kept out of sight, since a meter referenced directly would
-  // give only its name), then the detail's own paragraphs, referenced in place.
+  // windows' figures (a span of their own, since a meter referenced directly
+  // would give only its name), then today's tokens, referenced in place.
   const uid = useId();
-  const ids = { reading: `${uid}-reading`, note: `${uid}-note`, measured: `${uid}-measured`, cap: `${uid}-cap`, key: `${uid}-key` };
+  const ids = { reading: `${uid}-reading`, note: `${uid}-note`, measured: `${uid}-measured` };
   const reported = p.meter === "reported";
-  const describedBy = [reported ? ids.reading : ids.note, measured ? ids.measured : null, ids.cap, ids.key].filter(Boolean).join(" ");
+  const describedBy = [reported ? ids.reading : ids.note, measured ? ids.measured : null].filter(Boolean).join(" ");
   const lead = p.meter === "reported" ? p.windows[0] : null;
   const inner = p.windows.slice(1).map((w, i) => ({ w, r: INNER.r - INNER.pitch * i }));
   const drawn = inner.filter(({ r }) => r >= MIN_INNER_R);
   const undrawn = inner.length - drawn.length;
-  // The figure sits in the scale's opening at the foot of the dial, which every arc leaves clear.
+  // The figure sits in the scale's opening at the foot of the dial, which every arc leaves clear. Over pace its
+  // window takes the arc's warning colour, with the figure in the panel's dark.
+  const tone = lead ? allowanceTone(lead) : "muted";
+  const warned = tone === "yellow" || tone === "red";
   const figure = lead && !lead.expired ? (
-    <span className="allowance-figure" data-stale={String(lead.stale)}>
+    <span className="allowance-figure" data-stale={String(lead.stale)} data-tone={tone} style={{ display: "inline-flex", alignItems: "center", gap: 2, padding: "0 3px", borderRadius: 3, whiteSpace: "nowrap", background: warned ? WARNING_COLORS[tone] : INK, color: warned ? INK : lead.stale ? PAINT.figureStale : PAINT.figure }}>
       {formatPercent(lead.usedPercent)}
       {lead.stale && <History size={9} aria-hidden="true" />}
     </span>
@@ -271,26 +308,37 @@ function ProviderDial({ provider: p, asOf, loading, usage }: { provider: Provide
     : p.meter === "unreported" ? "not reported" : loading ? "reading" : "unreachable";
   return (
     <li className="allowance-provider" data-provider={p.id} data-meter={p.meter}>
-      <div className="allowance-dial" tabIndex={0} role="group" aria-label={`${p.name} weekly allowance`} aria-describedby={describedBy}>
-        {reported && <span className="allowance-reading" id={ids.reading} hidden>{p.windows.map((w) => `${w.label}: ${windowWords(w, asOf)}.`).join(" ")}</span>}
-        <div className="allowance-face" aria-hidden="true">
-          <div className="allowance-gauge">
-            <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} focusable="false">
+      <div
+        className="allowance-dial"
+        tabIndex={0}
+        role="group"
+        aria-label={`${p.name} weekly allowance`}
+        aria-describedby={describedBy}
+        data-open={open ? "true" : "false"}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+      >
+        {reported && <span className="allowance-reading" id={ids.reading} hidden>{p.windows.map((w) => `${w.label}: ${windowWords(w, asOf)}`).join("; ")}</span>}
+        <div className="allowance-face" aria-hidden="true" style={STYLE.face}>
+          <div className="allowance-gauge" style={STYLE.gauge}>
+            <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} width={VIEW_W} height={VIEW_H} focusable="false" style={STYLE.svg}>
               {lead ? (
                 <>
                   <Graduations />
-                  <WindowArc window={lead} r={LEAD.r} width={LEAD.width} lead maskId={`allowance-seg-${p.id}-0`} />
-                  {drawn.map(({ w, r }, i) => <WindowArc key={w.key} window={w} r={r} width={INNER.width} lead={false} maskId={`allowance-seg-${p.id}-${i + 1}`} />)}
+                  <WindowArc window={lead} r={LEAD.r} width={LEAD.width} lead maskId={`allowance-seg-${p.id}-0`} brand={p.brand} />
+                  {drawn.map(({ w, r }, i) => <WindowArc key={w.key} window={w} r={r} width={INNER.width} lead={false} maskId={`allowance-seg-${p.id}-${i + 1}`} brand={p.brand} />)}
                   {/* Over the arcs. No needle for a window that has reset: there is no reading for the new week to point at. */}
                   {!lead.expired && <Needle window={lead} />}
                 </>
               ) : (
                 // No reading at all: a thin dashed ring, not a scale.
-                <path className="allowance-track-none" d={arc(LEAD.r, 0, 1)} />
+                <path className="allowance-track-none" d={arc(LEAD.r, 0, 1)} fill="none" stroke={PAINT.dotted} strokeWidth={1} strokeDasharray="2 3" />
               )}
             </svg>
-            {centre && <span className="allowance-center">{centre}</span>}
-            {figure && <span className="allowance-readout">{figure}</span>}
+            {centre && <span className="allowance-center" style={STYLE.centre}>{centre}</span>}
+            {figure && <span className="allowance-readout" style={STYLE.readout}>{figure}</span>}
           </div>
           <span className="allowance-nameplate">
             <span className="allowance-logo"><ProviderLogo provider={p.logo} size={12} /></span>
@@ -299,23 +347,18 @@ function ProviderDial({ provider: p, asOf, loading, usage }: { provider: Provide
           <span className="allowance-status">{status}</span>
           {undrawn > 0 && <span className="allowance-more">+{undrawn} in detail</span>}
         </div>
-        <div className="allowance-detail">
-          <p className="allowance-detail-title">{p.name} · weekly allowance</p>
+        <div className="allowance-detail" hidden={!open}>
+          <p className="allowance-detail-title">{p.name}</p>
           {reported ? (
-            p.windows.map((w) => <WindowDetail key={w.key} provider={p.name} window={w} asOf={asOf} measured={measured} />)
+            p.windows.map((w) => <WindowDetail key={w.key} provider={p.name} window={w} asOf={asOf} />)
           ) : (
             <p className="allowance-note" id={ids.note}>
               {p.meter === "unreported"
-                ? `No weekly meter reported${p.lastObservedAt ? ` (provider last heard from at ${clock(p.lastObservedAt)})` : ""}`
-                : loading ? "Reading the meter" : "Unknown: usage state is unreachable"}
+                ? `no weekly meter${p.lastObservedAt ? ` · last heard ${clock(p.lastObservedAt)}` : ""}`
+                : loading ? "reading meter" : "usage state unreachable"}
             </p>
           )}
-          {measured && <p className="allowance-measured" id={ids.measured}><strong>{measured.text}</strong> <span>{measured.note}</span></p>}
-          <p className="allowance-cap-note" id={ids.cap}>The provider reports a share used, never a token cap.</p>
-          <p className="allowance-key" id={ids.key}>
-            Needle and arc: share used. Pin: share of the week gone.
-            {asOf > 0 && <> <span className="allowance-as-of">Usage state as of {clock(asOf)}.</span></>}
-          </p>
+          {measured && <p className="allowance-measured" id={ids.measured}><span>{measured.label}</span> <strong>{measured.figure}</strong></p>}
         </div>
       </div>
     </li>
@@ -329,7 +372,7 @@ export function AllowanceTracker() {
   const providers = buildAllowance(reading?.state ?? null, reading?.receivedAt ?? 0);
 
   return (
-    <section className="allowance-tracker" aria-label="Weekly token allowance" data-state={state} data-as-of={reading?.receivedAt}>
+    <section className="allowance-tracker" aria-label="Weekly token allowance" data-state={state} data-as-of={reading?.receivedAt} style={STYLE.tracker}>
       <div className="allowance-head">
         <h4>Weekly allowance</h4>
         <Link href="/model-control" title="Model Control: 5-hour windows and holds" aria-label="Model Control: 5-hour windows and holds">Model Control →</Link>
@@ -337,7 +380,7 @@ export function AllowanceTracker() {
       {reading && failed && (
         <p className="allowance-warning" role="status">Usage state is unreachable. Showing the read from {clock(reading.receivedAt)}.</p>
       )}
-      <ul className="allowance-providers">
+      <ul className="allowance-providers" style={STYLE.row}>
         {providers.map((p) => <ProviderDial key={p.id} provider={p} asOf={reading?.receivedAt ?? 0} loading={state === "loading"} usage={usage} />)}
       </ul>
     </section>

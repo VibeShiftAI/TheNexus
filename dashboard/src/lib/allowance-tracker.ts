@@ -65,11 +65,25 @@ export interface AllowanceWindow {
   expired: boolean;
 }
 
+/**
+ * How a window's arc is coloured. brand: at or under pace, in the provider's
+ * own colour. yellow and red: over pace. muted: the reading cannot be set
+ * against the week (stale, no reset time, or the window has reset).
+ */
+export type AllowanceTone = "brand" | "yellow" | "red" | "muted";
+
+/** The two over-pace colours. Chosen clear of every brand colour below, Claude's orange first: a pure yellow, and a red leaning to crimson. */
+export const WARNING_COLORS = { yellow: "#FFE600", red: "#FF1744" } as const;
+/** The colour of a reading that carries no pace. */
+export const MUTED_COLOR = "#94A3B8";
+
 export interface ProviderAllowance {
   id: AllowanceProviderId;
   name: string;
   /** Key into lib/provider-logos. */
   logo: string;
+  /** The provider's brand colour, which its dial is drawn in at or under pace. */
+  brand: string;
   /** reported: at least one weekly reading. unreported: usage state has none. unknown: usage state itself is missing. */
   meter: "reported" | "unreported" | "unknown";
   windows: AllowanceWindow[];
@@ -77,12 +91,20 @@ export interface ProviderAllowance {
 }
 
 /** The three subscription providers, in the order the tracker lists them. */
-const PROVIDERS: { id: AllowanceProviderId; name: string; logo: string; lead?: string }[] = [
+const PROVIDERS: { id: AllowanceProviderId; name: string; logo: string; brand: string; lead?: string }[] = [
   // `lead` is the window listed first: the account-wide week for Claude, the
   // Gemini week for Antigravity (its own models). Codex reports one week.
-  { id: "claude", name: "Claude", logo: "claude-code", lead: "seven_day" },
-  { id: "codex", name: "Codex", logo: "codex" },
-  { id: "antigravity", name: "Antigravity", logo: "antigravity", lead: "gemini-weekly" },
+  // `brand` comes from the vendor marks in public/brand:
+  //   Claude: the one fill of claude-color.svg.
+  //   Codex: codex.svg paints with currentColor, so it has no colour of its
+  //     own; this is the colour the dashboard gives that mark (.dispatch-logo
+  //     and .allowance-logo in globals.css).
+  //   Antigravity: antigravity-color.svg blends several fills; this blue is
+  //     the one under the body of the mark (the largest shape), and the only
+  //     one of them that is neither a pace warning colour nor green.
+  { id: "claude", name: "Claude", logo: "claude-code", brand: "#D97757", lead: "seven_day" },
+  { id: "codex", name: "Codex", logo: "codex", brand: "#E2E8F0" },
+  { id: "antigravity", name: "Antigravity", logo: "antigravity", brand: "#3186FF", lead: "gemini-weekly" },
 ];
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -111,20 +133,57 @@ function weeklyWindow(meter: ReportedMeter, asOf: number): AllowanceWindow {
  * could not be read at all; `asOf` is when the dashboard received it.
  */
 export function buildAllowance(state: UsageMeterState | null, asOf: number): ProviderAllowance[] {
-  return PROVIDERS.map(({ id, name, logo, lead }) => {
-    if (!state) return { id, name, logo, meter: "unknown" as const, windows: [], lastObservedAt: null };
+  return PROVIDERS.map(({ id, name, logo, brand, lead }) => {
+    if (!state) return { id, name, logo, brand, meter: "unknown" as const, windows: [], lastObservedAt: null };
     const family = state.families?.[id];
     const weekly = (family?.rateLimits ?? []).filter((m) => m.windowMinutes === WEEK_MINUTES && finite(m.usedPercent) && m.usedPercent >= 0 && finite(m.ts));
     const windows = weekly.map((m) => weeklyWindow(m, asOf));
     // Stable: the lead window first, the rest in the order the provider reported them.
     windows.sort((a, b) => Number(b.key === lead) - Number(a.key === lead));
-    return { id, name, logo, meter: windows.length ? ("reported" as const) : ("unreported" as const), windows, lastObservedAt: finite(family?.lastObservedAt) ? family.lastObservedAt : null };
+    return { id, name, logo, brand, meter: windows.length ? ("reported" as const) : ("unreported" as const), windows, lastObservedAt: finite(family?.lastObservedAt) ? family.lastObservedAt : null };
   });
+}
+
+/**
+ * How much of the room a window had at the pace line its overrun has taken:
+ * (used - elapsed) / (100 - elapsed). 0 at or under pace, 1 when the allowance
+ * is spent. null when the reading has no share of the week to set it against.
+ */
+export function overrunShare(window: Pick<AllowanceWindow, "usedPercent" | "elapsedPercent">): number | null {
+  const { usedPercent: used, elapsedPercent: elapsed } = window;
+  if (elapsed === null) return null;
+  if (used >= 100) return 1;
+  return Math.max(0, (used - elapsed) / (100 - elapsed));
+}
+
+/**
+ * The colour a window's arc takes.
+ *   - muted when the reading is stale, has no reset time, or its window has
+ *     reset: none of those is a current reading against the week, so none of
+ *     them warns;
+ *   - red when the allowance is spent (100% or more);
+ *   - brand at or under pace (the same whole-point pace the label states);
+ *   - over pace: yellow while the lead over pace (used - elapsed) is no more
+ *     than the allowance left (100 - used), red once it is more. On the dial
+ *     that is the needle passing the midpoint between the pace pin and the end
+ *     stop, which is overrunShare passing one half.
+ */
+export function allowanceTone(window: Pick<AllowanceWindow, "usedPercent" | "elapsedPercent" | "pace" | "stale" | "expired">): AllowanceTone {
+  const { usedPercent: used, elapsedPercent: elapsed } = window;
+  if (window.expired || window.stale || elapsed === null) return "muted";
+  if (used >= 100) return "red";
+  if (window.pace !== "over") return "brand";
+  return used - elapsed > 100 - used ? "red" : "yellow";
+}
+
+/** A percentage to one decimal place: the most a person or a screen reader is given. */
+export function roundPercent(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
 /** The provider's percentage to one decimal place, without a trailing ".0". */
 export function formatPercent(value: number): string {
-  return `${Math.round(value * 10) / 10}%`;
+  return `${roundPercent(value)}%`;
 }
 
 /** A duration as its two largest units: "3d 4h", "5h 12m", "42m", "<1m". */
