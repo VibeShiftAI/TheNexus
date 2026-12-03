@@ -66,7 +66,7 @@ interface SlotRoutingMeta {
    */
   risk?: number | null;
   riskScorer?: string | null;
-  /** The ladder position the pick was made at: the higher of complexity and risk. */
+  /** The ladder position the pick was made at: the higher of complexity and risk, except on a retry. */
   position?: number | null;
   rationale: string[];
   recommendedAt: string;
@@ -237,9 +237,10 @@ function ComplexityBadge({ value }: { value: number | null | undefined }) {
 }
 
 /**
- * The router's risk score beside complexity, and the position the pick runs
- * at when risk raised it (the higher of the two, 2026-12-03). A slot routed
- * before risk was scored reads "risk not scored", never low.
+ * The router's risk score beside complexity (2026-12-03), and the position the
+ * pick runs at when that is above its complexity (the router runs the higher
+ * of the two, except on a retry). A slot routed before risk was scored reads
+ * "risk not scored", never low.
  */
 function RoutingRiskBadge({ routing, complexity }: { routing: SlotRoutingMeta | null | undefined; complexity: number | null | undefined }) {
   const risk = routing?.risk;
@@ -265,7 +266,7 @@ function RoutingRiskBadge({ routing, complexity }: { routing: SlotRoutingMeta | 
   return (
     <span className="inline-flex flex-col gap-0.5">
       <span
-        title={`Routing risk ${level}/5${routing?.riskScorer ? ` (${routing.riskScorer})` : ""}. The router runs the higher of complexity and risk${position !== null ? `: position ${position}` : ""}.`}
+        title={`Routing risk ${level}/5${routing?.riskScorer ? ` (${routing.riskScorer})` : ""}.${position !== null ? ` Runs at position ${position}.` : ""} The router runs the higher of complexity and risk, except on a retry.`}
         className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--hitl-fs-11,0.6875rem)] font-semibold ${tone}`}
       >
         risk {level}/5

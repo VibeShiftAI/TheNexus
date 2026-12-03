@@ -147,7 +147,7 @@ export interface RoutingDecision {
     risk?: number | null;
     /** Who scored the risk: the scorer model, or "heuristic" (beside a council complexity, or the scorer was unavailable). */
     risk_scorer?: string | null;
-    /** The ladder position the pick was made at: the higher of complexity and risk. Null on older decisions. */
+    /** The ladder position the pick was made at: the higher of complexity and risk, except on a retry. Null on older decisions. */
     ladder_position?: number | null;
     confidence: number | null;
     scorer: string | null;

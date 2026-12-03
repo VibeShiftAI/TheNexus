@@ -41,5 +41,5 @@ test('each slot shows the routing risk beside its complexity, the position risk 
     assert.doesNotMatch(difficulty(2), /runs at position/);
     assert.match(difficulty(3), /🧩 3\/5\s*risk not scored/);
     const badge = container.querySelector('[title^="Routing risk 4/5"]');
-    assert.equal(badge.getAttribute('title'), 'Routing risk 4/5 (heuristic). The router runs the higher of complexity and risk: position 4.');
+    assert.equal(badge.getAttribute('title'), 'Routing risk 4/5 (heuristic). Runs at position 4. The router runs the higher of complexity and risk, except on a retry.');
 });

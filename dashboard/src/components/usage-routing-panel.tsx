@@ -275,7 +275,7 @@ export function UsageRoutingPanel() {
                             </div>
                         )}
                         <p className="mt-1 text-[10px] text-slate-600">
-                            Pos is the ladder position the pick ran at: the higher of complexity and risk; blank on a decision made before it was recorded. * scored by the keyword heuristic (the scorer was unavailable, or the risk beside a council complexity). Hover a row for the full rationale.
+                            Pos is the ladder position the pick ran at: the higher of complexity and risk, except on a retry; blank on a decision made before it was recorded. * scored by the keyword heuristic (the scorer was unavailable, or the risk beside a council complexity). Hover a row for the full rationale.
                         </p>
                     </div>
                 </>

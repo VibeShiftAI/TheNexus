@@ -34,7 +34,7 @@ test('a routing decision shows its complexity, risk and position; an older one s
         const cells = (title) => [...[...node.querySelectorAll('tbody tr')].find((row) => row.textContent.includes(title)).querySelectorAll('td')].map((td) => td.textContent);
         assert.deepEqual(cells('Fix the billing label').slice(2, 5), ['1', '4*', '4']);
         assert.deepEqual(cells('Older decision').slice(2, 5), ['3', 'not scored', '']);
-        assert.match(node.textContent, /Pos is the ladder position the pick ran at: the higher of complexity and risk/);
+        assert.match(node.textContent, /Pos is the ladder position the pick ran at: the higher of complexity and risk, except on a retry; blank on a decision made before it was recorded/);
     } finally {
         await act(async () => root.unmount());
     }
