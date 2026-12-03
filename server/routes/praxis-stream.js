@@ -621,6 +621,21 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
             return res.status(502).json({ error: 'Dispatch activity is unavailable.' });
         }
     });
+    // Every live task run's working steps (Praxis executors/run-steps.ts). The
+    // Tactical cards read it once when they connect mid-run or miss a run's
+    // `executor.steps` frame; the stream carries every other update.
+    router.get('/run-steps', async (_req, res) => {
+        res.setHeader('Cache-Control', 'no-store');
+        try {
+            const upstream = await praxisFetch('/api/dispatch/run-steps', { timeoutMs: 8000 });
+            const data = await upstream.json();
+            if (!upstream.ok) return res.status(upstream.status).json(data);
+            if (!data || !Array.isArray(data.runs)) throw new Error('Invalid run steps snapshot');
+            return res.json({ runs: data.runs });
+        } catch {
+            return res.status(502).json({ error: 'Run steps are unavailable.' });
+        }
+    });
     // Fleet switch: the browser reaches the loopback-only Praxis API through this relay.
     router.get('/autonomy', (req, res) => proxyJson(req, res, '/api/autonomy'));
     router.post('/autonomy/pause', (req, res) => proxyJson(req, res, '/api/autonomy/pause'));
