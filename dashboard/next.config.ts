@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Allow Cloudflare Tunnel domain to access Next.js dev server
   allowedDevOrigins: ['nexus.vibeshiftai.com'],
+  // Next's dev-mode indicator (the round "N" button) sits in the bottom-left
+  // corner, where the status dock lives (components/status-dock.tsx, task
+  // 488d899a); the live :3000 is `next dev`, so it covered the dock's Live chip
+  // and display size control there. This hides the button only: Next still
+  // shows its issues badge and error overlay when a build or render fails.
+  devIndicators: false,
   // Transpile local shared package
   transpilePackages: ['@praxis/contract'],
   // `@praxis/contract` is the sibling checkout ../../nexus-shared. Turbopack
