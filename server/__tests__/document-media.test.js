@@ -201,6 +201,131 @@ test('capture refuses a member changed after hashing and never files those bytes
     expect(fs.existsSync(media.blobPath(asset.content_hash))).toBe(false);
 });
 
+// ── Links in the embedded HTML preview (task a2bbf765) ──
+
+const PREVIEW_SANDBOX = "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'";
+
+test('every copy of an HTML document keeps the same sandbox; only the embedded preview carries the link bridge, uncached', async () => {
+    const bridge = require('../services/preview-link-bridge');
+    const bytes = Buffer.from('<!doctype html><html><head><meta charset="utf-8"><title>Sources</title></head><body><a href="https://example.com/" target="_blank">Example</a></body></html>\n');
+    const { json, status } = await api('POST', '/api/documents', declared(write('sources.html', bytes), { kind: 'prototype' }));
+    expect(status).toBe(201);
+    const doc = `/api/documents/${json.document.id}`;
+    const pinned = `?revision=${json.revision.id}`;
+
+    const preview = await api('GET', `${doc}/assets/primary${pinned}&view=prototype&frame=abc`);
+    expect(preview.status).toBe(200);
+    // The wall is unchanged: no allow-popups, allow-same-origin, allow-top-navigation or network.
+    expect(preview.headers.get('content-security-policy')).toBe(PREVIEW_SANDBOX);
+    expect(preview.headers.get('x-frame-options')).toBeNull();
+    expect(preview.headers.get('cache-control')).toBe('no-store');
+    expect(preview.headers.get('x-nexus-preview-links')).toBe('bridge');
+    expect(preview.headers.get('x-asset-hash')).toBe(sha(bytes));
+    // The registered bytes come first, untouched; the bridge follows them.
+    expect(preview.json.subarray(0, bytes.length)).toEqual(bytes);
+    expect(preview.json.subarray(bytes.length).toString('ascii')).toBe(bridge.BRIDGE_TAG);
+
+    // Every other way to read the file is byte-exact, cached as before and has the same sandbox.
+    for (const route of [`assets/primary${pinned}`, `assets/primary${pinned}&view=prototype&download=1`, `raw${pinned}`, `raw${pinned}&view=prototype`]) {
+        const response = await api('GET', `${doc}/${route}`);
+        expect(response.status).toBe(200);
+        expect(response.json).toEqual(bytes);
+        expect(response.headers.get('content-security-policy')).toBe(PREVIEW_SANDBOX);
+        expect(response.headers.get('x-nexus-preview-links')).toBeNull();
+        if (route.startsWith('assets/')) expect(response.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
+    }
+    const download = await api('GET', `${doc}/assets/primary${pinned}&view=prototype&download=1`);
+    expect(download.headers.get('content-disposition')).toMatch(/^attachment;/);
+});
+
+test('an HTML preview inside a design package carries the bridge; its other members and the SVG sandbox do not', async () => {
+    const { file } = designFixture();
+    const registered = await api('POST', '/api/documents', declared(file, { title: 'HWC09 designs', kind: 'design', expected_content_hash: require('../services/review-media').packageHash(sha(fs.readFileSync(file)), [
+        ['screen:S1-1a-light', 'docs/design/export/s1-1a-light.png'], ['before:S1-1a-light', 'docs/design/before/s1.png'],
+        ['screen:S1-1b-light', 'docs/design/export/s1-1b-light.png'], ['screen:S2-1a-dark', 'docs/design/export/s2-1a-dark.png'],
+        ['tokens', 'docs/design/export/tokens.json'], ['preview:proto-light', 'docs/design/export/screens-light.dc.html'],
+        ['evidence:session', 'docs/design/design-session.md'],
+    ].map(([asset_key, rel]) => ({ asset_key, content_hash: sha(fs.readFileSync(path.join(projectRoot, rel))) }))) }));
+    expect(registered.status).toBe(201);
+    const { document, revision } = registered.json;
+    const original = fs.readFileSync(path.join(projectRoot, 'docs/design/export/screens-light.dc.html'));
+    const base = `/api/documents/${document.id}/assets`;
+
+    const preview = await api('GET', `${base}/preview:proto-light?revision=${revision.id}&view=prototype&frame=x`, undefined, { headers: { range: 'bytes=0-3' } });
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get('content-security-policy')).toBe(PREVIEW_SANDBOX);
+    expect(preview.headers.get('x-nexus-preview-links')).toBe('bridge');
+    expect(preview.json.subarray(0, original.length)).toEqual(original);
+    expect(preview.json.subarray(original.length).toString('ascii')).toContain('data-nexus-preview-links');
+
+    const plain = await api('GET', `${base}/preview:proto-light?revision=${revision.id}`);
+    expect(plain.json).toEqual(original);
+    expect(plain.headers.get('x-nexus-preview-links')).toBeNull();
+    const screen = await api('GET', `${base}/screen:S2-1a-dark?revision=${revision.id}&view=prototype`);
+    expect(screen.headers.get('content-type')).toBe('image/png');
+    expect(screen.headers.get('x-nexus-preview-links')).toBeNull();
+
+    const svgBytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><a href="https://example.com/"><rect width="2" height="2"/></a></svg>');
+    const svg = (await api('POST', '/api/documents', declared(write('icon.svg', svgBytes), { kind: 'image' }))).json;
+    const svgPreview = await api('GET', `/api/documents/${svg.document.id}/assets/primary?revision=${svg.revision.id}&view=prototype`);
+    expect(svgPreview.json).toEqual(svgBytes);
+    expect(svgPreview.headers.get('content-security-policy')).toBe(PREVIEW_SANDBOX);
+    expect(svgPreview.headers.get('x-nexus-preview-links')).toBeNull();
+});
+
+test('the bridge appends to any ASCII-compatible document, leaves UTF-16 alone and forwards only real link clicks', () => {
+    const bridge = require('../services/preview-link-bridge');
+    const latin1 = Buffer.from('<meta charset="windows-1252"><p>caf\xe9</p>', 'latin1');
+    expect(bridge.withPreviewLinkBridge(latin1).subarray(0, latin1.length)).toEqual(latin1);
+    expect(bridge.withPreviewLinkBridge('<p>café</p>')).toBe(`<p>café</p>${bridge.BRIDGE_TAG}`);
+    expect(bridge.withPreviewLinkBridge(Buffer.from([0xff, 0xfe, 0x3c, 0x00]))).toBeNull();
+    expect(bridge.withPreviewLinkBridge(Buffer.from([0xfe, 0xff, 0x00, 0x3c]))).toBeNull();
+    expect(/^[\x09\x0a\x0d\x20-\x7e]*$/.test(bridge.BRIDGE_TAG)).toBe(true);
+    // The request and the dashboard's handler agree on the message type.
+    const viewerLib = fs.readFileSync(path.join(__dirname, '../../dashboard/src/lib/preview-links.ts'), 'utf8');
+    expect(viewerLib).toContain(`export const PREVIEW_LINK_MESSAGE = "${bridge.PREVIEW_LINK_MESSAGE}";`);
+
+    // Run the bridge against a stand-in page and capture what it posts.
+    const listeners = [];
+    const posted = [];
+    const page = 'http://127.0.0.1:4000/api/documents/d/assets/primary?revision=r&view=prototype&frame=f';
+    const fakeWindow = { addEventListener: (type, fn) => listeners.push({ type, fn }) };
+    fakeWindow.parent = { postMessage: (message, target) => posted.push({ message, target }) };
+    const fakeDocument = { URL: page, baseURI: page };
+    new Function('window', 'document', 'URL', bridge.BRIDGE_SOURCE)(fakeWindow, fakeDocument, URL);
+    expect(listeners.map(l => l.type)).toEqual(['click']);
+    const anchor = (href, extra = {}) => ({ nodeType: 1, localName: 'a', baseURI: page, getAttribute: name => (name === 'href' ? href : null), getAttributeNS: () => null, ...extra });
+    const click = (target, extra = {}) => {
+        let prevented = false;
+        const event = { isTrusted: true, defaultPrevented: false, button: 0, composedPath: () => [target, { nodeType: 9 }], preventDefault: () => { prevented = true; }, ...extra };
+        listeners[0].fn(event);
+        return prevented;
+    };
+    expect(click(anchor('https://rezdy.com/pricing/'))).toBe(true);
+    expect(click(anchor('mailto:clay@example.com'))).toBe(true);
+    expect(click(anchor('/api/tasks'))).toBe(true);
+    expect(posted.map(p => p.message)).toEqual([
+        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'https://rezdy.com/pricing/' },
+        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'mailto:clay@example.com' },
+        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'http://127.0.0.1:4000/api/tasks' },
+    ]);
+    posted.length = 0;
+    // Nothing is forwarded for a script's synthetic click, another button, a click the page already handled,
+    // an in-page fragment link, a javascript: link (it runs inside the sandbox as before) or a non-link.
+    expect(click(anchor('https://example.com/'), { isTrusted: false })).toBe(false);
+    expect(click(anchor('https://example.com/'), { button: 1 })).toBe(false);
+    expect(click(anchor('https://example.com/'), { defaultPrevented: true })).toBe(false);
+    expect(click(anchor('#option-1'))).toBe(false);
+    expect(click(anchor('javascript:void(0)'))).toBe(false);
+    expect(click({ nodeType: 1, localName: 'button', getAttribute: () => null, getAttributeNS: () => null })).toBe(false);
+    expect(posted).toEqual([]);
+    // A top-level copy (no embedding page) installs nothing.
+    const alone = { addEventListener: jest.fn() };
+    alone.parent = alone;
+    new Function('window', 'document', 'URL', bridge.BRIDGE_SOURCE)(alone, fakeDocument, URL);
+    expect(alone.addEventListener).not.toHaveBeenCalled();
+});
+
 test('an image registers as a binary revision, is copied into the blob store, streams with ranges and survives the file changing', async () => {
     const bytes = png(4, 4);
     const file = write('docs/qa/screen.png', bytes);

@@ -101,6 +101,7 @@ const { randomUUID } = require('crypto');
 const { listProjectRoots, resolveDocumentPath, readDocumentFile, readArtifactFile, sha256 } = require('../services/document-registry');
 const { RELOCATION_SOURCES, parseRoot, rootsOverlap, relocateDocuments } = require('../services/document-relocation');
 const media = require('../services/review-media');
+const previewLinks = require('../services/preview-link-bridge');
 const fmt = require('../services/document-review-format');
 const { createDocumentDecisionAuthority } = require('../services/document-decision-authority');
 const { parseExecutorProvenance, resolveSourceReview, buildProvenance, DELEGATING_AUTHORITIES } = require('../services/document-decision-provenance');
@@ -2010,12 +2011,21 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
         res.setHeader('Content-Security-Policy', "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'");
     }
 
-    function assetHeaders(res, asset, revision, { download = false } = {}) {
+    /**
+     * `bridged` marks the embedded preview copy of an HTML asset, which carries
+     * the link bridge (services/preview-link-bridge.js) after the registered
+     * bytes. Its sandbox policy is the same as every other copy; it is never
+     * cached, because the viewer gives each frame its own address (see
+     * prototype-viewer.tsx) and a cached copy from before the bridge existed
+     * must never stand in for it.
+     */
+    function assetHeaders(res, asset, revision, { download = false, bridged = false } = {}) {
         res.setHeader('Content-Type', asset.media_type === 'markdown' ? 'text/markdown; charset=utf-8' : asset.mime_type);
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('X-Document-Revision', revision.content_hash);
         res.setHeader('X-Asset-Hash', asset.content_hash);
-        res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+        res.setHeader('Cache-Control', bridged ? 'no-store' : 'private, max-age=31536000, immutable');
+        if (bridged) res.setHeader(previewLinks.PREVIEW_LINK_HEADER, 'bridge');
         if (media.MEDIA_TYPES[asset.media_type]?.sandboxed) sandboxHeaders(res);
         const filename = path.basename(asset.path || 'asset').replace(/["\r\n]/g, '');
         res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${filename}"`);
@@ -2029,6 +2039,12 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
     function streamAsset(req, res, asset, revision) {
         const located = media.locateAssetBytes(asset);
         if (!located) return res.status(409).json({ error: 'The bytes of this asset are no longer available as registered', code: 'asset_changed', asset_key: asset.asset_key });
+        const bridged = previewLinks.wantsPreviewLinks(req, asset) ? previewLinks.withPreviewLinkBridge(fs.readFileSync(located.path)) : null;
+        if (bridged) {
+            // The whole page in one response: the appended bridge has no place in a byte range of the registered file.
+            assetHeaders(res, asset, revision, { bridged: true });
+            return res.send(bridged);
+        }
         assetHeaders(res, asset, revision, { download: req.query.download === '1' });
         const size = asset.byte_length;
         res.setHeader('Accept-Ranges', 'bytes');
@@ -2063,8 +2079,10 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             if (!asset) return res.status(404).json({ error: 'Asset not found in this revision', code: 'asset_not_found' });
             // The primary of a text revision is the stored text itself (exact bytes for a declared deliverable).
             if (asset.role === 'primary' && media.isTextMedia(asset.media_type)) {
-                assetHeaders(res, asset, revision, { download: req.query.download === '1' });
-                return res.send(store().getRevisionExact(revision.id) ?? revision.content);
+                const body = store().getRevisionExact(revision.id) ?? revision.content;
+                const bridged = previewLinks.wantsPreviewLinks(req, asset) ? previewLinks.withPreviewLinkBridge(body) : null;
+                assetHeaders(res, asset, revision, { download: req.query.download === '1', bridged: bridged !== null });
+                return res.send(bridged ?? body);
             }
             return streamAsset(req, res, asset, revision);
         } catch (err) {

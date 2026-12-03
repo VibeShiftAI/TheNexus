@@ -7,11 +7,17 @@
  * dashboard session. "Place a comment" raises a transparent overlay for one
  * tap and records the normalized point plus the viewport (contract §3.1
  * `point`); pins are drawn over the frame at the same normalized spot.
+ *
+ * Links: the frame never gets `allow-popups`. A link the reader clicks in the
+ * document reaches this page as a message from the server-added bridge, and
+ * lib/preview-links decides whether it opens and opens it from here, so the
+ * destination is an ordinary page with no opener and no referrer.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, MousePointerClick, RefreshCw, Smartphone, Tablet, Monitor } from "lucide-react";
 import { REVIEW_PIN_HIT_AREA } from "@/lib/review-tap-targets";
+import { decidePreviewLink, hasTransientActivation, isPreviewLinkMessage, newFrameToken, openPreviewLink, previewFrameSrc, previewLinkNote } from "@/lib/preview-links";
 
 export interface PointPin { id: string; index: number; x: number; y: number; viewport?: string | null; label?: string | null; resolved?: boolean }
 
@@ -36,7 +42,23 @@ export function PrototypeViewer({ src, assetKey, title, pins = [], selectedPinId
     const [viewportId, setViewportId] = useState(VIEWPORTS.find((v) => v.id === defaultViewport)?.id ?? "iphone-15-pro");
     const [placing, setPlacing] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    const [frameToken] = useState(newFrameToken);
+    const [linkNote, setLinkNote] = useState<string | null>(null);
+    const frameRef = useRef<HTMLIFrameElement>(null);
     const viewport = VIEWPORTS.find((v) => v.id === viewportId) ?? VIEWPORTS[0];
+
+    useEffect(() => {
+        const onMessage = (event: MessageEvent) => {
+            const frame = frameRef.current;
+            if (!frame || event.source !== frame.contentWindow || !isPreviewLinkMessage(event.data)) return;
+            // The sandbox gives every document in this frame an opaque origin; anything else is not the preview.
+            if (event.origin !== "null") return;
+            const decision = decidePreviewLink(event.data.href, { pageHostname: window.location.hostname, activated: hasTransientActivation() });
+            setLinkNote(previewLinkNote(decision, decision.open ? openPreviewLink(decision.url) : null));
+        };
+        window.addEventListener("message", onMessage);
+        return () => window.removeEventListener("message", onMessage);
+    }, []);
 
     const place = (event: React.MouseEvent<HTMLDivElement>) => {
         const rect = event.currentTarget.getBoundingClientRect();
@@ -63,12 +85,16 @@ export function PrototypeViewer({ src, assetKey, title, pins = [], selectedPinId
                     </button>
                 )}
             </div>
+            {linkNote && (
+                <p role="status" aria-live="polite" className="border-b border-slate-800 px-3 py-1.5 text-[11px] text-slate-300" data-prototype-link-note="">{linkNote}</p>
+            )}
             <div className="overflow-auto p-4">
                 <div className="relative mx-auto" style={{ width: viewport.width, maxWidth: "100%", aspectRatio: `${viewport.width} / ${viewport.height}` }} data-prototype-stage="">
                     <iframe
                         key={reloadKey}
+                        ref={frameRef}
                         title={title}
-                        src={src}
+                        src={previewFrameSrc(src, frameToken)}
                         sandbox="allow-scripts allow-forms"
                         referrerPolicy="no-referrer"
                         className="h-full w-full rounded-lg border border-slate-700 bg-white"
