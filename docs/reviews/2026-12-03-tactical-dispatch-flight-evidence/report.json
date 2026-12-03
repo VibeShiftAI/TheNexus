@@ -1,14 +1,12 @@
 {
-  "at": "2026-12-03T17:50:14.929Z",
-  "base": "http://localhost:56355",
+  "at": "2026-12-03T18:24:05.475Z",
+  "base": "http://localhost:60685",
   "dispatch": "fixture events through the Praxis stand-in (queue entry, registry run in phase dispatching, task.started frame); no real dispatch was made",
   "passes": {
-    "desktop": {
-      "entranceShot": "desktop-01-tactical-task-queued-for-a-lane.png",
-      "prepShot": "desktop-02-task-preparing-for-dispatch.png",
+    "desktop unprepared": {
       "flights": [
         {
-          "id": "da26b510-d196-4e92-a7bb-fcc6404ad85c@2026-12-03T17:50:59.176Z",
+          "id": "947b998a-40f4-481b-ad9c-e4bec88586eb@2026-12-03T18:24:55.744Z",
           "executor": "claude-code",
           "color": "rgb(103, 232, 249)",
           "phases": [
@@ -57,15 +55,98 @@
             "x": 249,
             "y": 299.8
           },
+          "originStage": "launched",
+          "originText": "Queued fixture task 3 dispatch-flight-check · for Claude Code LAUNCHED",
           "viewport": {
             "width": 1440,
             "height": 900
           },
+          "tag": null,
           "bursts": [
             "strike",
             "land"
           ],
-          "sampleCount": 24,
+          "sampleCount": 26
+        }
+      ]
+    },
+    "desktop": {
+      "entranceShot": "desktop-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "desktop-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 300,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "flights": [
+        {
+          "id": "78f7e1af-e062-4a52-a0e4-22d08a36bf96@2026-12-03T18:26:02.629Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M527.7 184.5 C376.3 184.5 376.3 216 225 216",
+              "from": {
+                "x": 551.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 249,
+                "y": 299.8
+              },
+              "length": 305
+            },
+            {
+              "phase": "divert",
+              "d": "M208 167 C71 167 208 167 71 167 L71 167 H14 Q8 167 8 173 V246 Q8 252 14 252 H14",
+              "from": {
+                "x": 249,
+                "y": 299.8
+              },
+              "to": {
+                "x": 55,
+                "y": 384.8
+              },
+              "length": 286
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 551.65625,
+            "top": 245.75,
+            "right": 924.328125,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 249,
+            "y": 299.8
+          },
+          "originStage": "launched",
+          "originText": "Rebuild the fleet system map dispatch-flight-check · for Claude Code LAUNCHED <1m",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "tag": null,
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "sampleCount": 34,
           "firstSample": {
             "phase": "crossing",
             "x": 551.7,
@@ -73,27 +154,42 @@
           },
           "lastSample": {
             "phase": "divert",
-            "x": 54.8,
-            "y": 340.7
+            "x": 54.9,
+            "y": 384.7
           }
         }
       ],
       "layout": "side by side: the crossing runs sideways",
       "recording": {
-        "frames": 40,
-        "seconds": 2.54,
-        "fps": 15.74,
+        "frames": 48,
+        "seconds": 2.56,
+        "fps": 18.73,
         "folder": null,
         "recording": "desktop-dispatch-flight.mp4",
-        "sheet": "desktop-dispatch-flight-contact-sheet.jpg"
+        "sheet": "desktop-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
       },
       "afterShot": "desktop-04-after-dispatch.png"
     },
     "desktop hold": {
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 300,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
       "holdShot": "desktop-05-particle-waits-at-the-hub.png",
       "flights": [
         {
-          "id": "29e4d269-b448-4ee4-972c-bbce0ebba2ae@2026-12-03T17:51:06.724Z",
+          "id": "a7fc2885-76dc-47e8-9bac-4ab840a88ae6@2026-12-03T18:26:11.940Z",
           "executor": "antigravity",
           "color": "rgb(103, 232, 249)",
           "phases": [
@@ -143,15 +239,18 @@
             "x": 249,
             "y": 299.8
           },
+          "originStage": "launched",
+          "originText": "Audit the landing page on a phone dispatch-flight-check · for Antigravity LAUNCHED <1m",
           "viewport": {
             "width": 1440,
             "height": 900
           },
+          "tag": null,
           "bursts": [
             "strike",
             "land"
           ],
-          "sampleCount": 29,
+          "sampleCount": 26,
           "firstSample": {
             "phase": "crossing",
             "x": 551.7,
@@ -159,7 +258,7 @@
           },
           "lastSample": {
             "phase": "divert",
-            "x": 55,
+            "x": 54.8,
             "y": 299.7
           }
         }
@@ -168,6 +267,17 @@
     },
     "desktop reduced-motion": {
       "prepShot": "desktop-reduced-motion-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 300,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
       "flights": [],
       "motion": {
         "sweepShown": 0,
@@ -181,89 +291,250 @@
     "phone": {
       "entranceShot": "phone-01-tactical-task-queued-for-a-lane.png",
       "prepShot": "phone-02-task-preparing-for-dispatch.png",
-      "captureHeight": 1631,
+      "seenAtLaunch": {
+        "row": false,
+        "hub": true,
+        "rowTop": 1210,
+        "rowBottom": 1255,
+        "hubY": 311,
+        "screen": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "midShot": "phone-03-dispatch-arrives-at-the-hub.png",
       "flights": [
         {
-          "id": "97c8e8ec-45dc-4a2b-8901-79435b7735f9@2026-12-03T17:51:17.167Z",
+          "id": "20bb8e48-e005-4c5e-9153-836aa100651f@2026-12-03T18:26:22.204Z",
           "executor": "codex",
           "color": "rgb(103, 232, 249)",
           "phases": [
-            "crossing",
+            "entry",
             "divert",
             "landed"
           ],
           "legs": [
             {
-              "phase": "crossing",
-              "d": "M205 1107.8 C205 673.4 183 673.4 183 239",
+              "phase": "entry",
+              "d": "M185.9 359 L183 239",
               "from": {
-                "x": 217,
-                "y": 1179.8
+                "x": 197.9,
+                "y": 431
               },
               "to": {
                 "x": 195,
                 "y": 311
               },
-              "length": 869
+              "length": 120
             },
             {
               "phase": "divert",
-              "d": "M166 190 C166 190 166 502 166 502 L166 502 H318 Q324 502 324 508 V560 Q324 566 318 566 H318",
+              "d": "M166 190 C166 190 166 532 166 532 L166 532 H318 Q324 532 324 538 V590 Q324 596 318 596 H318",
               "from": {
                 "x": 195,
                 "y": 311
               },
               "to": {
                 "x": 347,
-                "y": 687
+                "y": 717
               },
-              "length": 535
+              "length": 565
             }
           ],
           "held": false,
           "removed": true,
           "origin": {
             "left": 73,
-            "top": 1179.75,
+            "top": 1209.75,
             "right": 361,
-            "bottom": 1224.75
+            "bottom": 1254.75
           },
           "originKind": "prep",
           "hub": {
             "x": 195,
             "y": 311
           },
+          "originStage": "launched",
+          "originText": "Refresh the model registry fixture dispatch-flight-check · for Codex LAUNCHED <1m",
           "viewport": {
             "width": 390,
-            "height": 1631
+            "height": 844
+          },
+          "tag": {
+            "parts": [
+              "dispatch",
+              "Refresh the model registry fixture"
+            ],
+            "box": {
+              "left": 76.890625,
+              "top": 437,
+              "right": 318.53125,
+              "bottom": 458
+            },
+            "clipped": false
           },
           "bursts": [
             "strike",
             "land"
           ],
-          "sampleCount": 47,
+          "sampleCount": 37,
           "firstSample": {
-            "phase": "crossing",
-            "x": 217,
-            "y": 1179.8
+            "phase": "entry",
+            "x": 197.9,
+            "y": 431
           },
           "lastSample": {
             "phase": "divert",
-            "x": 347.1,
-            "y": 687
+            "x": 347.5,
+            "y": 717
           }
         }
       ],
-      "layout": "stacked: the crossing runs upward",
+      "layout": "stacked, one station on screen: the short flight (entry), then the executor's wire",
       "recording": {
-        "frames": 57,
-        "seconds": 4.02,
-        "fps": 14.19,
+        "frames": 41,
+        "seconds": 3.12,
+        "fps": 13.16,
         "folder": null,
         "recording": "phone-dispatch-flight.mp4",
-        "sheet": "phone-dispatch-flight-contact-sheet.jpg"
+        "sheet": "phone-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
       },
       "afterShot": "phone-04-after-dispatch.png"
+    },
+    "phone looking at Tactical": {
+      "entranceShot": "phone-at-tactical-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "phone-at-tactical-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": false,
+        "rowTop": 351,
+        "rowBottom": 396,
+        "hubY": -578,
+        "screen": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "midShot": "phone-at-tactical-03-particle-lifts-off-its-row.png",
+      "flights": [
+        {
+          "id": "876572b5-b798-4df5-97ef-2fa3ba47ff91@2026-12-03T18:26:31.195Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "liftoff",
+            "entry",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "liftoff",
+              "d": "M205 1167.8 L202.2 1047.8",
+              "from": {
+                "x": 217,
+                "y": 350.8
+              },
+              "to": {
+                "x": 214.2,
+                "y": 230.8
+              },
+              "length": 120
+            },
+            {
+              "phase": "entry",
+              "d": "M185.8 359 L183 239",
+              "from": {
+                "x": 197.8,
+                "y": -458
+              },
+              "to": {
+                "x": 195,
+                "y": -578
+              },
+              "length": 120
+            },
+            {
+              "phase": "divert",
+              "d": "M166 190 C166 190 166 396 166 396 L166 396 H14 Q8 396 8 402 V514 Q8 520 14 520 H14",
+              "from": {
+                "x": 195,
+                "y": -578
+              },
+              "to": {
+                "x": 43,
+                "y": -248
+              },
+              "length": 489
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 73,
+            "top": 350.75,
+            "right": 361,
+            "bottom": 395.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 195,
+            "y": -578
+          },
+          "originStage": "launched",
+          "originText": "Queued fixture task 1 dispatch-flight-check · for Claude Code LAUNCHED <1m",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "tag": {
+            "parts": [
+              "dispatch",
+              "Queued fixture task 1"
+            ],
+            "box": {
+              "left": 106.796875,
+              "top": -452,
+              "right": 289.03125,
+              "bottom": -431
+            },
+            "clipped": false
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "sampleCount": 59,
+          "firstSample": {
+            "phase": "liftoff",
+            "x": 217,
+            "y": 350.8
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 42.9,
+            "y": -248
+          }
+        }
+      ],
+      "layout": "stacked, one station on screen: the short flight (liftoff, then entry), then the executor's wire",
+      "recording": {
+        "frames": 74,
+        "seconds": 3.68,
+        "fps": 20.1,
+        "folder": null,
+        "recording": "phone-at-tactical-dispatch-flight.mp4",
+        "sheet": "phone-at-tactical-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "afterShot": "phone-at-tactical-04-after-dispatch.png"
     }
   },
   "stations": {
@@ -321,23 +592,23 @@
           "left": 12,
           "top": 1382,
           "width": 366,
-          "height": 901
+          "height": 961
         },
         "station-taskboard": {
           "left": 12,
-          "top": 2299,
+          "top": 2359,
           "width": 366,
-          "height": 594
+          "height": 639
         },
         "station-knowledge": {
           "left": 12,
-          "top": 2909,
+          "top": 3014,
           "width": 366,
           "height": 432
         },
         "station-power": {
           "left": 12,
-          "top": 3357,
+          "top": 3462,
           "width": 366,
           "height": 280
         }
@@ -362,37 +633,37 @@
         "text": "kanban"
       },
       {
-        "href": "/task/d2a514fd-2750-43a3-b711-6e00937a9449",
+        "href": "/task/ca1ff781-9bb3-4707-8ac2-6024fb4917f1",
         "lane": "attention",
         "text": "Decide the retention window for review blobs dispatch-flight-check BLOCKED"
       },
       {
-        "href": "/task/c28a8635-62bb-45db-8151-b005e1a21a18",
+        "href": "/task/77e9e7ee-5879-4a8e-a4ac-ed623ffc71a9",
         "lane": "flight",
         "text": "Number the day's schedule slots dispatch-flight-check · on Codex WRITING now"
       },
       {
-        "href": "/task/29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "href": "/task/a7fc2885-76dc-47e8-9bac-4ab840a88ae6",
         "lane": "queued",
         "text": "Audit the landing page on a phone dispatch-flight-check P5"
       },
       {
-        "href": "/task/e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "href": "/task/58b681eb-752c-48f3-ab2a-459d03ab468b",
         "lane": "queued",
         "text": "Tidy the vault index projection dispatch-flight-check P5"
       },
       {
-        "href": "/task/97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "href": "/task/20bb8e48-e005-4c5e-9153-836aa100651f",
         "lane": "queued",
         "text": "Refresh the model registry fixture dispatch-flight-check P5"
       },
       {
-        "href": "/task/da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "href": "/task/78f7e1af-e062-4a52-a0e4-22d08a36bf96",
         "lane": "queued",
         "text": "Rebuild the fleet system map dispatch-flight-check P5"
       },
       {
-        "href": "/task/d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "href": "/task/32597b44-71e8-4c5c-bdbd-5b2dfc018ef7",
         "lane": "queued",
         "text": "Queued fixture task 4 dispatch-flight-check P1"
       },
@@ -404,80 +675,80 @@
     ],
     "nodes": [
       {
-        "key": "attention:d2a514fd-2750-43a3-b711-6e00937a9449",
+        "key": "attention:ca1ff781-9bb3-4707-8ac2-6024fb4917f1",
         "x": 44,
         "y": 112
       },
       {
-        "key": "flight:c28a8635-62bb-45db-8151-b005e1a21a18",
+        "key": "flight:77e9e7ee-5879-4a8e-a4ac-ed623ffc71a9",
         "x": 44,
         "y": 187
       },
       {
-        "key": "queued:29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "key": "queued:a7fc2885-76dc-47e8-9bac-4ab840a88ae6",
         "x": 44,
         "y": 249
       },
       {
-        "key": "queued:e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "key": "queued:58b681eb-752c-48f3-ab2a-459d03ab468b",
         "x": 44,
         "y": 277
       },
       {
-        "key": "queued:97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "key": "queued:20bb8e48-e005-4c5e-9153-836aa100651f",
         "x": 44,
         "y": 306
       },
       {
-        "key": "queued:da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "key": "queued:78f7e1af-e062-4a52-a0e4-22d08a36bf96",
         "x": 44,
         "y": 334
       },
       {
-        "key": "queued:d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "key": "queued:32597b44-71e8-4c5c-bdbd-5b2dfc018ef7",
         "x": 44,
         "y": 363
       }
     ],
     "branches": [
       {
-        "key": "attention:d2a514fd-2750-43a3-b711-6e00937a9449",
+        "key": "attention:ca1ff781-9bb3-4707-8ac2-6024fb4917f1",
         "x": 44,
         "y": 112,
         "flow": false
       },
       {
-        "key": "flight:c28a8635-62bb-45db-8151-b005e1a21a18",
+        "key": "flight:77e9e7ee-5879-4a8e-a4ac-ed623ffc71a9",
         "x": 44,
         "y": 187,
         "flow": true
       },
       {
-        "key": "queued:29e4d269-b448-4ee4-972c-bbce0ebba2ae",
+        "key": "queued:a7fc2885-76dc-47e8-9bac-4ab840a88ae6",
         "x": 44,
         "y": 249,
         "flow": false
       },
       {
-        "key": "queued:e710bc5a-b2c4-4b92-8ef6-676afe5c9181",
+        "key": "queued:58b681eb-752c-48f3-ab2a-459d03ab468b",
         "x": 44,
         "y": 277,
         "flow": false
       },
       {
-        "key": "queued:97c8e8ec-45dc-4a2b-8901-79435b7735f9",
+        "key": "queued:20bb8e48-e005-4c5e-9153-836aa100651f",
         "x": 44,
         "y": 306,
         "flow": false
       },
       {
-        "key": "queued:da26b510-d196-4e92-a7bb-fcc6404ad85c",
+        "key": "queued:78f7e1af-e062-4a52-a0e4-22d08a36bf96",
         "x": 44,
         "y": 334,
         "flow": false
       },
       {
-        "key": "queued:d5d8d326-3fe1-4a50-a99a-76fb66d9c527",
+        "key": "queued:32597b44-71e8-4c5c-bdbd-5b2dfc018ef7",
         "x": 44,
         "y": 363,
         "flow": false
@@ -545,7 +816,7 @@
           "period": 148,
           "duration": 4200,
           "iterations": "Infinity",
-          "start": 8458.9340002276,
+          "start": 17597.899999999998,
           "name": "chat-pulse-trail"
         },
         {
@@ -555,7 +826,7 @@
           "period": 148,
           "duration": 4200,
           "iterations": "Infinity",
-          "start": 8458.9340002276,
+          "start": 17597.899999999998,
           "name": "chat-pulse-trail"
         },
         {
@@ -565,7 +836,7 @@
           "period": 148,
           "duration": 4200,
           "iterations": "Infinity",
-          "start": 8458.9340002276,
+          "start": 17597.899999999998,
           "name": "chat-pulse-trail"
         },
         {
@@ -575,7 +846,7 @@
           "period": 148,
           "duration": 4200,
           "iterations": "Infinity",
-          "start": 8458.9340002276,
+          "start": 17597.899999999998,
           "name": "chat-pulse-lead"
         }
       ],
@@ -586,14 +857,14 @@
         "height": 83.859375
       }
     },
-    "samples": 39,
-    "loops": 2.27,
-    "maxDriftUnits": 0.00048381754402271326,
-    "maxStepErrorUnits": 0.0008571428572050621,
+    "samples": 38,
+    "loops": 2.29,
+    "maxDriftUnits": 0.00047619047622049493,
+    "maxStepErrorUnits": 0.0007142857143840331,
     "recording": {
-      "frames": 39,
-      "seconds": 9.63,
-      "fps": 4.05,
+      "frames": 38,
+      "seconds": 9.78,
+      "fps": 3.89,
       "folder": null,
       "recording": "desktop-heartbeat.mp4",
       "sheet": "desktop-heartbeat-contact-sheet.jpg"

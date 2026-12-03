@@ -32,6 +32,14 @@
  * leg and the head's position on every frame; every entrance animation; and
  * every strike beat on the chat trace. The assertions read that log.
  *
+ * The dispatch is run six times: on the desktop for a launch the page never
+ * saw being prepared (a queued task the board shows no row for, its registry
+ * run and frame arriving before any board change), then prepared and launched
+ * in full, with the executor's wire withheld, and under reduced motion; and
+ * on the phone at its own 390x844, once with the screen on Ops and once with
+ * it on the task's row on Tactical. The phone recordings and stills of the
+ * flight are of that screen as it is, not of a taller capture.
+ *
  * One step injects a fault in the page (not in the code under test): it
  * renames the `data-wires` attribute of one executor before a launch, so the
  * particle finds no wire for that executor and must wait at the hub; the
@@ -273,7 +281,8 @@ const RECORDER = `(() => {
       const spoke = document.querySelector('.dispatch-map path[data-wire="spoke"]');
       const entry = { group: node, id, executor: node.dataset.executor, color: node.style.color, phases: [], legs: [], samples: [], held: false, removed: false,
         origin: box(origin), originKind: origin?.dataset.flightOrigin === 'board' ? 'board core' : origin?.closest('[data-lane]')?.dataset.lane ?? 'row', hub: spoke ? screenPoint(spoke, 0) : null,
-        viewport: { width: innerWidth, height: innerHeight } };
+        originStage: origin?.querySelector('a')?.dataset.stage ?? null, originText: origin?.innerText.replace(/\\s+/g, ' ').trim() ?? null,
+        viewport: { width: innerWidth, height: innerHeight }, tag: null };
       rec.flights.push(entry);
       notePhase(entry);
       for (const child of node.children) visit(child);
@@ -288,6 +297,7 @@ const RECORDER = `(() => {
       const path = node.tagName === 'g' ? node.querySelector('path') : null;
       if (path && !seenLegs.has(node)) seenLegs.add(node), entry.legs.push({ phase: group.dataset.phase, d: path.getAttribute('d'), from: screenPoint(path, 0), to: screenPoint(path, path.getTotalLength()), length: Math.round(path.getTotalLength()) });
     }
+    if (node.matches('.dispatch-flight-tag')) { const entry = rec.flights.find((f) => f.id === node.dataset.flightTag); if (entry) entry.tagEl = node; }
     if (node.matches('.chat-pulse-beat')) rec.beats += 1;
     if (node.matches('.chat-pulse-ring')) rec.rings += 1;
   };
@@ -306,6 +316,7 @@ const RECORDER = `(() => {
   const frame = () => {
     for (const entry of rec.flights) {
       if (entry.removed) continue;
+      if (entry.tagEl?.isConnected) entry.tag = { parts: [...entry.tagEl.children].map((c) => c.textContent), box: box(entry.tagEl), clipped: entry.tagEl.lastElementChild.scrollWidth > entry.tagEl.lastElementChild.clientWidth + 1 };
       const head = entry.group.querySelector('.dispatch-flight-head');
       if (!head) continue;
       const offset = parseFloat(getComputedStyle(head).strokeDashoffset) || 0;
@@ -314,7 +325,7 @@ const RECORDER = `(() => {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  window.__flightLog = () => rec.flights.map(({ group, ...rest }) => rest);
+  window.__flightLog = () => rec.flights.map(({ group, tagEl, ...rest }) => rest);
 })();`;
 await send("Page.addScriptToEvaluateOnNewDocument", { source: RECORDER });
 
@@ -325,6 +336,13 @@ const until = (predicate, limitMs = 60_000) => evalJs(`new Promise((resolve) => 
   const observer = new MutationObserver(() => { if (holds()) { observer.disconnect(); clearTimeout(limit); resolve(true); } });
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
   const limit = setTimeout(() => { observer.disconnect(); resolve(holds()); }, ${limitMs});
+})`);
+/** Like `until`, for a state no DOM change announces (an animation event the recorder logs): asked again on every frame; the limit is a failure bound. */
+const untilFrame = (predicate, limitMs = 15_000) => evalJs(`new Promise((resolve) => {
+  const holds = () => { try { return Boolean(${predicate}); } catch { return false; } };
+  const t0 = performance.now();
+  const frame = () => (holds() ? resolve(true) : performance.now() - t0 > ${limitMs} ? resolve(false) : requestAnimationFrame(frame));
+  frame();
 })`);
 async function navigate(url) {
   const loaded = once("Page.loadEventFired");
@@ -412,8 +430,11 @@ const inflightRun = () => ({ taskId: TASK.inflight, executor: "codex", title: ti
  * already in flight, the task entering preparation, the launch, and the
  * things that must not replay it.
  */
-async function dispatchPass(vp, key, { executor, reduced = false, record = false, holdAtHub = false }) {
-  const tag = `${vp.name}${reduced ? " reduced-motion" : ""}${holdAtHub ? " hold" : ""}`;
+async function dispatchPass(vp, key, { executor, reduced = false, record = false, holdAtHub = false, view = "ops" }) {
+  // `view`: which station the screen is on when the dispatch happens. It matters on the phone, whose screen holds one station at a time.
+  const atTactical = view === "tactical";
+  const tag = `${vp.name}${atTactical ? " looking at Tactical" : ""}${reduced ? " reduced-motion" : ""}${holdAtHub ? " hold" : ""}`;
+  const shotName = `${vp.name}${atTactical ? "-at-tactical" : ""}`;
   const out = (report.passes[tag] = {});
   const taskId = TASK[key];
   await setViewport(vp);
@@ -437,10 +458,12 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   const prepRow = `document.querySelector('[data-lane="prep"] [data-flight-origin=${q(taskId)}] a')`;
   check(await until(`${prepRow}?.dataset.stage === 'queued'`), `${tag}: a task Praxis queues for a lane appears under "preparing for dispatch"`, await evalJs(`${prepRow}?.innerText.replace(/\\s+/g, ' ')`));
   await painted();
+  // The entrance is logged from its animationstart event, which a busy machine can deliver some frames after the row is in the DOM.
+  if (!reduced) await untilFrame(`window.__rec.arrivals.length > 0`);
   rec = await recState();
   if (reduced) check(rec.arrivals.length === 0, `${tag}: no entrance animation plays`, `${rec.arrivals.length} entrance animations`);
   else check(rec.arrivals.length === 1 && rec.arrivals[0] === `prep:${taskId}`, `${tag}: the task arrives on Tactical with one entrance animation`, `animationstart tactical-arrive on ${rec.arrivals.join(", ") || "nothing"}`);
-  if (!reduced && !holdAtHub) out.entranceShot = await still(vp, ["#station-taskboard"], `${vp.name}-01-tactical-task-queued-for-a-lane.png`);
+  if (!reduced && !holdAtHub) out.entranceShot = await still(vp, ["#station-taskboard"], `${shotName}-01-tactical-task-queued-for-a-lane.png`);
 
   // 2. Praxis registers the run and prepares it: a registry run in phase `dispatching`.
   const startedAt = iso();
@@ -452,23 +475,40 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   await painted();
   rec = await recState();
   check(rec.arrivals.length === (reduced ? 0 : 1) && rec.flights === 0, `${tag}: moving from the queue to preparation replays no entrance and starts no flight`, `${rec.arrivals.length} entrances, ${rec.flights} flights`);
-  if (!holdAtHub) out.prepShot = await still(vp, ["#station-dispatch", "#station-taskboard"], `${vp.name}${reduced ? "-reduced-motion" : ""}-02-task-preparing-for-dispatch.png`);
+  if (!holdAtHub) out.prepShot = await still(vp, ["#station-dispatch", "#station-taskboard"], `${shotName}${reduced ? "-reduced-motion" : ""}-02-task-preparing-for-dispatch.png`);
 
   // The fault for the hold step: this executor's wire cannot be found until it is put back.
   if (holdAtHub) await evalJs(`(() => { const g = document.querySelector('.dispatch-map [data-wires=${q(executor)}]'); g.setAttribute('data-wires', 'withheld-' + ${q(executor)}); return true; })()`);
 
   // 3. The executor launches: its task.started frame, with the registry still on `dispatching`.
   // Praxis moves the task to building at the same moment.
-  // A phone shows one station at a time, so its recording is made at phone width on a viewport tall enough to hold
-  // both stations: the whole path is in one picture. The layout is the phone's; only the capture is taller.
-  if (record && vp.mobile) {
-    const span = await evalJs(`Math.ceil(document.querySelector('#station-taskboard').getBoundingClientRect().bottom - document.querySelector('#station-dispatch').getBoundingClientRect().top)`);
-    out.captureHeight = span + 96;
-    await setViewport(vp, out.captureHeight);
-    await painted();
-  }
-  await evalJs(`(() => { const el = document.querySelector('#station-dispatch'); scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - ${vp.mobile ? 72 : 84})); return true; })()`);
+  // The dispatch is watched, and recorded, on the viewport as it is: the phone keeps its own height, so what the
+  // recording shows is what a phone shows. The screen is on Ops, or on the task's row on Tactical.
+  if (atTactical) await evalJs(`(() => { ${prepRow}.scrollIntoView({ block: 'center' }); return true; })()`);
+  else await evalJs(`(() => { const el = document.querySelector('#station-dispatch'); scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - ${vp.mobile ? 72 : 84})); return true; })()`);
   await painted();
+  // What is on screen at this moment: the edge of the task's row that faces the hub, and the hub.
+  const seenAtLaunch = await evalJs(`(() => {
+    const on = (x, y) => x >= 0 && x <= document.documentElement.clientWidth && y >= 0 && y <= document.documentElement.clientHeight;
+    const row = document.querySelector('[data-lane="prep"] [data-flight-origin=${q(taskId)}]').getBoundingClientRect();
+    const spoke = document.querySelector('.dispatch-map path[data-wire="spoke"]');
+    const p = spoke.getPointAtLength(0), m = spoke.getScreenCTM();
+    const hub = { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
+    const cx = row.left + row.width / 2, cy = row.top + row.height / 2;
+    const sideways = Math.abs(cx - hub.x) > Math.abs(cy - hub.y);
+    const edge = sideways ? { x: hub.x < cx ? row.left : row.right, y: cy } : { x: cx, y: hub.y < cy ? row.top : row.bottom };
+    return { row: on(edge.x, edge.y), hub: on(hub.x, hub.y), rowTop: Math.round(row.top), rowBottom: Math.round(row.bottom), hubY: Math.round(hub.y), screen: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight } };
+  })()`);
+  out.seenAtLaunch = seenAtLaunch;
+  // Both on screen: the full crossing. Otherwise the short version, which plays each end where it can be seen.
+  const shortFlight = !reduced && !(seenAtLaunch.row && seenAtLaunch.hub);
+  if (vp.mobile) {
+    check(seenAtLaunch.screen.height === vp.height && (atTactical ? seenAtLaunch.row && !seenAtLaunch.hub : seenAtLaunch.hub && !seenAtLaunch.row),
+      `${tag}: on the ${vp.width}x${vp.height} screen the ${atTactical ? "task's row is in view and the Ops hub is not" : "Ops hub is in view and the task's row is not"}`,
+      `screen ${seenAtLaunch.screen.width}x${seenAtLaunch.screen.height}; row at y ${seenAtLaunch.rowTop} to ${seenAtLaunch.rowBottom}, hub at y ${seenAtLaunch.hubY}`);
+  } else if (!reduced) {
+    check(seenAtLaunch.row && seenAtLaunch.hub, `${tag}: the task's row and the Ops hub are on screen together`, `row at y ${seenAtLaunch.rowTop} to ${seenAtLaunch.rowBottom}, hub at y ${seenAtLaunch.hubY} of ${seenAtLaunch.screen.height}`);
+  }
   const crop = await evalJs(`(() => { const rs = ['#station-dispatch', '#station-taskboard'].map((s) => document.querySelector(s).getBoundingClientRect()); const k = 1; /* screencast frames come in CSS px at any device scale */ const pad = 8;
     const left = Math.max(0, Math.min(...rs.map((r) => r.left)) - pad), top = Math.max(0, Math.min(...rs.map((r) => r.top)) - pad), right = Math.min(innerWidth, Math.max(...rs.map((r) => r.right)) + pad), bottom = Math.min(innerHeight, Math.max(...rs.map((r) => r.bottom)) + pad);
     const even = (n) => Math.floor(n / 2) * 2;
@@ -496,9 +536,18 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
       await until(flightDone);
     }
   };
+  // The short flight, as the phone's screen shows it: one still of the viewport, taken the moment the phase on show begins.
+  const midShot = shortFlight
+    ? until(`window.__rec.flights.some((f) => f.phases.includes(${q(atTactical ? "liftoff" : "entry")}))`).then(() => send("Page.captureScreenshot", { format: "png" }))
+    : null;
   const t0 = Date.now();
   const frames = record ? await recordWhile(launch) : (await launch(), []);
   const seconds = (Date.now() - t0) / 1000;
+  if (midShot) {
+    const { result } = await midShot;
+    out.midShot = result?.data ? save(`${shotName}-03-${atTactical ? "particle-lifts-off-its-row" : "dispatch-arrives-at-the-hub"}.png`, result.data) : null;
+    check(!!out.midShot, `${tag}: a still of the screen is taken while the ${atTactical ? "particle lifts off its row" : "particle arrives at the hub"}`, out.midShot ?? "no still");
+  }
   if (run.phase === "dispatching") { run.phase = "thinking"; emit("executor.progress", { progress: { taskId, executor, phase: "thinking" } }); }
   const settled = await until(`!${prepRow} && document.querySelector('[data-lane="flight"] [data-flight-origin=${q(taskId)}]') && document.querySelector('.dispatch-map [data-provider=${q(executor)}] [data-run=${q(taskId)}]')`);
   await painted();
@@ -526,14 +575,41 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   const flight = flights[0];
   check(flights.length === 1 && flight.id === `${taskId}@${startedAt}`, `${tag}: the launch draws exactly one flight, keyed on the registry run`, flights.map((f) => f.id).join(", ") || "none");
   if (!flight) return out;
-  const wantPhases = holdAtHub ? "crossing,holding,divert,landed" : "crossing,divert,landed";
+  // The short flight: a lift-off at the row when the row is on screen, then the entry at the hub.
+  const firstLegs = !shortFlight ? "crossing" : seenAtLaunch.row ? "liftoff,entry" : "entry";
+  const wantPhases = `${firstLegs},${holdAtHub ? "holding," : ""}divert,landed`;
   check(flight.phases.join(",") === wantPhases && flight.removed, `${tag}: the flight goes ${wantPhases.replaceAll(",", " → ")} and then clears`, flight.phases.join(" → "));
   check(flight.executor === executor, `${tag}: the flight is bound for the executor the registry names`, flight.executor);
   const crossing = flight.legs.find((leg) => leg.phase === "crossing");
+  const liftoff = flight.legs.find((leg) => leg.phase === "liftoff");
+  const entry = flight.legs.find((leg) => leg.phase === "entry");
   const divert = flight.legs.find((leg) => leg.phase === "divert");
-  // The particle leaves from the edge of its own task row, the one under "preparing for dispatch".
-  check(flight.originKind === "prep" && within(crossing?.from, flight.origin, 1), `${tag}: the particle leaves the task's own row on Tactical`, `origin ${flight.originKind}; starts at ${q(crossing?.from)} on row ${q(flight.origin && Object.fromEntries(Object.entries(flight.origin).map(([k, v]) => [k, Math.round(v)])))}`);
-  check(near(crossing?.to, flight.hub, 1.5), `${tag}: the crossing ends on the Ops hub, where the hub's wires start`, `ends ${q(crossing?.to)}, hub ${q(flight.hub)}`);
+  const rounded = (b) => q(b && Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)])));
+  const onScreen = (pt) => !!pt && pt.x >= 0 && pt.x <= flight.viewport.width && pt.y >= 0 && pt.y <= flight.viewport.height;
+  const boxOnScreen = (b) => !!b && b.left >= 0 && b.right <= flight.viewport.width && b.top >= 0 && b.bottom <= flight.viewport.height;
+  if (!shortFlight) {
+    // The particle leaves from the edge of its own task row, the one under "preparing for dispatch".
+    check(flight.originKind === "prep" && within(crossing?.from, flight.origin, 1), `${tag}: the particle leaves the task's own row on Tactical`, `origin ${flight.originKind}; starts at ${q(crossing?.from)} on row ${rounded(flight.origin)}`);
+    check(near(crossing?.to, flight.hub, 1.5), `${tag}: the crossing ends on the Ops hub, where the hub's wires start`, `ends ${q(crossing?.to)}, hub ${q(flight.hub)}`);
+  } else {
+    // The flight still belongs to the task's own row, which reads "launched" while it leaves.
+    check(flight.originKind === "prep" && flight.originStage === "launched" && flight.originText.toLowerCase().includes(titleOf(key).toLowerCase()), `${tag}: the flight starts from the task's own row on Tactical, which reads "launched"`, `origin ${flight.originKind}, stage ${flight.originStage}: ${flight.originText}`);
+    if (seenAtLaunch.row) {
+      check(!!liftoff && within(liftoff.from, flight.origin, 1) && boxOnScreen(flight.origin) && onScreen(liftoff.from) && onScreen(liftoff.to) && liftoff.to.y < liftoff.from.y,
+        `${tag}: the particle lifts off the edge of that row and rises toward Ops, the row and the whole lift-off inside the ${flight.viewport.width}x${flight.viewport.height} screen`, `row ${rounded(flight.origin)}; lift-off ${q(liftoff?.from)} to ${q(liftoff?.to)} (${liftoff?.length}px)`);
+    } else {
+      check(!liftoff && !boxOnScreen(flight.origin), `${tag}: the row is off screen, so no lift-off is drawn there and nothing is drawn from outside the screen`, `row ${rounded(flight.origin)} on a ${flight.viewport.height}px tall screen; legs: ${flight.legs.map((leg) => leg.phase).join(", ")}`);
+    }
+    check(!!entry && near(entry.to, flight.hub, 1.5) && entry.from.y > entry.to.y && entry.length <= 120, `${tag}: the entry comes in from the side Tactical is on and ends on the Ops hub, where the hub's wires start`, `from ${q(entry?.from)} to ${q(entry?.to)} (${entry?.length}px), hub ${q(flight.hub)}`);
+    // The entry is attributed: a tag at its start names the task.
+    const tagParts = flight.tag?.parts ?? [];
+    check(tagParts[0] === "dispatch" && tagParts[1] === titleOf(key) && !flight.tag.clipped, `${tag}: a tag where the particle enters says "dispatch" and names the task, whole`, `${tagParts.join(" · ") || "no tag"}${flight.tag?.clipped ? " (clipped)" : ""}`);
+    if (seenAtLaunch.hub) {
+      check(onScreen(entry?.from) && onScreen(entry?.to) && boxOnScreen(flight.tag?.box), `${tag}: the entry and its tag are inside the ${flight.viewport.width}x${flight.viewport.height} screen`, `entry ${q(entry?.from)} to ${q(entry?.to)}; tag ${rounded(flight.tag?.box)}`);
+    }
+    const tagGone = await evalJs(`document.querySelectorAll('.dispatch-flight-tag').length === 0`);
+    check(tagGone, `${tag}: the tag is gone once the flight has cleared`, tagGone ? "no tag left on the page" : "a tag is still on the page");
+  }
   const wire = await evalJs(`(() => {
     const map = document.querySelector('.dispatch-map');
     const wires = map.querySelector('[data-wires=${q(executor)}]');
@@ -551,17 +627,33 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   const inCrossing = samples.filter((s) => s.phase === "crossing");
   const inDivert = samples.filter((s) => s.phase === "divert");
   const travelled = (list) => list.slice(1).reduce((sum, s, i) => sum + Math.hypot(s.x - list[i].x, s.y - list[i].y), 0);
-  // The crossing accelerates into the hub, so its last and longest step ends on the strike, after the last sampled frame: half the leg is the floor.
-  check(inCrossing.length >= 8 && inDivert.length >= 8 && travelled(inCrossing) > crossing.length * 0.5 && travelled(inDivert) > divert.length * 0.5, `${tag}: the head is seen moving along both legs, frame by frame`, `${inCrossing.length} frames over ${Math.round(travelled(inCrossing))}px of a ${crossing?.length}px crossing; ${inDivert.length} frames over ${Math.round(travelled(inDivert))}px of a ${divert?.length}px wire`);
-  const offscreen = samples.filter((s) => s.x < 0 || s.x > flight.viewport.width);
-  check(offscreen.length === 0, `${tag}: the whole path lies inside the ${flight.viewport.width}px wide viewport`, `${offscreen.length} of ${samples.length} head positions outside`);
+  if (!shortFlight) {
+    // The crossing accelerates into the hub, so its last and longest step ends on the strike, after the last sampled frame: half the leg is the floor.
+    check(inCrossing.length >= 8 && inDivert.length >= 8 && travelled(inCrossing) > crossing.length * 0.5 && travelled(inDivert) > divert.length * 0.5, `${tag}: the head is seen moving along both legs, frame by frame`, `${inCrossing.length} frames over ${Math.round(travelled(inCrossing))}px of a ${crossing?.length}px crossing; ${inDivert.length} frames over ${Math.round(travelled(inDivert))}px of a ${divert?.length}px wire`);
+    const offscreen = samples.filter((s) => s.x < 0 || s.x > flight.viewport.width);
+    check(offscreen.length === 0, `${tag}: the whole path lies inside the ${flight.viewport.width}px wide viewport`, `${offscreen.length} of ${samples.length} head positions outside`);
+  } else {
+    // A short leg lasts under half a second, so it has few frames: the head must be seen in at least three of them, moving, along each leg drawn.
+    const shortLegs = [liftoff && ["liftoff", liftoff], entry && ["entry", entry]].filter(Boolean).map(([phase, leg]) => ({ phase, leg, seen: samples.filter((s) => s.phase === phase) }));
+    check(shortLegs.every(({ seen }) => seen.length >= 3 && travelled(seen) > 0) && inDivert.length >= 8 && travelled(inDivert) > divert.length * 0.5, `${tag}: the head is seen moving along each leg, frame by frame`,
+      `${shortLegs.map(({ phase, leg, seen }) => `${seen.length} frames over ${Math.round(travelled(seen))}px of the ${leg.length}px ${phase}`).join("; ")}; ${inDivert.length} frames over ${Math.round(travelled(inDivert))}px of a ${divert?.length}px wire`);
+    // Everything the screen is on stays on it, in both directions: with Ops in view that is the entry and the wire to the run node, with Tactical in view the lift-off.
+    const inView = samples.filter((s) => (seenAtLaunch.hub ? s.phase !== "liftoff" : s.phase === "liftoff"));
+    const outside = inView.filter((s) => !onScreen(s));
+    check(inView.length > 0 && outside.length === 0, `${tag}: every head position ${seenAtLaunch.hub ? "from the entry to the landing" : "of the lift-off"} is inside the ${flight.viewport.width}x${flight.viewport.height} screen, across and down`, `${outside.length} of ${inView.length} head positions outside`);
+    if (seenAtLaunch.hub) check(onScreen(divert?.to), `${tag}: the run node it lands on is on the same screen`, `lands ${q(divert?.to)}`);
+  }
   check((flight.bursts ?? []).join(",") === "strike,land" && rec.beats === 1 && rec.rings === 1, `${tag}: the strike on the hub opens a ring there and adds one beat to the chat trace; the landing opens a ring on the run node`, `bursts ${(flight.bursts ?? []).join(",")}; ${rec.beats} beat, ${rec.rings} ring on the chat core`);
   if (holdAtHub) check(heldProof?.phase === "holding" && heldProof.legs === 1 && !heldProof.removed && heldProof.holdOnScreen, `${tag}: with the executor's wire withheld the particle waits at the hub instead of taking another lane`, q(heldProof));
-  out.layout = vp.mobile ? "stacked: the crossing runs upward" : "side by side: the crossing runs sideways";
-  check(vp.mobile ? Math.abs(crossing.from.y - crossing.to.y) > Math.abs(crossing.from.x - crossing.to.x) : Math.abs(crossing.from.x - crossing.to.x) > Math.abs(crossing.from.y - crossing.to.y), `${tag}: ${out.layout}`, `from ${q(crossing.from)} to ${q(crossing.to)}`);
+  if (!shortFlight) {
+    out.layout = "side by side: the crossing runs sideways";
+    check(Math.abs(crossing.from.x - crossing.to.x) > Math.abs(crossing.from.y - crossing.to.y), `${tag}: ${out.layout}`, `from ${q(crossing.from)} to ${q(crossing.to)}`);
+  } else {
+    out.layout = `stacked, one station on screen: the short flight (${firstLegs.replace(",", ", then ")}), then the executor's wire`;
+  }
   if (record) {
-    out.recording = writeSequence(`${vp.name}-dispatch-flight`, frames, seconds, vp.mobile ? { columns: 8, rows: 2, width: 240 } : { columns: 3, rows: 4, width: 720 }, crop);
-    if (vp.mobile) { await setViewport(vp); await painted(); }
+    out.recording = writeSequence(`${shotName}-dispatch-flight`, frames, seconds, vp.mobile ? { columns: 8, rows: 2, width: 240 } : { columns: 3, rows: 4, width: 720 }, vp.mobile ? null : crop);
+    out.recording.viewport = flight.viewport;
     check(frames.length >= 12, `${tag}: the flight is recorded as a frame sequence`, `${frames.length} frames over ${out.recording.seconds}s${out.recording.recording ? `, ${out.recording.recording}` : ""}`);
   }
 
@@ -577,7 +669,7 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
     await painted();
     rec = await recState();
     check(rec.flights === 1 && rec.beats === 1 && rec.arrivals.length === 1, `${tag}: a replayed task.started frame, two more registry answers and a re-render draw nothing more`, `${rec.flights} flight, ${rec.beats} beat, ${rec.arrivals.length} entrance in total`);
-    out.afterShot = await still(vp, ["#station-dispatch", "#station-taskboard"], `${vp.name}-04-after-dispatch.png`);
+    out.afterShot = await still(vp, ["#station-dispatch", "#station-taskboard"], `${shotName}-04-after-dispatch.png`);
     await navigate(`${BASE}/`);
     await until(MAP_LIVE(fixture.runs.length));
     await painted();
@@ -719,14 +811,70 @@ check(pulseFrames.length >= 24, "desktop: the heartbeat is recorded across at le
 // For comparison, the arithmetic of the trace before this change (period 78 against the shared 60-unit keyframe).
 note(`before this change the trace's dash period was 78 and the shared keyframe moved it 60 a cycle: a ${78 - 60}-unit jump at every loop; now period 148, travel 148`);
 
+/**
+ * A launch the page never saw being prepared, for a task the board is not
+ * showing: the registry run arrives already launched, with the executor's
+ * frame, before anything on the board changes. The flight must still leave
+ * from a row of its own task, not from the board's core.
+ */
+async function unpreparedLaunchPass() {
+  const tag = "desktop unprepared";
+  const out = (report.passes[tag] = {});
+  const executor = "claude-code";
+  await setViewport(DESKTOP);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  fixture.queue = [];
+  fixture.runs = [inflightRun()];
+  await navigate(`${BASE}/`);
+  check(await until(MAP_LIVE(1)), `${tag}: the page loads with 1 run already in flight on the Ops map`);
+  await evalJs("document.fonts.ready.then(() => true)");
+  await evalJs(`(() => { const el = document.querySelector('#station-dispatch'); scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - 84)); return true; })()`);
+  await painted();
+  // A queued task past the rows "up next" shows: it has no row anywhere on the page.
+  const later = SEED.filter((t) => t.key.startsWith("later")).map((t) => ({ key: t.key, id: TASK[t.key] }));
+  const hidden = await evalJs(`(${q(later)}).filter((t) => !document.querySelector('[data-flight-origin="' + t.id + '"]')).pop() ?? null`);
+  check(!!hidden, `${tag}: the board holds a queued task it shows no row for`, hidden ? `${titleOf(hidden.key)} (counted in "more queued on the kanban")` : "every queued task has a row");
+  if (!hidden) return out;
+  const startedAt = iso();
+  const run = { taskId: hidden.id, executor, title: titleOf(hidden.key), workspace: "/tmp/fixture", kind: "task", phase: "thinking", status: "active", model: "claude-fable-5-2", startedAt, updatedAt: startedAt, lastActivityAt: startedAt };
+  fixture.runs = [...fixture.runs, run];
+  // The registry run and the executor's frame, and nothing else: the task is still "todo" on the board.
+  emit("task.started", { taskId: hidden.id, executor });
+  check(await until(`window.__rec.flights.length > 0 && window.__rec.flights.every((f) => f.removed)`), `${tag}: the launch draws a flight, which completes`);
+  const flights = await flightLog();
+  const rec = await recState();
+  out.flights = flights.map(({ samples, ...rest }) => ({ ...rest, sampleCount: samples.length }));
+  const flight = flights[0];
+  check(flights.length === 1 && flight.id === `${hidden.id}@${startedAt}`, `${tag}: exactly one flight, keyed on the registry run`, flights.map((f) => f.id).join(", ") || "none");
+  if (!flight) return out;
+  const crossing = flight.legs.find((leg) => leg.phase === "crossing");
+  // The recorder reads the origin the moment the flight is added to the page: the row was there first.
+  check(flight.originKind === "prep" && !!flight.origin && flight.originStage === "launched" && flight.originText.toLowerCase().includes(titleOf(hidden.key).toLowerCase()),
+    `${tag}: when the flight starts, a row for its own task is on Tactical under "preparing for dispatch", reading "launched"`, `origin ${flight.originKind}, stage ${flight.originStage}: ${flight.originText}`);
+  check(flight.originKind !== "board core" && within(crossing?.from, flight.origin, 1), `${tag}: the particle leaves the edge of that row, not the board's core`, `starts at ${q(crossing?.from)} on row ${q(flight.origin && Object.fromEntries(Object.entries(flight.origin).map(([k, v]) => [k, Math.round(v)])))}`);
+  check(flight.phases.join(",") === "crossing,divert,landed" && near(crossing?.to, flight.hub, 1.5) && flight.executor === executor, `${tag}: it crosses to the Ops hub and goes on to ${executor}`, `${flight.phases.join(" → ")}; crossing ends ${q(crossing?.to)}, hub ${q(flight.hub)}`);
+  check(rec.arrivals.length === 0, `${tag}: the row is given no entrance animation: the task was not seen arriving`, `${rec.arrivals.length} entrances`);
+  // The board catches up: the task is in progress, in its lane, and the stand-in row is gone.
+  await patchTask(hidden.id, { status: "in_progress" });
+  emit("executor.progress", { progress: { taskId: hidden.id, executor, phase: "thinking" } });
+  const settled = await until(`!document.querySelector('[data-lane="prep"] [data-flight-origin=${q(hidden.id)}]') && document.querySelector('[data-lane="flight"] [data-flight-origin=${q(hidden.id)}]')`);
+  const rows = await evalJs(`document.querySelectorAll('[data-flight-origin=${q(hidden.id)}]').length`);
+  check(settled && rows === 1 && (await recState()).flights === 1, `${tag}: once the board refreshes, the task has one row, in progress, and no second flight`, `${rows} row(s), ${(await recState()).flights} flight`);
+  return out;
+}
+
 // ── the dispatch itself ──
+// First, while the board still has queued tasks it shows no row for.
+await unpreparedLaunchPass();
 await dispatchPass(DESKTOP, "desktop", { executor: "claude-code", record: true });
 await dispatchPass(DESKTOP, "hold", { executor: "antigravity", holdAtHub: true });
 await dispatchPass(DESKTOP, "reduced", { executor: "claude-code", reduced: true });
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
 
 // ── phone ──
+// At the phone's own 390x844: once with the screen on Ops, once with it on the task's row on Tactical.
 await dispatchPass(PHONE, "phone", { executor: "codex", record: true });
+await dispatchPass(PHONE, "later1", { executor: "claude-code", record: true, view: "tactical" });
 const phoneStations = await evalJs(READ_STATIONS);
 report.stations.phone = phoneStations;
 const pb = phoneStations.boxes;
