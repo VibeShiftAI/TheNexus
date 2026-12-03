@@ -79,10 +79,20 @@ streaming verify the recorded SHA-256 for stored blobs as well.
   `download=1`) is the dashboard's embedded preview copy: the registered bytes
   followed by a small link bridge (`server/services/preview-link-bridge.js`),
   the same sandbox, `Cache-Control: no-store` and `X-Nexus-Preview-Links:
-  bridge`. A reader's click on a link in the document becomes a message to the
-  viewer, which opens http(s) addresses outside Nexus in a new tab with no
-  opener and no referrer (`dashboard/src/lib/preview-links.ts`). The raw
-  route, downloads and Open full serve the bytes exactly as registered.
+  bridge`. A reader's click on a link that leaves the server the preview came
+  from becomes a message to the viewer, which opens http(s) addresses outside
+  Nexus in a new tab with no opener and no referrer
+  (`dashboard/src/lib/preview-links.ts`); links to that server keep their
+  in-frame behaviour. The raw route, downloads and Open full serve the bytes
+  exactly as registered.
+- Everything a sandboxed document requests is `Sec-Fetch-Site: cross-site`.
+  The API (`server/middleware/cross-site-api-guard.js`, ahead of every route)
+  and the dashboard proxy (`dashboard/src/lib/cross-site-api.ts`) refuse a
+  cross-site request to an `/api` path with `403 {code: "cross_site"}` unless
+  it is a top-level GET navigation (a link followed in its own tab) or a GET or
+  HEAD of `/api/documents/:id/raw` or `/api/documents/:id/assets/:key`, so a
+  document can load its own content but cannot make the API act through an
+  image or a navigation of its frame.
 - `GET /api/documents/:id/readiness?revision=` runs the readiness check (§5).
 - `PUT /api/documents/:id/content` edits a text revision (§4).
 

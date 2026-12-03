@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createTraceState, pinsFromEnv, traceRequest } from '@/lib/session-trace'
+import { refusesCrossSiteApi } from '@/lib/cross-site-api'
 
 /**
  * Middleware proxy — auth removed.
  * Single-user local app, no login required.
- * Just pass all requests through.
+ * Requests pass through, except a cross-site request to an /api path that is
+ * neither a top-level link nor a document's own content (lib/cross-site-api.ts,
+ * task a2bbf765): the same rule the Nexus API applies before its routes.
  *
  * Redacted session trace (2026-09-25, task 5fbeff4a): one fixed line per
  * distinct reading per ten minutes naming the kind of Access session the
@@ -23,6 +26,14 @@ export async function proxy(request: NextRequest) {
         if (line) console.log(line)
     } catch {
         // The trace must never affect a request.
+    }
+    if (refusesCrossSiteApi({
+        method: request.method,
+        pathname: request.nextUrl.pathname,
+        site: request.headers.get('sec-fetch-site'),
+        dest: request.headers.get('sec-fetch-dest'),
+    })) {
+        return NextResponse.json({ error: 'Same-origin requests only', code: 'cross_site' }, { status: 403 })
     }
     return NextResponse.next({
         request: {

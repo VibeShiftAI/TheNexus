@@ -14,8 +14,11 @@
  * noreferrer, so the destination is an ordinary top-level page.
  *
  * The script is a convenience, not a gate: the document's own scripts can
- * post the same message, so every rule lives in the viewer. Fragment links
- * and javascript: links keep their in-frame behaviour.
+ * post the same message, so every rule lives in the viewer. Links to the
+ * server the preview came from (in-page fragments, another Nexus document's
+ * raw copy) and javascript: links are left alone, so they behave exactly as
+ * they did before the bridge: inside the frame, or not at all. Only links that
+ * leave that server are handed to the viewer.
  *
  * The bytes are appended after the document rather than spliced into its
  * head: nothing ahead of the reader's own markup moves (doctype, the
@@ -35,7 +38,6 @@ const BRIDGE_SOURCE = `(function () {
   var TYPE = ${JSON.stringify(PREVIEW_LINK_MESSAGE)};
   var embedder = window.parent;
   if (!embedder || embedder === window) return;
-  function withoutFragment(href) { var cut = href.indexOf("#"); return cut < 0 ? href : href.slice(0, cut); }
   function linkOf(event) {
     var path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
     for (var i = 0; i < path.length; i++) {
@@ -56,7 +58,7 @@ const BRIDGE_SOURCE = `(function () {
     var url;
     try { url = new URL(link.href, link.node.baseURI || document.baseURI); } catch (error) { return; }
     if (url.protocol === "javascript:") return;
-    if (withoutFragment(url.href) === withoutFragment(document.URL)) return;
+    if (url.origin === new URL(document.URL).origin) return;
     event.preventDefault();
     embedder.postMessage({ type: TYPE, href: url.href }, "*");
   });

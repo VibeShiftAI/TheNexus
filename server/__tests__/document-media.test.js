@@ -274,7 +274,7 @@ test('an HTML preview inside a design package carries the bridge; its other memb
     expect(svgPreview.headers.get('x-nexus-preview-links')).toBeNull();
 });
 
-test('the bridge appends to any ASCII-compatible document, leaves UTF-16 alone and forwards only real link clicks', () => {
+test('the bridge appends to any ASCII-compatible document, leaves UTF-16 alone and forwards only real clicks on links that leave its server', () => {
     const bridge = require('../services/preview-link-bridge');
     const latin1 = Buffer.from('<meta charset="windows-1252"><p>caf\xe9</p>', 'latin1');
     expect(bridge.withPreviewLinkBridge(latin1).subarray(0, latin1.length)).toEqual(latin1);
@@ -304,19 +304,26 @@ test('the bridge appends to any ASCII-compatible document, leaves UTF-16 alone a
     };
     expect(click(anchor('https://rezdy.com/pricing/'))).toBe(true);
     expect(click(anchor('mailto:clay@example.com'))).toBe(true);
-    expect(click(anchor('/api/tasks'))).toBe(true);
+    // Another port or another name for the same machine is not the preview's server: forwarded, and the viewer refuses it.
+    expect(click(anchor('http://127.0.0.1:4001/'))).toBe(true);
+    expect(click(anchor('http://localhost:4000/api/tasks'))).toBe(true);
     expect(posted.map(p => p.message)).toEqual([
         { type: bridge.PREVIEW_LINK_MESSAGE, href: 'https://rezdy.com/pricing/' },
         { type: bridge.PREVIEW_LINK_MESSAGE, href: 'mailto:clay@example.com' },
-        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'http://127.0.0.1:4000/api/tasks' },
+        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'http://127.0.0.1:4001/' },
+        { type: bridge.PREVIEW_LINK_MESSAGE, href: 'http://localhost:4000/api/tasks' },
     ]);
     posted.length = 0;
     // Nothing is forwarded for a script's synthetic click, another button, a click the page already handled,
-    // an in-page fragment link, a javascript: link (it runs inside the sandbox as before) or a non-link.
+    // a link to the preview's own server (an in-page fragment, a relative path, another document's raw copy: they
+    // keep their in-frame behaviour from before the bridge), a javascript: link (it runs inside the sandbox as
+    // before) or a non-link.
     expect(click(anchor('https://example.com/'), { isTrusted: false })).toBe(false);
     expect(click(anchor('https://example.com/'), { button: 1 })).toBe(false);
     expect(click(anchor('https://example.com/'), { defaultPrevented: true })).toBe(false);
     expect(click(anchor('#option-1'))).toBe(false);
+    expect(click(anchor('/api/tasks'))).toBe(false);
+    expect(click(anchor('http://127.0.0.1:4000/api/documents/other/raw?revision=r#answer-space'))).toBe(false);
     expect(click(anchor('javascript:void(0)'))).toBe(false);
     expect(click({ nodeType: 1, localName: 'button', getAttribute: () => null, getAttributeNS: () => null })).toBe(false);
     expect(posted).toEqual([]);
