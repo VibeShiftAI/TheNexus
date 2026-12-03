@@ -7,7 +7,9 @@
  * Praxis is preparing (context). When a dispatch launches it draws one
  * particle with a tail: out of the task's row on Tactical, across to the Ops
  * hub, then along the hub's own wire to the executor that holds the run and
- * down that executor's branch to the new run node. The Ops wires are read back
+ * down that executor's branch to the new run node. Tactical is on the left and
+ * the hub on the left of Ops, with the executors to its right, so the whole
+ * path runs left to right. The Ops wires are read back
  * from the map's SVG (dispatch-map.tsx), so the particle follows the lines
  * that are on screen, at any width.
  *
@@ -15,8 +17,9 @@
  * preparation is given that row first, and the flight starts once the row is
  * on the page. When the row and the hub cannot be seen together (a phone,
  * where the stations stack), the flight is the short version: a lift-off at
- * the row, then an entry at the hub under a tag naming the task, each inside
- * the screen; from the hub on it is the same.
+ * the row, then an entry at the hub beside a tag naming the task (with its
+ * slot tag, when it has a number today), each inside the screen; from the hub
+ * on it is the same.
  *
  * What starts a flight, and why it starts once, is in lib/dispatch-flights.ts.
  * Nothing here runs on a timer: a flight begins on a launch the tracker
@@ -34,6 +37,7 @@ import { dispatchStateIsFresh, useDispatchState } from "@/hooks/use-dispatch-sta
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { createDispatchFlightTracker, type DispatchFlight, type DispatchFlightTracker, type DispatchPrep } from "@/lib/dispatch-flights";
 import { strikeHub } from "@/lib/hub-strike";
+import { slotBadge, slotNumbersFrom } from "@/lib/slot-stage";
 import { useBridgeActivity } from "./activity-provider";
 
 interface FlightDeckValue {
@@ -82,6 +86,8 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
   /** Flight ids whose run the registry still lists as active; a particle waiting at the hub gives up when its run is gone. */
   const liveRuns = useRef<Set<string>>(new Set());
   const cancels = useRef<Set<() => void>>(new Set());
+  /** Today's slot number per board task, from the last fresh dispatch answer; the short flight's tag carries it. */
+  const slotNumbers = useRef<Map<string, number>>(new Map());
   const dispatch = useDispatchState();
   const { recentEvents } = useLiveBoardState();
   const { now } = useBridgeActivity();
@@ -100,9 +106,11 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
     const tracker = (trackerRef.current ??= createDispatchFlightTracker());
     const executors = state?.executors;
     const runs = executors?.runs ?? [];
+    // An answer can arrive after the activity provider's last one-second tick; judged against that older tick it would look future-dated, and so like a gap.
+    const registryFresh = state != null && dispatchStateIsFresh({ updatedAt, error }, Math.max(now, Date.now()));
+    slotNumbers.current = slotNumbersFrom(state, registryFresh);
     const result = tracker.observe({
-      // An answer can arrive after the activity provider's last one-second tick; judged against that older tick it would look future-dated, and so like a gap.
-      registryFresh: state != null && dispatchStateIsFresh({ updatedAt, error }, Math.max(now, Date.now())),
+      registryFresh,
       runs,
       queue: executors?.cliQueue ?? [],
       events: recentEvents.flatMap((e) => (e.type === "task.started" ? [{ type: e.type, at: e.at, taskId: e.taskId }] : [])),
@@ -145,6 +153,7 @@ export function DispatchFlightDeck({ className = "", children }: { className?: s
           setDeparting((prev) => (prev.some((entry) => entry.runTaskId === flight.runTaskId) ? prev.filter((entry) => entry.runTaskId !== flight.runTaskId) : prev));
         },
         isLive: () => liveRuns.current.has(flight.id),
+        slotNumber: () => slotNumbers.current.get(flight.taskId) ?? null,
         onDone: () => { handle.done = true; if (handle.cancel) cancels.current.delete(handle.cancel); },
       });
       if (!handle.done) cancels.current.add(handle.cancel);
@@ -190,21 +199,26 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 /** Head colours: a building run is the Ops map's cyan, a review run its violet (dispatch-map.tsx, ROLE_COLOR), one step lighter so the head reads over the wire. */
 const FLIGHT_COLOR = { building: "#67e8f9", reviewing: "#c4b5fd" } as const;
 /**
- * Design timings, chosen by eye on the 1440px desktop where the crossing is
- * about 480px: fast enough to read as a shot, slow enough to follow. The legs
- * are timed by their length so the phone's longer, vertical crossing keeps a
- * similar speed, inside a floor and a ceiling.
+ * Design timings, chosen by eye: fast enough to read as a shot, slow enough to
+ * follow. The legs are timed by their length, inside a floor and a ceiling.
+ * With Tactical on the left and the Ops hub on the left of its map, the
+ * crossing on the 1440px desktop is short (about 120px, from the row's right
+ * edge to the hub), so it runs at its floor.
  */
 const CROSS = { msPerPx: 1.7, minMs: 650, maxMs: 1500, easing: "cubic-bezier(.5,0,.9,.6)" } as const;
-/** The divert is slower per pixel: it runs along a wire the eye is meant to trace. */
-const DIVERT = { msPerPx: 3.2, minMs: 520, maxMs: 1500, easing: "cubic-bezier(.2,.6,.3,1)" } as const;
+/**
+ * The divert is slower per pixel: it runs along a wire the eye is meant to
+ * trace. Its floor is 700ms because the wire to the nearest executor is short
+ * now (about 160px on the desktop) and was over too quickly at the earlier 520ms.
+ */
+const DIVERT = { msPerPx: 3.2, minMs: 700, maxMs: 1500, easing: "cubic-bezier(.2,.6,.3,1)" } as const;
 /**
  * The short flight's two legs (lift-off at the row, entry at the hub). Each is
  * at most 120px: longer than the 90px tail, so the whole particle is seen, and
- * no longer than the stretch between the hub and the first executor's mark on
- * a stacked map (124px at 390px wide), so the entry starts above the runs. The
- * tag lies over that mark for the half second it is shown. Slower per pixel
- * than the crossing, because a leg this short would otherwise be over in a blink.
+ * short enough to stay inside the map. Stacked, Tactical is above Ops, so the
+ * entry comes down onto the hub from above it and the tag sits over the top of
+ * the map for the half second it is shown. Slower per pixel than the crossing,
+ * because a leg this short would otherwise be over in a blink.
  */
 const SHORT_LEG_PX = 120;
 const SHORT = { msPerPx: 4, minMs: 360, maxMs: 520, easing: "cubic-bezier(.4,0,.8,.7)" } as const;
@@ -239,7 +253,7 @@ function runFlight(
   deck: HTMLElement,
   layer: SVGSVGElement,
   flight: DispatchFlight,
-  hooks: { onLeft: () => void; isLive: () => boolean; onDone: () => void },
+  hooks: { onLeft: () => void; isLive: () => boolean; slotNumber: () => number | null; onDone: () => void },
 ): () => void {
   const group = svg("g", { class: "dispatch-flight", "data-flight": flight.id, "data-executor": flight.executor });
   group.style.color = flight.review ? FLIGHT_COLOR.reviewing : FLIGHT_COLOR.building;
@@ -290,9 +304,24 @@ function runFlight(
     };
   };
 
-  /** Animate a tailed particle along `d` (in the group's coordinates). `onHead` fires when the head reaches the end. */
-  const fly = (d: string, offset: Point, timing: { msPerPx: number; minMs: number; maxMs: number; easing: string }, onHead: (end: Point) => void) => {
+  /**
+   * Animate a tailed particle along `d` (in the group's coordinates). `onHead` fires when the head reaches the end.
+   * `anchor` is where the path's own origin lies in the deck. Given as a function, it is read again on every frame,
+   * so a leg drawn in the Ops map's coordinates stays on the map's wires when the map moves under it (stacked,
+   * Tactical is above Ops, and its height changes as the launched task changes lane).
+   */
+  const fly = (d: string, anchor: Point | (() => Point), timing: { msPerPx: number; minMs: number; maxMs: number; easing: string }, onHead: (end: Point) => void) => {
+    let offset = typeof anchor === "function" ? anchor() : anchor;
     const leg = svg("g", { transform: `translate(${offset.x} ${offset.y})` });
+    if (typeof anchor === "function" && typeof requestAnimationFrame === "function") {
+      const follow = () => {
+        if (finished || !leg.isConnected) return;
+        const now = anchor();
+        if (now.x !== offset.x || now.y !== offset.y) { offset = now; leg.setAttribute("transform", `translate(${now.x} ${now.y})`); }
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
+    }
     const probe = svg("path", { d, fill: "none" });
     leg.append(probe);
     group.append(leg);
@@ -354,7 +383,7 @@ function runFlight(
     // Its opening move becomes a line to the same point, so the rest of its commands follow on unchanged.
     const d = `${spoke.getAttribute("d")}${branch ? ` ${(branch.getAttribute("d") ?? "").replace(/^\s*M/, "L")}` : ""}`;
     group.dataset.phase = "divert";
-    const { drained } = fly(d, mapOffset(), DIVERT, (end) => {
+    const { drained } = fly(d, mapOffset, DIVERT, (end) => {
       group.dataset.phase = "landed";
       void Promise.all([burst(end, "land"), drained]).then(finish);
     });
@@ -395,7 +424,8 @@ function runFlight(
   const d0 = deckBox();
   const box = origin.getBoundingClientRect();
   const centre: Point = { x: box.left - d0.left + box.width / 2, y: box.top - d0.top + box.height / 2 };
-  // Leave from the edge of the row that faces the hub: sideways when the stations sit side by side, upwards when they stack.
+  // Leave from the edge of the row that faces the hub: its right edge when the stations sit side by side (Tactical
+  // is on the left), its lower edge when they stack (Tactical is above).
   const sideways = Math.abs(centre.x - hub.x) > Math.abs(centre.y - hub.y);
   const from: Point = sideways
     ? { x: centre.x + (hub.x < centre.x ? -1 : 1) * box.width / 2, y: centre.y }
@@ -431,9 +461,11 @@ function runFlight(
   const line = (a: Point, b: Point) => `M${round(a.x)} ${round(a.y)} L${round(b.x)} ${round(b.y)}`;
   const away: Point = { x: -toward.x, y: -toward.y };
   const entryReach = reach(hub, away);
-  const entryFrom: Point = { x: hub.x + away.x * entryReach, y: hub.y + away.y * entryReach };
   const enter = () => {
     group.dataset.phase = "entry";
+    // The hub as it is now: the lift-off has played since the flight was planned.
+    const hubNow = hubPoint() ?? hub;
+    const entryFrom: Point = { x: hubNow.x + away.x * entryReach, y: hubNow.y + away.y * entryReach };
     tag = document.createElement("div");
     tag.className = "dispatch-flight-tag";
     tag.setAttribute("aria-hidden", "true");
@@ -444,14 +476,26 @@ function runFlight(
     const title = document.createElement("span");
     title.textContent = flight.title;
     tag.append(kind, title);
+    // The task's slot tag, when it holds a number today, in the colour of the stage this dispatch puts it in
+    // (in QA review, or working): the tag the run node on Ops and the row on Tactical wear.
+    const number = hooks.slotNumber();
+    if (number != null) {
+      const badge = slotBadge(number, flight.review ? "review" : "working");
+      const slot = document.createElement("span");
+      slot.className = "dispatch-run-slot";
+      slot.dataset.slotStage = badge.stage;
+      slot.style.setProperty("--module-color", badge.color);
+      slot.textContent = badge.tag;
+      kind.after(slot);
+    }
     deck.append(tag);
     // Beside the point the particle enters from, on the far side from the hub, and inside the deck.
-    const above = entryFrom.y < hub.y;
+    const above = entryFrom.y < hubNow.y;
     tag.style.left = `${round(clamp(entryFrom.x - tag.offsetWidth / 2, 8, Math.max(8, deck.clientWidth - tag.offsetWidth - 8)))}px`;
     tag.style.top = `${round(above ? entryFrom.y - tag.offsetHeight - 6 : entryFrom.y + 6)}px`;
     const shown = tag;
     animations.add(shown.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TAG_FADE_MS, easing: "ease-out", fill: "forwards" }));
-    fly(line(entryFrom, hub), { x: 0, y: 0 }, SHORT, (at) => {
+    fly(line(entryFrom, hubNow), { x: 0, y: 0 }, SHORT, (at) => {
       const fade = shown.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BURST_MS, easing: "ease-in", fill: "forwards" });
       animations.add(fade);
       void fade.finished.then(() => { shown.remove(); }, () => {});

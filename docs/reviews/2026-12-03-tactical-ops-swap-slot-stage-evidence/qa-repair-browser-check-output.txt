@@ -1,0 +1,163 @@
+CHECK_API http://127.0.0.1:49181 (temporary database with 10 seeded tasks; Praxis stand-in http://127.0.0.1:49178)
+CHECK_BASE http://localhost:49183
+CHECK_OK   desktop: the home page shows the Ops map and the Tactical board
+CHECK_OK   desktop: the stations are in the order Tactical, Ops Dispatch, Knowledge, Power :: station-taskboard → station-dispatch → station-knowledge → station-power
+CHECK_OK   desktop: Tactical is on the left and Ops Dispatch on the right, in one row; Knowledge and Power keep their places under them :: {"station-dispatch":{"left":491,"top":660,"width":451,"height":591},"station-taskboard":{"left":24,"top":660,"width":451,"height":591},"station-knowledge":{"left":24,"top":1267,"width":451,"height":418},"station-power":{"left":491,"top":1267,"width":451,"height":418}}
+CHECK_OK   desktop: on the Ops map the hub is on the left, every executor is to its right with its runs to the right of its mark, and no hub wire or run branch turns back toward the left :: hub x 510 to 637 in a map x 508 to 924; antigravity mark at x 644, codex mark at x 644, claude-code mark at x 644, openrouter mark at x 644; furthest any of 5 wires goes back: 0px
+CHECK_OK   desktop: the page does not scroll sideways :: overflow 0px
+CHECK_OK   desktop: the AUTONOMY chip jumps to #station-dispatch, which holds that station :: hud-flash on the target only
+CHECK_OK   desktop: the DONE TODAY chip jumps to #station-taskboard, which holds that station :: hud-flash on the target only
+CHECK_OK   desktop: the TOKENS TODAY chip jumps to #station-power, which holds that station :: hud-flash on the target only
+CHECK_OK   desktop: #station-dispatch holds the Ops map and #station-taskboard the Tactical board :: {"station-dispatch":true,"station-taskboard":true}
+CHECK_OK   desktop: Tactical still shows tasks needing Robert, work in flight and queued work, each linking to its task console, with the kanban links :: header:/task-board attention:/task/33c07c91-7af7-414a-b0cc-f5a64b99f7d0 flight:/task/48aa1ee6-eb3b-4a4f-a49a-1fe8690eb205 queued:/task/5e18431c-4f58-4e05-9818-a203fb9bc638 queued:/task/b88ea53b-dcf6-4d53-8336-afaad1e92ba3 queued:/task/1b5a6d4a-e0a8-41bb-aa75-309ec7be6683 queued:/task/dde6222e-a4a1-4b7d-b47d-68458cac965c queued:/task/75609072-f07e-4be7-b7f8-67a34093dbcd queued:/task-board
+CHECK_OK   desktop: the needs-attention count and the count of queued tasks not shown are stated :: NEEDS YOUR ATTENTION · 1; kanban | +3 more queued on the kanban
+CHECK_OK   desktop: the board core counts the board by lane and the tasks with a live run :: NEEDS YOU 1, PREPARING 0, IN PROGRESS 1, UP NEXT 8; 1 live; 3 ring arcs
+CHECK_OK   desktop: every task is a node on a branch of the board's trunk wire, and only the task with a live run has the flowing dash :: 7 nodes, 7 branches, flowing: 1; unwired: none
+CHECK_OK   desktop: a live task's branch on Tactical flows with the same dash, keyframe, speed and width as a run wire on Ops :: {"dash":"2px, 28px","animation":"module-flow","duration":"2.4s","width":"2.5px","cap":"round"}
+CHECK_OK   desktop: every Tactical row whose task has a number today wears it in its stage's colour (needs you, working, up next), and the queued row whose task has none wears no tag :: attention S1 attention rgb(251, 113, 133) "Slot 1: needs you"; flight S2 working rgb(34, 211, 238) "Slot 2: working"; queued S6 queued rgb(148, 163, 184) "Slot 6: up next"; queued S5 queued rgb(148, 163, 184) "Slot 5: up next"; queued S4 queued rgb(148, 163, 184) "Slot 4: up next"; queued S3 queued rgb(148, 163, 184) "Slot 3: up next"; up next rows: S6, S5, S4, S3, no tag
+CHECK_OK   desktop: every flowing wire on Ops and Tactical moves a whole number of dash periods per cycle, so its loop has no jump :: keyframe moves 60; tactical branch-flow period 30, ops spoke-flow period 30, ops run-flow period 30
+CHECK_OK   desktop: the heartbeat's trail and leading point share one 148-unit pattern, one duration and one clock :: idle (Ready): 4200ms a sweep; chat-pulse-trail 0 0 24 124 | chat-pulse-trail 0 11 13 124 | chat-pulse-trail 0 19 5 124 | chat-pulse-lead 0.01 147.99
+CHECK_OK   desktop: over 2.26 loops (2 loop boundaries crossed) the heartbeat point is always where a continuous sweep would be: no stop, no jump at the restart :: 43 samples; largest gap from the continuous position 0.000 of 148 units; largest frame-to-frame error 0.001
+CHECK_OK   desktop: the heartbeat is recorded across at least two full loops :: 43 frames over 9.83s (2.26 loops), desktop-heartbeat.mp4
+CHECK_NOTE  before this change the trace's dash period was 78 and the shared keyframe moved it 60 a cycle: a 18-unit jump at every loop; now period 148, travel 148
+CHECK_OK   desktop unprepared: the page loads with 1 run already in flight on the Ops map
+CHECK_OK   desktop unprepared: the board holds a queued task it shows no row for :: Queued fixture task 3 (counted in "more queued on the kanban")
+CHECK_OK   desktop unprepared: the launch draws a flight, which completes
+CHECK_OK   desktop unprepared: exactly one flight, keyed on the registry run :: e581f2fd-61ff-46a7-b22c-935ee4ff4224@2026-12-03T20:44:24.012Z
+CHECK_OK   desktop unprepared: when the flight starts, a row for its own task is on Tactical under "preparing for dispatch", reading "launched" :: origin prep, stage launched: S8 Queued fixture task 3 dispatch-flight-check · for Claude Code LAUNCHED
+CHECK_OK   desktop unprepared: the particle leaves the edge of that row, not the board's core :: starts at {"x":457.7,"y":268.3} on row {"left":85,"top":246,"right":458,"bottom":291}
+CHECK_OK   desktop unprepared: it crosses to the Ops hub and goes on to claude-code :: crossing → divert → landed; crossing ends {"x":573.7,"y":300.8}, hub {"x":573.7,"y":300.8}
+CHECK_OK   desktop unprepared: the row is given no entrance animation: the task was not seen arriving :: 0 entrances
+CHECK_OK   desktop unprepared: once the board refreshes, the task has one row, in progress, and no second flight :: 1 row(s), 1 flight
+CHECK_OK   desktop: the page loads with 2 run(s) already in flight on the Ops map
+CHECK_OK   desktop: a page load with runs already in flight draws no flight and no entrance :: 0 flights, 0 entrances for 2 live run(s)
+CHECK_OK   desktop: a task Praxis queues for a lane appears under "preparing for dispatch" :: S3 Rebuild the fleet system map dispatch-flight-check · for Claude Code WAITING FOR A LANE · #1 <1m
+CHECK_OK   desktop: while the task is waiting for a lane, its Tactical row and its Ops entry both wear S3 in that stage's colour, with the stage in words :: Tactical S3 waiting rgb(251, 191, 36) "Slot 3: waiting for a lane"; Ops S3 waiting rgb(251, 191, 36) "Slot 3: waiting for a lane"
+CHECK_OK   desktop: the task arrives on Tactical with one entrance animation :: animationstart tactical-arrive on prep:dde6222e-a4a1-4b7d-b47d-68458cac965c
+CHECK_OK   desktop: the same row reads "preparing" once Praxis registers the run :: S3 Rebuild the fleet system map dispatch-flight-check · for Claude Code PREPARING <1m
+CHECK_OK   desktop: moving from the queue to preparation replays no entrance and starts no flight :: 1 entrances, 0 flights
+CHECK_OK   desktop: while the task is preparing, its Tactical row and its Ops entry both wear S3 in that stage's colour, with the stage in words :: Tactical S3 preparing rgb(163, 230, 53) "Slot 3: preparing"; Ops S3 preparing rgb(163, 230, 53) "Slot 3: preparing"
+CHECK_OK   desktop: the task's row and the Ops hub are on screen together :: row at y 246 to 291, hub at y 301 of 900
+CHECK_OK   desktop: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops :: S3 Rebuild the fleet system map dispatch-flight-check · on Claude Code THINKING now
+CHECK_OK   desktop: while the task is working, its Tactical row and its Ops entry both wear S3 in that stage's colour, with the stage in words :: Tactical S3 working rgb(34, 211, 238) "Slot 3: working"; Ops S3 working rgb(34, 211, 238) "Slot 3: working"
+CHECK_OK   desktop: the tag kept its number S3 and changed colour with each stage of the dispatch :: waiting rgb(251, 191, 36) → preparing rgb(163, 230, 53) → working rgb(34, 211, 238)
+CHECK_OK   desktop: the launch draws exactly one flight, keyed on the registry run :: dde6222e-a4a1-4b7d-b47d-68458cac965c@2026-12-03T20:45:26.057Z
+CHECK_OK   desktop: the flight goes crossing → divert → landed and then clears :: crossing → divert → landed
+CHECK_OK   desktop: the flight is bound for the executor the registry names :: claude-code
+CHECK_OK   desktop: the particle leaves the task's own row on Tactical :: origin prep; starts at {"x":457.7,"y":268.3} on row {"left":85,"top":246,"right":458,"bottom":291}
+CHECK_OK   desktop: the crossing ends on the Ops hub, where the hub's wires start :: ends {"x":573.7,"y":300.8}, hub {"x":573.7,"y":300.8}
+CHECK_OK   desktop: from the hub the particle follows the existing hub wire of claude-code, and no other executor's :: M66 168 C151 168 66 242 151 242 L151 242 V299 Q151 305 157 3… (206px)
+CHECK_OK   desktop: it continues down that executor's branch and lands on the run node of this task, where that node is when it lands :: lands {"x":670.7,"y":437.8}; run node at that moment {"left":671,"top":425,"right":922,"bottom":450}; the wire, as drawn when the particle took it, ended {"x":670.7,"y":437.8}
+CHECK_OK   desktop: the head is seen moving along both legs, frame by frame :: 9 frames over 77px of a 122px crossing; 11 frames over 176px of a 206px wire
+CHECK_OK   desktop: the whole path lies inside the 1440px wide viewport :: 0 of 20 head positions outside
+CHECK_OK   desktop: the strike on the hub opens a ring there and adds one beat to the chat trace; the landing opens a ring on the run node :: bursts strike,land; 1 beat, 1 ring on the chat core
+CHECK_OK   desktop: side by side: the crossing runs sideways :: from {"x":457.7,"y":268.3} to {"x":573.7,"y":300.8}
+CHECK_OK   desktop: the flight runs left to right the whole way: out of the right edge of the task's row, across to the hub, on to claude-code and into its run node, never turning back :: row's right edge x 458; crossing x 457.7 to 573.7; wire x 573.7 to 670.7; furthest the path goes back: crossing 0px, wire 0px; furthest the head was seen going back over 20 frames: 0px
+CHECK_OK   desktop: the flight is recorded as a frame sequence :: 35 frames over 2.26s, desktop-dispatch-flight.mp4
+CHECK_OK   desktop: a replayed task.started frame, two more registry answers and a re-render draw nothing more :: 1 flight, 1 beat, 1 entrance in total
+CHECK_OK   desktop: reloading the page with that run in flight replays nothing :: 0 flights, 0 entrances, 0 beats after the reload
+CHECK_OK   desktop hold: the page loads with 3 run(s) already in flight on the Ops map
+CHECK_OK   desktop hold: a page load with runs already in flight draws no flight and no entrance :: 0 flights, 0 entrances for 3 live run(s)
+CHECK_OK   desktop hold: a task Praxis queues for a lane appears under "preparing for dispatch" :: S6 Audit the landing page on a phone dispatch-flight-check · for Antigravity WAITING FOR A LANE · #1 <1m
+CHECK_OK   desktop hold: while the task is waiting for a lane, its Tactical row and its Ops entry both wear S6 in that stage's colour, with the stage in words :: Tactical S6 waiting rgb(251, 191, 36) "Slot 6: waiting for a lane"; Ops S6 waiting rgb(251, 191, 36) "Slot 6: waiting for a lane"
+CHECK_OK   desktop hold: the task arrives on Tactical with one entrance animation :: animationstart tactical-arrive on prep:5e18431c-4f58-4e05-9818-a203fb9bc638
+CHECK_OK   desktop hold: the same row reads "preparing" once Praxis registers the run :: S6 Audit the landing page on a phone dispatch-flight-check · for Antigravity PREPARING <1m
+CHECK_OK   desktop hold: moving from the queue to preparation replays no entrance and starts no flight :: 1 entrances, 0 flights
+CHECK_OK   desktop hold: while the task is preparing, its Tactical row and its Ops entry both wear S6 in that stage's colour, with the stage in words :: Tactical S6 preparing rgb(163, 230, 53) "Slot 6: preparing"; Ops S6 preparing rgb(163, 230, 53) "Slot 6: preparing"
+CHECK_OK   desktop hold: the task's row and the Ops hub are on screen together :: row at y 246 to 291, hub at y 301 of 900
+CHECK_OK   desktop hold: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops :: S6 Audit the landing page on a phone dispatch-flight-check · on Antigravity THINKING now
+CHECK_OK   desktop hold: while the task is working, its Tactical row and its Ops entry both wear S6 in that stage's colour, with the stage in words :: Tactical S6 working rgb(34, 211, 238) "Slot 6: working"; Ops S6 working rgb(34, 211, 238) "Slot 6: working"
+CHECK_OK   desktop hold: the tag kept its number S6 and changed colour with each stage of the dispatch :: waiting rgb(251, 191, 36) → preparing rgb(163, 230, 53) → working rgb(34, 211, 238)
+CHECK_OK   desktop hold: the launch draws exactly one flight, keyed on the registry run :: 5e18431c-4f58-4e05-9818-a203fb9bc638@2026-12-03T20:45:34.223Z
+CHECK_OK   desktop hold: the flight goes crossing → holding → divert → landed and then clears :: crossing → holding → divert → landed
+CHECK_OK   desktop hold: the flight is bound for the executor the registry names :: antigravity
+CHECK_OK   desktop hold: the particle leaves the task's own row on Tactical :: origin prep; starts at {"x":457.7,"y":268.3} on row {"left":85,"top":246,"right":458,"bottom":291}
+CHECK_OK   desktop hold: the crossing ends on the Ops hub, where the hub's wires start :: ends {"x":573.7,"y":300.8}, hub {"x":573.7,"y":300.8}
+CHECK_OK   desktop hold: from the hub the particle follows the existing hub wire of antigravity, and no other executor's :: M66 168 C151 168 66 119 151 119 L151 119 V147 Q151 153 157 1… (158px)
+CHECK_OK   desktop hold: it continues down that executor's branch and lands on the run node of this task, where that node is when it lands :: lands {"x":670.7,"y":285.8}; run node at that moment {"left":671,"top":273,"right":922,"bottom":298}; the wire, as drawn when the particle took it, ended {"x":670.7,"y":285.8}
+CHECK_OK   desktop hold: the head is seen moving along both legs, frame by frame :: 13 frames over 82px of a 122px crossing; 17 frames over 143px of a 158px wire
+CHECK_OK   desktop hold: the whole path lies inside the 1440px wide viewport :: 0 of 30 head positions outside
+CHECK_OK   desktop hold: the strike on the hub opens a ring there and adds one beat to the chat trace; the landing opens a ring on the run node :: bursts strike,land; 1 beat, 1 ring on the chat core
+CHECK_OK   desktop hold: with the executor's wire withheld the particle waits at the hub instead of taking another lane :: {"phase":"holding","legs":1,"removed":false,"holdOnScreen":true}
+CHECK_OK   desktop hold: side by side: the crossing runs sideways :: from {"x":457.7,"y":268.3} to {"x":573.7,"y":300.8}
+CHECK_OK   desktop hold: the flight runs left to right the whole way: out of the right edge of the task's row, across to the hub, on to antigravity and into its run node, never turning back :: row's right edge x 458; crossing x 457.7 to 573.7; wire x 573.7 to 670.7; furthest the path goes back: crossing 0px, wire 0px; furthest the head was seen going back over 30 frames: 0px
+CHECK_OK   desktop reduced-motion: the page loads with 4 run(s) already in flight on the Ops map
+CHECK_OK   desktop reduced-motion: a page load with runs already in flight draws no flight and no entrance :: 0 flights, 0 entrances for 4 live run(s)
+CHECK_OK   desktop reduced-motion: a task Praxis queues for a lane appears under "preparing for dispatch" :: S5 Tidy the vault index projection dispatch-flight-check · for Claude Code WAITING FOR A LANE · #1 <1m
+CHECK_OK   desktop reduced-motion: while the task is waiting for a lane, its Tactical row and its Ops entry both wear S5 in that stage's colour, with the stage in words :: Tactical S5 waiting rgb(251, 191, 36) "Slot 5: waiting for a lane"; Ops S5 waiting rgb(251, 191, 36) "Slot 5: waiting for a lane"
+CHECK_OK   desktop reduced-motion: no entrance animation plays :: 0 entrance animations
+CHECK_OK   desktop reduced-motion: the same row reads "preparing" once Praxis registers the run :: S5 Tidy the vault index projection dispatch-flight-check · for Claude Code PREPARING <1m
+CHECK_OK   desktop reduced-motion: moving from the queue to preparation replays no entrance and starts no flight :: 0 entrances, 0 flights
+CHECK_OK   desktop reduced-motion: while the task is preparing, its Tactical row and its Ops entry both wear S5 in that stage's colour, with the stage in words :: Tactical S5 preparing rgb(163, 230, 53) "Slot 5: preparing"; Ops S5 preparing rgb(163, 230, 53) "Slot 5: preparing"
+CHECK_OK   desktop reduced-motion: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops :: S5 Tidy the vault index projection dispatch-flight-check · on Claude Code THINKING now
+CHECK_OK   desktop reduced-motion: while the task is working, its Tactical row and its Ops entry both wear S5 in that stage's colour, with the stage in words :: Tactical S5 working rgb(34, 211, 238) "Slot 5: working"; Ops S5 working rgb(34, 211, 238) "Slot 5: working"
+CHECK_OK   desktop reduced-motion: the tag kept its number S5 and changed colour with each stage of the dispatch :: waiting rgb(251, 191, 36) → preparing rgb(163, 230, 53) → working rgb(34, 211, 238)
+CHECK_OK   desktop reduced-motion: no flight, no strike beat and no launch flash are drawn :: 0 flights, 0 beats, 0 flashes
+CHECK_OK   desktop reduced-motion: no looping trace and no looping animation runs in the Ops and Tactical stations :: sweep strokes shown 0, looping animations none, flight layer display none
+CHECK_OK   desktop reduced-motion: the chat trace is still drawn, as a still line :: trace length 69px
+CHECK_OK   phone: the page loads with 5 run(s) already in flight on the Ops map
+CHECK_OK   phone: a page load with runs already in flight draws no flight and no entrance :: 0 flights, 0 entrances for 5 live run(s)
+CHECK_OK   phone: a task Praxis queues for a lane appears under "preparing for dispatch" :: S4 Refresh the model registry fixture dispatch-flight-check · for Codex WAITING FOR A LANE · #1 <1m
+CHECK_OK   phone: while the task is waiting for a lane, its Tactical row and its Ops entry both wear S4 in that stage's colour, with the stage in words :: Tactical S4 waiting rgb(251, 191, 36) "Slot 4: waiting for a lane"; Ops S4 waiting rgb(251, 191, 36) "Slot 4: waiting for a lane"
+CHECK_OK   phone: the task arrives on Tactical with one entrance animation :: animationstart tactical-arrive on prep:1b5a6d4a-e0a8-41bb-aa75-309ec7be6683
+CHECK_OK   phone: the same row reads "preparing" once Praxis registers the run :: S4 Refresh the model registry fixture dispatch-flight-check · for Codex PREPARING <1m
+CHECK_OK   phone: moving from the queue to preparation replays no entrance and starts no flight :: 1 entrances, 0 flights
+CHECK_OK   phone: while the task is preparing, its Tactical row and its Ops entry both wear S4 in that stage's colour, with the stage in words :: Tactical S4 preparing rgb(163, 230, 53) "Slot 4: preparing"; Ops S4 preparing rgb(163, 230, 53) "Slot 4: preparing"
+CHECK_OK   phone: on the 390x844 screen the Ops hub is in view and the task's row is not :: screen 390x844; row at y -393 to -348, hub at y 311
+CHECK_OK   phone: a still of the screen is taken while the particle arrives at the hub :: phone-03-dispatch-arrives-at-the-hub.png
+CHECK_OK   phone: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops :: S4 Refresh the model registry fixture dispatch-flight-check · on Codex THINKING now
+CHECK_OK   phone: while the task is working, its Tactical row and its Ops entry both wear S4 in that stage's colour, with the stage in words :: Tactical S4 working rgb(34, 211, 238) "Slot 4: working"; Ops S4 working rgb(34, 211, 238) "Slot 4: working"
+CHECK_OK   phone: the tag kept its number S4 and changed colour with each stage of the dispatch :: waiting rgb(251, 191, 36) → preparing rgb(163, 230, 53) → working rgb(34, 211, 238)
+CHECK_OK   phone: the launch draws exactly one flight, keyed on the registry run :: 1b5a6d4a-e0a8-41bb-aa75-309ec7be6683@2026-12-03T20:45:43.769Z
+CHECK_OK   phone: the flight goes entry → divert → landed and then clears :: entry → divert → landed
+CHECK_OK   phone: the flight is bound for the executor the registry names :: codex
+CHECK_OK   phone: the flight starts from the task's own row on Tactical, which reads "launched" :: origin prep, stage launched: S4 Refresh the model registry fixture dispatch-flight-check · for Codex LAUNCHED <1m
+CHECK_OK   phone: the row is off screen, so no lift-off is drawn there and nothing is drawn from outside the screen :: row {"left":73,"top":-393,"right":361,"bottom":-348} on a 844px tall screen; legs: entry, divert
+CHECK_OK   phone: the entry comes in from above, the side Tactical is on, and ends on the Ops hub, where the hub's wires start :: from {"x":199,"y":191.3} to {"x":195,"y":311.2} (120px), hub {"x":195,"y":311.2}
+CHECK_OK   phone: a tag where the particle enters says "dispatch", carries the slot tag S4 and names the task, whole :: dispatch · S4 · Refresh the model registry fixture
+CHECK_OK   phone: the slot tag in the flight's tag is in the colour of the stage the dispatch puts the task in (working) :: {"stage":"working","color":"rgb(34, 211, 238)"}
+CHECK_OK   phone: the entry and its tag are inside the 390x844 screen :: entry {"x":199,"y":191.3} to {"x":195,"y":311.2}; tag {"left":65,"top":187,"right":334,"bottom":208}
+CHECK_OK   phone: the tag is gone once the flight has cleared :: no tag left on the page
+CHECK_OK   phone: from the hub the particle follows the existing hub wire of codex, and no other executor's :: M166 190 C18 190 166 395 18 395 L18 395 V452 Q18 458 24 458 … (369px)
+CHECK_OK   phone: it continues down that executor's branch and lands on the run node of this task, where that node is when it lands :: lands {"x":59,"y":578.7}; run node at that moment {"left":59,"top":566,"right":359,"bottom":591}; the wire, as drawn when the particle took it, ended {"x":59,"y":579.2}
+CHECK_OK   phone: the head is seen moving along each leg, frame by frame :: 9 frames over 89px of the 120px entry; 29 frames over 382px of a 369px wire
+CHECK_OK   phone: every head position from the entry to the landing is inside the 390x844 screen, across and down :: 0 of 38 head positions outside
+CHECK_OK   phone: the run node it lands on is on the same screen :: lands {"x":59,"y":579.2}
+CHECK_OK   phone: the strike on the hub opens a ring there and adds one beat to the chat trace; the landing opens a ring on the run node :: bursts strike,land; 1 beat, 1 ring on the chat core
+CHECK_OK   phone: the flight is recorded as a frame sequence :: 53 frames over 2.63s, phone-dispatch-flight.mp4
+CHECK_OK   phone: a replayed task.started frame, two more registry answers and a re-render draw nothing more :: 1 flight, 1 beat, 1 entrance in total
+CHECK_OK   phone: reloading the page with that run in flight replays nothing :: 0 flights, 0 entrances, 0 beats after the reload
+CHECK_OK   phone looking at Tactical: the page loads with 6 run(s) already in flight on the Ops map
+CHECK_OK   phone looking at Tactical: a page load with runs already in flight draws no flight and no entrance :: 0 flights, 0 entrances for 6 live run(s)
+CHECK_OK   phone looking at Tactical: a task Praxis queues for a lane appears under "preparing for dispatch" :: Queued fixture task 1 dispatch-flight-check · for Claude Code WAITING FOR A LANE · #1 <1m
+CHECK_OK   phone looking at Tactical: a task Praxis has not numbered wears no tag while it is waiting for a lane :: Tactical no tag; Ops no tag
+CHECK_OK   phone looking at Tactical: the task arrives on Tactical with one entrance animation :: animationstart tactical-arrive on prep:e00a2cd6-a2ab-4679-be31-e2eb52d03ab6
+CHECK_OK   phone looking at Tactical: the same row reads "preparing" once Praxis registers the run :: Queued fixture task 1 dispatch-flight-check · for Claude Code PREPARING <1m
+CHECK_OK   phone looking at Tactical: moving from the queue to preparation replays no entrance and starts no flight :: 1 entrances, 0 flights
+CHECK_OK   phone looking at Tactical: a task Praxis has not numbered wears no tag while it is preparing :: Tactical no tag; Ops no tag
+CHECK_OK   phone looking at Tactical: on the 390x844 screen the task's row is in view and the Ops hub is not :: screen 390x844; row at y 351 to 396, hub at y 1078
+CHECK_OK   phone looking at Tactical: a still of the screen is taken while the particle lifts off its row :: phone-at-tactical-03-particle-lifts-off-its-row.png
+CHECK_OK   phone looking at Tactical: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops :: Queued fixture task 1 dispatch-flight-check · on Claude Code THINKING now
+CHECK_OK   phone looking at Tactical: a task Praxis has not numbered wears no tag while it is working :: Tactical no tag; Ops no tag
+CHECK_OK   phone looking at Tactical: the launch draws exactly one flight, keyed on the registry run :: e00a2cd6-a2ab-4679-be31-e2eb52d03ab6@2026-12-03T20:45:51.879Z
+CHECK_OK   phone looking at Tactical: the flight goes liftoff → entry → divert → landed and then clears :: liftoff → entry → divert → landed
+CHECK_OK   phone looking at Tactical: the flight is bound for the executor the registry names :: claude-code
+CHECK_OK   phone looking at Tactical: the flight starts from the task's own row on Tactical, which reads "launched" :: origin prep, stage launched: Queued fixture task 1 dispatch-flight-check · for Claude Code LAUNCHED <1m
+CHECK_OK   phone looking at Tactical: the particle lifts off the lower edge of that row and heads down toward Ops, the row and the whole lift-off inside the 390x844 screen :: row {"left":73,"top":351,"right":361,"bottom":396}; lift-off {"x":217,"y":395.7} to {"x":213.1,"y":515.6} (120px)
+CHECK_OK   phone looking at Tactical: the entry comes in from above, the side Tactical is on, and ends on the Ops hub, where the hub's wires start :: from {"x":198.9,"y":957.8} to {"x":195,"y":1077.7} (120px), hub {"x":195,"y":1077.7}
+CHECK_OK   phone looking at Tactical: a tag where the particle enters says "dispatch" (no slot tag: Praxis gave this task no number) and names the task, whole :: dispatch · Queued fixture task 1
+CHECK_OK   phone looking at Tactical: the tag is gone once the flight has cleared :: no tag left on the page
+CHECK_OK   phone looking at Tactical: from the hub the particle follows the existing hub wire of claude-code, and no other executor's :: M166 190 C18 190 166 499 18 499 L18 499 V614 Q18 620 24 620 … (520px)
+CHECK_OK   phone looking at Tactical: it continues down that executor's branch and lands on the run node of this task, where that node is when it lands :: lands {"x":59,"y":1484.2}; run node at that moment {"left":59,"top":1471,"right":359,"bottom":1497}; the wire, as drawn when the particle took it, ended {"x":59,"y":1507.7}
+CHECK_OK   phone looking at Tactical: the head is seen moving along each leg, frame by frame :: 12 frames over 102px of the 120px liftoff; 12 frames over 102px of the 120px entry; 36 frames over 531px of a 520px wire
+CHECK_OK   phone looking at Tactical: every head position of the lift-off is inside the 390x844 screen, across and down :: 0 of 12 head positions outside
+CHECK_OK   phone looking at Tactical: the strike on the hub opens a ring there and adds one beat to the chat trace; the landing opens a ring on the run node :: bursts strike,land; 1 beat, 1 ring on the chat core
+CHECK_OK   phone looking at Tactical: the flight is recorded as a frame sequence :: 73 frames over 3.51s, phone-at-tactical-dispatch-flight.mp4
+CHECK_OK   phone looking at Tactical: a replayed task.started frame, two more registry answers and a re-render draw nothing more :: 1 flight, 1 beat, 1 entrance in total
+CHECK_OK   phone looking at Tactical: reloading the page with that run in flight replays nothing :: 0 flights, 0 entrances, 0 beats after the reload
+CHECK_OK   phone: the stations stack in the order Tactical, Ops Dispatch, Knowledge, Power, each inside the 390px viewport :: {"station-dispatch":{"left":12,"top":2262,"width":366,"height":955},"station-taskboard":{"left":12,"top":1607,"width":366,"height":639},"station-knowledge":{"left":12,"top":3233,"width":366,"height":432},"station-power":{"left":12,"top":3681,"width":366,"height":280}}
+CHECK_OK   phone: the page does not scroll sideways :: overflow 0px
+CHECK_OK   phone: the lane counts sit two by two with their labels whole :: NEEDS YOU 1, PREPARING 0, IN PROGRESS 7, UP NEXT 2
+CHECK_OK   no uncaught page exception during the run
+CHECK_RESULT pass; stills, frame sequences, recordings and report.json in /Volumes/Projects/.scratch-bf889b8a-out
+exit 0

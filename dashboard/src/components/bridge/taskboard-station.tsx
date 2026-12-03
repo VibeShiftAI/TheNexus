@@ -17,6 +17,15 @@
  * (lib/dispatch-flights.ts). A task enters that lane with an entrance; when it
  * launches, the flight deck (dispatch-flight-deck.tsx) sends a particle from
  * its row to the Ops hub.
+ *
+ * Tactical sits to the left of Ops (above it when the stations stack), so the
+ * board reads left to right: core, trunk, branch, task row, and from the row's
+ * right edge the dispatch flight on to the Ops hub.
+ *
+ * Every row whose task holds a slot number today wears its tag (S5), in the
+ * colour of the stage the task is in (lib/slot-stage.ts); the same tag in the
+ * same colour is on the task's run node on Ops. A task without a number has
+ * no tag.
  */
 "use client";
 
@@ -31,9 +40,12 @@ import { useCrewActivity } from "@/hooks/use-crew-activity";
 import { isDayWellUnderway } from "@/lib/day-underway";
 import { executorLabel, formatDuration } from "@/lib/cli-lane";
 import type { DispatchPrep } from "@/lib/dispatch-flights";
+import { RECENT_RESULT_MS, type SlotBadge } from "@/lib/slot-stage";
+import { useSlotStages } from "@/hooks/use-slot-stages";
 
 import { useBridgeActivity } from "./activity-provider";
 import { useDispatchFlightDeck } from "./dispatch-flight-deck";
+import { SlotStageTag } from "./slot-stage-tag";
 import { taskActivityHref, type ActivityItem } from "@/lib/bridge-activity";
 
 const QUEUE_LIMIT = 5;
@@ -105,7 +117,7 @@ function TacticalNode({ nodeKey, tone, flow = false, origin, launching = false, 
 }
 
 /** Blocked / failed / awaiting input — glows to pull the eye, like the Ops counter promised. */
-function AttentionRow({ task }: { task: BoardTask }) {
+function AttentionRow({ task, slot }: { task: BoardTask; slot?: SlotBadge | null }) {
   return (
     <Link
       href={`/task/${task.id}`}
@@ -113,6 +125,7 @@ function AttentionRow({ task }: { task: BoardTask }) {
       title="Open this task's console"
     >
       <AlertTriangle size={13} className="shrink-0 text-rose-400 motion-safe:animate-pulse" />
+      {slot && <SlotStageTag badge={slot} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-semibold text-rose-100">{taskTitle(task)}</span>
         <span className="block truncate text-[10px] text-rose-300/60">{task.projectName || "Unknown project"}</span>
@@ -129,7 +142,7 @@ function AttentionRow({ task }: { task: BoardTask }) {
  * has registered the run and is preparing it. Names the executor it is bound
  * for, so the state reads without the animation.
  */
-function PrepRow({ prep, task, now, launched = false }: { prep: DispatchPrep; task?: BoardTask; now: number; launched?: boolean }) {
+function PrepRow({ prep, task, now, launched = false, slot }: { prep: DispatchPrep; task?: BoardTask; now: number; launched?: boolean; slot?: SlotBadge | null }) {
   const since = prep.since ? Date.parse(prep.since) : NaN;
   const waited = Number.isFinite(since) && now ? formatDuration(Math.max(0, now - since)) : null;
   const title = (prep.title || (task ? taskTitle(task) : "") || "Untitled task").replace(/\s+/g, " ");
@@ -146,6 +159,7 @@ function PrepRow({ prep, task, now, launched = false }: { prep: DispatchPrep; ta
       <span className="flex h-5 w-[18px] shrink-0 items-center justify-center text-cyan-300" aria-hidden="true">
         {launched ? <ArrowUpRight size={13} /> : prep.stage === "queued" ? <Hourglass size={13} /> : <Loader size={13} className="motion-safe:animate-spin" />}
       </span>
+      {slot && <SlotStageTag badge={slot} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-semibold text-slate-100">{title}</span>
         <span className="block truncate text-[10px] text-slate-500">
@@ -161,7 +175,7 @@ function PrepRow({ prep, task, now, launched = false }: { prep: DispatchPrep; ta
 }
 
 /** Running right now — a light sweep crosses the card while it works. */
-export function ActiveRow({ task, activity }: { task: BoardTask; activity?: ActivityItem }) {
+export function ActiveRow({ task, activity, slot }: { task: BoardTask; activity?: ActivityItem; slot?: SlotBadge | null }) {
   const qa = activity?.channel === "qa";
   const color = qa ? "#a78bfa" : "#22d3ee";
   const executor = executorLabel(activity?.executor);
@@ -175,6 +189,7 @@ export function ActiveRow({ task, activity }: { task: BoardTask; activity?: Acti
     >
       {activity && <span className="hud-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-cyan-300/10 to-transparent" />}
       <span className="task-phase-signal" data-active={Boolean(activity)} style={{color}} aria-hidden="true">{qa ? <ShieldCheck size={14}/> : activity ? <><i/><i/><i/></> : <CircleDashed size={13}/>}</span>
+      {slot && <SlotStageTag badge={slot} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-semibold text-slate-100">{taskTitle(task)}</span>
         {/* The executor holding the run, in words: where the dispatch went stays readable without the particle. */}
@@ -191,7 +206,7 @@ export function ActiveRow({ task, activity }: { task: BoardTask; activity?: Acti
 }
 
 /** Queued successor / scheduled work waiting its turn. */
-function QueuedRow({ task }: { task: BoardTask }) {
+function QueuedRow({ task, slot }: { task: BoardTask; slot?: SlotBadge | null }) {
   return (
     <Link
       href={`/task/${task.id}`}
@@ -199,6 +214,7 @@ function QueuedRow({ task }: { task: BoardTask }) {
       title={`${taskTitle(task)} — open task console`}
     >
       <CircleDashed size={11} className="shrink-0 text-sky-400/70" />
+      {slot && <SlotStageTag badge={slot} />}
       <span className="min-w-0 flex-1 truncate text-[11px] text-slate-300">{taskTitle(task)}</span>
       <span className="max-w-24 shrink-0 truncate text-[9px] text-slate-600">{task.projectName}</span>
       <span className="w-5 shrink-0 text-right text-[9px] tabular-nums text-slate-600">P{Number(task.priority ?? 0)}</span>
@@ -256,7 +272,7 @@ interface WireLayout { trunkX: number; top: number; nodes: WireNode[] }
 
 export function TaskBoardStation() {
   const { activeItems, items, now } = useBridgeActivity();
-  const recentResults = items.filter(item => item.channel === "completed" && item.taskId && now - Date.parse(item.at) >= 0 && now - Date.parse(item.at) < 300_000).filter((item, i, all) => all.findIndex(other => other.taskId === item.taskId) === i).slice(0, 3);
+  const recentResults = items.filter(item => item.channel === "completed" && item.taskId && now - Date.parse(item.at) >= 0 && now - Date.parse(item.at) < RECENT_RESULT_MS).filter((item, i, all) => all.findIndex(other => other.taskId === item.taskId) === i).slice(0, 3);
   // Deck-wide shared board poller (one fetch loop no matter how many
   // stations subscribe); stream events nudge it between polls.
   const { projects, loading, refresh } = useBoardState();
@@ -281,6 +297,8 @@ export function TaskBoardStation() {
   // owns the one tracker). A task shown there is not repeated in its board
   // lane; a review being prepared leaves the reviewed task where it is.
   const { prep, entering, settle, launching } = useDispatchFlightDeck();
+  // Today's slot tag for a task, coloured by the stage it is in; null for a task Praxis has not numbered today.
+  const slotOf = useSlotStages();
   const preparing = new Set(prep.filter(p => !p.review).map(p => p.taskId));
   const activeShown = active.filter(t => !preparing.has(t.id));
   const queuedShown = queued.filter(t => !preparing.has(t.id));
@@ -412,7 +430,7 @@ export function TaskBoardStation() {
                     <div id="tactical-attention-rows" className="space-y-1.5">
                       {attention.map((t) => (
                         <TacticalNode key={t.id} nodeKey={`attention:${t.id}`} tone={TONE.attention} origin={t.id} launching={launching.has(t.id)}>
-                          <AttentionRow task={t} />
+                          <AttentionRow task={t} slot={slotOf(t.id)} />
                         </TacticalNode>
                       ))}
                     </div>
@@ -425,7 +443,7 @@ export function TaskBoardStation() {
                   <SectionLabel tone="text-cyan-300">preparing for dispatch · {prep.length}</SectionLabel>
                   {prep.map((p) => (
                     <TacticalNode key={p.key} nodeKey={p.key} tone={TONE.prep} origin={p.taskId} launching={launching.has(p.taskId)} entering={entering.has(p.key)} onEntered={() => settle(p.key)}>
-                      <PrepRow prep={p} task={boardTask(p.taskId)} now={now} launched={launching.has(p.taskId)} />
+                      <PrepRow prep={p} task={boardTask(p.taskId)} now={now} launched={launching.has(p.taskId)} slot={slotOf(p.taskId)} />
                     </TacticalNode>
                   ))}
                 </div>
@@ -438,7 +456,7 @@ export function TaskBoardStation() {
                     const activity = activityFor(t);
                     return (
                       <TacticalNode key={t.id} nodeKey={`flight:${t.id}`} tone={!activity ? TONE.waiting : activity.channel === "qa" ? TONE.review : TONE.live} flow={Boolean(activity)} origin={t.id} launching={launching.has(t.id)}>
-                        <ActiveRow task={t} activity={activity} />
+                        <ActiveRow task={t} activity={activity} slot={slotOf(t.id)} />
                       </TacticalNode>
                     );
                   })}
@@ -450,7 +468,7 @@ export function TaskBoardStation() {
                   <SectionLabel tone="text-slate-500">up next · {queuedShown.length}</SectionLabel>
                   {visibleQueued.map((t) => (
                     <TacticalNode key={t.id} nodeKey={`queued:${t.id}`} tone={TONE.queued} origin={t.id} launching={launching.has(t.id)}>
-                      <QueuedRow task={t} />
+                      <QueuedRow task={t} slot={slotOf(t.id)} />
                     </TacticalNode>
                   ))}
                   {queuedShown.length > QUEUE_LIMIT && (
@@ -466,7 +484,7 @@ export function TaskBoardStation() {
             </div>
           )}
           {recentResults.length > 0 && <div className="mt-3 space-y-1.5" data-lane="results"><SectionLabel tone="text-emerald-300">recent results</SectionLabel>{recentResults.map(item => <TacticalNode key={item.id} nodeKey={`result:${item.id}`} tone={item.status === "failed" ? TONE.attention : TONE.done}><Link href={item.href ?? `/task/${item.taskId}`} className={`module-new flex items-center gap-2 rounded-md border px-2 py-2 text-xs ${item.status === "failed" ? "border-rose-500/30 text-rose-300" : "border-emerald-500/30 text-emerald-300"}`}>
-            {item.status === "failed" ? <AlertTriangle size={13}/> : <CheckCheck size={13}/>}<span className="min-w-0 flex-1 truncate">{item.title}</span><ArrowUpRight size={12}/>
+            {item.status === "failed" ? <AlertTriangle size={13}/> : <CheckCheck size={13}/>}{slotOf(item.taskId) && <SlotStageTag badge={slotOf(item.taskId)!} />}<span className="min-w-0 flex-1 truncate">{item.title}</span><ArrowUpRight size={12}/>
           </Link></TacticalNode>)}</div>}
         </div>
       </div>

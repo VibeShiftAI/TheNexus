@@ -1,0 +1,1484 @@
+{
+  "at": "2026-12-03T20:22:45.840Z",
+  "base": "http://localhost:49217",
+  "dispatch": "fixture events through the Praxis stand-in (queue entry, registry run in phase dispatching, task.started frame); no real dispatch was made",
+  "passes": {
+    "desktop unprepared": {
+      "flights": [
+        {
+          "id": "5a158f7f-ec4a-4d52-8332-a39d5645f7a8@2026-12-03T20:23:13.413Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M433.7 184.5 C491.7 184.5 491.7 217 549.7 217",
+              "from": {
+                "x": 457.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "length": 122
+            },
+            {
+              "phase": "divert",
+              "d": "M66 168 C151 168 66 242 151 242 L151 242 V270 Q151 276 157 276 H163",
+              "from": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "to": {
+                "x": 670.7,
+                "y": 408.8
+              },
+              "length": 177
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 85,
+            "top": 245.75,
+            "right": 457.65625,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 573.7,
+            "y": 300.8
+          },
+          "originStage": "launched",
+          "originText": "S8 Queued fixture task 3 dispatch-flight-check · for Claude Code LAUNCHED",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "tag": null,
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "landed": {
+            "at": {
+              "x": 670.7,
+              "y": 408.8
+            },
+            "run": {
+              "left": 670.734375,
+              "top": 395.75,
+              "right": 922.328125,
+              "bottom": 420.75
+            }
+          },
+          "sampleCount": 25
+        }
+      ]
+    },
+    "desktop": {
+      "slotTags": {
+        "slot": "S3",
+        "stages": [
+          {
+            "stage": "waiting",
+            "row": {
+              "tag": "S3",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 3: waiting for a lane",
+              "title": "Slot 3: waiting for a lane",
+              "lane": "prep",
+              "task": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "S3 Rebuild the fleet system map dispatch-flight-check · for Claude Code WAITING FOR A LANE · #1 <1m"
+            },
+            "ops": {
+              "tag": "S3",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 3: waiting for a lane",
+              "title": "Slot 3: waiting for a lane",
+              "lane": "queue",
+              "task": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "01 S3 Rebuild the fleet system map <1m"
+            }
+          },
+          {
+            "stage": "preparing",
+            "row": {
+              "tag": "S3",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 3: preparing",
+              "title": "Slot 3: preparing",
+              "lane": "prep",
+              "task": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "S3 Rebuild the fleet system map dispatch-flight-check · for Claude Code PREPARING <1m"
+            },
+            "ops": {
+              "tag": "S3",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 3: preparing",
+              "title": "Slot 3: preparing",
+              "lane": "run",
+              "task": "1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "S3 Fable 5.2 building dispatching <1m"
+            }
+          },
+          {
+            "stage": "working",
+            "row": {
+              "tag": "S3",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 3: working",
+              "title": "Slot 3: working",
+              "lane": "flight",
+              "task": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "S3 Rebuild the fleet system map dispatch-flight-check · on Claude Code THINKING now"
+            },
+            "ops": {
+              "tag": "S3",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 3: working",
+              "title": "Slot 3: working",
+              "lane": "run",
+              "task": "1e9d9e32-9274-4500-bff8-649b15dcf602",
+              "row": "S3 Fable 5.2 building thinking <1m"
+            }
+          }
+        ]
+      },
+      "entranceShot": "desktop-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "desktop-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 301,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "flights": [
+        {
+          "id": "1e9d9e32-9274-4500-bff8-649b15dcf602@2026-12-03T20:24:15.577Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M433.7 184.5 C491.7 184.5 491.7 217 549.7 217",
+              "from": {
+                "x": 457.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "length": 122
+            },
+            {
+              "phase": "divert",
+              "d": "M66 168 C151 168 66 242 151 242 L151 242 V299 Q151 305 157 305 H163",
+              "from": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "to": {
+                "x": 670.7,
+                "y": 437.8
+              },
+              "length": 206
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 85,
+            "top": 245.75,
+            "right": 457.65625,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 573.7,
+            "y": 300.8
+          },
+          "originStage": "launched",
+          "originText": "S3 Rebuild the fleet system map dispatch-flight-check · for Claude Code LAUNCHED <1m",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "tag": null,
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "landed": {
+            "at": {
+              "x": 670.7,
+              "y": 437.8
+            },
+            "run": {
+              "left": 670.734375,
+              "top": 424.75,
+              "right": 922.328125,
+              "bottom": 449.75
+            }
+          },
+          "sampleCount": 21,
+          "firstSample": {
+            "phase": "crossing",
+            "x": 457.7,
+            "y": 268.3
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 669.8,
+            "y": 437.8
+          }
+        }
+      ],
+      "layout": "side by side: the crossing runs sideways",
+      "leftToRight": {
+        "rowRightEdge": 458,
+        "crossing": {
+          "from": {
+            "x": 457.7,
+            "y": 268.3
+          },
+          "to": {
+            "x": 573.7,
+            "y": 300.8
+          }
+        },
+        "divertEnds": {
+          "x": 670.7,
+          "y": 437.8
+        },
+        "furthestBackAlongThePaths": [
+          0,
+          0
+        ],
+        "furthestBackSeenOnAFrame": 0,
+        "frames": 21
+      },
+      "recording": {
+        "frames": 34,
+        "seconds": 2.24,
+        "fps": 15.21,
+        "folder": null,
+        "recording": "desktop-dispatch-flight.mp4",
+        "sheet": "desktop-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "afterShot": "desktop-04-after-dispatch.png"
+    },
+    "desktop hold": {
+      "slotTags": {
+        "slot": "S6",
+        "stages": [
+          {
+            "stage": "waiting",
+            "row": {
+              "tag": "S6",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 6: waiting for a lane",
+              "title": "Slot 6: waiting for a lane",
+              "lane": "prep",
+              "task": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "S6 Audit the landing page on a phone dispatch-flight-check · for Antigravity WAITING FOR A LANE · #1 <1m"
+            },
+            "ops": {
+              "tag": "S6",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 6: waiting for a lane",
+              "title": "Slot 6: waiting for a lane",
+              "lane": "queue",
+              "task": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "01 S6 Audit the landing page on a phone <1m"
+            }
+          },
+          {
+            "stage": "preparing",
+            "row": {
+              "tag": "S6",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 6: preparing",
+              "title": "Slot 6: preparing",
+              "lane": "prep",
+              "task": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "S6 Audit the landing page on a phone dispatch-flight-check · for Antigravity PREPARING <1m"
+            },
+            "ops": {
+              "tag": "S6",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 6: preparing",
+              "title": "Slot 6: preparing",
+              "lane": "run",
+              "task": "e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "S6 gemini-4-argon building dispatching <1m"
+            }
+          },
+          {
+            "stage": "working",
+            "row": {
+              "tag": "S6",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 6: working",
+              "title": "Slot 6: working",
+              "lane": "flight",
+              "task": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "S6 Audit the landing page on a phone dispatch-flight-check · on Antigravity THINKING now"
+            },
+            "ops": {
+              "tag": "S6",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 6: working",
+              "title": "Slot 6: working",
+              "lane": "run",
+              "task": "e7454434-a3b3-4070-8d77-0236f505f907",
+              "row": "S6 gemini-4-argon building thinking <1m"
+            }
+          }
+        ]
+      },
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 301,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "holdShot": "desktop-05-particle-waits-at-the-hub.png",
+      "flights": [
+        {
+          "id": "e7454434-a3b3-4070-8d77-0236f505f907@2026-12-03T20:24:22.842Z",
+          "executor": "antigravity",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "crossing",
+            "holding",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "crossing",
+              "d": "M433.7 184.5 C491.7 184.5 491.7 217 549.7 217",
+              "from": {
+                "x": 457.7,
+                "y": 268.3
+              },
+              "to": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "length": 122
+            },
+            {
+              "phase": "divert",
+              "d": "M66 168 C151 168 66 119 151 119 L151 119 V147 Q151 153 157 153 H163",
+              "from": {
+                "x": 573.7,
+                "y": 300.8
+              },
+              "to": {
+                "x": 670.7,
+                "y": 285.8
+              },
+              "length": 158
+            }
+          ],
+          "held": true,
+          "removed": true,
+          "origin": {
+            "left": 85,
+            "top": 245.75,
+            "right": 457.65625,
+            "bottom": 290.75
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 573.7,
+            "y": 300.8
+          },
+          "originStage": "launched",
+          "originText": "S6 Audit the landing page on a phone dispatch-flight-check · for Antigravity LAUNCHED <1m",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "tag": null,
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "landed": {
+            "at": {
+              "x": 670.7,
+              "y": 285.8
+            },
+            "run": {
+              "left": 670.734375,
+              "top": 272.75,
+              "right": 922.328125,
+              "bottom": 297.75
+            }
+          },
+          "sampleCount": 19,
+          "firstSample": {
+            "phase": "crossing",
+            "x": 457.7,
+            "y": 268.3
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 670.7,
+            "y": 285.8
+          }
+        }
+      ],
+      "layout": "side by side: the crossing runs sideways",
+      "leftToRight": {
+        "rowRightEdge": 458,
+        "crossing": {
+          "from": {
+            "x": 457.7,
+            "y": 268.3
+          },
+          "to": {
+            "x": 573.7,
+            "y": 300.8
+          }
+        },
+        "divertEnds": {
+          "x": 670.7,
+          "y": 285.8
+        },
+        "furthestBackAlongThePaths": [
+          0,
+          0
+        ],
+        "furthestBackSeenOnAFrame": 0,
+        "frames": 19
+      }
+    },
+    "desktop reduced-motion": {
+      "slotTags": {
+        "slot": "S5",
+        "stages": [
+          {
+            "stage": "waiting",
+            "row": {
+              "tag": "S5",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 5: waiting for a lane",
+              "title": "Slot 5: waiting for a lane",
+              "lane": "prep",
+              "task": "/task/55097437-89aa-4067-9761-d28382f15f25",
+              "row": "S5 Tidy the vault index projection dispatch-flight-check · for Claude Code WAITING FOR A LANE · #1 <1m"
+            },
+            "ops": {
+              "tag": "S5",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 5: waiting for a lane",
+              "title": "Slot 5: waiting for a lane",
+              "lane": "queue",
+              "task": "/task/55097437-89aa-4067-9761-d28382f15f25",
+              "row": "01 S5 Tidy the vault index projection <1m"
+            }
+          },
+          {
+            "stage": "preparing",
+            "row": {
+              "tag": "S5",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 5: preparing",
+              "title": "Slot 5: preparing",
+              "lane": "prep",
+              "task": "/task/55097437-89aa-4067-9761-d28382f15f25",
+              "row": "S5 Tidy the vault index projection dispatch-flight-check · for Claude Code PREPARING <1m"
+            },
+            "ops": {
+              "tag": "S5",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 5: preparing",
+              "title": "Slot 5: preparing",
+              "lane": "run",
+              "task": "55097437-89aa-4067-9761-d28382f15f25",
+              "row": "S5 Fable 5.2 building dispatching <1m"
+            }
+          },
+          {
+            "stage": "working",
+            "row": {
+              "tag": "S5",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 5: working",
+              "title": "Slot 5: working",
+              "lane": "flight",
+              "task": "/task/55097437-89aa-4067-9761-d28382f15f25",
+              "row": "S5 Tidy the vault index projection dispatch-flight-check · on Claude Code THINKING now"
+            },
+            "ops": {
+              "tag": "S5",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 5: working",
+              "title": "Slot 5: working",
+              "lane": "run",
+              "task": "55097437-89aa-4067-9761-d28382f15f25",
+              "row": "S5 Fable 5.2 building thinking <1m"
+            }
+          }
+        ]
+      },
+      "prepShot": "desktop-reduced-motion-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": true,
+        "rowTop": 246,
+        "rowBottom": 291,
+        "hubY": 301,
+        "screen": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "flights": [],
+      "motion": {
+        "sweepShown": 0,
+        "layerDisplay": "none",
+        "looping": [],
+        "traceShown": true,
+        "traceLength": 69
+      },
+      "afterShot": "desktop-reduced-motion-03-after-dispatch-state-visible.png"
+    },
+    "phone": {
+      "slotTags": {
+        "slot": "S4",
+        "stages": [
+          {
+            "stage": "waiting",
+            "row": {
+              "tag": "S4",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 4: waiting for a lane",
+              "title": "Slot 4: waiting for a lane",
+              "lane": "prep",
+              "task": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "S4 Refresh the model registry fixture dispatch-flight-check · for Codex WAITING FOR A LANE · #1 <1m"
+            },
+            "ops": {
+              "tag": "S4",
+              "stage": "waiting",
+              "color": "rgb(251, 191, 36)",
+              "set": "#fbbf24",
+              "spoken": "Slot 4: waiting for a lane",
+              "title": "Slot 4: waiting for a lane",
+              "lane": "queue",
+              "task": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "01 S4 Refresh the model registry fixture <1m"
+            }
+          },
+          {
+            "stage": "preparing",
+            "row": {
+              "tag": "S4",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 4: preparing",
+              "title": "Slot 4: preparing",
+              "lane": "prep",
+              "task": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "S4 Refresh the model registry fixture dispatch-flight-check · for Codex PREPARING <1m"
+            },
+            "ops": {
+              "tag": "S4",
+              "stage": "preparing",
+              "color": "rgb(163, 230, 53)",
+              "set": "#a3e635",
+              "spoken": "Slot 4: preparing",
+              "title": "Slot 4: preparing",
+              "lane": "run",
+              "task": "c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "S4 Fable 5.2 building dispatching <1m"
+            }
+          },
+          {
+            "stage": "working",
+            "row": {
+              "tag": "S4",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 4: working",
+              "title": "Slot 4: working",
+              "lane": "flight",
+              "task": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "S4 Refresh the model registry fixture dispatch-flight-check · on Codex THINKING now"
+            },
+            "ops": {
+              "tag": "S4",
+              "stage": "working",
+              "color": "rgb(34, 211, 238)",
+              "set": "#22d3ee",
+              "spoken": "Slot 4: working",
+              "title": "Slot 4: working",
+              "lane": "run",
+              "task": "c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+              "row": "S4 Fable 5.2 building thinking <1m"
+            }
+          }
+        ]
+      },
+      "entranceShot": "phone-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "phone-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": false,
+        "hub": true,
+        "rowTop": -393,
+        "rowBottom": -348,
+        "hubY": 311,
+        "screen": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "midShot": "phone-03-dispatch-arrives-at-the-hub.png",
+      "flights": [
+        {
+          "id": "c11d0c94-ebd0-4554-8469-03e1be05d9f9@2026-12-03T20:24:33.716Z",
+          "executor": "codex",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "entry",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "entry",
+              "d": "M187 775.1 L183 895",
+              "from": {
+                "x": 199,
+                "y": 191.3
+              },
+              "to": {
+                "x": 195,
+                "y": 311.2
+              },
+              "length": 120
+            },
+            {
+              "phase": "divert",
+              "d": "M166 190 C18 190 166 395 18 395 L18 395 V452 Q18 458 24 458 H30",
+              "from": {
+                "x": 195,
+                "y": 311.2
+              },
+              "to": {
+                "x": 59,
+                "y": 579.2
+              },
+              "length": 369
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 73,
+            "top": -393.328125,
+            "right": 361,
+            "bottom": -348.328125
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 195,
+            "y": 311.2
+          },
+          "originStage": "launched",
+          "originText": "S4 Refresh the model registry fixture dispatch-flight-check · for Codex LAUNCHED <1m",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "tag": {
+            "parts": [
+              "dispatch",
+              "S4",
+              "Refresh the model registry fixture"
+            ],
+            "box": {
+              "left": 64.5,
+              "top": 187.265625,
+              "right": 333.84375,
+              "bottom": 208.265625
+            },
+            "clipped": false,
+            "slot": {
+              "stage": "working",
+              "color": "rgb(34, 211, 238)"
+            }
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "landed": {
+            "at": {
+              "x": 59,
+              "y": 578.7
+            },
+            "run": {
+              "left": 59,
+              "top": 565.921875,
+              "right": 359,
+              "bottom": 590.921875
+            }
+          },
+          "sampleCount": 25,
+          "firstSample": {
+            "phase": "entry",
+            "x": 199,
+            "y": 191.3
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 59,
+            "y": 578.7
+          }
+        }
+      ],
+      "layout": "stacked, one station on screen: the short flight (entry), then the executor's wire",
+      "recording": {
+        "frames": 32,
+        "seconds": 2.88,
+        "fps": 11.11,
+        "folder": null,
+        "recording": "phone-dispatch-flight.mp4",
+        "sheet": "phone-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "afterShot": "phone-04-after-dispatch.png"
+    },
+    "phone looking at Tactical": {
+      "slotTags": {
+        "slot": null,
+        "stages": [
+          {
+            "stage": "waiting",
+            "row": null,
+            "ops": null
+          },
+          {
+            "stage": "preparing",
+            "row": null,
+            "ops": null
+          },
+          {
+            "stage": "working",
+            "row": null,
+            "ops": null
+          }
+        ]
+      },
+      "entranceShot": "phone-at-tactical-01-tactical-task-queued-for-a-lane.png",
+      "prepShot": "phone-at-tactical-02-task-preparing-for-dispatch.png",
+      "seenAtLaunch": {
+        "row": true,
+        "hub": false,
+        "rowTop": 351,
+        "rowBottom": 396,
+        "hubY": 1078,
+        "screen": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "midShot": "phone-at-tactical-03-particle-lifts-off-its-row.png",
+      "flights": [
+        {
+          "id": "cafcf47f-ea8a-420e-890c-79c2569e388e@2026-12-03T20:24:42.698Z",
+          "executor": "claude-code",
+          "color": "rgb(103, 232, 249)",
+          "phases": [
+            "liftoff",
+            "entry",
+            "divert",
+            "landed"
+          ],
+          "legs": [
+            {
+              "phase": "liftoff",
+              "d": "M205 235.5 L201.1 355.4",
+              "from": {
+                "x": 217,
+                "y": 395.7
+              },
+              "to": {
+                "x": 213.1,
+                "y": 515.6
+              },
+              "length": 120
+            },
+            {
+              "phase": "entry",
+              "d": "M186.9 797.6 L183 917.5",
+              "from": {
+                "x": 198.9,
+                "y": 957.8
+              },
+              "to": {
+                "x": 195,
+                "y": 1077.7
+              },
+              "length": 120
+            },
+            {
+              "phase": "divert",
+              "d": "M166 190 C18 190 166 499 18 499 L18 499 V614 Q18 620 24 620 H30",
+              "from": {
+                "x": 195,
+                "y": 1077.7
+              },
+              "to": {
+                "x": 59,
+                "y": 1507.7
+              },
+              "length": 520
+            }
+          ],
+          "held": false,
+          "removed": true,
+          "origin": {
+            "left": 73,
+            "top": 350.671875,
+            "right": 361,
+            "bottom": 395.671875
+          },
+          "originKind": "prep",
+          "hub": {
+            "x": 195,
+            "y": 1077.7
+          },
+          "originStage": "launched",
+          "originText": "Queued fixture task 1 dispatch-flight-check · for Claude Code LAUNCHED <1m",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "tag": {
+            "parts": [
+              "dispatch",
+              "Queued fixture task 1"
+            ],
+            "box": {
+              "left": 107.890625,
+              "top": 930.765625,
+              "right": 290.125,
+              "bottom": 951.765625
+            },
+            "clipped": false,
+            "slot": null
+          },
+          "bursts": [
+            "strike",
+            "land"
+          ],
+          "landed": {
+            "at": {
+              "x": 59,
+              "y": 1484.2
+            },
+            "run": {
+              "left": 59,
+              "top": 1471.421875,
+              "right": 359,
+              "bottom": 1497.421875
+            }
+          },
+          "sampleCount": 37,
+          "firstSample": {
+            "phase": "liftoff",
+            "x": 217,
+            "y": 395.7
+          },
+          "lastSample": {
+            "phase": "divert",
+            "x": 58.3,
+            "y": 1484.2
+          }
+        }
+      ],
+      "layout": "stacked, one station on screen: the short flight (liftoff, then entry), then the executor's wire",
+      "recording": {
+        "frames": 45,
+        "seconds": 3.76,
+        "fps": 11.96,
+        "folder": null,
+        "recording": "phone-at-tactical-dispatch-flight.mp4",
+        "sheet": "phone-at-tactical-dispatch-flight-contact-sheet.jpg",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "afterShot": "phone-at-tactical-04-after-dispatch.png"
+    }
+  },
+  "stations": {
+    "desktop": {
+      "dom": [
+        "station-taskboard",
+        "station-dispatch",
+        "station-knowledge",
+        "station-power"
+      ],
+      "boxes": {
+        "station-dispatch": {
+          "left": 491,
+          "top": 660,
+          "width": 451,
+          "height": 591
+        },
+        "station-taskboard": {
+          "left": 24,
+          "top": 660,
+          "width": 451,
+          "height": 591
+        },
+        "station-knowledge": {
+          "left": 24,
+          "top": 1267,
+          "width": 451,
+          "height": 418
+        },
+        "station-power": {
+          "left": 491,
+          "top": 1267,
+          "width": 451,
+          "height": 418
+        }
+      },
+      "titles": [
+        "OPS — DISPATCH",
+        "TACTICAL — TASK BOARD",
+        "SCIENCE — KNOWLEDGE",
+        "ENGINEERING — POWER"
+      ],
+      "overflowX": 0,
+      "layer": "20"
+    },
+    "phone": {
+      "dom": [
+        "station-taskboard",
+        "station-dispatch",
+        "station-knowledge",
+        "station-power"
+      ],
+      "boxes": {
+        "station-dispatch": {
+          "left": 12,
+          "top": 2262,
+          "width": 366,
+          "height": 955
+        },
+        "station-taskboard": {
+          "left": 12,
+          "top": 1607,
+          "width": 366,
+          "height": 639
+        },
+        "station-knowledge": {
+          "left": 12,
+          "top": 3233,
+          "width": 366,
+          "height": 432
+        },
+        "station-power": {
+          "left": 12,
+          "top": 3681,
+          "width": 366,
+          "height": 280
+        }
+      },
+      "titles": [
+        "OPS — DISPATCH",
+        "TACTICAL — TASK BOARD",
+        "SCIENCE — KNOWLEDGE",
+        "ENGINEERING — POWER"
+      ],
+      "overflowX": 0,
+      "layer": "20"
+    }
+  },
+  "opsShape": {
+    "map": {
+      "left": 508,
+      "right": 924,
+      "top": 709,
+      "bottom": 1120
+    },
+    "hub": {
+      "left": 510,
+      "right": 637,
+      "top": 809,
+      "bottom": 952
+    },
+    "providers": [
+      {
+        "id": "antigravity",
+        "logo": {
+          "left": 644,
+          "right": 674,
+          "top": 813,
+          "bottom": 843
+        },
+        "runs": []
+      },
+      {
+        "id": "codex",
+        "logo": {
+          "left": 644,
+          "right": 674,
+          "top": 861,
+          "bottom": 891
+        },
+        "runs": [
+          {
+            "left": 671,
+            "right": 922,
+            "top": 897,
+            "bottom": 922
+          }
+        ]
+      },
+      {
+        "id": "claude-code",
+        "logo": {
+          "left": 644,
+          "right": 674,
+          "top": 936,
+          "bottom": 966
+        },
+        "runs": []
+      },
+      {
+        "id": "openrouter",
+        "logo": {
+          "left": 644,
+          "right": 674,
+          "top": 984,
+          "bottom": 1014
+        },
+        "runs": []
+      }
+    ],
+    "wires": [
+      {
+        "wire": "spoke",
+        "of": "antigravity",
+        "back": 0
+      },
+      {
+        "wire": "spoke",
+        "of": "codex",
+        "back": 0
+      },
+      {
+        "wire": "run",
+        "of": "codex",
+        "back": 0
+      },
+      {
+        "wire": "spoke",
+        "of": "claude-code",
+        "back": 0
+      },
+      {
+        "wire": "spoke",
+        "of": "openrouter",
+        "back": 0
+      }
+    ]
+  },
+  "tactical": {
+    "title": "TACTICAL — TASK BOARD",
+    "header": "TACTICAL — TASK BOARD 10 on board kanban 1 LIVE NEEDS YOU 1 PREPARING 0 IN PROGRESS 1 UP NEXT 8 NEEDS YOUR ATTENTION · 1",
+    "links": [
+      {
+        "href": "/task-board",
+        "lane": "header",
+        "text": "kanban"
+      },
+      {
+        "href": "/task/ea48b7ef-28e6-4f96-8b42-872a46585207",
+        "lane": "attention",
+        "text": "S1 Decide the retention window for review blobs dispatch-flight-check BLOCKED"
+      },
+      {
+        "href": "/task/4cf3a6d9-c164-418e-a0c7-1f7e0a444137",
+        "lane": "flight",
+        "text": "S2 Number the day's schedule slots dispatch-flight-check · on Codex WRITING now"
+      },
+      {
+        "href": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+        "lane": "queued",
+        "text": "S6 Audit the landing page on a phone dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/55097437-89aa-4067-9761-d28382f15f25",
+        "lane": "queued",
+        "text": "S5 Tidy the vault index projection dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+        "lane": "queued",
+        "text": "S4 Refresh the model registry fixture dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+        "lane": "queued",
+        "text": "S3 Rebuild the fleet system map dispatch-flight-check P5"
+      },
+      {
+        "href": "/task/4d8c8d7c-f49a-4d90-9421-0c99bfc638db",
+        "lane": "queued",
+        "text": "Queued fixture task 4 dispatch-flight-check P1"
+      },
+      {
+        "href": "/task-board",
+        "lane": "queued",
+        "text": "+3 more queued on the kanban"
+      }
+    ],
+    "nodes": [
+      {
+        "key": "attention:ea48b7ef-28e6-4f96-8b42-872a46585207",
+        "x": 44,
+        "y": 112
+      },
+      {
+        "key": "flight:4cf3a6d9-c164-418e-a0c7-1f7e0a444137",
+        "x": 44,
+        "y": 187
+      },
+      {
+        "key": "queued:e7454434-a3b3-4070-8d77-0236f505f907",
+        "x": 44,
+        "y": 249
+      },
+      {
+        "key": "queued:55097437-89aa-4067-9761-d28382f15f25",
+        "x": 44,
+        "y": 277
+      },
+      {
+        "key": "queued:c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+        "x": 44,
+        "y": 306
+      },
+      {
+        "key": "queued:1e9d9e32-9274-4500-bff8-649b15dcf602",
+        "x": 44,
+        "y": 334
+      },
+      {
+        "key": "queued:4d8c8d7c-f49a-4d90-9421-0c99bfc638db",
+        "x": 44,
+        "y": 363
+      }
+    ],
+    "branches": [
+      {
+        "key": "attention:ea48b7ef-28e6-4f96-8b42-872a46585207",
+        "x": 44,
+        "y": 112,
+        "flow": false
+      },
+      {
+        "key": "flight:4cf3a6d9-c164-418e-a0c7-1f7e0a444137",
+        "x": 44,
+        "y": 187,
+        "flow": true
+      },
+      {
+        "key": "queued:e7454434-a3b3-4070-8d77-0236f505f907",
+        "x": 44,
+        "y": 249,
+        "flow": false
+      },
+      {
+        "key": "queued:55097437-89aa-4067-9761-d28382f15f25",
+        "x": 44,
+        "y": 277,
+        "flow": false
+      },
+      {
+        "key": "queued:c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+        "x": 44,
+        "y": 306,
+        "flow": false
+      },
+      {
+        "key": "queued:1e9d9e32-9274-4500-bff8-649b15dcf602",
+        "x": 44,
+        "y": 334,
+        "flow": false
+      },
+      {
+        "key": "queued:4d8c8d7c-f49a-4d90-9421-0c99bfc638db",
+        "x": 44,
+        "y": 363,
+        "flow": false
+      }
+    ],
+    "trunk": true,
+    "tally": [
+      "NEEDS YOU 1",
+      "PREPARING 0",
+      "IN PROGRESS 1",
+      "UP NEXT 8"
+    ],
+    "live": "1",
+    "ringArcs": 3,
+    "toggle": "NEEDS YOUR ATTENTION · 1",
+    "slotTags": [
+      {
+        "tag": "S1",
+        "stage": "attention",
+        "color": "rgb(251, 113, 133)",
+        "set": "#fb7185",
+        "spoken": "Slot 1: needs you",
+        "title": "Slot 1: needs you",
+        "lane": "attention",
+        "task": "/task/ea48b7ef-28e6-4f96-8b42-872a46585207",
+        "row": "S1 Decide the retention window for review blobs dispatch-flight-check BLOCKED"
+      },
+      {
+        "tag": "S2",
+        "stage": "working",
+        "color": "rgb(34, 211, 238)",
+        "set": "#22d3ee",
+        "spoken": "Slot 2: working",
+        "title": "Slot 2: working",
+        "lane": "flight",
+        "task": "/task/4cf3a6d9-c164-418e-a0c7-1f7e0a444137",
+        "row": "S2 Number the day's schedule slots dispatch-flight-check · on Codex WRITING now"
+      },
+      {
+        "tag": "S6",
+        "stage": "queued",
+        "color": "rgb(148, 163, 184)",
+        "set": "#94a3b8",
+        "spoken": "Slot 6: up next",
+        "title": "Slot 6: up next",
+        "lane": "queued",
+        "task": "/task/e7454434-a3b3-4070-8d77-0236f505f907",
+        "row": "S6 Audit the landing page on a phone dispatch-flight-check P5"
+      },
+      {
+        "tag": "S5",
+        "stage": "queued",
+        "color": "rgb(148, 163, 184)",
+        "set": "#94a3b8",
+        "spoken": "Slot 5: up next",
+        "title": "Slot 5: up next",
+        "lane": "queued",
+        "task": "/task/55097437-89aa-4067-9761-d28382f15f25",
+        "row": "S5 Tidy the vault index projection dispatch-flight-check P5"
+      },
+      {
+        "tag": "S4",
+        "stage": "queued",
+        "color": "rgb(148, 163, 184)",
+        "set": "#94a3b8",
+        "spoken": "Slot 4: up next",
+        "title": "Slot 4: up next",
+        "lane": "queued",
+        "task": "/task/c11d0c94-ebd0-4554-8469-03e1be05d9f9",
+        "row": "S4 Refresh the model registry fixture dispatch-flight-check P5"
+      },
+      {
+        "tag": "S3",
+        "stage": "queued",
+        "color": "rgb(148, 163, 184)",
+        "set": "#94a3b8",
+        "spoken": "Slot 3: up next",
+        "title": "Slot 3: up next",
+        "lane": "queued",
+        "task": "/task/1e9d9e32-9274-4500-bff8-649b15dcf602",
+        "row": "S3 Rebuild the fleet system map dispatch-flight-check P5"
+      }
+    ]
+  },
+  "language": {
+    "ops": {
+      "dash": "2px, 28px",
+      "animation": "module-flow",
+      "duration": "2.4s",
+      "width": "2.5px",
+      "cap": "round"
+    },
+    "tactical": {
+      "dash": "2px, 28px",
+      "animation": "module-flow",
+      "duration": "2.4s",
+      "width": "2.5px",
+      "cap": "round"
+    }
+  },
+  "flows": {
+    "travel": 60,
+    "wires": [
+      {
+        "where": "tactical",
+        "wire": "branch-flow",
+        "dash": "2 28",
+        "period": 30
+      },
+      {
+        "where": "ops",
+        "wire": "spoke-flow",
+        "dash": "2 28",
+        "period": 30
+      },
+      {
+        "where": "ops",
+        "wire": "run-flow",
+        "dash": "2 28",
+        "period": 30
+      }
+    ]
+  },
+  "heartbeat": {
+    "setup": {
+      "phase": "idle",
+      "label": "Ready",
+      "strokes": [
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 0 24 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 7127.859000116587,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 11 13 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 7127.859000116587,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-trail",
+          "dash": "0 19 5 124",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 7127.859000116587,
+          "name": "chat-pulse-trail"
+        },
+        {
+          "cls": "chat-pulse-lead",
+          "dash": "0.01 147.99",
+          "pathLength": "100",
+          "period": 148,
+          "duration": 4200,
+          "iterations": "Infinity",
+          "start": 7127.859000116587,
+          "name": "chat-pulse-lead"
+        }
+      ],
+      "clip": {
+        "x": 526.515625,
+        "y": 832.765625,
+        "width": 93.359375,
+        "height": 84.921875
+      }
+    },
+    "samples": 34,
+    "loops": 2.31,
+    "maxDriftUnits": 0.00041238506062768465,
+    "maxStepErrorUnits": 0.0005238095239068485,
+    "recording": {
+      "frames": 34,
+      "seconds": 9.97,
+      "fps": 3.41,
+      "folder": null,
+      "recording": "desktop-heartbeat.mp4",
+      "sheet": "desktop-heartbeat-contact-sheet.jpg"
+    }
+  },
+  "failures": []
+}

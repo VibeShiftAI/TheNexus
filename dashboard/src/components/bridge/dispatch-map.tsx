@@ -15,6 +15,8 @@ import { activeModelName } from "@/lib/active-model";
 import { ROLE_LABEL, UNKNOWN_MODEL, deriveProviderRuns, modelProvenance, providerTally, type OpsRunNode, type OpsRunRole } from "@/lib/ops-graph";
 import { providerLogo } from "@/lib/provider-logos";
 import { ProviderLogo } from "./provider-logo";
+import { SlotStageTag } from "./slot-stage-tag";
+import { slotBadge, type SlotBadge, type SlotLookup } from "@/lib/slot-stage";
 
 /**
  * Providers with a fixed place in the reading order. `mark` is the glyph a
@@ -39,7 +41,7 @@ const ROLE_COLOR: Record<OpsRunRole, string> = {
 
 /** Logo edge in px. The octagonal chip it replaces was 35px (globals.css, .dispatch-chip before this change). */
 const LOGO_PX = 20;
-/** Corner radius of a branch wire where it turns into the trunk and into a run node, in px. */
+/** Corner radius of a branch wire where it turns off the trunk into a run node, in px. */
 const WIRE_BEND_PX = 6;
 
 /**
@@ -67,6 +69,12 @@ export interface DispatchMapProps {
   onSetArbiter?: (seat: ArbiterSeat) => void;
   onInspect: (id: ExecutorId) => void;
   chat?: ChatActivityView;
+  /**
+   * The slot tag of a task or run id, coloured by the task's stage (hooks/use-slot-stages.ts): the lookup the
+   * Tactical rows use, so a task wears one colour on both stations. Without it, or for a run it does not know, the
+   * tag takes its stage from the run itself (see runSlot).
+   */
+  slotOf?: SlotLookup;
   /** Clock for the council seats' elapsed time; the run clocks arrive already derived on `view`. */
   now?: number;
 }
@@ -77,27 +85,50 @@ interface Layout {
   hub: Point | null;
   council: Point | null;
   local: Point | null;
-  providers: Record<string, { logo: Point; trunkX: number; side: "left" | "right"; runs: Record<string, Point> }>;
+  providers: Record<string, { logo: Point; runs: Record<string, Point> }>;
 }
 
 function sameLayout(a: Layout | null, b: Layout): boolean {
   return a != null && JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** Hub to provider: leaves the hub sideways and lands on the logo level. */
+/**
+ * Hub to provider: leaves the hub sideways and lands on the logo level. The
+ * curve never turns back on itself sideways (its x runs one way from the hub
+ * to the logo), which is what lets a dispatch read left to right.
+ */
 function spokePath(hub: Point, logo: Point): string {
   return `M${hub.x} ${hub.y} C${logo.x} ${hub.y} ${hub.x} ${logo.y} ${logo.x} ${logo.y}`;
 }
 
-/** Provider to one run node: out to the column's outer edge, down the trunk, into the node. */
-function branchPath(logo: Point, trunkX: number, run: Point): string {
-  const out = trunkX < logo.x ? 1 : -1; // direction back toward the column from the trunk
+/**
+ * Provider to one run node: straight down from the logo (the trunk), then
+ * right into the node. The logo sits at the start of its row and the run list
+ * is inset past it, so the wire only ever goes down and to the right.
+ */
+function branchPath(logo: Point, run: Point): string {
   const r = WIRE_BEND_PX;
-  return `M${logo.x} ${logo.y} H${trunkX + out * r} Q${trunkX} ${logo.y} ${trunkX} ${logo.y + r} V${run.y - r} Q${trunkX} ${run.y} ${trunkX + out * r} ${run.y} H${run.x}`;
+  return `M${logo.x} ${logo.y} V${run.y - r} Q${logo.x} ${run.y} ${logo.x + r} ${run.y} H${run.x}`;
 }
 
-/** One topology: council above, providers around the resource gate, each provider's runs beneath it, local below. */
-export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), now = Date.now() }: DispatchMapProps) {
+/**
+ * The slot tag of a run or a queue entry. The lookup knows the task's stage;
+ * when there is none, or it does not know this task, the entry itself says
+ * enough: a queue entry is waiting for a lane, a run still dispatching is
+ * being prepared, a review run is in QA review, any other run is working.
+ */
+function entrySlot(slotOf: SlotLookup | undefined, taskId: string | null, tag: string | null, own: SlotBadge["stage"]): SlotBadge | null {
+  if (!tag) return null;
+  return slotOf?.(taskId) ?? slotBadge(Number(tag.slice(1)), own);
+}
+
+/**
+ * One topology, read left to right: the resource gate (the hub) on the left,
+ * the providers in one column to its right, each provider's runs beneath it;
+ * council above, local below. Work arrives at the hub from the Tactical board
+ * on its left and goes on rightwards to an executor.
+ */
+export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), slotOf, now = Date.now() }: DispatchMapProps) {
   const [capacityOpen, setCapacityOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -123,9 +154,9 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
     key: `${v.name}:${i}`, label: activeModelName(v.model) ?? [...(bench?.references ?? []), ...(bench ? [bench.aggregator] : [])].find(s => s.id === v.model)?.label ?? v.model ?? v.name,
     id: v.name, status: v.status, aggregator: isAggregatorVoice(v),
   })) : bench ? [...bench.references.map(v => ({key: v.id, id: v.id, label: v.label, status: "idle", aggregator: false})), {key: "aggregator", id: bench.aggregator.id, label: bench.aggregator.label, status: "idle", aggregator: true}] : [];
-  const nodes = providerIds.map((id, index) => {
+  const nodes = providerIds.map((id) => {
     const known = PROVIDER_STYLE.find(p => p.id === id);
-    const p = {id, label: known?.label ?? view.executors.find(e => e.name === id)?.label ?? id, mark: known?.mark ?? id.slice(0, 1).toUpperCase(), side: index % 2 === 0 ? "left" as const : "right" as const};
+    const p = {id, label: known?.label ?? view.executors.find(e => e.name === id)?.label ?? id, mark: known?.mark ?? id.slice(0, 1).toUpperCase()};
     const lane = view.executors.find(e => e.name === p.id);
     const seats = voices.filter(v => p.id === "openrouter" ? !v.name.startsWith("cli:") : v.name.match(/^cli:([\w-]+)/)?.[1] === p.id);
     // One child per live run: every registry run on this lane, every stream
@@ -147,7 +178,6 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
     const trouble: ProviderTrouble | null = !available ? "delayed" : lane?.suspended ? "suspended" : failed ? "failed" : null;
     return { ...p, runs, work, lane, seats, speaking, terminal, qa, color, trouble, busy: runs.length > 0 };
   });
-  const columns = (["left", "right"] as const).map(side => ({ side, nodes: nodes.filter(n => n.side === side) }));
 
   // The wires follow the nodes: a provider is as tall as its run list, so the
   // drawing reads positions back from the laid-out DOM instead of assuming rows.
@@ -166,14 +196,10 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
       for (const el of map.querySelectorAll<HTMLElement>("[data-provider]")) {
         const logo = el.querySelector(".dispatch-logo");
         if (!logo) continue;
-        const side = el.dataset.side === "right" ? "right" : "left";
-        const box = at(el, side === "left" ? 0 : 1, 0);
+        // A run is wired at the middle of its left edge; the trunk drops from the logo, in the inset the run list leaves under it.
         const runs: Record<string, Point> = {};
-        for (const run of el.querySelectorAll<HTMLElement>("[data-run]")) runs[run.dataset.run ?? ""] = at(run, side === "left" ? 0 : 1, 0.5);
-        // The trunk runs in the gutter the run list leaves on the column's outer edge.
-        const first = el.querySelector("[data-run]");
-        const inner = first ? at(first, side === "left" ? 0 : 1, 0).x : box.x;
-        next.providers[el.dataset.provider ?? ""] = { logo: at(logo, 0.5, 0.5), trunkX: Math.round((box.x + inner) / 2), side, runs };
+        for (const run of el.querySelectorAll<HTMLElement>("[data-run]")) runs[run.dataset.run ?? ""] = at(run, 0, 0.5);
+        next.providers[el.dataset.provider ?? ""] = { logo: at(logo, 0.5, 0.5), runs };
       }
       setLayout(prev => sameLayout(prev, next) ? prev : next);
     };
@@ -191,11 +217,15 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
     <div className="dispatch-map-frame">
     <div ref={mapRef} className="dispatch-map" data-live={available} data-runs={nodes.reduce((n, p) => n + p.runs.length, 0)}>
       <svg aria-hidden="true" className="dispatch-wires">
-        <defs><radialGradient id="dispatch-field"><stop stopColor="#164e63" stopOpacity=".24" /><stop offset="1" stopColor="#020617" stopOpacity="0" /></radialGradient></defs>
-        {hub && <>
+        <defs>
+          <radialGradient id="dispatch-field"><stop stopColor="#164e63" stopOpacity=".24" /><stop offset="1" stopColor="#020617" stopOpacity="0" /></radialGradient>
+          {/* The hub sits at the map's left edge now, so its field is cut at the map's own box instead of spilling over the station beside it. */}
+          <clipPath id="dispatch-field-clip"><rect x="0" y="0" width="100%" height="100%" /></clipPath>
+        </defs>
+        {hub && <g clipPath="url(#dispatch-field-clip)">
           <ellipse cx={hub.x} cy={hub.y} rx="220" ry="140" fill="url(#dispatch-field)" />
           {[56, 88, 116].map(r => <ellipse key={r} cx={hub.x} cy={hub.y} rx={r * 1.45} ry={r} fill="none" stroke="#334155" strokeOpacity=".22" strokeDasharray="2 8" />)}
-        </>}
+        </g>}
         {hub && nodes.map(n => {
           const at = layout?.providers[n.id];
           if (!at) return null;
@@ -208,7 +238,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
             {n.runs.map(run => {
               const to = at.runs[run.key];
               if (!to) return null;
-              const d = branchPath(at.logo, at.trunkX, to);
+              const d = branchPath(at.logo, to);
               // data-run-wire names the branch so the dispatch particle can follow it (dispatch-flight-deck.tsx).
               return <g key={run.key} data-run-wire={run.key}>
                 <path data-wire="run" d={d} fill="none" stroke={ROLE_COLOR[run.role]} strokeOpacity=".55" strokeWidth="1" />
@@ -238,8 +268,8 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
       </div>
       </div>
 
-      {columns.map(column => <div key={column.side} className="dispatch-column" data-side={column.side}>
-        {column.nodes.map(n => {
+      <div className="dispatch-column">
+        {nodes.map(n => {
           const seatId = `cli:${n.id}` as ArbiterSeat;
           const pin = arbiter?.preference === seatId;
           const next = arbiter?.preference === "auto" && arbiter.next === seatId;
@@ -249,7 +279,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
           // it; the name, status and council seat are spoken and on hover.
           const status = `${workLabel}${councilLabel ? `; council ${councilLabel}` : ""}`;
           const TroubleIcon = n.trouble ? TROUBLE_ICON[n.trouble] : null;
-          return <div key={n.id} data-provider={n.id} data-side={n.side} data-active={n.busy} data-expanded={n.runs.length > 0} data-trouble={n.trouble ?? undefined} className="dispatch-provider" style={colorStyle(n.color)}>
+          return <div key={n.id} data-provider={n.id} data-active={n.busy} data-expanded={n.runs.length > 0} data-trouble={n.trouble ?? undefined} className="dispatch-provider" style={colorStyle(n.color)}>
             <button type="button" onClick={() => onInspect(n.id)} className="dispatch-provider-button" aria-label={`Inspect ${n.label}: ${status}`} title={`${n.label}: ${status}. Open ${n.label} runs and reports`}>
               <span className="dispatch-logo" data-vendor={providerLogo(n.id) != null} data-trouble={n.trouble ?? undefined}>
                 {providerLogo(n.id) ? <ProviderLogo provider={n.id} size={LOGO_PX} /> : <span className="dispatch-logo-glyph" aria-hidden="true">{n.mark}</span>}
@@ -260,11 +290,11 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
             </button>
             {arbiter && onSetArbiter && (n.id === "codex" || n.id === "claude-code") && <button type="button" className="dispatch-arbiter" data-selected={pin || next} aria-pressed={pin} aria-label={pin ? `Release ${n.label} arbiter pin` : `Pin ${n.label} as council arbiter`} title={pin ? "Pinned verdict writer · click for auto rotation" : next ? "Next verdict writer · click to pin" : "Pin as verdict writer"} onClick={() => onSetArbiter(seatId)}><Gavel size={11} /></button>}
             {n.runs.length > 0 && <ul className="dispatch-runs" aria-label={`${n.label} runs`}>
-              {n.runs.map(run => <li key={run.key}><RunNode run={run} provider={n.label} onOpen={() => onInspect(n.id)} /></li>)}
+              {n.runs.map(run => <li key={run.key}><RunNode run={run} provider={n.label} slot={entrySlot(slotOf, run.taskId, run.slot, run.phase === "dispatching" ? "preparing" : run.role === "reviewing" ? "review" : "working")} onOpen={() => onInspect(n.id)} /></li>)}
             </ul>}
           </div>;
         })}
-      </div>)}
+      </div>
 
       <div className="dispatch-hub" style={colorStyle(gateColor)}>
         <svg viewBox="0 0 160 180" aria-hidden="true">
@@ -294,7 +324,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
         {!available ? <span className="text-slate-500">Dispatch signal delayed — showing last known capacity in details.</span> : <>
           {view.stalledCount > 0 && <Link href="/ops" className="text-rose-300">{view.stalledCount} stalled · inspect</Link>}
           {!view.queue.length && !view.stalledCount && <span className="text-slate-600">Dispatch queue clear</span>}
-          {view.queue.slice(0, 2).map(q => <Link key={q.position} href={q.taskId ? taskActivityHref(q.taskId) : "/ops"} title={`${q.executorLabel ?? "Executor pending"} · waiting ${formatDuration(q.waitingMs) ?? "unknown"}`}><span className="text-cyan-400">{String(q.position).padStart(2, "0")}</span>{slotTag(q.slotNumber) && <span className="dispatch-run-slot">{slotTag(q.slotNumber)}</span>}<span className="truncate">{q.title ?? "Queued work"}</span><span className="shrink-0 text-slate-500">{formatDuration(q.waitingMs)}</span></Link>)}
+          {view.queue.slice(0, 2).map(q => { const slot = entrySlot(slotOf, q.taskId, slotTag(q.slotNumber), "waiting"); return <Link key={q.position} href={q.taskId ? taskActivityHref(q.taskId) : "/ops"} title={`${q.executorLabel ?? "Executor pending"} · waiting ${formatDuration(q.waitingMs) ?? "unknown"}`}><span className="text-cyan-400">{String(q.position).padStart(2, "0")}</span>{slot && <SlotStageTag badge={slot} />}<span className="truncate">{q.title ?? "Queued work"}</span><span className="shrink-0 text-slate-500">{formatDuration(q.waitingMs)}</span></Link>; })}
           {view.queue.length > 2 && <Link href="/ops">+{view.queue.length - 2} queued · open queue</Link>}
         </>}
       </div>
@@ -305,28 +335,30 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
 }
 
 /**
- * One live run under its provider: slot tag, model, effort, role, live phase
- * and elapsed time, on one row where the width allows. The task title is not
+ * One live run under its provider: slot tag (in the colour of the task's
+ * stage, which the label and the title also say in words), model, effort,
+ * role, live phase and elapsed time, on one row where the width allows. The task title is not
  * drawn (the slot identifies the work); it stays in the hover title, the
  * aria-label and the drill-down. A run without a slot leads with its role word
  * instead, so the node never opens on an empty head and the role is not said twice.
  */
-function RunNode({ run, provider, onOpen }: { run: OpsRunNode; provider: string; onOpen: () => void }) {
+function RunNode({ run, provider, slot, onOpen }: { run: OpsRunNode; provider: string; slot: SlotBadge | null; onOpen: () => void }) {
   const elapsed = formatDuration(run.elapsedMs);
   const role = ROLE_LABEL[run.role];
   const provenance = modelProvenance(run);
   const spoken = [
-    run.slot ? `Slot ${run.slot.slice(1)}` : null,
+    slot ? `Slot ${slot.number}` : null,
     run.title,
     `${role} on ${provider}`,
     run.model ? `model ${run.model}${run.effort ? `, effort ${run.effort}` : ""}` : "model unknown",
     elapsed ? `running ${elapsed}` : "just dispatched",
+    slot ? `stage: ${slot.label}` : null,
   ].filter(Boolean).join("; ");
-  return <button type="button" className="dispatch-run" data-run={run.key} data-role={run.role} style={colorStyle(ROLE_COLOR[run.role])} onClick={onOpen} aria-label={`${spoken}. Open ${provider} runs`} title={[run.title, provenance].join("\n")}>
-    {run.slot ? <span className="dispatch-run-slot">{run.slot}</span> : <span className="dispatch-run-standin dispatch-run-role">{role}</span>}
+  return <button type="button" className="dispatch-run" data-run={run.key} data-role={run.role} style={colorStyle(ROLE_COLOR[run.role])} onClick={onOpen} aria-label={`${spoken}. Open ${provider} runs`} title={[run.title, provenance, ...(slot ? [slot.spoken] : [])].join("\n")}>
+    {slot ? <SlotStageTag badge={slot} /> : <span className="dispatch-run-standin dispatch-run-role">{role}</span>}
     <span className="dispatch-run-model" data-known={run.model != null}>{run.model ?? UNKNOWN_MODEL}</span>
     {run.effort && <span className="dispatch-run-effort">{run.effort}</span>}
-    {run.slot && <span className="dispatch-run-role">{role}</span>}
+    {slot && <span className="dispatch-run-role">{role}</span>}
     {/* The live phase Praxis reports for the run (testing, writing, ...). A council seat has none of its own. */}
     {run.phase && run.role !== "council" && run.phase !== role && <span className="dispatch-run-phase">{run.phase}</span>}
     <span className="dispatch-run-elapsed" title={elapsed ? undefined : "Just dispatched: Praxis has not listed a start time yet"}>{elapsed ?? "new"}</span>

@@ -107,7 +107,9 @@ test('quiet and queued map states reserve identical tracks and keep council capt
    // now grows with its run list, so the tracks live in globals.css and the map
    // carries no inline track sizes; a quiet map has no run nodes at all.
    assert.equal(container.querySelector('.dispatch-map').style.gridTemplateRows,'');
-   assert.equal(container.querySelectorAll('.dispatch-column').length,2);
+   // One provider column, to the right of the hub (task bf889b8a: the map reads left to right); it holds every provider.
+   assert.equal(container.querySelectorAll('.dispatch-column').length,1);
+   assert.equal(container.querySelectorAll('.dispatch-column [data-provider]').length,container.querySelectorAll('[data-provider]').length);
    assert.equal(container.querySelectorAll('[data-run]').length,0);
    assert.equal(container.querySelector('.dispatch-map').dataset.runs,'0');
    assert.ok(container.querySelector('[aria-label="Dispatch queue"]'));

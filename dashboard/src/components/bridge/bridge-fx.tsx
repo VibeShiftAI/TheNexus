@@ -24,8 +24,8 @@ export const STATUS_CONDITION_EVENT = "praxis:status-condition";
 /** Panel ids on the main bridge page, in power-up order. */
 const POWER_UP_SEQUENCE = [
   "station-core",
-  "station-dispatch",
   "station-taskboard",
+  "station-dispatch",
   "station-knowledge",
   "station-power",
   "panel-inbox",

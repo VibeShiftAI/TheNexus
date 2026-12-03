@@ -11,18 +11,20 @@ import type { ChatActivityView } from "@/lib/chat-activity";
 const root = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf-8");
 
-test("the home stations run Ops Dispatch, Tactical, Knowledge, Power, inside the flight deck, and power up in that order", () => {
+// Task bf889b8a (2026-12-03) swapped the first two: Tactical is now on the left (above, when the stations stack),
+// so a dispatch flies left to right. The assertions below are the same ones, in the new order.
+test("the home stations run Tactical, Ops Dispatch, Knowledge, Power, inside the flight deck, and power up in that order", () => {
   const page = read("src/app/page.tsx");
   const deck = page.slice(page.indexOf("<DispatchFlightDeck"), page.indexOf("</DispatchFlightDeck>"));
   const ids = [...deck.matchAll(/id="(station-[a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["station-dispatch", "station-taskboard", "station-knowledge", "station-power"]);
+  assert.deepEqual(ids, ["station-taskboard", "station-dispatch", "station-knowledge", "station-power"]);
   for (const [id, component] of [["station-dispatch", "<DispatchStation"], ["station-taskboard", "<TaskBoardStation"], ["station-knowledge", "<KnowledgeStation"], ["station-power", "<PowerStation"]]) {
     const at = deck.indexOf(`id="${id}"`);
     assert.ok(deck.indexOf(component, at) > at && deck.indexOf(component, at) - at < 80, `${id} wraps ${component}`);
   }
   const fx = read("src/components/bridge/bridge-fx.tsx");
   const sequence = [...fx.slice(fx.indexOf("POWER_UP_SEQUENCE = ["), fx.indexOf("];", fx.indexOf("POWER_UP_SEQUENCE = ["))).matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(sequence.filter((id) => id.startsWith("station-")), ["station-core", "station-dispatch", "station-taskboard", "station-knowledge", "station-power"]);
+  assert.deepEqual(sequence.filter((id) => id.startsWith("station-")), ["station-core", "station-taskboard", "station-dispatch", "station-knowledge", "station-power"]);
   // The KPI chips still name the same station ids.
   const strip = read("src/components/bridge/status-strip.tsx");
   for (const id of ["station-dispatch", "station-taskboard", "station-power"]) assert.ok(strip.includes(`target: "${id}"`), `a chip targets ${id}`);

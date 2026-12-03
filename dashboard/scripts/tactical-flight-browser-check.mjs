@@ -5,6 +5,16 @@
  * and on to the executor that holds the run, and the PRAXIS CHAT heartbeat
  * loops without a seam.
  *
+ * Extended for task bf889b8a (2026-12-03): Tactical is on the left of Ops
+ * (above it on the phone) and the Ops hub on the left of its map, so the
+ * flight is checked to run left to right the whole way, from the right edge of
+ * the task's row to the run node; and every Tactical row, Ops run node, queue
+ * entry and flight tag is checked to wear its task's slot tag in the colour of
+ * the task's stage, with the stage in words, and no tag for a task Praxis has
+ * not numbered. The slot numbers are fixture numbers served the way Praxis
+ * serves them (`slotNumbers` on dispatch state, `slotNumber` on runs and queue
+ * entries); two dispatched tasks are left without a number on purpose.
+ *
  * No real dispatch is made. The dispatch is a fixture event, driven through
  * the same code path a real one takes: a stand-in for Praxis (in this
  * process) answers /api/dispatch/state from a table this script edits and
@@ -47,7 +57,7 @@
  *
  *   node scripts/tactical-flight-browser-check.mjs
  *
- * Env: CHECK_OUT (docs/reviews/2026-12-03-tactical-dispatch-flight-evidence),
+ * Env: CHECK_OUT (docs/reviews/2026-12-03-tactical-ops-swap-slot-stage-evidence),
  * CHECK_CHROME, CHECK_FFMPEG, CHECK_KEEP_FRAMES=1 (keep every recorded frame
  * as JPEG). Writes PNG stills, an MP4 recording and a contact sheet of frames
  * for each sequence (the frames themselves when there is no ffmpeg), and
@@ -65,7 +75,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const NEXUS = path.resolve(here, "..", "..");
 const DASHBOARD = path.join(NEXUS, "dashboard");
-const OUT = path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "docs/reviews/2026-12-03-tactical-dispatch-flight-evidence"));
+const OUT = path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "docs/reviews/2026-12-03-tactical-ops-swap-slot-stage-evidence"));
 const CHROME = [process.env.CHECK_CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/usr/bin/google-chrome"]
   .filter(Boolean).find((p) => fs.existsSync(p));
 if (!CHROME) { console.error("No Chrome binary found; set CHECK_CHROME."); process.exit(2); }
@@ -86,6 +96,11 @@ const note = (text) => console.log(`CHECK_NOTE  ${text}`);
 
 // ── the Praxis stand-in: dispatch state from a table, and the event stream ──
 const fixture = { runs: [], queue: [] };
+/** Slot numbers by task id, filled once the board is seeded: what Praxis's day ledger would hold. A task not listed has no number. */
+const SLOT = {};
+/** A run or queue entry as Praxis sends it: carrying its task's number when the task has one. */
+const numbered = (entry) => { const n = SLOT[entry.taskId?.replace(/^qa--/, "")]; return n == null ? entry : { ...entry, slotNumber: n }; };
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const streams = new Set();
 const iso = (offsetMs = 0) => new Date(Date.now() + offsetMs).toISOString();
 /** Send one frame down the stream the Nexus relay holds open, as Praxis does. */
@@ -102,7 +117,7 @@ function dispatchState() {
   return {
     antigravity: { bridge: null, active: 0, pending: 0, queue: [] }, dispatchLog: [], cron: [],
     executors: {
-      runs: fixture.runs, sessions: [], history: [], cliQueue: fixture.queue, workers: { available: true, workers: [] },
+      runs: fixture.runs.map(numbered), sessions: [], history: [], cliQueue: fixture.queue.map(numbered), workers: { available: true, workers: [] },
       cliConcurrency: { limit, burst: false, reason: "fixture state for the dispatch flight check", slots: {}, active: active.length, free: limit - active.length, occupancy, queued: fixture.queue.length },
       dispatchedToday: { total: fixture.runs.length, failed: 0 },
       posture: { mode: "nominal", available: ["claude-code", "codex", "antigravity"], suspended: [], crossExecutorQaPossible: true, summary: "fixture", since: iso(-36e6) },
@@ -110,6 +125,7 @@ function dispatchState() {
     localLlm: { worker: { paused: false }, counts: {}, jobs: [] },
     lmStudio: { reachable: true, models: [], loadedCount: 1, lastActivityAt: null },
     system: { memory: { totalBytes: 64 * 1024 ** 3, availBytes: 40 * 1024 ** 3, availPct: 62 } },
+    slotNumbers: { day: localDay(), tasks: { ...SLOT } },
   };
 }
 const praxis = http.createServer((req, res) => {
@@ -219,6 +235,25 @@ const seedLine = seeded.stdout.split("\n").find((line) => line.startsWith("SEEDE
 if (seeded.status !== 0 || !seedLine) await abort(`could not seed the temporary board: ${seeded.stderr || seeded.stdout}`);
 const { tasks: TASK } = JSON.parse(seedLine.slice(7));
 const titleOf = (key) => SEED.find((t) => t.key === key).name;
+// The day's numbers, in the order the tasks would have joined the schedule. later1 (dispatched on the phone) and
+// later4 (the last row "up next" shows on load) are left without one: a task Praxis has not numbered must show no tag anywhere.
+const NUMBERED = ["blocked", "inflight", "desktop", "phone", "reduced", "hold", "later2", "later3"];
+NUMBERED.forEach((key, i) => { SLOT[TASK[key]] = i + 1; });
+const slotOfKey = (key) => (SLOT[TASK[key]] == null ? null : `S${SLOT[TASK[key]]}`);
+/** The stages and their colours, as lib/slot-stage.ts defines them; the page is read against this table. */
+const STAGE = {
+  attention: ["needs you", "#fb7185"], waiting: ["waiting for a lane", "#fbbf24"], preparing: ["preparing", "#a3e635"], working: ["working", "#22d3ee"], review: ["in QA review", "#a78bfa"],
+  idle: ["in progress, no live run", "#60a5fa"], queued: ["up next", "#94a3b8"], finished: ["run finished", "#2dd4bf"], passed: ["finished and passed", "#34d399"], failed: ["failed", "#ef4444"],
+};
+/** Every slot tag inside `scope`, as the page draws it: text, stage, the colour it is painted in, and its words. */
+const READ_TAGS = (scope) => `[...document.querySelectorAll(${JSON.stringify(scope)} + ' .dispatch-run-slot')].map((el) => { const cs = getComputedStyle(el); const host = el.closest('[data-tactical-node], [data-run], a');
+  return { tag: el.textContent, stage: el.dataset.slotStage ?? null, color: cs.color, set: el.style.getPropertyValue('--module-color'), spoken: el.getAttribute('aria-label'), title: el.getAttribute('title'),
+    lane: el.closest('[data-lane]')?.dataset.lane ?? (el.closest('#tactical-attention-rows') ? 'attention' : el.closest('[data-run]') ? 'run' : el.closest('.dispatch-queue') ? 'queue' : null),
+    task: host?.querySelector?.('a')?.getAttribute('href') ?? host?.getAttribute?.('href') ?? host?.dataset?.run ?? null, row: host?.innerText.replace(/\\s+/g, ' ').trim() ?? null }; })`;
+const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+/** True when the tag is drawn in its stage's colour and says "Slot N: <stage>" as its name and its title. */
+const tagIs = (t, tag, stage) => !!t && t.tag === tag && t.stage === stage && t.color === rgb(STAGE[stage][1]) && t.spoken === `Slot ${tag.slice(1)}: ${STAGE[stage][0]}` && t.title === t.spoken;
+const tagText = (t) => (t ? `${t.tag} ${t.stage} ${t.color} "${t.spoken}"` : "no tag");
 
 const apiPort = await freePort();
 const api = start("api", process.execPath, ["server/server.js"], { cwd: NEXUS, env: { ...apiEnv, PORT: String(apiPort) } }, /Local Nexus running on/);
@@ -294,6 +329,9 @@ const RECORDER = `(() => {
       if (!entry) return;
       if (node.matches('.dispatch-flight-hold')) entry.held = true;
       if (node.matches('.dispatch-flight-burst')) (entry.bursts ??= []).push(node.dataset.burst);
+      // Where the particle lands, and where its run node is at that same moment (the Ops map can move while the particle is in the air).
+      if (node.matches('.dispatch-flight-burst[data-burst="land"]')) { const m = group.getScreenCTM(); const cx = node.cx.baseVal.value, cy = node.cy.baseVal.value; const run = [...document.querySelectorAll('.dispatch-map [data-run]')].find((el) => el.dataset.run === entry.id.slice(0, entry.id.lastIndexOf('@')));
+        entry.landed = { at: { x: Math.round((cx * m.a + cy * m.c + m.e) * 10) / 10, y: Math.round((cx * m.b + cy * m.d + m.f) * 10) / 10 }, run: box(run) }; }
       const path = node.tagName === 'g' ? node.querySelector('path') : null;
       if (path && !seenLegs.has(node)) seenLegs.add(node), entry.legs.push({ phase: group.dataset.phase, d: path.getAttribute('d'), from: screenPoint(path, 0), to: screenPoint(path, path.getTotalLength()), length: Math.round(path.getTotalLength()) });
     }
@@ -316,7 +354,7 @@ const RECORDER = `(() => {
   const frame = () => {
     for (const entry of rec.flights) {
       if (entry.removed) continue;
-      if (entry.tagEl?.isConnected) entry.tag = { parts: [...entry.tagEl.children].map((c) => c.textContent), box: box(entry.tagEl), clipped: entry.tagEl.lastElementChild.scrollWidth > entry.tagEl.lastElementChild.clientWidth + 1 };
+      if (entry.tagEl?.isConnected) { const slot = entry.tagEl.querySelector('.dispatch-run-slot'); entry.tag = { parts: [...entry.tagEl.children].map((c) => c.textContent), box: box(entry.tagEl), clipped: entry.tagEl.lastElementChild.scrollWidth > entry.tagEl.lastElementChild.clientWidth + 1, slot: slot ? { stage: slot.dataset.slotStage, color: getComputedStyle(slot).color } : null }; }
       const head = entry.group.querySelector('.dispatch-flight-head');
       if (!head) continue;
       const offset = parseFloat(getComputedStyle(head).strokeDashoffset) || 0;
@@ -460,6 +498,18 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   await painted();
   // The entrance is logged from its animationstart event, which a busy machine can deliver some frames after the row is in the DOM.
   if (!reduced) await untilFrame(`window.__rec.arrivals.length > 0`);
+  // The task's slot tag, on its row and on its Ops queue entry, through each stage of this dispatch.
+  const slot = slotOfKey(key);
+  const rowTag = async (lane) => (await evalJs(READ_TAGS(`[data-lane="${lane}"] [data-flight-origin="${taskId}"]`)))[0] ?? null;
+  const opsTag = async (where) => (await evalJs(READ_TAGS(where)))[0] ?? null;
+  const stageTags = (out.slotTags = { slot, stages: [] });
+  const noteStage = async (stage, lane, opsScope) => {
+    const [row, ops] = [await rowTag(lane), await opsTag(opsScope)];
+    stageTags.stages.push({ stage, row, ops });
+    if (slot) check(tagIs(row, slot, stage) && tagIs(ops, slot, stage), `${tag}: while the task is ${STAGE[stage][0]}, its Tactical row and its Ops entry both wear ${slot} in that stage's colour, with the stage in words`, `Tactical ${tagText(row)}; Ops ${tagText(ops)}`);
+    else check(!row && !ops, `${tag}: a task Praxis has not numbered wears no tag while it is ${STAGE[stage][0]}`, `Tactical ${tagText(row)}; Ops ${tagText(ops)}`);
+  };
+  await noteStage("waiting", "prep", `.dispatch-queue a[href="/task/${taskId}"]`);
   rec = await recState();
   if (reduced) check(rec.arrivals.length === 0, `${tag}: no entrance animation plays`, `${rec.arrivals.length} entrance animations`);
   else check(rec.arrivals.length === 1 && rec.arrivals[0] === `prep:${taskId}`, `${tag}: the task arrives on Tactical with one entrance animation`, `animationstart tactical-arrive on ${rec.arrivals.join(", ") || "nothing"}`);
@@ -475,6 +525,8 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   await painted();
   rec = await recState();
   check(rec.arrivals.length === (reduced ? 0 : 1) && rec.flights === 0, `${tag}: moving from the queue to preparation replays no entrance and starts no flight`, `${rec.arrivals.length} entrances, ${rec.flights} flights`);
+  await until(`document.querySelector('.dispatch-map [data-run=${q(taskId)}]')`);
+  await noteStage("preparing", "prep", `.dispatch-map [data-run="${taskId}"]`);
   if (!holdAtHub) out.prepShot = await still(vp, ["#station-dispatch", "#station-taskboard"], `${shotName}${reduced ? "-reduced-motion" : ""}-02-task-preparing-for-dispatch.png`);
 
   // The fault for the hold step: this executor's wire cannot be found until it is put back.
@@ -553,6 +605,11 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   await painted();
   const tacticalRow = await evalJs(`document.querySelector('[data-lane="flight"] [data-flight-origin=${q(taskId)}]')?.innerText.replace(/\\s+/g, ' ') ?? null`);
   check(settled && /on (Claude Code|Codex|Antigravity)/.test(tacticalRow ?? ""), `${tag}: after the launch the task is in progress on Tactical, naming its executor, and its run node hangs under that executor on Ops`, tacticalRow);
+  await noteStage("working", "flight", `.dispatch-map [data-run="${taskId}"]`);
+  if (slot) {
+    const colours = stageTags.stages.map((s) => s.row?.color);
+    check(new Set(colours).size === 3 && new Set(stageTags.stages.map((s) => s.row?.tag)).size === 1, `${tag}: the tag kept its number ${slot} and changed colour with each stage of the dispatch`, stageTags.stages.map((s) => `${s.stage} ${s.row?.color}`).join(" → "));
+  }
 
   const flights = await flightLog();
   rec = await recState();
@@ -595,15 +652,18 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
     // The flight still belongs to the task's own row, which reads "launched" while it leaves.
     check(flight.originKind === "prep" && flight.originStage === "launched" && flight.originText.toLowerCase().includes(titleOf(key).toLowerCase()), `${tag}: the flight starts from the task's own row on Tactical, which reads "launched"`, `origin ${flight.originKind}, stage ${flight.originStage}: ${flight.originText}`);
     if (seenAtLaunch.row) {
-      check(!!liftoff && within(liftoff.from, flight.origin, 1) && boxOnScreen(flight.origin) && onScreen(liftoff.from) && onScreen(liftoff.to) && liftoff.to.y < liftoff.from.y,
-        `${tag}: the particle lifts off the edge of that row and rises toward Ops, the row and the whole lift-off inside the ${flight.viewport.width}x${flight.viewport.height} screen`, `row ${rounded(flight.origin)}; lift-off ${q(liftoff?.from)} to ${q(liftoff?.to)} (${liftoff?.length}px)`);
+      // Tactical is above Ops: the particle leaves the row's lower edge and heads down.
+      check(!!liftoff && within(liftoff.from, flight.origin, 1) && Math.abs(liftoff.from.y - flight.origin.bottom) <= 1 && boxOnScreen(flight.origin) && onScreen(liftoff.from) && onScreen(liftoff.to) && liftoff.to.y > liftoff.from.y,
+        `${tag}: the particle lifts off the lower edge of that row and heads down toward Ops, the row and the whole lift-off inside the ${flight.viewport.width}x${flight.viewport.height} screen`, `row ${rounded(flight.origin)}; lift-off ${q(liftoff?.from)} to ${q(liftoff?.to)} (${liftoff?.length}px)`);
     } else {
       check(!liftoff && !boxOnScreen(flight.origin), `${tag}: the row is off screen, so no lift-off is drawn there and nothing is drawn from outside the screen`, `row ${rounded(flight.origin)} on a ${flight.viewport.height}px tall screen; legs: ${flight.legs.map((leg) => leg.phase).join(", ")}`);
     }
-    check(!!entry && near(entry.to, flight.hub, 1.5) && entry.from.y > entry.to.y && entry.length <= 120, `${tag}: the entry comes in from the side Tactical is on and ends on the Ops hub, where the hub's wires start`, `from ${q(entry?.from)} to ${q(entry?.to)} (${entry?.length}px), hub ${q(flight.hub)}`);
+    check(!!entry && near(entry.to, flight.hub, 1.5) && entry.from.y < entry.to.y && entry.length <= 120, `${tag}: the entry comes in from above, the side Tactical is on, and ends on the Ops hub, where the hub's wires start`, `from ${q(entry?.from)} to ${q(entry?.to)} (${entry?.length}px), hub ${q(flight.hub)}`);
     // The entry is attributed: a tag at its start names the task.
     const tagParts = flight.tag?.parts ?? [];
-    check(tagParts[0] === "dispatch" && tagParts[1] === titleOf(key) && !flight.tag.clipped, `${tag}: a tag where the particle enters says "dispatch" and names the task, whole`, `${tagParts.join(" · ") || "no tag"}${flight.tag?.clipped ? " (clipped)" : ""}`);
+    const wantParts = slot ? ["dispatch", slot, titleOf(key)] : ["dispatch", titleOf(key)];
+    check(q(tagParts) === q(wantParts) && !flight.tag.clipped, `${tag}: a tag where the particle enters says "dispatch"${slot ? `, carries the slot tag ${slot}` : " (no slot tag: Praxis gave this task no number)"} and names the task, whole`, `${tagParts.join(" · ") || "no tag"}${flight.tag?.clipped ? " (clipped)" : ""}`);
+    if (slot) check(flight.tag.slot?.stage === "working" && flight.tag.slot.color === rgb(STAGE.working[1]), `${tag}: the slot tag in the flight's tag is in the colour of the stage the dispatch puts the task in (working)`, q(flight.tag.slot));
     if (seenAtLaunch.hub) {
       check(onScreen(entry?.from) && onScreen(entry?.to) && boxOnScreen(flight.tag?.box), `${tag}: the entry and its tag are inside the ${flight.viewport.width}x${flight.viewport.height} screen`, `entry ${q(entry?.from)} to ${q(entry?.to)}; tag ${rounded(flight.tag?.box)}`);
     }
@@ -621,7 +681,7 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
       others: [...map.querySelectorAll('[data-wires]')].filter((g) => g !== wires).map((g) => g.querySelector('path[data-wire="spoke"]')?.getAttribute('d')) };
   })()`);
   check(!!divert && divert.d.startsWith(wire.spoke) && !wire.others.some((d) => d && divert.d.startsWith(d) && d !== wire.spoke) && near(divert.from, flight.hub, 1.5), `${tag}: from the hub the particle follows the existing hub wire of ${executor}, and no other executor's`, divert ? `${divert.d.slice(0, 60)}… (${divert.length}px)` : "no divert leg");
-  check(!!divert && !!wire.branch && divert.d.endsWith(wire.branch.replace(/^\s*M/, "L")) && within(divert.to, wire.run, 3), `${tag}: it continues down that executor's branch and lands on the run node of this task`, `lands ${q(divert?.to)}; run node ${q(Object.fromEntries(Object.entries(wire.run).map(([k, v]) => [k, Math.round(v)])))}`);
+  check(!!divert && !!wire.branch && divert.d.endsWith(wire.branch.replace(/^\s*M/, "L")) && within(flight.landed?.at, flight.landed?.run, 3), `${tag}: it continues down that executor's branch and lands on the run node of this task, where that node is when it lands`, `lands ${q(flight.landed?.at)}; run node at that moment ${rounded(flight.landed?.run)}; the wire, as drawn when the particle took it, ended ${q(divert?.to)}`);
   // The head really travelled: samples in each leg, starting at the row and ending on the run node.
   const samples = flights[0].samples;
   const inCrossing = samples.filter((s) => s.phase === "crossing");
@@ -648,6 +708,16 @@ async function dispatchPass(vp, key, { executor, reduced = false, record = false
   if (!shortFlight) {
     out.layout = "side by side: the crossing runs sideways";
     check(Math.abs(crossing.from.x - crossing.to.x) > Math.abs(crossing.from.y - crossing.to.y), `${tag}: ${out.layout}`, `from ${q(crossing.from)} to ${q(crossing.to)}`);
+    // Left to right, the whole way: out of the row's right edge, rightwards to the hub, rightwards to the executor
+    // and into the run node. Read two ways: the legs' own geometry, and where the head was on every frame.
+    const pathBack = await evalJs(`(() => { const NS = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(NS, 'svg'); document.body.append(svg);
+      const back = (d) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.append(p); const n = p.getTotalLength(); let worst = 0, last = p.getPointAtLength(0).x; for (let at = 0; at <= n; at += 0.5) { const x = p.getPointAtLength(at).x; worst = Math.max(worst, last - x); last = Math.max(last, x); } return Math.round(worst * 100) / 100; };
+      const out = ${q([crossing.d, divert?.d ?? "M0 0"])}.map(back); svg.remove(); return out; })()`);
+    const headBack = samples.slice(1).reduce((worst, s, i) => Math.max(worst, Math.max(...samples.slice(0, i + 1).map((p) => p.x)) - s.x), 0);
+    out.leftToRight = { rowRightEdge: Math.round(flight.origin.right), crossing: { from: crossing.from, to: crossing.to }, divertEnds: divert?.to ?? null, furthestBackAlongThePaths: pathBack, furthestBackSeenOnAFrame: Math.round(headBack * 100) / 100, frames: samples.length };
+    check(Math.abs(crossing.from.x - flight.origin.right) <= 1 && crossing.from.x < crossing.to.x && !!divert && divert.from.x < divert.to.x && pathBack.every((px) => px <= 0.05) && headBack <= 0.5,
+      `${tag}: the flight runs left to right the whole way: out of the right edge of the task's row, across to the hub, on to ${executor} and into its run node, never turning back`,
+      `row's right edge x ${Math.round(flight.origin.right)}; crossing x ${crossing.from.x} to ${crossing.to.x}; wire x ${divert?.from.x} to ${divert?.to.x}; furthest the path goes back: crossing ${pathBack[0]}px, wire ${pathBack[1]}px; furthest the head was seen going back over ${samples.length} frames: ${Math.round(headBack * 100) / 100}px`);
   } else {
     out.layout = `stacked, one station on screen: the short flight (${firstLegs.replace(",", ", then ")}), then the executor's wire`;
   }
@@ -696,9 +766,21 @@ const READ_STATIONS = `(() => {
 const stations = await evalJs(READ_STATIONS);
 report.stations = { desktop: stations };
 const b = stations.boxes;
-check(stations.dom.join(",") === "station-dispatch,station-taskboard,station-knowledge,station-power", "desktop: the stations are in the order Ops Dispatch, Tactical, Knowledge, Power", stations.dom.join(" → "));
-check(b["station-dispatch"].top === b["station-taskboard"].top && b["station-taskboard"].left > b["station-dispatch"].left && b["station-knowledge"].top > b["station-dispatch"].top && b["station-knowledge"].left === b["station-dispatch"].left && b["station-power"].top === b["station-knowledge"].top && b["station-power"].left === b["station-taskboard"].left,
-  "desktop: Tactical is in the top right slot beside Ops; Knowledge and Power moved down one slot", q(b));
+check(stations.dom.join(",") === "station-taskboard,station-dispatch,station-knowledge,station-power", "desktop: the stations are in the order Tactical, Ops Dispatch, Knowledge, Power", stations.dom.join(" → "));
+check(b["station-dispatch"].top === b["station-taskboard"].top && b["station-taskboard"].left < b["station-dispatch"].left && b["station-knowledge"].top > b["station-dispatch"].top && b["station-knowledge"].left === b["station-taskboard"].left && b["station-power"].top === b["station-knowledge"].top && b["station-power"].left === b["station-dispatch"].left,
+  "desktop: Tactical is on the left and Ops Dispatch on the right, in one row; Knowledge and Power keep their places under them", q(b));
+// The Ops map itself reads left to right: the hub on the left, every provider to its right, and no wire that turns back.
+const opsShape = await evalJs(`(() => {
+  const map = document.querySelector('.dispatch-map'); const box = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+  const back = (p) => { const n = p.getTotalLength(); let worst = 0, last = p.getPointAtLength(0).x; for (let at = 0; at <= n; at += 0.5) { const x = p.getPointAtLength(at).x; worst = Math.max(worst, last - x); last = Math.max(last, x); } return Math.round(worst * 100) / 100; };
+  return { map: box(map), hub: box(map.querySelector('.dispatch-hub')), providers: [...map.querySelectorAll('[data-provider]')].map((el) => ({ id: el.dataset.provider, logo: box(el.querySelector('.dispatch-logo')), runs: [...el.querySelectorAll('[data-run]')].map(box) })),
+    wires: [...map.querySelectorAll('path[data-wire="spoke"], path[data-wire="run"]')].map((p) => ({ wire: p.dataset.wire, of: p.closest('[data-wires]').dataset.wires, back: back(p) })) };
+})()`);
+report.opsShape = opsShape;
+const hubMid = (opsShape.hub.left + opsShape.hub.right) / 2;
+check(opsShape.providers.length >= 3 && opsShape.providers.every((p) => p.logo.left > hubMid && p.runs.every((r) => r.left > p.logo.left)) && opsShape.hub.left - opsShape.map.left < opsShape.map.right - opsShape.hub.right && opsShape.wires.every((w) => w.back <= 0.05),
+  "desktop: on the Ops map the hub is on the left, every executor is to its right with its runs to the right of its mark, and no hub wire or run branch turns back toward the left",
+  `hub x ${opsShape.hub.left} to ${opsShape.hub.right} in a map x ${opsShape.map.left} to ${opsShape.map.right}; ${opsShape.providers.map((p) => `${p.id} mark at x ${p.logo.left}`).join(", ")}; furthest any of ${opsShape.wires.length} wires goes back: ${Math.max(0, ...opsShape.wires.map((w) => w.back))}px`);
 check(stations.overflowX <= 0, "desktop: the page does not scroll sideways", `overflow ${stations.overflowX}px`);
 
 // KPI chips that jump to a station still land on the right one.
@@ -746,7 +828,16 @@ const language = await evalJs(`(() => {
 })()`);
 report.language = language;
 check(!!language.ops && q(language.ops) === q(language.tactical), "desktop: a live task's branch on Tactical flows with the same dash, keyframe, speed and width as a run wire on Ops", q(language.tactical));
-await still(DESKTOP, ["#station-dispatch", "#station-taskboard"], "desktop-00-ops-and-tactical-side-by-side.png");
+// The slot tags of the board as it loads: the blocked task, the running one, and the queued ones in the order they are shown.
+const loadTags = await evalJs(READ_TAGS("#station-taskboard"));
+report.tactical.slotTags = loadTags;
+const queuedRows = await evalJs(`[...document.querySelectorAll('[data-lane="queued"] [data-tactical-node]')].map((el) => ({ href: el.querySelector('a').getAttribute('href'), tag: el.querySelector('.dispatch-run-slot')?.textContent ?? null }))`);
+const numberOf = (href) => { const n = SLOT[href.replace("/task/", "")]; return n == null ? null : `S${n}`; };
+check(tagIs(loadTags.find((t) => t.lane === "attention"), slotOfKey("blocked"), "attention") && tagIs(loadTags.find((t) => t.lane === "flight"), slotOfKey("inflight"), "working")
+  && loadTags.filter((t) => t.lane === "queued").every((t) => tagIs(t, t.tag, "queued")) && queuedRows.length === 5 && queuedRows.every((r) => r.tag === numberOf(r.href)) && queuedRows.some((r) => r.tag === null) && queuedRows.some((r) => r.tag !== null),
+  "desktop: every Tactical row whose task has a number today wears it in its stage's colour (needs you, working, up next), and the queued row whose task has none wears no tag",
+  `${loadTags.map((t) => `${t.lane} ${tagText(t)}`).join("; ")}; up next rows: ${queuedRows.map((r) => r.tag ?? "no tag").join(", ")}`);
+await still(DESKTOP, ["#station-taskboard", "#station-dispatch"], "desktop-00-tactical-and-ops-side-by-side.png");
 await still(DESKTOP, [".dispatch-flight-deck"], "desktop-00-all-four-stations.png");
 await evalJs(`(() => { document.querySelector('#station-taskboard button[aria-controls="tactical-attention-rows"]').click(); return true; })()`);
 
@@ -878,12 +969,12 @@ await dispatchPass(PHONE, "later1", { executor: "claude-code", record: true, vie
 const phoneStations = await evalJs(READ_STATIONS);
 report.stations.phone = phoneStations;
 const pb = phoneStations.boxes;
-check(pb["station-dispatch"].top < pb["station-taskboard"].top && pb["station-taskboard"].top < pb["station-knowledge"].top && pb["station-knowledge"].top < pb["station-power"].top && Object.values(pb).every((r) => r.left >= 0 && r.left + r.width <= PHONE.width),
-  "phone: the stations stack in the order Ops Dispatch, Tactical, Knowledge, Power, each inside the 390px viewport", q(pb));
+check(pb["station-taskboard"].top < pb["station-dispatch"].top && pb["station-dispatch"].top < pb["station-knowledge"].top && pb["station-knowledge"].top < pb["station-power"].top && Object.values(pb).every((r) => r.left >= 0 && r.left + r.width <= PHONE.width),
+  "phone: the stations stack in the order Tactical, Ops Dispatch, Knowledge, Power, each inside the 390px viewport", q(pb));
 check(phoneStations.overflowX <= 0, "phone: the page does not scroll sideways", `overflow ${phoneStations.overflowX}px`);
 const phoneTally = await evalJs(`(() => { const cells = [...document.querySelectorAll('.tactical-tally > div')].map((d) => { const r = d.getBoundingClientRect(); const dt = d.querySelector('dt'); return { top: Math.round(r.top), text: d.innerText.replace(/\\s+/g, ' '), clipped: dt.scrollWidth > dt.clientWidth + 1 }; }); return { rows: new Set(cells.map((c) => c.top)).size, cells }; })()`);
 check(phoneTally.rows === 2 && phoneTally.cells.every((c) => !c.clipped), "phone: the lane counts sit two by two with their labels whole", phoneTally.cells.map((c) => c.text).join(", "));
-await still(PHONE, ["#station-dispatch", "#station-taskboard"], "phone-00-ops-and-tactical-stacked.png");
+await still(PHONE, ["#station-taskboard", "#station-dispatch"], "phone-00-tactical-above-ops.png");
 
 check(exceptions.length === 0, "no uncaught page exception during the run", exceptions.slice(0, 3).join(" | "));
 
