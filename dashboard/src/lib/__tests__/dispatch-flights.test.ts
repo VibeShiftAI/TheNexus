@@ -85,6 +85,45 @@ test("after a gap in the registry signal the next fresh answer is a baseline, no
   assert.deepEqual(tracker.observe(seen({ runs: [run("a", "codex", at(30)), run("b", "codex", at(58))] })).launches.map((f) => f.taskId), ["b"]);
 });
 
+test("a run seen in preparation, then lost in a gap, does not fly when it comes back already launched", () => {
+  for (const evidence of ["phase", "frame"] as const) {
+    const tracker = createDispatchFlightTracker();
+    tracker.observe(seen({}));
+    const preparing = run("a", "codex", at(10), { phase: "dispatching" });
+    assert.deepEqual(tracker.observe(seen({ runs: [preparing] })).prep.map((p) => p.key), ["prep:a"]);
+    // The gap: the launch happens while nothing fresh arrives.
+    assert.deepEqual(tracker.observe({ registryFresh: false, runs: [preparing], queue: [], events: [] }), { launches: [], prep: [], arrivals: [] });
+    // First fresh answer: launched, by the registry phase or by the executor's frame. Nobody watched it leave.
+    const launchedState = evidence === "phase"
+      ? seen({ runs: [run("a", "codex", at(10), { phase: "thinking" })] })
+      : seen({ runs: [preparing], events: [started("a", at(14))] });
+    const back = tracker.observe(launchedState);
+    assert.deepEqual(back.launches, [], `launch known by ${evidence}`);
+    assert.deepEqual(back.prep, []);
+    // And it stays quiet afterwards.
+    assert.deepEqual(tracker.observe(launchedState).launches, []);
+    assert.deepEqual(tracker.observe(seen({ runs: [run("a", "codex", at(10), { phase: "writing" })], events: [started("a", at(14))] })).launches, []);
+  }
+});
+
+test("a run still in preparation across a gap flies once when it launches while watched again", () => {
+  const tracker = createDispatchFlightTracker();
+  tracker.observe(seen({}));
+  const preparing = run("a", "codex", at(10), { phase: "dispatching" });
+  tracker.observe(seen({ runs: [preparing] }));
+  tracker.observe({ registryFresh: false, runs: [], queue: [], events: [] });
+  // Back, and still being prepared: shown, with no second entrance.
+  const back = tracker.observe(seen({ runs: [preparing] }));
+  assert.deepEqual([back.launches, back.prep.map((p) => p.key), back.arrivals], [[], ["prep:a"], []]);
+  // The launch is watched: one flight, and only one.
+  const launchedState = seen({ runs: [preparing], events: [started("a", at(40))] });
+  assert.deepEqual(tracker.observe(launchedState).launches.map((f) => f.id), [`a@${at(10)}`]);
+  assert.deepEqual(tracker.observe(launchedState).launches, []);
+  // A second gap after the flight changes nothing for this run.
+  tracker.observe({ registryFresh: false, runs: [], queue: [], events: [] });
+  assert.deepEqual(tracker.observe(seen({ runs: [run("a", "codex", at(10), { phase: "writing" })] })).launches, []);
+});
+
 test("a run that ends before it launches never flies", () => {
   const tracker = createDispatchFlightTracker();
   tracker.observe(seen({}));

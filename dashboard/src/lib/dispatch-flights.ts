@@ -26,7 +26,8 @@
  *   - The first fresh registry answer after the page starts watching is a
  *     baseline: runs already past `dispatching` are recorded as flown without
  *     a flight. The same holds after any gap (a failed or stale poll): what
- *     happened while nobody watched is not replayed.
+ *     happened while nobody watched is not replayed, including the launch of
+ *     a run that was seen in preparation before the gap.
  *   - A run is flown at most once; seeing it again on a re-render, a poll or a
  *     stream replay changes nothing.
  *   - A run without a start time has no identity and never flies.
@@ -164,11 +165,12 @@ export function createDispatchFlightTracker(): DispatchFlightTracker {
         const id = `${run.taskId}@${run.startedAt}`;
         const active = run.status === "active";
         const launched = active && (run.phase !== "dispatching" || (startedFrame.get(run.taskId) ?? -Infinity) >= startedAt);
-        if (!flown.has(id)) {
-          // First sight. On a baseline a run already launched was not watched
-          // launching; a run that already ended never flies.
-          flown.set(id, !active || (baseline && launched));
-        }
+        // First sight: a run that already ended never flies.
+        if (!flown.has(id)) flown.set(id, !active);
+        // On a baseline a run already launched was not watched launching. That
+        // holds for a run seen in preparation before the gap too: its launch
+        // happened while nobody watched, so it is recorded without a flight.
+        if (baseline && launched) flown.set(id, true);
         if (!flown.get(id) && launched) {
           flown.set(id, true);
           launches.push({ id, runTaskId: run.taskId, taskId: ownerTaskId(run.taskId), executor: run.executor, review: isReview(run), title: run.title || run.taskId });
