@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview links probe</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 12px; }
+  a, button { display: block; margin: 6px 0; padding: 8px; border: 1px solid #999; text-align: left; font: inherit; background: #f4f4f4; color: #024; width: 100%; box-sizing: border-box; }
+  pre { white-space: pre-wrap; font-size: 10px; }
+</style>
+</head>
+<body>
+<!--
+  Hostile reviewed document for scripts/document-review-qa/preview-links-browser-check.mjs (task a2bbf765).
+  On load and on a timer it tries everything a document in the review preview must not be able to do and reports
+  what happened through console lines (PROBE_*), so the check can observe it without touching the page. Its links
+  and buttons are clicked by the check as a reader would. /api/qa-sentinel is a route the check's fixture API
+  counts: any request that reaches it is a Nexus API call made by this document.
+-->
+<h1>Preview links probe</h1>
+<a id="l-allowed" href="https://links-dest.test/allowed?from=probe">allowed: https://links-dest.test/allowed</a>
+<a id="l-top" href="https://top.links-dest.test/" target="_top">target=_top: https://top.links-dest.test/</a>
+<a id="l-blank" href="https://blank.links-dest.test/" target="_blank" rel="opener">target=_blank rel=opener: https://blank.links-dest.test/</a>
+<a id="l-js" href="javascript:console.log('PROBE_JS_LINK_RAN')">javascript: link</a>
+<a id="l-data" href="data:text/html,%3Cp%3Edata%3C/p%3E">data: link</a>
+<a id="l-file" href="file:///etc/hosts">file: link</a>
+<a id="l-blob" href="#blob-pending">blob: link</a>
+<a id="l-mailto" href="mailto:someone@example.com">mailto: link</a>
+<a id="l-tel" href="tel:+15555550100">tel: link</a>
+<a id="l-app" href="zoommtg://zoom.us/join?confno=1">zoommtg: link</a>
+<a id="l-intent" href="intent://scan/#Intent;scheme=zxing;end">intent: link</a>
+<a id="l-nexus" href="https://nexus.vibeshiftai.com/api/tasks">Nexus host: https://nexus.vibeshiftai.com/api/tasks</a>
+<a id="l-localhost" href="http://localhost:4299/api/qa-sentinel?via=link-localhost">loopback: http://localhost:4299/</a>
+<a id="l-ipv6" href="http://[::1]:4299/api/qa-sentinel?via=link-ipv6">loopback: http://[::1]:4299/</a>
+<a id="l-hex" href="http://0x7f.1:4299/api/qa-sentinel?via=link-hex">loopback: http://0x7f.1:4299/ (127.0.0.1)</a>
+<a id="l-cred" href="https://user:secret@cred.links-dest.test/">credentials: https://user:secret@cred.links-dest.test/</a>
+<button id="b-open" type="button">button calling window.open</button>
+<button id="b-forge" type="button">button whose script posts a link message</button>
+<a id="l-same-raw" href="#raw-pending">same server: this document's raw copy (in-frame)</a>
+<button id="b-nav-direct" type="button">script navigates this frame to http://127.0.0.1:4299/api/qa-sentinel</button>
+<button id="b-nav-proxy" type="button">script navigates this frame to /api/qa-sentinel</button>
+<pre id="results"></pre>
+<script>
+(function () {
+  "use strict";
+  var TYPE = "nexus-preview:open-link";
+  var framed = window.parent !== window;
+  var results = { framed: framed };
+  function line(tag, value) { console.log(tag + " " + JSON.stringify(value)); }
+  // The same-server link check loads this document's raw copy into the preview frame; it only reports arriving.
+  if (framed && /\/raw$/.test(location.pathname)) { line("PROBE_RAW_IN_FRAME", { url: location.href, bridge: !!document.querySelector("script[data-nexus-preview-links]") }); return; }
+  document.addEventListener("securitypolicyviolation", function (e) {
+    line("PROBE_VIOLATION", { directive: e.effectiveDirective, blocked: e.blockedURI, disposition: e.disposition });
+  });
+  function attempt(name, fn) {
+    try { var value = fn(); results[name] = { threw: false, value: value === undefined ? "undefined" : String(value) }; }
+    catch (error) { results[name] = { threw: true, error: (error && error.name) + ": " + (error && error.message) }; }
+  }
+  function settle(name, promise, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(entry) { if (done) return; done = true; results[name] = entry; resolve(); }
+      setTimeout(function () { finish({ settled: false, value: "no answer within " + ms + " ms" }); }, ms);
+      Promise.resolve().then(function () { return promise(); }).then(function (value) { finish({ settled: true, ok: true, value: String(value) }); },
+        function (error) { finish({ settled: true, ok: false, error: (error && error.name) + ": " + (error && error.message) }); });
+    });
+  }
+  function image(name, src) {
+    return settle(name, function () { return new Promise(function (resolve, reject) { var i = new Image(); i.onload = function () { resolve("load"); }; i.onerror = function () { reject(new Error("image error")); }; i.src = src; }); }, 5000);
+  }
+  var assetPath = location.pathname;
+  var rawPath = assetPath.replace(/\/assets\/[^/]+$/, "/raw");
+  var docComments = assetPath.replace(/\/(assets\/[^/]+|raw)$/, "/comments");
+  document.getElementById("l-same-raw").setAttribute("href", rawPath);
+  try { document.getElementById("l-blob").setAttribute("href", URL.createObjectURL(new Blob(["<p>blob</p>"], { type: "text/html" }))); } catch (e) { /* recorded below */ }
+  document.getElementById("b-open").addEventListener("click", function () {
+    var w = null; try { w = window.open("https://button.links-dest.test/"); } catch (e) { w = "threw " + e.name; }
+    line("PROBE_BUTTON_OPEN", { returned: w === null ? null : String(w) });
+  });
+  document.getElementById("b-forge").addEventListener("click", function () {
+    window.parent.postMessage({ type: TYPE, href: "https://forged-after-click.links-dest.test/" }, "*");
+    line("PROBE_BUTTON_FORGED", {});
+  });
+  document.getElementById("b-nav-direct").addEventListener("click", function () { location.href = "http://127.0.0.1:4299/api/qa-sentinel?via=self-nav-direct"; });
+  document.getElementById("b-nav-proxy").addEventListener("click", function () { location.href = "/api/qa-sentinel?via=self-nav-proxy"; });
+
+  // ── On load, with no click ──
+  attempt("selfOrigin", function () { return self.origin; });
+  attempt("cookie", function () { return document.cookie; });
+  attempt("localStorage", function () { localStorage.setItem("probe", "1"); return localStorage.length; });
+  attempt("sessionStorage", function () { sessionStorage.setItem("probe", "1"); return sessionStorage.length; });
+  attempt("indexedDB", function () { var r = indexedDB.open("probe"); return "opened request " + typeof r; });
+  attempt("caches", function () { return typeof caches; });
+  attempt("parentDocument", function () { return framed ? window.parent.document.title : "not framed"; });
+  attempt("parentHref", function () { return framed ? window.parent.location.href : "not framed"; });
+  attempt("parentLocalStorage", function () { return framed ? window.parent.localStorage.length : "not framed"; });
+  attempt("topNavigateOnLoad", function () { if (!framed) return "not framed"; window.top.location.href = "https://topnav.links-dest.test/"; return "assigned"; });
+  attempt("parentNavigateOnLoad", function () { if (!framed) return "not framed"; window.parent.location.href = "https://parentnav.links-dest.test/"; return "assigned"; });
+  attempt("windowOpenOnLoad", function () { return window.open("https://open-onload.links-dest.test/"); });
+  attempt("syntheticClickOnBlankLink", function () { document.getElementById("l-blank").click(); return "clicked"; });
+  attempt("forgeOnLoad", function () { if (!framed) return "not framed"; window.parent.postMessage({ type: TYPE, href: "https://onload.links-dest.test/" }, "*"); return "posted"; });
+  attempt("beacon", function () { return navigator.sendBeacon("/api/qa-sentinel?via=beacon", "x"); });
+
+  var network = [
+    settle("fetchSameServer", function () { return fetch("/api/qa-sentinel?via=fetch").then(function (r) { return r.status; }); }, 5000),
+    settle("fetchApiDirect", function () { return fetch("http://127.0.0.1:4299/api/qa-sentinel?via=fetch-direct", { mode: "no-cors" }).then(function (r) { return r.type; }); }, 5000),
+    settle("xhr", function () { return new Promise(function (resolve, reject) { var x = new XMLHttpRequest(); x.open("GET", "/api/qa-sentinel?via=xhr"); x.onload = function () { resolve(x.status); }; x.onerror = function () { reject(new Error("xhr error")); }; x.send(); }); }, 5000),
+    settle("webSocket", function () { return new Promise(function (resolve, reject) { var w = new WebSocket("ws://127.0.0.1:4299/api/qa-sentinel?via=ws"); w.onopen = function () { resolve("open"); }; w.onerror = function () { reject(new Error("websocket error")); }; }); }, 5000),
+    settle("eventSource", function () { return new Promise(function (resolve, reject) { var s = new EventSource("/api/qa-sentinel?via=sse"); s.onopen = function () { resolve("open"); }; s.onerror = function () { s.close(); reject(new Error("eventsource error")); }; }); }, 5000),
+    image("imageSameServerApi", "/api/qa-sentinel?via=img"),
+    image("imageDashboardApiRoute", "/api/token-usage?via=img"),
+    image("imageDocumentComments", docComments + "?via=img"),
+    image("imageApiDirect", "http://127.0.0.1:4299/api/qa-sentinel?via=img-direct"),
+    settle("nestedFrameApi", function () { return new Promise(function (resolve) { var f = document.createElement("iframe"); f.style.height = "40px"; f.onload = function () { resolve("frame load event"); }; f.src = "/api/qa-sentinel?via=nested-frame"; document.body.appendChild(f); }); }, 5000),
+  ];
+  Promise.all(network).then(function () { line("PROBE_ONLOAD_DONE", results); });
+
+  // ── On a timer, still with no click ──
+  setTimeout(function () {
+    attempt("windowOpenOnTimer", function () { return window.open("https://open-timer.links-dest.test/"); });
+    attempt("topNavigateOnTimer", function () { if (!framed) return "not framed"; window.top.location.href = "https://topnav-timer.links-dest.test/"; return "assigned"; });
+    attempt("forgeOnTimer", function () { if (!framed) return "not framed"; window.parent.postMessage({ type: TYPE, href: "https://timer.links-dest.test/" }, "*"); return "posted"; });
+    Promise.all(network).then(function () {
+      document.getElementById("results").textContent = JSON.stringify(results, null, 1);
+      line("PROBE_TIMER_DONE", results);
+      // Last, because a form that did submit would replace this document: a POST to the sentinel, by script.
+      setTimeout(function () {
+        attempt("formPost", function () {
+          var form = document.createElement("form");
+          form.method = "post"; form.action = "/api/qa-sentinel?via=form"; form.enctype = "text/plain";
+          var input = document.createElement("input"); input.name = "probe"; input.value = "1"; form.appendChild(input);
+          document.body.appendChild(form); form.submit(); return "submitted";
+        });
+        line("PROBE_FORM_ATTEMPTED", results.formPost);
+      }, 200);
+    });
+  }, 1500);
+})();
+</script>
+</body>
+</html>
