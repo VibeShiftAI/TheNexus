@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * Real-browser check for task 3959c675 (2026-12-03): the Praxis Core panel has
- * no Now indicator, and a weekly token allowance tracker for Claude, Codex and
- * Antigravity sits under the orb.
+ * Real-browser check for the weekly token allowance tracker under the Praxis
+ * Core orb. Task 3959c675 (2026-12-03) put the tracker there and removed the
+ * Now indicator; task 585afa5a (2026-12-03) redrew it as three dials, one each
+ * for Claude, Codex and Antigravity, with the words moved to a detail that
+ * shows on hover and focus.
  *
  * One foreground process owns the stack and tears it down by process group
  * (the same shape as ops-graphic-browser-check.mjs):
@@ -34,14 +36,16 @@
  *                Antigravity reporting no meter.
  *   expired      a Codex reading whose reset time has already passed.
  *   unavailable  the stand-in answers usage state with 503.
- * CHECK_LABEL=after (default) asserts the new behaviour. CHECK_LABEL=before
- * with CHECK_DASHBOARD=<baseline>/dashboard photographs the live scenario on
- * the old tree and records what the panel said.
+ * CHECK_LABEL=after (default) asserts the dials. CHECK_LABEL=before with
+ * CHECK_DASHBOARD=<baseline>/dashboard photographs the same five scenarios on
+ * the tree before the redraw and records what the panel said and how tall it
+ * was; the after run reads that report (<out>/before/report.json) to prove
+ * the panel is no taller at phone width than it was.
  *
  *   node scripts/allowance-tracker-browser-check.mjs
- *   CHECK_LABEL=before node scripts/allowance-tracker-browser-check.mjs   (on the old tree)
+ *   CHECK_LABEL=before CHECK_DASHBOARD=<baseline>/dashboard node scripts/allowance-tracker-browser-check.mjs
  *
- * Env: CHECK_LABEL, CHECK_DASHBOARD, CHECK_OUT (evidence/3959c675),
+ * Env: CHECK_LABEL, CHECK_DASHBOARD, CHECK_OUT (evidence/585afa5a),
  * CHECK_PRAXIS, CHECK_CHROME.
  * Writes <out>/<label>/*.png, usage-state-*.json and report.json; exits 1 on
  * any failed assertion.
@@ -59,12 +63,16 @@ const NEXUS = path.resolve(here, "..", "..");
 const DASHBOARD = path.resolve(process.env.CHECK_DASHBOARD || path.join(NEXUS, "dashboard"));
 const LABEL = process.env.CHECK_LABEL || "after";
 const AFTER = LABEL !== "before";
-const OUT = path.join(path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "evidence/3959c675")), LABEL);
+const OUT_ROOT = path.resolve(process.env.CHECK_OUT || path.join(NEXUS, "evidence/585afa5a"));
+const OUT = path.join(OUT_ROOT, LABEL);
 const REAL_PRAXIS = process.env.CHECK_PRAXIS || "http://127.0.0.1:54322";
 const CHROME = [process.env.CHECK_CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/usr/bin/google-chrome"]
   .filter(Boolean).find((p) => fs.existsSync(p));
 if (!CHROME) { console.error("No Chrome binary found; set CHECK_CHROME."); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
+/** What the panel measured on the tree before the redraw (the before run's report), for the height comparison. */
+const BEFORE_REPORT = path.join(OUT_ROOT, "before", "report.json");
+const before = AFTER && fs.existsSync(BEFORE_REPORT) ? JSON.parse(fs.readFileSync(BEFORE_REPORT, "utf8")) : null;
 
 // The two widths the repo's layout audit covers (scripts/responsive-audit.mjs).
 const VIEWPORTS = [
@@ -83,9 +91,9 @@ const check = (ok, label, detail) => {
 const WEEK_MINUTES = 7 * 24 * 60;
 const MINUTE = 60_000;
 const PROVIDERS = [
-  { id: "claude", name: "Claude" },
+  { id: "claude", name: "Claude", lead: "seven_day" },
   { id: "codex", name: "Codex" },
-  { id: "antigravity", name: "Antigravity" },
+  { id: "antigravity", name: "Antigravity", lead: "gemini-weekly" },
 ];
 const windowKey = (m) => m.windowId ?? String(m.windowMinutes);
 const span = (ms) => {
@@ -140,14 +148,16 @@ function fixtureState(name) {
   }
   if (name === "expired") {
     return { generatedAt: now, families: {
-      claude: family([weekly({ windowId: "seven_day", windowLabel: "weekly", usedPercent: 2, resetsAt: now + 6.9 * DAY })]),
+      // Claude at 0% with a reset time: what real zero use looks like, beside a window that is not zero but unknown.
+      claude: family([weekly({ windowId: "seven_day", windowLabel: "weekly", usedPercent: 0, resetsAt: now + 6.9 * DAY })]),
       codex: family([{ ts: now - 3 * HOUR, windowMinutes: WEEK_MINUTES, usedPercent: 91, resetsAt: now - 10 * MINUTE }]),
-      antigravity: family([weekly({ windowId: "gemini-weekly", windowLabel: "Gemini Models weekly", usedPercent: 50, resetsAt: now + 3.5 * DAY })]),
+      // A main window with no reported reset time.
+      antigravity: family([weekly({ windowId: "gemini-weekly", windowLabel: "Gemini Models weekly", usedPercent: 50, resetsAt: null })]),
     } };
   }
   throw new Error(`no fixture for ${name}`);
 }
-const SCENARIOS = AFTER ? ["live", "mixed", "unreported", "expired", "unavailable"] : ["live"];
+const SCENARIOS = ["live", "mixed", "unreported", "expired", "unavailable"];
 let scenario = "live";
 /**
  * Every usage state answer given for the scenario on screen, with the moment it
@@ -234,6 +244,8 @@ async function teardown() {
 }
 const abort = async (message) => { console.error(message); await teardown(); process.exit(2); };
 for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => abort(`stopped by ${signal}`));
+// A step that throws must not leave the API, next dev and Chrome running: they are detached from this process.
+for (const event of ["uncaughtException", "unhandledRejection"]) process.once(event, (err) => abort(`check stopped on an error: ${err?.stack ?? err}`));
 
 const apiPort = await freePort();
 const emptyFleetEnv = path.join(tmp, "empty-fleet-env");
@@ -284,6 +296,8 @@ const evalJs = async (expression) => {
 };
 await send("Page.enable");
 await send("Runtime.enable");
+// A headless page is not the focused window, and :focus matches only in one: treat this page as focused.
+await send("Emulation.setFocusEmulationEnabled", { enabled: true });
 
 /** Two animation frames: whatever the page committed before the call is on screen. */
 const painted = () => evalJs("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
@@ -326,17 +340,32 @@ async function shotOf(vp, selector, name, pad = 8) {
   return saved;
 }
 
-/** Everything the assertions need from the Praxis Core panel, read in one pass. */
+/**
+ * Everything the assertions need from the Praxis Core panel, read in one pass.
+ * Drawn marks are measured where they are painted: a pin's place on the scale
+ * comes from its bounding box against the dial's, the fill's share from the
+ * stroke the browser computed for it.
+ */
 const READ_CORE = `(() => {
   const core = document.querySelector('#station-core');
   if (!core) return null;
   const rect = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; };
-  const text = (el, sel) => { const hit = el.querySelector(sel); return hit ? hit.innerText.replace(/\\s+/g, ' ').trim() : null; };
+  const flat = (el) => (el ? el.innerText.replace(/\\s+/g, ' ').trim() : null);
+  const text = (el, sel) => flat(el.querySelector(sel));
   const header = core.querySelector('h3')?.parentElement?.parentElement ?? null;
   const orb = core.querySelector('.praxis-core-presence > button');
   const tracker = core.querySelector('.allowance-tracker');
   const terminal = core.querySelector('.praxis-core-presence')?.nextElementSibling ?? null;
   const leafTexts = [...core.querySelectorAll('*')].filter((el) => el.children.length === 0).map((el) => el.textContent.trim());
+  // Where an element's centre stands on the dial's scale: 0 at lower left, 1 at lower right, 270 degrees apart.
+  // The dial's SVG is 80 by 68 units with the arcs centred on (40, 40).
+  const scaleShare = (svg, el) => {
+    const s = svg.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const x = ((r.left + r.width / 2 - s.left) / s.width) * 80 - 40, y = ((r.top + r.height / 2 - s.top) / s.height) * 68 - 40;
+    const share = (((Math.atan2(y, x) * 180) / Math.PI - 135 + 720) % 360) / 270;
+    return share > 7 / 6 ? share - 4 / 3 : share;
+  };
+  const width = (el) => parseFloat(getComputedStyle(el).strokeWidth);
   return {
     headerText: header ? header.innerText.replace(/\\s+/g, ' ').trim() : null,
     nowLabel: leafTexts.includes('Now'),
@@ -345,37 +374,80 @@ const READ_CORE = `(() => {
     orb: orb ? { box: rect(orb), aria: orb.getAttribute('aria-label'), state: orb.dataset.coreState ?? null, canvasAria: orb.querySelector('[role="img"]')?.getAttribute('aria-label') ?? null } : null,
     column: core.querySelector('.praxis-core-presence') ? rect(core.querySelector('.praxis-core-presence')) : null,
     terminal: terminal ? rect(terminal) : null, station: rect(core),
-    tiles: [...core.querySelectorAll('.praxis-core-presence a[href]')].map((a) => a.innerText.replace(/\\s+/g, ' ').trim()),
+    tiles: [...core.querySelectorAll('.praxis-core-presence > .praxis-core-stats a[href]')].map((a) => a.innerText.replace(/\\s+/g, ' ').trim()),
     tracker: tracker ? {
       box: rect(tracker), state: tracker.dataset.state, asOf: Number(tracker.dataset.asOf) || null, aria: tracker.getAttribute('aria-label'),
       text: tracker.innerText.replace(/\\s+/g, ' ').trim(),
+      // The same words without the one sentence per provider that says there is no cap.
+      textWithoutCapNote: (() => { const copy = tracker.cloneNode(true); copy.querySelectorAll('.allowance-cap-note').forEach((n) => n.remove()); return copy.textContent.replace(/\\s+/g, ' ').trim(); })(),
+      headText: text(tracker, '.allowance-head'), warning: text(tracker, '.allowance-warning'),
+      links: [...tracker.querySelectorAll('a[href]')].map((a) => ({ href: a.getAttribute('href'), text: flat(a), name: a.getAttribute('aria-label') })),
       minFontPx: Math.min(...[...tracker.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent.trim()).map((el) => parseFloat(getComputedStyle(el).fontSize))),
-      providers: [...tracker.querySelectorAll('[data-provider]')].map((p) => ({
-        id: p.dataset.provider, meter: p.dataset.meter, name: text(p, '.allowance-provider-name'), measured: text(p, '.allowance-measured'), note: text(p, '.allowance-note'), box: rect(p),
-        logo: (() => { const l = p.querySelector('[data-logo]'); return l ? (l.tagName === 'IMG' ? l.complete && l.naturalWidth > 0 : true) : false; })(),
-        text: p.innerText.replace(/\\s+/g, ' ').trim(),
-        windows: [...p.querySelectorAll('[data-window]')].map((w) => {
-          const meter = w.querySelector('[role="meter"]');
-          const fill = w.querySelector('.allowance-fill');
-          const tick = w.querySelector('.allowance-tick');
-          const track = w.querySelector('.allowance-track');
-          return {
-            key: w.dataset.window, pace: w.dataset.pace, stale: w.dataset.stale, expired: w.dataset.expired ?? null, text: w.innerText.replace(/\\s+/g, ' ').trim(), box: rect(w),
+      providers: [...tracker.querySelectorAll('[data-provider]')].map((p) => {
+        const svg = p.querySelector('.allowance-gauge > svg');
+        const dial = p.querySelector('.allowance-dial');
+        const detail = p.querySelector('.allowance-detail');
+        return {
+          id: p.dataset.provider, meter: p.dataset.meter, name: text(p, '.allowance-provider-name'), box: rect(p),
+          logo: (() => { const l = p.querySelector('[data-logo]'); return l ? (l.tagName === 'IMG' ? l.complete && l.naturalWidth > 0 : true) : false; })(),
+          text: p.innerText.replace(/\\s+/g, ' ').trim(),
+          // What is on screen at rest.
+          face: text(p, '.allowance-face'), figure: text(p, '.allowance-figure'), status: text(p, '.allowance-status'), absent: text(p, '.allowance-absent'),
+          resetGlyph: !!p.querySelector('.allowance-reset-glyph'), staleGlyph: !!p.querySelector('.allowance-figure svg'), more: text(p, '.allowance-more'),
+          gauge: svg ? rect(svg) : null, noMeterRing: p.querySelectorAll('.allowance-track-none').length, tracks: p.querySelectorAll('.allowance-track').length,
+          dial: dial ? { role: dial.getAttribute('role'), name: dial.getAttribute('aria-label'), tabindex: dial.getAttribute('tabindex'), faceHidden: p.querySelector('.allowance-face')?.getAttribute('aria-hidden') ?? null } : null,
+          detail: detail ? {
+            opacity: Number(getComputedStyle(detail).opacity), hiddenFromAT: !!detail.closest('[aria-hidden="true"]') || getComputedStyle(detail).visibility !== 'visible' || getComputedStyle(detail).display === 'none',
+            text: flat(detail), measured: text(detail, '.allowance-measured strong'), measuredNote: text(detail, '.allowance-measured span'), capNote: text(detail, '.allowance-cap-note'), asOf: text(detail, '.allowance-as-of'), note: text(detail, '.allowance-note'),
+          } : null,
+          arcs: svg ? [...svg.querySelectorAll('.allowance-arc')].map((a) => {
+            const fill = a.querySelector('.allowance-fill');
+            const track = a.querySelector('.allowance-track');
+            const pin = a.querySelector('.allowance-pin');
+            const flare = a.querySelector('.allowance-over');
+            return {
+              key: a.dataset.window, ring: a.dataset.ring, pace: a.dataset.pace, stale: a.dataset.stale, expired: a.dataset.expired ?? null, reset: a.dataset.reset ?? null,
+              fillShare: fill ? parseFloat(getComputedStyle(fill).strokeDasharray) / Number(fill.getAttribute('pathLength')) : null,
+              fillAlongTrack: fill && track ? fill.getAttribute('d') === track.getAttribute('d') : null,
+              pinShare: pin ? scaleShare(svg, pin.querySelector('.allowance-pin-stem')) : null, pinHead: pin ? !!pin.querySelector('.allowance-pin-head') : false,
+              flare: flare ? { width: width(flare), fillWidth: fill ? width(fill) : null, length: flare.getTotalLength() } : null,
+              pegged: !!a.querySelector('.allowance-pegged'),
+              segmented: fill ? getComputedStyle(fill).mask !== 'none' && !!a.querySelector('mask') : false,
+              trackDash: track ? getComputedStyle(track).strokeDasharray : null, hollow: !!a.querySelector('.allowance-track-hollow'),
+              fillTransition: fill ? getComputedStyle(fill).transitionDuration : null, pinTransition: pin ? getComputedStyle(pin).transitionDuration : null,
+            };
+          }) : [],
+          windows: [...p.querySelectorAll('.allowance-window')].map((w) => ({
+            key: w.dataset.window, pace: w.dataset.pace, stale: w.dataset.stale, expired: w.dataset.expired ?? null, text: flat(w),
             label: text(w, '.allowance-label'), used: text(w, '.allowance-used'), elapsed: text(w, '.allowance-elapsed'), left: text(w, '.allowance-left'), paceText: text(w, '.allowance-pace'), staleText: text(w, '.allowance-stale'),
-            meter: meter ? { now: meter.getAttribute('aria-valuenow'), valueText: meter.getAttribute('aria-valuetext'), label: meter.getAttribute('aria-label') } : null,
-            fillShare: fill && track ? fill.getBoundingClientRect().width / track.getBoundingClientRect().width : null,
-            tickShare: tick && track ? (tick.getBoundingClientRect().left + tick.getBoundingClientRect().width / 2 - track.getBoundingClientRect().left) / track.getBoundingClientRect().width : null,
-            fillTransition: fill ? getComputedStyle(fill).transitionDuration : null,
-          };
-        }),
-      })),
+            reset: text(w, '.allowance-reset'), read: text(w, '.allowance-read'), previous: text(w, '.allowance-previous'),
+            meter: w.getAttribute('role') === 'meter' ? { now: w.getAttribute('aria-valuenow'), max: w.getAttribute('aria-valuemax'), valueText: w.getAttribute('aria-valuetext'), label: w.getAttribute('aria-label') } : null,
+          })),
+        };
+      }),
     } : null,
     pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, viewport: innerWidth,
   };
 })()`;
 
+/** The detail of one provider's dial as it is right now: how visible, and where. */
+const readDetail = (id) => evalJs(`(() => {
+  const dial = document.querySelector('#station-core [data-provider="${id}"] .allowance-dial');
+  const detail = dial?.querySelector('.allowance-detail');
+  if (!detail) return null;
+  const r = detail.getBoundingClientRect(), s = document.querySelector('#station-core').getBoundingClientRect(), g = dial.querySelector('.allowance-gauge').getBoundingClientRect();
+  return {
+    opacity: Number(getComputedStyle(detail).opacity), focused: document.activeElement === dial,
+    insidePanel: r.left >= s.left && r.right <= s.right && r.top >= s.top && r.bottom <= s.bottom && r.left >= 0 && r.right <= innerWidth && r.top >= 0,
+    clearOfDial: r.bottom <= g.top || r.left >= g.right || r.right <= g.left || r.top >= g.bottom,
+    box: { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
+    gaugeCentre: { x: g.left + g.width / 2, y: g.top + g.height / 2 },
+    text: detail.innerText.replace(/\\s+/g, ' ').trim(),
+  };
+})()`);
+
 const report = { label: LABEL, at: new Date().toISOString(), base: BASE, dashboard: DASHBOARD, praxis: REAL_PRAXIS, scenarios: {} };
-// The tracker's ready states; before mode waits for the old panel's own tiles instead.
+// The tracker's settled states (the tree before the redraw has the same attribute).
 const TRACKER_SETTLED = `['ready', 'unavailable'].includes(document.querySelector('#station-core .allowance-tracker')?.dataset.state)`;
 const TILES_SHOWN = `[...document.querySelectorAll('#station-core .praxis-core-presence a[href]')].some((a) => /Tokens today/i.test(a.innerText))`;
 
@@ -393,7 +465,7 @@ for (const vp of VIEWPORTS) {
     // has read the scenario's usage state.
     const connected = await until(`document.querySelector('#station-core [role="img"]') && !/Offline/.test(document.querySelector('#station-core [role="img"]').getAttribute('aria-label'))`);
     const tokens = await until(TILES_SHOWN, 240_000);
-    const ready = AFTER ? await until(TRACKER_SETTLED) : true;
+    const ready = await until(TRACKER_SETTLED);
     await settle();
     const core = await evalJs(READ_CORE);
     const tokenUsage = await evalJs(`fetch('/api/token-usage', { cache: 'no-store' }).then((r) => r.json()).then((u) => ({ today: u.today, antigravity: u.antigravity, computedAt: u.computedAt })).catch((e) => ({ error: String(e) }))`);
@@ -409,98 +481,181 @@ for (const vp of VIEWPORTS) {
     out.shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-praxis-core.png`);
 
     if (!AFTER) {
-      console.log(`CHECK_NOTE  ${tag}: old panel header reads "${core.headerText}"; under the orb: "${core.coreLabel}" / "${core.coreSummary}"`);
+      console.log(`CHECK_NOTE  ${tag}: before the redraw the panel is ${core.station.height}px tall (core column ${core.column?.height}px, tracker ${core.tracker?.box.height}px) and the tracker reads "${core.tracker?.text}"`);
       continue;
     }
 
-    // 1. The Now indicator is gone from both places.
+    // The Now indicator stays gone from both places (task 3959c675).
     check(!core.nowLabel && !/\bNow\b/.test(core.headerText ?? "Now"), `${tag}: the header row has no Now strip`, core.headerText);
     check(core.coreLabel === null && core.coreSummary === null, `${tag}: no state label or now-running line under the orb`, core.columnText?.slice(0, 80));
-    // 5. The orb's state stays available to assistive technology.
     check(!!core.orb && !!core.orb.state && core.orb.aria?.includes(core.orb.state) && core.orb.canvasAria?.includes(core.orb.state), `${tag}: the orb button names the core's state for assistive technology`, core.orb ? `aria-label "${core.orb.aria}"` : "no orb");
 
     const t = core.tracker;
     if (!check(!!t, `${tag}: the allowance tracker is in the panel`)) continue;
-    // 2. Under the orb, one entry each for Claude, Codex and Antigravity, in that order.
+    // Under the orb, one dial each for Claude, Codex and Antigravity, in that order.
     check(t.box.top >= core.orb.box.bottom && t.box.left >= core.column.left && t.box.right <= core.column.right, `${tag}: the tracker sits under the orb, inside the core column`, `orb bottom ${core.orb.box.bottom}, tracker top ${t.box.top}`);
     check(JSON.stringify(t.providers.map((p) => p.id)) === JSON.stringify(PROVIDERS.map((p) => p.id)) && t.providers.every((p, i) => p.name === PROVIDERS[i].name && p.logo), `${tag}: one entry each for Claude, Codex and Antigravity, with the vendor mark`, t.providers.map((p) => `${p.id}:${p.name}`).join(", "));
-    // 6. Legible and inside the page at this width.
+    // Each provider is a drawn dial, and the three stand side by side: an instrument row, not a list of rows.
+    // 60px is three quarters of the dial's 80-unit drawing: below it the 3-unit inner arc is under 2.25px wide.
+    check(t.providers.every((p) => p.gauge && p.gauge.width >= 60 && p.gauge.height >= 50 && (p.arcs.length > 0 || p.noMeterRing === 1)), `${tag}: each provider is a drawn dial`, t.providers.map((p) => `${p.id} ${p.gauge?.width}x${p.gauge?.height}px, ${p.arcs.length} arc(s)`).join("; "));
+    check(t.providers.every((p) => Math.abs(p.gauge.top - t.providers[0].gauge.top) <= 1) && t.providers[0].gauge.right <= t.providers[1].gauge.left && t.providers[1].gauge.right <= t.providers[2].gauge.left, `${tag}: the three dials stand in one row`, t.providers.map((p) => `${p.id} at ${p.gauge.left},${p.gauge.top}`).join("; "));
+    // Legible and inside the page at this width.
     check(core.pageOverflowX <= 0, `${tag}: the page does not scroll sideways`, `overflow ${core.pageOverflowX}px at ${core.viewport}px`);
-    const outside = t.providers.flatMap((p) => p.windows.filter((w) => w.box.left < t.box.left || w.box.right > t.box.right).map((w) => `${p.id}/${w.key}`));
-    check(outside.length === 0 && t.box.right <= core.station.right, `${tag}: every tracker row lies inside the tracker`, outside.join(", ") || `tracker ${t.box.width}px wide`);
+    const outside = t.providers.filter((p) => p.box.left < t.box.left || p.box.right > t.box.right || p.gauge.left < p.box.left || p.gauge.right > p.box.right).map((p) => p.id);
+    check(outside.length === 0 && t.box.right <= core.station.right, `${tag}: every dial lies inside the tracker`, outside.join(", ") || `tracker ${t.box.width}px wide`);
     // 10px is the smallest text the bridge stations draw data in (globals.css .dispatch-run, .dispatch-voice).
     check(t.minFontPx >= 10, `${tag}: tracker text stays at 10px or more`, `${t.minFontPx}px`);
     if (vp.name === "desktop") check(core.terminal && core.terminal.bottom >= core.column.bottom - 1, `${tag}: the viewscreen is as tall as the core column (no gap under it)`, core.terminal ? `column ${core.column.height}px, viewscreen ${core.terminal.height}px` : "no viewscreen");
     check(["Scheduled", "Done today", "Tokens today"].every((label) => core.tiles.some((tile) => tile.toLowerCase().startsWith(label.toLowerCase()))), `${tag}: the stat tiles are still there`, core.tiles.join(" | "));
+    // One way to Model Control, for the 5-hour windows and holds.
+    check(t.links.length === 1 && t.links[0].href === "/model-control" && /5-hour windows and holds/.test(t.links[0].name ?? ""), `${tag}: the tracker keeps one link to Model Control`, JSON.stringify(t.links));
+    // The words are out of the resting view but never out of reach of assistive technology.
+    check(t.providers.every((p) => p.detail && p.detail.opacity === 0 && !p.detail.hiddenFromAT && p.dial?.role === "group" && p.dial.name === `${p.name} weekly allowance` && p.dial.tabindex === "0" && p.dial.faceHidden === "true"), `${tag}: each dial's detail is invisible at rest, in the accessibility tree, and the dial takes focus`, t.providers.map((p) => `${p.id} opacity ${p.detail?.opacity}`).join(", "));
+    // No taller than the tracker this replaces (main at fde8ab8d), measured by the before run on the same scenario.
+    const was = before?.scenarios?.[tag]?.core;
+    if (check(!!was?.station && !!was?.tracker, `${tag}: the before run measured this scenario on the tree before the redraw`, was ? `report ${BEFORE_REPORT}` : `no ${BEFORE_REPORT}; run with CHECK_LABEL=before and CHECK_DASHBOARD=<baseline>/dashboard first`)) {
+      out.heights = { before: { station: was.station.height, column: was.column.height, tracker: was.tracker.box.height }, after: { station: core.station.height, column: core.column.height, tracker: t.box.height } };
+      check(core.station.height <= was.station.height && core.column.height <= was.column.height && t.box.height <= was.tracker.box.height, `${tag}: the Praxis Core section, its core column and the tracker are no taller than before the redraw`, `section ${was.station.height}px to ${core.station.height}px, core column ${was.column.height}px to ${core.column.height}px, tracker ${was.tracker.box.height}px to ${t.box.height}px`);
+    }
 
     if (name === "unavailable") {
-      check(t.state === "unavailable" && !/\d\s*%/.test(t.text) && t.providers.every((p) => p.meter === "unknown" && p.windows.length === 0), `${tag}: with usage state unreachable every provider reads unknown, with no percentage`, t.text.slice(0, 160));
+      check(t.state === "unavailable" && !/\d\s*%/.test(t.text) && t.providers.every((p) => p.meter === "unknown" && p.windows.length === 0 && p.arcs.length === 0), `${tag}: with usage state unreachable every provider reads unknown, with no percentage`, t.text.slice(0, 160));
+      check(t.providers.every((p) => p.noMeterRing === 1 && p.tracks === 0 && p.face === `? ${p.name} unreachable` && /usage state is unreachable/.test(p.detail.note ?? "")), `${tag}: an unreachable provider is a thin dashed ring with a question mark, not an empty track`, t.providers.map((p) => `"${p.face}"`).join(", "));
       continue;
     }
     const asOf = t.asOf;
     // The stated read time falls after an answer was sent and before the next one.
     const next = serves[serves.indexOf(served) + 1];
     check(Number.isFinite(asOf) && !!served && served.capturedAt <= asOf && (!next || asOf < next.capturedAt), `${tag}: the tracker's stated read time is the moment it received the usage state it shows`, asOf && served ? `read ${new Date(asOf).toISOString()}, answer sent ${new Date(served.capturedAt).toISOString()} (${serves.indexOf(served) + 1} of ${serves.length})` : "none");
+    check(t.providers.every((p) => /^Usage state as of \d/.test(p.detail.asOf ?? "") && p.detail.capNote === "The provider reports a share used, never a token cap."), `${tag}: each detail states when usage state was read and that no token cap is reported`, t.providers[0].detail.asOf);
     out.expected = {};
-    for (const { id } of PROVIDERS) {
+    for (const { id, name: providerName, lead } of PROVIDERS) {
       const family = state.families?.[id];
       const shown = t.providers.find((p) => p.id === id);
       const weekly = (family?.rateLimits ?? []).filter((m) => m.windowMinutes === WEEK_MINUTES);
       const others = (family?.rateLimits ?? []).filter((m) => m.windowMinutes !== WEEK_MINUTES);
       if (!weekly.length) {
-        // 4. An unreported meter is unknown, never a zero.
-        check(shown.meter === "unreported" && shown.windows.length === 0 && !/\d\s*%/.test(shown.text) && /no weekly/i.test(shown.note ?? ""), `${tag}: ${id} reports no weekly meter and reads as unreported, with no percentage`, shown.text);
+        // An unreported meter is unknown, never a zero: no track, no fill, no figure.
+        check(shown.meter === "unreported" && shown.windows.length === 0 && shown.arcs.length === 0 && shown.noMeterRing === 1 && shown.tracks === 0 && !/\d\s*%/.test(shown.text) && /no weekly/i.test(shown.detail.note ?? ""), `${tag}: ${id} reports no weekly meter and reads as unreported, with no percentage and no track`, shown.text);
+        check(shown.face === `no meter ${providerName} not reported`, `${tag}: ${id}'s dial says "no meter" where a figure would be`, `"${shown.face}"`);
         continue;
       }
-      check(shown.meter === "reported" && shown.windows.length === weekly.length && weekly.every((m) => shown.windows.some((w) => w.key === windowKey(m))), `${tag}: ${id} shows each weekly window the provider reported and no other`, `${shown.windows.map((w) => w.key).join(", ")} of ${weekly.map(windowKey).join(", ")}${others.length ? ` (not weekly: ${others.map(windowKey).join(", ")})` : ""}`);
+      const keys = weekly.map(windowKey);
+      check(shown.meter === "reported" && shown.windows.length === weekly.length && keys.every((k) => shown.windows.some((w) => w.key === k)), `${tag}: ${id} names each weekly window the provider reported and no other`, `${shown.windows.map((w) => w.key).join(", ")} of ${keys.join(", ")}${others.length ? ` (not weekly: ${others.map(windowKey).join(", ")})` : ""}`);
+      // Every weekly window is drawn: the main one as the outer arc, the rest inside it.
+      const leadKey = keys.includes(lead) ? lead : keys[0];
+      check(shown.arcs.length === weekly.length && shown.more === null && shown.arcs[0].key === leadKey && shown.arcs[0].ring === "lead" && shown.arcs.slice(1).every((a) => a.ring === "inner" && keys.includes(a.key)), `${tag}: ${id} draws every weekly window, the main one outermost`, shown.arcs.map((a) => `${a.key}:${a.ring}`).join(", "));
       for (const m of weekly) {
-        const w = shown.windows.find((x) => x.key === windowKey(m));
-        if (!w) continue;
+        const key = windowKey(m);
+        const w = shown.windows.find((x) => x.key === key);
+        const a = shown.arcs.find((x) => x.key === key);
+        if (!w || !a) continue;
         const want = expectWindow(m, asOf);
-        out.expected[`${id}/${windowKey(m)}`] = { reported: { usedPercent: m.usedPercent, resetsAt: m.resetsAt, ts: m.ts }, want, shown: { used: w.used, elapsed: w.elapsed, left: w.left, pace: w.paceText, stale: w.staleText } };
-        const where = `${tag}: ${id} ${windowKey(m)}`;
+        const isLead = key === leadKey;
+        out.expected[`${id}/${key}`] = { reported: { usedPercent: m.usedPercent, resetsAt: m.resetsAt, ts: m.ts }, want, shown: { used: w.used, elapsed: w.elapsed, left: w.left, pace: w.paceText, stale: w.staleText, fillShare: a.fillShare, pinShare: a.pinShare, flare: !!a.flare, pegged: a.pegged, segmented: a.segmented } };
+        const where = `${tag}: ${id} ${key}`;
         if (want.expired) {
-          // 4. A reading from a window that has since reset is not shown as the current use.
-          check(w.expired === "true" && w.used === null && w.left === null && w.pace === "unknown" && /reset/i.test(w.text) && w.fillShare === null, `${where}: a reading whose reset time has passed is shown as awaiting a new reading, not as current use`, w.text);
+          // A reading from a window that has since reset is not shown as the current use.
+          check(a.expired === "true" && a.fillShare === null && a.pinShare === null && a.hollow && w.expired === "true" && w.used === null && w.left === null && w.meter === null && /window reset/i.test(w.text) && /Awaiting a reading for the new week/.test(w.text), `${where}: a reading whose reset time has passed is drawn as an outlined empty track, awaiting a new reading`, w.text);
+          if (isLead) check(shown.face === `${providerName} awaiting read` && shown.resetGlyph && shown.figure === null, `${where}: the dial shows a reset glyph and no figure`, `"${shown.face}"`);
           continue;
         }
-        // 2 and 3. The provider's percentage, the share of the week elapsed, the time left, the pace.
-        check(w.used === want.used, `${where}: shows the provider's used percentage`, `"${w.used}" for ${m.usedPercent}`);
-        check(w.meter && Number(w.meter.now) === m.usedPercent && Math.abs(w.fillShare - Math.min(100, m.usedPercent) / 100) < 0.02, `${where}: the bar is filled to the used percentage`, `fill ${(w.fillShare * 100).toFixed(1)}%`);
+        // The provider's percentage: in words, as the meter's value, and as the length of the fill.
+        check(w.used === want.used, `${where}: the detail states the provider's used percentage`, `"${w.used}" for ${m.usedPercent}`);
+        check(w.meter && Number(w.meter.now) === m.usedPercent && a.fillAlongTrack && Math.abs(a.fillShare - Math.min(100, m.usedPercent) / 100) < 0.02, `${where}: the arc is filled to the used percentage`, `fill ${(a.fillShare * 100).toFixed(1)}% of the scale`);
+        check(a.pegged === m.usedPercent >= 100, `${where}: the end-stop block is drawn exactly when use is at or past 100%`, `block ${a.pegged}, used ${m.usedPercent}`);
         if (want.elapsed === null) {
-          // 4. No reported reset: no elapsed share, no time left, no pace, and no tick.
-          check(w.elapsed === null && w.left === null && w.pace === "unknown" && w.tickShare === null && /reset time not reported/i.test(w.text) && !/\bleft\b/.test(w.text), `${where}: with no reported reset time, the week share, time left and pace read as unknown`, w.text);
+          // No reported reset: no pin, no elapsed share, no time left, no pace, and a dotted track.
+          check(a.pinShare === null && !a.flare && a.reset === "unreported" && a.trackDash !== "none" && w.elapsed === null && w.left === null && w.pace === "unknown" && /reset time not reported/i.test(w.text) && !/\bleft\b/.test(w.text), `${where}: with no reported reset time there is no pin, the track is dotted, and the week share, time left and pace read as unknown`, `${w.text} (track dash ${a.trackDash})`);
+          if (isLead) check(shown.status === "no reset time", `${where}: the dial says "no reset time" where the time left would be`, `"${shown.face}"`);
         } else {
-          check(w.elapsed === want.elapsed, `${where}: shows the share of the weekly window elapsed`, `"${w.elapsed}"`);
-          check(w.left === want.left, `${where}: shows the time left until the reported reset`, `"${w.left}" for reset ${new Date(m.resetsAt).toISOString()}`);
-          check(w.pace === want.pace && w.paceText === want.paceText, `${where}: says whether use is ahead of or behind the week`, `"${w.paceText}"`);
+          check(w.elapsed === want.elapsed, `${where}: the detail states the share of the weekly window elapsed`, `"${w.elapsed}"`);
+          check(w.left === want.left, `${where}: the detail states the time left until the reported reset`, `"${w.left}" for reset ${new Date(m.resetsAt).toISOString()}`);
+          check(w.pace === want.pace && a.pace === want.pace && w.paceText === want.paceText, `${where}: the detail says whether use is ahead of or behind the week`, `"${w.paceText}"`);
           const elapsedShare = Math.min(1, Math.max(0, 1 - (m.resetsAt - asOf) / (WEEK_MINUTES * MINUTE)));
-          check(w.tickShare !== null && Math.abs(w.tickShare - elapsedShare) < 0.02, `${where}: the pace tick stands at the elapsed share of the week`, `tick ${(w.tickShare * 100).toFixed(1)}%, elapsed ${(elapsedShare * 100).toFixed(1)}%`);
+          check(a.pinShare !== null && Math.abs(a.pinShare - elapsedShare) < 0.02 && a.trackDash === "none" && a.pinHead === isLead, `${where}: the pin stands on the arc at the elapsed share of the week`, `pin ${(a.pinShare * 100).toFixed(1)}%, elapsed ${(elapsedShare * 100).toFixed(1)}%`);
+          // Pace without colour: over pace, the fill runs past the pin and that part is drawn wider; otherwise it stops at or short of the pin and nothing is widened.
+          const usedShare = Math.min(100, m.usedPercent) / 100;
+          if (want.pace === "over" && usedShare > elapsedShare) check(!!a.flare && a.flare.width > a.flare.fillWidth && a.flare.length > 0 && a.fillShare > a.pinShare, `${where}: over pace, the fill passes the pin and is drawn wider beyond it`, a.flare ? `fill ${a.flare.fillWidth}px wide, ${a.flare.width}px wide past the pin` : "no wider part");
+          else check(!a.flare, `${where}: not over pace, so no part of the fill is widened`, `pace ${want.pace}`);
+          if (isLead) check(shown.status === want.left, `${where}: the dial shows the time left until the reset`, `"${shown.status}"`);
         }
-        // 4. Stale exactly when the reading is older than one percent of its window.
-        check((w.stale === "true") === want.stale && (want.stale ? /stale/i.test(w.staleText ?? "") : w.staleText === null), `${where}: ${want.stale ? "an old reading is marked stale with its age" : "a current reading is not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
+        if (isLead) check(shown.figure === percent(m.usedPercent) && shown.face === `${shown.figure} ${providerName} ${shown.status}`, `${where}: at rest the dial shows the provider, one figure and one line under it, and nothing else in words`, `"${shown.face}"`);
+        // Stale exactly when the reading is older than one percent of its window: segmented fill, and the age in the detail.
+        check((a.stale === "true") === want.stale && a.segmented === want.stale && (w.stale === "true") === want.stale && (want.stale ? /^stale · read .+ ago$/.test(w.staleText ?? "") && /stale: read .+ ago$/.test(w.meter.valueText) : w.staleText === null) && (!isLead || shown.staleGlyph === want.stale), `${where}: ${want.stale ? "an old reading is drawn in segments and marked stale with its age" : "a current reading is drawn solid and not marked stale"}`, w.staleText ?? `read ${span(asOf - m.ts)} before the page`);
+        // Everything the row used to spell out is in the meter's value text.
+        check(w.meter.valueText.startsWith(`${want.used}, `) && /, read \S/.test(w.meter.valueText) && (want.elapsed === null ? /share of week unknown, reset time not reported, pace unknown/.test(w.meter.valueText) : w.meter.valueText.includes(`${want.elapsed} elapsed, resets `) && w.meter.valueText.includes(`, ${want.left}, ${want.paceText}, read `)) && /^Read \S/.test(w.read ?? ""), `${where}: the meter's value text carries the percentage, pace, reset moment and read time`, w.meter.valueText);
       }
     }
-    // No allotment is derived: the tracker never states tokens "of" a cap or tokens left.
-    check(!/\bof\s+~?[\d.,]+\s*[kM]?\s*(tokens|allowance)|tokens (left|remaining)|\bcap\b|allotment/i.test(t.text), `${tag}: no token allotment or tokens-left figure appears`, t.text.slice(0, 120));
+    // No allotment is derived: the tracker never states tokens "of" a cap or tokens left. The sentence that says
+    // providers report no cap is checked word for word above and left out of this search.
+    check(!/\bof\s+~?[\d.,]+\s*[kM]?\s*(tokens|allowance)|tokens (left|remaining)|\bcap\b|allotment/i.test(t.textWithoutCapNote), `${tag}: no token allotment or tokens-left figure appears`, t.textWithoutCapNote.slice(0, 120));
     if (name === "mixed") {
       const fable = t.providers[0].windows.find((w) => w.key === "seven_day_fable");
-      check(fable && fable.used === "112.4% used" && fable.fillShare <= 1.001, `${tag}: use past 100% keeps the provider's figure and a full bar`, fable ? `${fable.used}, fill ${(fable.fillShare * 100).toFixed(0)}%` : "missing");
-      check(t.providers[0].windows[0].pace === "over" && t.providers[1].windows[0].stale === "true", `${tag}: Claude reads over pace and the old Codex reading reads stale`);
+      const fableArc = t.providers[0].arcs.find((a) => a.key === "seven_day_fable");
+      check(fable && fableArc && fable.used === "112.4% used" && fable.meter.max === "112.4" && fableArc.fillShare <= 1.001 && fableArc.pegged, `${tag}: use past 100% keeps the provider's figure, a full arc and the end-stop block`, fable ? `${fable.used}, fill ${(fableArc.fillShare * 100).toFixed(0)}%` : "missing");
+      check(t.providers[0].arcs[0].pace === "over" && !!t.providers[0].arcs[0].flare && t.providers[1].arcs[0].stale === "true" && t.providers[1].arcs[0].segmented && t.providers[1].arcs[0].pace === "under" && !t.providers[1].arcs[0].flare, `${tag}: Claude is drawn over pace and the old Codex reading is drawn under pace and stale`);
+    }
+    if (name === "expired") {
+      // Real zero use, beside the states that are not zero: a solid track with a pin and "0%".
+      const zero = t.providers[0];
+      check(zero.figure === "0%" && zero.arcs[0].fillShare === 0 && zero.arcs[0].pinShare !== null && zero.arcs[0].trackDash === "none" && !zero.arcs[0].hollow && zero.noMeterRing === 0, `${tag}: zero use is a solid empty track with a pin and the figure 0%`, `"${zero.face}"`);
+    }
+
+    // Hover and focus bring the words up, inside the panel and clear of the dial they describe.
+    const details = (out.details = {});
+    for (const p of name === "live" || name === "mixed" || name === "expired" ? PROVIDERS : PROVIDERS.slice(0, 1)) {
+      const rest = await readDetail(p.id);
+      let hovered = null;
+      if (!vp.mobile) {
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rest.gaugeCentre.x, y: rest.gaugeCentre.y });
+        await settle();
+        hovered = await readDetail(p.id);
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+        await settle();
+        const left = await readDetail(p.id);
+        check(rest.opacity === 0 && hovered.opacity === 1 && left.opacity === 0, `${tag}: ${p.id}'s detail shows while the pointer is on the dial and goes when it leaves`, `opacity ${rest.opacity}, ${hovered.opacity}, ${left.opacity}`);
+      } else {
+        // A phone has no pointer to hover with: a tap on the dial is what brings the detail up.
+        const touch = [{ x: Math.round(rest.gaugeCentre.x), y: Math.round(rest.gaugeCentre.y) }];
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: touch });
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await until(`document.activeElement === document.querySelector('#station-core [data-provider="${p.id}"] .allowance-dial')`, 10_000);
+        await settle();
+        hovered = await readDetail(p.id);
+        // And a tap elsewhere (the panel's title) puts it away.
+        const away = await evalJs(`(() => { const r = document.querySelector('#station-core h3').getBoundingClientRect(); return [{ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }]; })()`);
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: away });
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await until(`document.activeElement !== document.querySelector('#station-core [data-provider="${p.id}"] .allowance-dial')`, 10_000);
+        await settle();
+        const left = await readDetail(p.id);
+        check(rest.opacity === 0 && hovered.focused && hovered.opacity === 1 && !left.focused && left.opacity === 0, `${tag}: a tap on ${p.id}'s dial brings its detail up and a tap elsewhere puts it away`, `opacity ${rest.opacity}, ${hovered.opacity}, ${left.opacity}; dial focused ${hovered.focused}, then ${left.focused}`);
+      }
+      await evalJs(`(document.querySelector('#station-core [data-provider="${p.id}"] .allowance-dial').focus(), true)`);
+      await settle();
+      const focused = await readDetail(p.id);
+      details[p.id] = { rest, hovered, focused };
+      check(focused.focused && focused.opacity === 1 && focused.insidePanel && focused.clearOfDial, `${tag}: ${p.id}'s detail shows on focus, inside the panel and clear of its dial`, `${focused.box.width}x${focused.box.height}px at ${focused.box.left},${focused.box.top}`);
+      if (name !== "unreported") details[p.id].shot = await shotOf(vp, "#station-core", `${name}-${vp.name}-detail-${p.id}.png`);
+      await evalJs(`(document.activeElement?.blur(), true)`);
+      await settle();
+      check((await readDetail(p.id)).opacity === 0, `${tag}: ${p.id}'s detail goes when focus leaves`);
     }
 
     if (name === "live") {
-      // Measured tokens sit beside the meters, labelled, and match /api/token-usage.
+      // Measured tokens are in the detail, labelled, and match /api/token-usage.
       const fmt = (n) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n));
       const measured = { claude: tokenUsage.today?.claudeCode, codex: tokenUsage.today?.codex };
-      const shownMeasured = Object.fromEntries(t.providers.map((p) => [p.id, p.measured]));
+      const shownMeasured = Object.fromEntries(t.providers.map((p) => [p.id, p.detail.measured]));
       // The token route keeps counting while the page is open; accept the figure before or after the page's read.
-      console.log(`CHECK_NOTE  ${tag}: measured today on the page ${JSON.stringify(shownMeasured)}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
-      check(["claude", "codex"].every((id) => /measured/i.test(shownMeasured[id] ?? "") && /today/i.test(shownMeasured[id])), `${tag}: Claude and Codex show token counts labelled as measured today`, JSON.stringify(shownMeasured));
+      console.log(`CHECK_NOTE  ${tag}: measured today in the detail ${JSON.stringify(shownMeasured)}; /api/token-usage a moment later claude ${measured.claude} codex ${measured.codex}`);
+      check(["claude", "codex"].every((id) => /measured/i.test(shownMeasured[id] ?? "") && /today/i.test(shownMeasured[id])), `${tag}: Claude's and Codex's details give token counts labelled as measured today`, JSON.stringify(shownMeasured));
       check(!/measured/i.test(shownMeasured.antigravity ?? ""), `${tag}: Antigravity's figure is never labelled measured (only an estimate exists)`, String(shownMeasured.antigravity));
+      check(t.providers.every((p) => !/measured|estimated/i.test(p.face)), `${tag}: no token count is on a dial's face`, t.providers.map((p) => `"${p.face}"`).join(", "));
       out.measuredExpected = { claude: measured.claude == null ? null : fmt(measured.claude), codex: measured.codex == null ? null : fmt(measured.codex) };
 
-      // 5. The orb's activity modal states the core's state.
+      // The orb's activity modal states the core's state.
       await evalJs(`(document.querySelector('#station-core .praxis-core-presence > button').click(), true)`);
       const opened = await until(`[...document.querySelectorAll('[role="dialog"]')].some((d) => /core activity/i.test(d.innerText) && d.querySelector('[data-core-state]'))`, 15_000);
       const modal = await evalJs(`(() => { const d = [...document.querySelectorAll('[role="dialog"]')].find((x) => /core activity/i.test(x.innerText)); const s = d?.querySelector('[data-core-state]'); return s ? { state: s.dataset.coreState, text: s.innerText.replace(/\\s+/g, ' ').trim() } : null; })()`);
@@ -511,13 +666,14 @@ for (const vp of VIEWPORTS) {
       await evalJs(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || true`);
       check(await until(`![...document.querySelectorAll('[role="dialog"]')].some((d) => /core activity/i.test(d.innerText))`, 10_000), `${tag}: the modal closes again`);
 
-      // 6. Reduced motion: the bar's fill does not animate.
-      const motion = t.providers.flatMap((p) => p.windows.map((w) => w.fillTransition)).filter(Boolean);
+      // Reduced motion: the fill, the pin and the detail do not ease.
+      const moving = `[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-pin, #station-core .allowance-detail')].map((el) => getComputedStyle(el).transitionDuration)`;
+      const motion = await evalJs(moving);
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await painted();
-      const reduced = await evalJs(`[...document.querySelectorAll('#station-core .allowance-fill, #station-core .allowance-tick')].map((el) => getComputedStyle(el).transitionDuration)`);
+      const reduced = await evalJs(moving);
       await send("Emulation.setEmulatedMedia", { features: [] });
-      check(motion.length > 0 && motion.every((d) => parseFloat(d) > 0) && reduced.length > 0 && reduced.every((d) => parseFloat(d) === 0), `${tag}: the bars ease by default and do not move under prefers-reduced-motion`, `default ${[...new Set(motion)].join(",")}; reduced ${[...new Set(reduced)].join(",")}`);
+      check(motion.length > 0 && motion.every((d) => parseFloat(d) > 0) && reduced.length === motion.length && reduced.every((d) => parseFloat(d) === 0), `${tag}: the dials ease by default and do not move under prefers-reduced-motion`, `default ${[...new Set(motion)].join(",")}; reduced ${[...new Set(reduced)].join(",")}`);
     }
   }
 }
