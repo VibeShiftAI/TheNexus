@@ -1,0 +1,75 @@
+# npm test (dashboard, worktree, TMPDIR on scratch), run 2026-12-03
+ℹ {"counts":{"mount":1,"executor":0,"idle":1,"council":1,"sitting":1,"hidden":0,"return":1},"total":5,"hiddenRosterReads":{"arbiter":0,"benches":0}}
+ℹ {"during":1,"after":1,"shown":"abe294b2-ffc6-4c04-9eb5-609083f3a9c8","previous":"5f87dafb-e16b-47c1-ac88-07709514ec8b","stored":"abe294b2-ffc6-4c04-9eb5-609083f3a9c8"}
+ℹ {"during":1,"after":1,"shown":"0daf2fa8-120b-43ac-8426-8041b343e464","previous":"5cabd639-b033-46ba-b6f1-c74afdbea6e3","stored":"0daf2fa8-120b-43ac-8426-8041b343e464"}
+ℹ {"during":1,"after":1,"shown":"4a9486ef-967c-4532-8fde-6af1520ac80d","previous":"d62a4449-f861-4c89-b88f-d65887ac83bf","stored":"4a9486ef-967c-4532-8fde-6af1520ac80d"}
+ℹ {"during":1,"after":1,"shown":"40e114d9-3c60-4874-b6cf-2770e8442571","previous":"d3b08dfe-f7af-47c9-85d4-4df39bc278d3","stored":"40e114d9-3c60-4874-b6cf-2770e8442571"}
+ℹ {"previous":"a74edc0f-4895-4b4b-9840-d828325e8672","shown":"c89f966b-3d6a-4532-a8c5-bc560e3690aa","active":"c89f966b-3d6a-4532-a8c5-bc560e3690aa","stored":"c89f966b-3d6a-4532-a8c5-bc560e3690aa","copies":1,"visible":1,"draft":"","system":["Could not open the conversation. Please try again.Dec 3, 2026, 4:25:45 PM"]}
+ℹ {"previous":"cabbf151-f4e1-4b93-996f-a78588cea983","shown":"3b3a2f8c-5db7-4056-8c7f-4c245048e40c","active":"3b3a2f8c-5db7-4056-8c7f-4c245048e40c","stored":"3b3a2f8c-5db7-4056-8c7f-4c245048e40c","copies":1,"visible":1,"draft":"","system":["Could not open the conversation. Please try again.Dec 3, 2026, 4:25:45 PM"]}
+ℹ {"firstRequest":["first.txt"],"remainingChips":["later.txt"]}
+ℹ {"stored":1,"visibleUserRows":1,"replyVisible":true}
+ℹ {"stored":false,"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigationCheck this saved turnDismiss"}
+ℹ {"stored":false,"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigationCheck this saved turnDismiss"}
+ℹ {"shownIsB":true,"draft":"","notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss"}
+ℹ {"rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:25:45 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss"}
+ℹ {"rows":["📥 /ingest short pasted noteDec 3, 2026, 4:25:45 PM"],"notice":null}
+ℹ {"draft":"","notice":"A message sent before you switched chats could not be confirmed.Message sent during navigation\n\n📎 2 file(s) attached: evidence.txt, second.txt\n\n🎤 Voice memo attached (0s)Check this saved turnDismiss"}
+ℹ {"shown":"3b82d4ff-bd41-47be-b4b2-b6e2b133ac7e","active":"3b82d4ff-bd41-47be-b4b2-b6e2b133ac7e","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:25:45 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:45 PM"],"notice":null,"stored":0}
+ℹ {"shown":"8b7a304b-074f-4c34-ac62-a796eabf0c9c","active":"8b7a304b-074f-4c34-ac62-a796eabf0c9c","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:25:45 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:45 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"shown":"db398937-e361-4527-8e78-7767dcec73fc","active":"db398937-e361-4527-8e78-7767dcec73fc","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:25:45 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:46 PM"],"notice":null,"stored":0}
+ℹ {"shown":"5a792317-0f62-4cdd-85e8-62cf6e1e9177","active":"5a792317-0f62-4cdd-85e8-62cf6e1e9177","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:25:46 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:46 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"shown":"f021c125-b11d-4ccd-9dc3-9df92888b15e","active":"f021c125-b11d-4ccd-9dc3-9df92888b15e","draft":"","rows":["📥 /ingest short pasted noteDec 3, 2026, 4:25:46 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:46 PM"],"notice":null,"stored":0}
+ℹ {"shown":"458213a9-4aa9-47ce-9cbc-308146e921d0","active":"458213a9-4aa9-47ce-9cbc-308146e921d0","draft":"","rows":["📥 /ingest important pasted note important pasted note important pasted note important past...Dec 3, 2026, 4:25:46 PM"],"system":["❌ Ingestion failed: Ingest unavailableDec 3, 2026, 4:25:46 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note important pasted note tail of the noteDismiss","stored":0}
+ℹ {"rows":["📥 /ingest short pasted noteDec 3, 2026, 4:25:46 PM"],"notice":"An /ingest sent before you switched chats failed: Ingest unavailable/ingest short pasted noteDismiss"}
+ℹ tests 1577
+ℹ suites 0
+ℹ pass 1577
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22992.042916
+exit 0
+
+# NEXT_DIST_DIR=.next-verify npm run build in /Volumes/Projects/.scratch-001ca237/TheNexus/dashboard (real dashboard/node_modules, root node_modules symlink removed for the build)
+├ ƒ /api/token-usage
+├ ○ /calendar
+├ ƒ /chat/turns/[id]
+├ ○ /codex
+├ ○ /core-lab
+├ ○ /council
+├ ○ /documents
+├ ƒ /documents/[id]
+├ ○ /icon.png
+├ ○ /inbox
+├ ○ /intake-reports
+├ ○ /knowledge-ingestion
+├ ○ /llm-activity
+├ ○ /local-queue
+├ ○ /login
+├ ○ /mail
+├ ○ /model-control
+├ ○ /operator-sign-in
+├ ○ /ops
+├ ƒ /project/[id]
+├ ○ /session
+├ ƒ /session/probe
+├ ○ /session/renewed
+├ ○ /studio
+├ ○ /studio/catalog
+├ ƒ /studio/idea/[id]
+├ ○ /studio/simulator
+├ ○ /system-map
+├ ○ /system-monitor
+├ ○ /task-board
+├ ƒ /task/[id]
+├ ƒ /task/[id]/labeling
+└ ○ /workflow-builder
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+build exit 0

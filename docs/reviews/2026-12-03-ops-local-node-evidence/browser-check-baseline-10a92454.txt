@@ -1,0 +1,201 @@
+CHECK_API http://127.0.0.1:53545 (empty temp database; Praxis stand-in http://127.0.0.1:53544)
+CHECK_BASE http://localhost:53564 (after; dashboard /Volumes/Projects/.scratch-001ca237/base/TheNexus/dashboard)
+CHECK_OK   desktop idle: the Ops graphic shows the scenario :: data-live=true data-runs=0
+CHECK_HEIGHT after desktop idle: Ops panel (#station-dispatch) 590px, map 410px at 1440px wide
+CHECK_OK   desktop idle: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop idle: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: Standing by | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop idle: the connector lines pass through the logo :: 4 wire ends on logos
+CHECK_OK   desktop idle: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop idle: one child node per live run :: 0 nodes for 0 runs + 0 sitting seats
+CHECK_OK   desktop idle: every run is under its own provider with its task title on hover :: 0 matched
+CHECK_OK   desktop idle: no run node draws its task title; the title stays in the hover title and aria-label :: 0 nodes
+CHECK_OK   desktop idle: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop idle: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop idle: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 0 tagged, 0 with the role stand-in
+CHECK_OK   desktop idle: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop idle: a provider is expanded only while it holds runs :: antigravity=false codex=false claude-code=false openrouter=false
+CHECK_OK   desktop idle: every run node lies inside the graphic at a usable size :: narrowest Infinitypx
+CHECK_OK   desktop idle: no two run nodes overlap
+CHECK_OK   desktop idle: run node text stays at 10px or more :: no runs
+CHECK_OK   desktop idle: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop idle: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   desktop idle: work flows along the edges of every busy node :: 0 run wires and 0 hub wires animating (none while idle)
+CHECK_OK   desktop idle: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default RECONNECTING WEEKLY ALLOWANCE Model Control → 
+CHECK_OK   desktop busy: the Ops graphic shows the scenario :: data-live=true data-runs=6
+CHECK_HEIGHT after desktop busy: Ops panel (#station-dispatch) 749px, map 569px at 1440px wide
+CHECK_OK   desktop busy: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop busy: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 1 building | Inspect Codex: 2 building | Inspect Claude Code: 2 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   desktop busy: the connector lines pass through the logo :: 10 wire ends on logos
+CHECK_OK   desktop busy: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop busy: one child node per live run :: 6 nodes for 6 runs + 0 sitting seats
+CHECK_OK   desktop busy: every run is under its own provider with its task title on hover :: 6 matched
+CHECK_OK   desktop busy: no run node draws its task title; the title stays in the hover title and aria-label :: 6 nodes
+CHECK_OK   desktop busy: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop busy: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop busy: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 3 tagged, 3 with the role stand-in
+CHECK_OK   desktop busy: a run with no reported model reads 'unknown' :: 1 such runs
+CHECK_OK   desktop busy: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   desktop busy: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop busy: no two run nodes overlap
+CHECK_OK   desktop busy: run node text stays at 10px or more :: rows per node: 2,2,2,1,1,2
+CHECK_OK   desktop busy: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop busy: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   desktop busy: work flows along the edges of every busy node :: 6 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   desktop busy: the flow marker moves between frames :: stroke-dashoffset -39.5824px -> -46.6648px
+CHECK_OK   desktop busy: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop busy: a run node opens the executor drill-down :: CLAUDE CODE dispatch telemetry ACTIVE RUNS Expand the Ops graphic to show every running agent TESTING TASK started Dec 3
+CHECK_OK   desktop busy: the drill-down closes again
+CHECK_OK   desktop busy: a provider node opens the executor drill-down :: CODEX dispatch telemetry ACTIVE RUNS Number the day's schedule slots TESTING TASK started Dec 3, 04:06 PM 26 min /tmp/fi
+CHECK_OK   desktop busy: the drill-down closes again
+CHECK_OK   desktop overflow: the Ops graphic shows the scenario :: data-live=true data-runs=25
+CHECK_HEIGHT after desktop overflow: Ops panel (#station-dispatch) 1340px, map 1160px at 1440px wide
+CHECK_OK   desktop overflow: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop overflow: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 2 building; council reported | Inspect Codex: 5 building · 2 reviewing; council deliberating | Inspect Claude Code: 12 building · 2 reviewing; council deliberating | Inspect OpenRouter: Standing by
+CHECK_OK   desktop overflow: the connector lines pass through the logo :: 29 wire ends on logos
+CHECK_OK   desktop overflow: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop overflow: one child node per live run :: 25 nodes for 23 runs + 2 sitting seats
+CHECK_OK   desktop overflow: every run is under its own provider with its task title on hover :: 23 matched
+CHECK_OK   desktop overflow: no run node draws its task title; the title stays in the hover title and aria-label :: 25 nodes
+CHECK_OK   desktop overflow: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop overflow: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop overflow: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 6 tagged, 17 with the role stand-in
+CHECK_OK   desktop overflow: a run with no reported model reads 'unknown' :: 3 such runs
+CHECK_OK   desktop overflow: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   desktop overflow: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop overflow: no two run nodes overlap
+CHECK_OK   desktop overflow: run node text stays at 10px or more :: rows per node: 2,2,2,2,2,2,2,2,1,2,1,2,2,2,1,2,2,2,1,2,2,2,1,2,2
+CHECK_OK   desktop overflow: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop overflow: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   desktop overflow: work flows along the edges of every busy node :: 25 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   desktop overflow: the flow marker moves between frames :: stroke-dashoffset -35.83px -> -44.165px
+CHECK_OK   desktop overflow: queued work stays visible, with its slot tag :: 01 S9 Queued: rebuild the system map 4m 02 Queued: refresh the model registry 2m +1 queued · open queue
+CHECK_OK   desktop overflow: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop trouble: the Ops graphic shows the scenario :: data-live=true data-runs=3
+CHECK_HEIGHT after desktop trouble: Ops panel (#station-dispatch) 662px, map 482px at 1440px wide
+CHECK_OK   desktop trouble: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop trouble: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Run failed | Inspect Codex: Suspended | Inspect Claude Code: 1 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   desktop trouble: the connector lines pass through the logo :: 7 wire ends on logos
+CHECK_OK   desktop trouble: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:failed 2px solid rgb(251, 113, 133) | codex:suspended 2px solid rgb(251, 191, 36) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop trouble: one child node per live run :: 3 nodes for 3 runs + 0 sitting seats
+CHECK_OK   desktop trouble: every run is under its own provider with its task title on hover :: 3 matched
+CHECK_OK   desktop trouble: no run node draws its task title; the title stays in the hover title and aria-label :: 3 nodes
+CHECK_OK   desktop trouble: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop trouble: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop trouble: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 2 tagged, 1 with the role stand-in
+CHECK_OK   desktop trouble: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop trouble: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=true openrouter=false
+CHECK_OK   desktop trouble: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop trouble: no two run nodes overlap
+CHECK_OK   desktop trouble: run node text stays at 10px or more :: rows per node: 2,1,2
+CHECK_OK   desktop trouble: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop trouble: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   desktop trouble: work flows along the edges of every busy node :: 3 run wires and 2 hub wires animating (module-flow)
+CHECK_OK   desktop trouble: the flow marker moves between frames :: stroke-dashoffset -34.5825px -> -40px
+CHECK_OK   desktop trouble: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_FAIL desktop delayed: the Ops graphic shows the scenario :: data-live=false data-runs=0
+CHECK_HEIGHT after desktop delayed: Ops panel (#station-dispatch) 590px, map 410px at 1440px wide
+CHECK_OK   desktop delayed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code
+CHECK_OK   desktop delayed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Signal delayed | Inspect Codex: Signal delayed | Inspect Claude Code: Signal delayed
+CHECK_OK   desktop delayed: the connector lines pass through the logo :: 3 wire ends on logos
+CHECK_OK   desktop delayed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:delayed 2px dashed rgb(148, 163, 184) | codex:delayed 2px dashed rgb(148, 163, 184) | claude-code:delayed 2px dashed rgb(148, 163, 184)
+CHECK_OK   phone idle: the Ops graphic shows the scenario :: data-live=true data-runs=0
+CHECK_HEIGHT after phone idle: Ops panel (#station-dispatch) 757px, map 577px at 390px wide
+CHECK_OK   phone idle: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone idle: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: Standing by | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone idle: the connector lines pass through the logo :: 4 wire ends on logos
+CHECK_OK   phone idle: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone idle: one child node per live run :: 0 nodes for 0 runs + 0 sitting seats
+CHECK_OK   phone idle: every run is under its own provider with its task title on hover :: 0 matched
+CHECK_OK   phone idle: no run node draws its task title; the title stays in the hover title and aria-label :: 0 nodes
+CHECK_OK   phone idle: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone idle: task runs read building, QA review runs read reviewing
+CHECK_OK   phone idle: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 0 tagged, 0 with the role stand-in
+CHECK_OK   phone idle: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone idle: a provider is expanded only while it holds runs :: antigravity=false codex=false claude-code=false openrouter=false
+CHECK_OK   phone idle: every run node lies inside the graphic at a usable size :: narrowest Infinitypx
+CHECK_OK   phone idle: no two run nodes overlap
+CHECK_OK   phone idle: run node text stays at 10px or more :: no runs
+CHECK_OK   phone idle: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone idle: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   phone idle: work flows along the edges of every busy node :: 0 run wires and 0 hub wires animating (none while idle)
+CHECK_OK   phone idle: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone busy: the Ops graphic shows the scenario :: data-live=true data-runs=6
+CHECK_HEIGHT after phone busy: Ops panel (#station-dispatch) 928px, map 748px at 390px wide
+CHECK_OK   phone busy: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone busy: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 1 building | Inspect Codex: 2 building | Inspect Claude Code: 2 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   phone busy: the connector lines pass through the logo :: 10 wire ends on logos
+CHECK_OK   phone busy: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone busy: one child node per live run :: 6 nodes for 6 runs + 0 sitting seats
+CHECK_OK   phone busy: every run is under its own provider with its task title on hover :: 6 matched
+CHECK_OK   phone busy: no run node draws its task title; the title stays in the hover title and aria-label :: 6 nodes
+CHECK_OK   phone busy: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone busy: task runs read building, QA review runs read reviewing
+CHECK_OK   phone busy: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 3 tagged, 3 with the role stand-in
+CHECK_OK   phone busy: a run with no reported model reads 'unknown' :: 1 such runs
+CHECK_OK   phone busy: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   phone busy: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone busy: no two run nodes overlap
+CHECK_OK   phone busy: run node text stays at 10px or more :: rows per node: 2,1,2,1,1,2
+CHECK_OK   phone busy: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone busy: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   phone busy: work flows along the edges of every busy node :: 6 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   phone busy: the flow marker moves between frames :: stroke-dashoffset -3.33072px -> -12.4982px
+CHECK_OK   phone busy: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone busy: a run node opens the executor drill-down :: CLAUDE CODE dispatch telemetry ACTIVE RUNS Expand the Ops graphic to show every running agent TESTING TASK started Dec 3
+CHECK_OK   phone busy: the drill-down closes again
+CHECK_OK   phone busy: a provider node opens the executor drill-down :: CODEX dispatch telemetry ACTIVE RUNS Number the day's schedule slots TESTING TASK started Dec 3, 04:06 PM 28 min /tmp/fi
+CHECK_OK   phone busy: the drill-down closes again
+CHECK_OK   phone overflow: the Ops graphic shows the scenario :: data-live=true data-runs=25
+CHECK_HEIGHT after phone overflow: Ops panel (#station-dispatch) 1519px, map 1339px at 390px wide
+CHECK_OK   phone overflow: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone overflow: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 2 building; council reported | Inspect Codex: 5 building · 2 reviewing; council deliberating | Inspect Claude Code: 12 building · 2 reviewing; council deliberating | Inspect OpenRouter: Standing by
+CHECK_OK   phone overflow: the connector lines pass through the logo :: 29 wire ends on logos
+CHECK_OK   phone overflow: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone overflow: one child node per live run :: 25 nodes for 23 runs + 2 sitting seats
+CHECK_OK   phone overflow: every run is under its own provider with its task title on hover :: 23 matched
+CHECK_OK   phone overflow: no run node draws its task title; the title stays in the hover title and aria-label :: 25 nodes
+CHECK_OK   phone overflow: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone overflow: task runs read building, QA review runs read reviewing
+CHECK_OK   phone overflow: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 6 tagged, 17 with the role stand-in
+CHECK_OK   phone overflow: a run with no reported model reads 'unknown' :: 3 such runs
+CHECK_OK   phone overflow: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   phone overflow: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone overflow: no two run nodes overlap
+CHECK_OK   phone overflow: run node text stays at 10px or more :: rows per node: 2,2,2,2,1,2,2,2,1,2,1,2,2,2,1,2,2,2,1,2,2,2,1,2,2
+CHECK_OK   phone overflow: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone overflow: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   phone overflow: work flows along the edges of every busy node :: 25 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   phone overflow: the flow marker moves between frames :: stroke-dashoffset -44.5809px -> -52.9134px
+CHECK_OK   phone overflow: queued work stays visible, with its slot tag :: 01 S9 Queued: rebuild the system map 5m 02 Queued: refresh the model registry 3m +1 queued · open queue
+CHECK_OK   phone overflow: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone trouble: the Ops graphic shows the scenario :: data-live=true data-runs=3
+CHECK_HEIGHT after phone trouble: Ops panel (#station-dispatch) 841px, map 661px at 390px wide
+CHECK_OK   phone trouble: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone trouble: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Run failed | Inspect Codex: Suspended | Inspect Claude Code: 1 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   phone trouble: the connector lines pass through the logo :: 7 wire ends on logos
+CHECK_OK   phone trouble: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:failed 2px solid rgb(251, 113, 133) | codex:suspended 2px solid rgb(251, 191, 36) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone trouble: one child node per live run :: 3 nodes for 3 runs + 0 sitting seats
+CHECK_OK   phone trouble: every run is under its own provider with its task title on hover :: 3 matched
+CHECK_OK   phone trouble: no run node draws its task title; the title stays in the hover title and aria-label :: 3 nodes
+CHECK_OK   phone trouble: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone trouble: task runs read building, QA review runs read reviewing
+CHECK_OK   phone trouble: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 2 tagged, 1 with the role stand-in
+CHECK_OK   phone trouble: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone trouble: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=true openrouter=false
+CHECK_OK   phone trouble: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone trouble: no two run nodes overlap
+CHECK_OK   phone trouble: run node text stays at 10px or more :: rows per node: 1,1,2
+CHECK_OK   phone trouble: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone trouble: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 14px loaded
+CHECK_OK   phone trouble: work flows along the edges of every busy node :: 3 run wires and 2 hub wires animating (module-flow)
+CHECK_OK   phone trouble: the flow marker moves between frames :: stroke-dashoffset -59.58px -> -7.0825px
+CHECK_OK   phone trouble: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_FAIL phone delayed: the Ops graphic shows the scenario :: data-live=false data-runs=0
+CHECK_HEIGHT after phone delayed: Ops panel (#station-dispatch) 709px, map 529px at 390px wide
+CHECK_OK   phone delayed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code
+CHECK_OK   phone delayed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Signal delayed | Inspect Codex: Signal delayed | Inspect Claude Code: Signal delayed
+CHECK_OK   phone delayed: the connector lines pass through the logo :: 3 wire ends on logos
+CHECK_OK   phone delayed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:delayed 2px dashed rgb(148, 163, 184) | codex:delayed 2px dashed rgb(148, 163, 184) | claude-code:delayed 2px dashed rgb(148, 163, 184)
+CHECK_OK   no uncaught page exception during the run
+CHECK_RESULT fail (2): desktop delayed: the Ops graphic shows the scenario; phone delayed: the Ops graphic shows the scenario
+exit 1

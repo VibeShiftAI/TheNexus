@@ -1,0 +1,17 @@
+CHECK_API http://127.0.0.1:59032 (empty temp database; Praxis stand-in http://127.0.0.1:59031)
+CHECK_BASE http://localhost:59034 (after; dashboard /Volumes/Projects/.scratch-001ca237/TheNexus/dashboard)
+DIAG ready=false {"live":"false","providers":["claude:undefined","codex:undefined","antigravity:undefined","antigravity:delayed","codex:delayed","claude-code:delayed"],"spokes":3,"href":"http://localhost:59034/"}
+CHECK_FAIL desktop delayed: the Ops graphic shows the scenario :: data-live=false data-runs=0
+CHECK_HEIGHT after desktop delayed: Ops panel (#station-dispatch) 590px, map 410px at 1440px wide
+CHECK_OK   desktop delayed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code
+CHECK_OK   desktop delayed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Signal delayed | Inspect Codex: Signal delayed | Inspect Claude Code: Signal delayed
+CHECK_OK   desktop delayed: the connector lines pass through the logo :: 3 wire ends on logos
+CHECK_OK   desktop delayed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:delayed 2px dashed rgb(148, 163, 184) | codex:delayed 2px dashed rgb(148, 163, 184) | claude-code:delayed 2px dashed rgb(148, 163, 184)
+CHECK_OK   desktop delayed: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop delayed: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":957,"right":674,"bottom":987,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop delayed: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Signal delayed | Local LLM: Signal delayed. Open the local model inspector
+CHECK_OK   desktop delayed: the local node shows idle, signal delayed :: data-active=false trouble=delayed wire rgb(51, 65, 85) none
+CHECK_OK   desktop delayed: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":972}, logo {"left":644,"top":957,"right":674,"bottom":987,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop delayed: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 190px 58px
+CHECK_OK   no uncaught page exception during the run
+CHECK_RESULT fail (1): desktop delayed: the Ops graphic shows the scenario

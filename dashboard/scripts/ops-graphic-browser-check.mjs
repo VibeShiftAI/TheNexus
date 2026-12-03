@@ -32,9 +32,20 @@
  * Ops panel's measured height (#station-dispatch and .dispatch-map) in both
  * modes, so before and after are compared in the same state.
  *
+ * Task 001ca237 (2026-12-03) moved the local model from its own pill row
+ * under the map into the provider column, as a logo node on a spoke from the
+ * hub. The check asserts it there in every scenario: the last node of the
+ * column, the same logo ring as an executor, no visible words (its summary in
+ * the aria-label and title), no arbiter pin, its spoke running from the hub
+ * point the executor spokes leave to its logo, busy (green, flowing) only in
+ * the busy scenario, delayed with the rest, and no grid row left for the old
+ * pill.
+ *
  * Scenarios (each at desktop 1440x900 and phone 390x844):
- *   idle      nothing running: no run node, every provider collapsed.
- *   busy      six runs across three executors: task runs and one QA review
+ *   idle      nothing running: no run node, every provider collapsed; the
+ *             local model idle with one model resident.
+ *   busy      six runs across three executors, and the local model busy with
+ *             a knowledge ingestion run: task runs and one QA review
  *             run, slot tags on some, three without a slot, one run with no
  *             model reported, one whose served model differs from the
  *             requested one.
@@ -119,9 +130,17 @@ const OVERFLOW_RUNS = Array.from({ length: 23 }, (_, i) => {
     ...(i % 4 === 0 ? { slotNumber: i / 4 + 1 } : {}),
   });
 });
+// The local queue's busy state: one ingestion item on the local lane (lib/local-activity.ts reads it as busy).
+// `jobs` is the sampled job list Praxis also sends; the API refuses a snapshot without it (server/services/focus-usage-waits.js, validDispatchSnapshot).
+const LOCAL_BUSY = {
+  worker: { paused: false }, counts: { running: 1, queued: 305 },
+  jobs: [{ id: "fx-ingest-a", type: "ingest_item", status: "running", payload: { title: "Fixture paper" } }],
+  runs: [{ id: "fx-ingest", type: "ingest_item", name: "Knowledge ingestion", finished: 90, total: 396, queued: 305, running: 1, allowedNow: true,
+    items: [{ id: "fx-ingest-a", type: "ingest_item", name: "Ingest source", sourceTitle: "Fixture paper", executionLane: "local", startedAt: ago(1) }] }],
+};
 const SCENARIOS = {
   idle: { runs: [], queue: [], council: null },
-  busy: { runs: BUSY_RUNS, queue: [], council: null },
+  busy: { runs: BUSY_RUNS, queue: [], council: null, local: LOCAL_BUSY },
   overflow: {
     runs: OVERFLOW_RUNS,
     queue: [
@@ -161,7 +180,7 @@ function dispatchState() {
       dispatchedToday: { total: s.runs.length, failed: 0 },
       posture: { mode: "nominal", available: ["claude-code", "codex", "antigravity"].filter((e) => !s.suspended?.includes(e)), suspended: s.suspended ?? [], crossExecutorQaPossible: true, summary: "fixture", since: ago(600) },
     },
-    localLlm: { worker: { paused: false }, counts: {}, jobs: [] },
+    localLlm: s.local ?? { worker: { paused: false }, counts: {}, jobs: [] },
     lmStudio: { reachable: true, models: [], loadedCount: 1, lastActivityAt: null },
     system: { memory: { totalBytes: 64 * 1024 ** 3, availBytes: 40 * 1024 ** 3, availPct: 62 } },
   };
@@ -378,6 +397,27 @@ const READ_MAP = `(() => {
         wireEnds: wires.map((p) => ({ wire: p.dataset.wire, ends: ends(p) })),
       };
     }),
+    local: (() => {
+      const node = map.querySelector('.dispatch-local');
+      if (!node) return null;
+      const button = node.querySelector('.dispatch-provider-button') ?? (node.matches('button') ? node : null);
+      const logo = node.querySelector('.dispatch-logo');
+      const wire = map.querySelector('.dispatch-wires path[data-wire="local"]');
+      const spoke = map.querySelector('.dispatch-wires path[data-wire="spoke"]');
+      const wcs = wire ? getComputedStyle(wire) : null;
+      const column = map.querySelector('.dispatch-column');
+      return {
+        inColumn: node.parentElement === column, lastInColumn: column?.lastElementChild === node, count: map.querySelectorAll('.dispatch-local').length,
+        active: node.dataset.active ?? null, trouble: node.dataset.trouble ?? null, buttonText: button?.innerText.trim() ?? null,
+        aria: button?.getAttribute('aria-label') ?? null, title: button?.getAttribute('title') ?? null, haspopup: button?.getAttribute('aria-haspopup') ?? null,
+        pin: Boolean(node.querySelector('.dispatch-arbiter')), runList: Boolean(node.querySelector('.dispatch-runs')),
+        logo: logo ? rect(logo) : null, mark: Boolean(logo?.querySelector('[data-logo="local-llm"]')), box: rect(node),
+        wire: wire ? { ends: ends(wire), stroke: wcs.stroke, dash: wcs.strokeDasharray, animation: wcs.animationName, state: wcs.animationPlayState } : null,
+        spokeStart: spoke ? ends(spoke)[0] : null,
+      };
+    })(),
+    grid: (() => { const cs = getComputedStyle(map); return { areas: cs.gridTemplateAreas, rows: cs.gridTemplateRows }; })(),
+    mapText: map.innerText,
     oldChips: map.querySelectorAll('.dispatch-chip').length, queue: document.querySelector('.dispatch-queue')?.innerText.replace(/\\s+/g, ' ').trim() ?? null,
     pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, viewport: innerWidth,
   };
@@ -407,7 +447,8 @@ for (const vp of VIEWPORTS) {
     const wires = `document.querySelectorAll('.dispatch-wires path[data-wire="spoke"]').length > 0`;
     const ready = await until(expected.unavailable
       // The old tree (before mode) has no trouble marks; there every pod read "Signal delayed".
-      ? `document.querySelector('.dispatch-map')?.dataset.live === 'false' && [...document.querySelectorAll('[data-provider]')].length > 0 && [...document.querySelectorAll('[data-provider]')].every((p) => ${AFTER ? `p.dataset.trouble === 'delayed'` : `/Signal delayed/i.test(p.innerText)`}) && ${wires}`
+      // Scoped to the map: the allowance tracker on the same page has [data-provider] rows of its own (c4722f71), which carry no trouble mark.
+      ? `document.querySelector('.dispatch-map')?.dataset.live === 'false' && [...document.querySelectorAll('.dispatch-map [data-provider]')].length > 0 && [...document.querySelectorAll('.dispatch-map [data-provider]')].every((p) => ${AFTER ? `p.dataset.trouble === 'delayed'` : `/Signal delayed/i.test(p.innerText)`}) && ${wires}`
       : `document.querySelector('.dispatch-map')?.dataset.live === 'true' && document.querySelector('.dispatch-map').dataset.runs === '${want}' && ${wires}${expected.ended ? ` && /Run failed/.test(document.querySelector('[data-provider="antigravity"] .dispatch-provider-button')?.getAttribute('aria-label') + document.querySelector('[data-provider="antigravity"]')?.innerText)` : ""}`);
     await evalJs("document.fonts.ready.then(() => true)");
     await painted();
@@ -444,6 +485,28 @@ for (const vp of VIEWPORTS) {
     const glowWrong = (p) => p.trouble === "delayed" ? p.ring.glow !== "none" : !p.ring.glow.includes(RING[p.trouble].slice(4, -1));
     const troubleWrong = map.providers.filter((p) => (wantTrouble[p.id] ?? null) !== p.trouble || (p.trouble ? !p.badge?.visible || p.badge.trouble !== p.trouble || p.badge.box.width < 10 || p.ring?.width !== "2px" || p.ring.color !== RING[p.trouble] || (p.trouble === "delayed") !== (p.ring.style === "dashed") || glowWrong(p) : p.badge !== null || p.ring?.width !== "1px"));
     check(troubleWrong.length === 0, `${tag}: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not`, troubleWrong.map((p) => `${p.id}=${p.trouble}`).join(", ") || map.providers.map((p) => `${p.id}:${p.trouble ?? "ok"}${p.ring ? ` ${p.ring.width} ${p.ring.style} ${p.ring.color}` : ""}`).join(" | "));
+    // The local model: a logo node at the foot of the provider column, on a spoke from the hub (task 001ca237).
+    const L = map.local;
+    const providerLogo = map.providers.find((p) => p.logo)?.logo;
+    check(!!L && L.count === 1 && L.inColumn && L.lastInColumn, `${tag}: the local model is the last node of the provider column`, L ? `in column ${L.inColumn}, last ${L.lastInColumn}, ${L.count} node(s)` : "no .dispatch-local");
+    if (L) {
+      check(L.mark && !!L.logo && !!providerLogo && L.logo.width === providerLogo.width && L.logo.height === providerLogo.height && L.buttonText === "" && !L.pin && !L.runList,
+        `${tag}: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin)`, `logo ${JSON.stringify(L.logo)} vs executor ${JSON.stringify(providerLogo)}; text "${L.buttonText}"; pin ${L.pin}`);
+      const wantSummary = expected.unavailable ? "Signal delayed" : expected.local ? "Knowledge ingestion" : "1 resident";
+      check(L.aria?.startsWith(`Inspect Local LLM: `) && L.aria.includes(wantSummary) && L.title?.startsWith(`Local LLM: ${L.aria.replace(/^Inspect Local LLM: /, "")}`) && L.haspopup === "dialog",
+        `${tag}: the local node carries its summary in its aria-label and title`, `${L.aria} | ${L.title}`);
+      const wantBusy = Boolean(expected.local) && !expected.unavailable;
+      const flowing = L.wire && L.wire.animation !== "none" && L.wire.state === "running";
+      check((L.active === "true") === wantBusy && Boolean(flowing) === wantBusy && (L.trouble ?? null) === (expected.unavailable ? "delayed" : null),
+        `${tag}: the local node shows ${wantBusy ? "busy (glow, flowing spoke)" : "idle"}${expected.unavailable ? ", signal delayed" : ""}`, `data-active=${L.active} trouble=${L.trouble} wire ${L.wire ? `${L.wire.stroke} ${L.wire.animation}` : "none"}`);
+      const near = (a, b) => a && b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1;
+      check(!!L.wire && near(L.wire.ends[0], L.spokeStart) && inside(L.wire.ends[1], L.logo) && L.wire.dash !== "none",
+        `${tag}: the local node's dashed spoke runs from the hub to its logo`, L.wire ? `from ${JSON.stringify(L.wire.ends[0])} (executor spokes from ${JSON.stringify(L.spokeStart)}) to ${JSON.stringify(L.wire.ends[1])}, logo ${JSON.stringify(L.logo)}, dash ${L.wire.dash}` : "no local wire");
+    }
+    // The old pill and its row are gone: no grid area for it and no spare row track.
+    const areaRows = (map.grid.areas.match(/"[^"]*"/g) ?? []).length;
+    const trackRows = map.grid.rows.trim().split(/\s+/).length;
+    check(!/\blocal\b/.test(map.grid.areas) && areaRows === trackRows && !/Local LLM/.test(map.mapText), `${tag}: no Local LLM pill and no row left for it`, `areas ${map.grid.areas}; rows ${map.grid.rows}`);
     if (expected.unavailable) continue;
 
     // One child per run, each with task, model, role and elapsed time.
