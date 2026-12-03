@@ -69,9 +69,20 @@ streaming verify the recorded SHA-256 for stored blobs as well.
   asset of a revision with `Accept-Ranges: bytes` (Range requests honoured for
   video and audio), `X-Content-Type-Options: nosniff`, `X-Document-Revision`
   (the revision content hash) and `X-Asset-Hash`. HTML and SVG assets are
-  served with `Content-Security-Policy: sandbox allow-scripts; default-src
-  'self' data: blob:` so a prototype can run but cannot reach the dashboard
-  session. The asset key of a single-file document is `primary`.
+  served with `Content-Security-Policy: sandbox allow-scripts allow-forms;
+  frame-ancestors 'self'; default-src 'self' data: blob:; … connect-src
+  'none'; form-action 'none'` (the full string is `sandboxHeaders` in
+  `server/routes/documents.js`) so a prototype can run but cannot reach the
+  dashboard session, the network or the API with a form. The asset key of a
+  single-file document is `primary`.
+- `?view=prototype` on the asset route (an HTML asset, never with
+  `download=1`) is the dashboard's embedded preview copy: the registered bytes
+  followed by a small link bridge (`server/services/preview-link-bridge.js`),
+  the same sandbox, `Cache-Control: no-store` and `X-Nexus-Preview-Links:
+  bridge`. A reader's click on a link in the document becomes a message to the
+  viewer, which opens http(s) addresses outside Nexus in a new tab with no
+  opener and no referrer (`dashboard/src/lib/preview-links.ts`). The raw
+  route, downloads and Open full serve the bytes exactly as registered.
 - `GET /api/documents/:id/readiness?revision=` runs the readiness check (§5).
 - `PUT /api/documents/:id/content` edits a text revision (§4).
 

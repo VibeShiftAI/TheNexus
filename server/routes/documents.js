@@ -2005,10 +2005,16 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
      * It may only be framed by the dashboard itself; the global
      * X-Frame-Options would refuse the opaque-origin document outright, so
      * frame-ancestors carries that rule for these responses instead.
+     *
+     * allow-forms keeps a prototype's scripted forms working (without it no
+     * submit event fires), but form-action 'none' stops any form from
+     * actually submitting: every request that reaches the Nexus API is served
+     * as the local user, and a form was the one way left for a document to
+     * send it a body (on load, too, by script). Task a2bbf765.
      */
     function sandboxHeaders(res) {
         res.removeHeader('X-Frame-Options');
-        res.setHeader('Content-Security-Policy', "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'");
+        res.setHeader('Content-Security-Policy', "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'");
     }
 
     /**

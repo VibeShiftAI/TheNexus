@@ -203,7 +203,8 @@ test('capture refuses a member changed after hashing and never files those bytes
 
 // ── Links in the embedded HTML preview (task a2bbf765) ──
 
-const PREVIEW_SANDBOX = "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'";
+// form-action 'none' is new (task a2bbf765): a form was the one way for a document to send the API a body.
+const PREVIEW_SANDBOX = "sandbox allow-scripts allow-forms; frame-ancestors 'self'; default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; connect-src 'none'; form-action 'none'";
 
 test('every copy of an HTML document keeps the same sandbox; only the embedded preview carries the link bridge, uncached', async () => {
     const bridge = require('../services/preview-link-bridge');

@@ -4,7 +4,8 @@
  * The preview frame stays exactly as strict as before: `sandbox="allow-scripts
  * allow-forms"` here and the same sandbox in the asset route's CSP, so the
  * document has an opaque origin, no Nexus cookies or storage, no network
- * (`connect-src 'none'`), no top navigation and no pop-ups. The embedded copy
+ * (`connect-src 'none'`), no form submission (`form-action 'none'`), no top
+ * navigation and no pop-ups. The embedded copy
  * of the document carries a small server-added script
  * (server/services/preview-link-bridge.js) that turns a reader's click on a
  * link into a `{ type, href }` message to this page. This module is the
