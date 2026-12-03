@@ -22,6 +22,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarClock,
   ChevronDown,
@@ -40,7 +41,9 @@ import {
 } from "lucide-react";
 import { commsEffectivelyActive, hasReportTemplate, parseCommsSettings } from "@praxis/contract";
 import { HudPanel } from "@/components/bridge/hud";
+import { WithheldList } from "@/components/mail-drafts";
 import { toDatetimeLocalValue } from "@/lib/calendar";
+import { withheldRows } from "@/lib/mail-drafts";
 import {
   createMeetingSeries,
   deleteCalendarEvent,
@@ -454,6 +457,8 @@ function StatusReportsSection({
       afterGenerate();
     } catch (err) {
       setNotice({ kind: "err", text: `Generation failed — ${errText(err, "Praxis reports API unavailable")}` });
+      // A report Praxis would not send is kept as a skipped record with everything it left out: the history shows it now.
+      afterGenerate();
     } finally {
       setBusy(null);
     }
@@ -623,15 +628,28 @@ function StatusReportsSection({
 
 // ─── 2. Report history ──────────────────────────────────────────────────────
 
-const REPORT_STATUS_CHIP: Record<StakeholderReport["status"], string> = {
+/**
+ * `skipped` (2026-11-29): a report Praxis built but did not prepare for sending (nothing left for the
+ * client, or more asks than one report may hold), kept as Robert's record of what it left out and why.
+ * It is named here as well as in the contract, so the history reads it whichever contract copy the
+ * dashboard was built with.
+ */
+type ReportStatus = StakeholderReport["status"] | "skipped";
+/** A stored report as Praxis serves it; the skipped record's fields are read defensively. */
+type ReportRecord = StakeholderReport & { skipped_reason?: unknown; withheld?: unknown };
+
+const REPORT_STATUS_CHIP: Record<ReportStatus, string> = {
   draft: "bg-slate-500/15 text-slate-300",
   review: "bg-amber-500/15 text-amber-300",
   sent: "bg-emerald-500/15 text-emerald-300",
   cancelled: "bg-slate-700/40 text-slate-500",
   failed: "bg-red-500/15 text-red-300",
+  skipped: "bg-violet-500/15 text-violet-300",
 };
 
-function ReportHistorySection({ projectId, refreshToken }: { projectId: string; refreshToken: number }) {
+const SKIPPED_LIST_NOTE = "Only you see this list. Nothing was sent: the report was not prepared for sending. A row stays out until its recorded audience says client.";
+
+export function ReportHistorySection({ projectId, refreshToken }: { projectId: string; refreshToken: number }) {
   const [reports, setReports] = useState<StakeholderReport[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -655,15 +673,20 @@ function ReportHistorySection({ projectId, refreshToken }: { projectId: string; 
     void reload();
   }, [reload, refreshToken]);
 
+  const router = useRouter();
   const send = async (id: string) => {
     setSendingId(id);
     setNotice(null);
     try {
-      await sendStakeholderReport(id);
-      setNotice({ kind: "ok", text: "Report sent." });
+      const report = await sendStakeholderReport(id);
+      if (report.status === "draft" || report.status === "review") {
+        router.push(`/mail?draft=${encodeURIComponent(id)}`);
+        return;
+      }
+      setNotice({ kind: "ok", text: `Report status: ${report.status}.` });
       await reload();
     } catch (err) {
-      setNotice({ kind: "err", text: `Send failed — ${errText(err, "Praxis reports API unavailable")}` });
+      setNotice({ kind: "err", text: `Could not prepare the draft. ${errText(err, "Praxis reports API unavailable")}` });
     } finally {
       setSendingId(null);
     }
@@ -689,14 +712,20 @@ function ReportHistorySection({ projectId, refreshToken }: { projectId: string; 
         <ul className="space-y-1.5">
           {reports.map((r) => {
             const previewUrl = stakeholderReportPreviewUrl(r.html_file);
-            const canSend = r.status === "review" || r.status === "draft";
+            // Widened, not narrowed: a dashboard built with an older contract copy still reads `skipped`.
+            const status = r.status as ReportStatus;
+            const canSend = status === "review" || status === "draft";
+            const record = r as ReportRecord;
+            // The sentence below ends with its own period, so a reason's closing period is dropped.
+            const skippedReason = typeof record.skipped_reason === "string" ? record.skipped_reason.trim().replace(/\.+$/, "") : "";
+            const keptOut = status === "skipped" ? withheldRows(record.withheld) : [];
             return (
-              <li key={r.id} className="rounded border border-slate-800 bg-slate-900/40 px-2.5 py-1.5">
+              <li key={r.id} className="rounded border border-slate-800 bg-slate-900/40 px-2.5 py-1.5" data-report-status={status}>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                   <span className="font-mono text-slate-300">{fmtShort(r.generated_at)}</span>
                   <span className="rounded bg-slate-800 px-1.5 text-[10px] uppercase tracking-wider text-slate-400">{r.trigger}</span>
-                  <span className={`rounded px-1.5 text-[10px] font-semibold uppercase tracking-wider ${REPORT_STATUS_CHIP[r.status] ?? REPORT_STATUS_CHIP.draft}`}>
-                    {r.status}
+                  <span className={`rounded px-1.5 text-[10px] font-semibold uppercase tracking-wider ${REPORT_STATUS_CHIP[status] ?? REPORT_STATUS_CHIP.draft}`}>
+                    {status}
                   </span>
                   <span className="text-slate-500">{plural((r.items ?? []).length, "item")}</span>
                   {r.tag && <span className="font-mono text-[10px] text-slate-600">{r.tag}</span>}
@@ -712,13 +741,23 @@ function ReportHistorySection({ projectId, refreshToken }: { projectId: string; 
                       </a>
                     )}
                     {canSend && (
-                      <button onClick={() => send(r.id)} disabled={sendingId !== null} className={BTN.teal}>
-                        {sendingId === r.id ? "Sending…" : "Send"}
+                      <button onClick={() => send(r.id)} disabled={sendingId !== null} title="Review in Mail Drafts before delivery" className={BTN.teal}>
+                        {sendingId === r.id ? "Preparing…" : "Send"}
                       </button>
                     )}
                   </span>
                 </div>
-                {r.summary && <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{r.summary}</p>}
+                {status === "skipped" && (
+                  <p className="mt-0.5 text-[11px] text-slate-400" data-skipped-reason>
+                    Not prepared for sending{skippedReason ? `: ${skippedReason}` : ""}. Nothing was sent; this entry is your record of what it left out.
+                  </p>
+                )}
+                {status !== "skipped" && r.summary && <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{r.summary}</p>}
+                {keptOut.length > 0 && (
+                  <div className="mt-1.5">
+                    <WithheldList rows={keptOut} note={SKIPPED_LIST_NOTE} />
+                  </div>
+                )}
                 {(r.feedback ?? []).length > 0 && (
                   <p className="mt-0.5 text-[10px] text-teal-300/80">{plural(r.feedback.length, "reply")} from stakeholders</p>
                 )}

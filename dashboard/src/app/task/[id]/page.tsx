@@ -46,6 +46,7 @@ import { EvidenceDossierPanel } from "@/components/task-view/evidence-dossier-pa
 import { TaskSequencePanel } from "@/components/task-view/task-sequence";
 import { ReviewDocumentsPanel } from "@/components/task-view/review-documents-panel";
 import { LabelingEntryPanel } from "@/components/task-view/labeling-entry-panel";
+import { ReportAudiencePanel } from "@/components/task-view/report-audience-panel";
 import { normalizeMarkdown } from "@/lib/normalizeMarkdown";
 
 const TASK_POLL_MS = 20_000;
@@ -348,6 +349,9 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
                 the exact diff, its source and Robert's two resolution actions.
                 His own edits never open this hold (docs/work-admission.md). */}
             <ContractHoldPanel task={task} onChanged={load} />
+
+            {/* Who sees this task in a client status report: the recorded marker, never its wording. */}
+            <ReportAudiencePanel task={task} onChanged={load} />
 
             {/* Completion evidence: walkthrough, verify/code-review gates and
                 QA verdict one click deep; an incomplete record renders amber

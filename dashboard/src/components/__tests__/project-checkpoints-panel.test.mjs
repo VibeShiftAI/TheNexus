@@ -304,3 +304,31 @@ test("editing retains the original guard when fresher props arrive", async () =>
     assert.equal(net.calls.find(c => c.method === "PATCH").body.expected_checkpoints_revision, "rev-1");
   } finally { ui.close(); net.restore(); }
 });
+
+test("the current checkpoint's report audience is recorded on its definition by restating the plan by id under both guards", async () => {
+  const updates = [];
+  const marker = { audience: "internal", set_by: "inherited", set_at: "2026-11-29T14:46:12.000Z", inherited_rule: 'shown as "Client review" instead of its recorded title' };
+  const withMarker = { ...project, checkpoints: { ...project.checkpoints, items: [completed, { ...current, report_audience: marker }, upcoming] } };
+  const net = mockFetch(() => ({ ok: true, json: async () => withMarker }));
+  const ui = await mount(ProjectCheckpointsPanel, { project: withMarker, onUpdate: (p) => updates.push(p) });
+  try {
+    const control = ui.container.querySelector('[aria-label="Client status report"]');
+    assert.ok(control, "the current checkpoint shows its report audience");
+    assert.match(control.textContent, /Internal: kept out of client reports and listed for you in Mail Drafts\./);
+    assert.match(control.textContent, /Starting value carried over on 2026-11-29/);
+    await act(async () => button(control, "Client").click());
+    const call = net.calls.find((c) => c.method === "PATCH");
+    assert.match(new URL(call.url, "http://localhost").pathname, /\/projects\/p$/);
+    assert.deepEqual(call.body, {
+      // Every live checkpoint is restated by id so none is archived; only this marker changes.
+      checkpoints: [{ id: "cp-a" }, { id: "cp-b", report_audience: { audience: "client", set_by: "robert" } }, { id: "cp-c" }],
+      expected_checkpoints_revision: "rev-1",
+      expected_updated_at: at,
+      end_state_source: "operator",
+    });
+    assert.equal(updates.length, 1);
+  } finally {
+    ui.close();
+    net.restore();
+  }
+});

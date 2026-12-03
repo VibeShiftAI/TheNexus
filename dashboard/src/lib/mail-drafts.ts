@@ -25,6 +25,39 @@ export type BoundHtmlBody = {
   byte_length?: number;
   decision_id?: string;
 };
+/**
+ * A status report row Praxis kept out of the client copy, with its reason (Praxis
+ * `draft.withheld`, from the shared contract's boundary). Robert's review only: it is never part of
+ * the message. `line` is set when only that line of a shown row was left out.
+ */
+export type WithheldRow = {
+  kind: "item" | "question" | "review" | "checkpoint" | "stage" | "source";
+  ref: string;
+  task_id?: string;
+  title: string;
+  reason: string;
+  line?: "summary" | "next_step" | "target";
+  detail: string;
+};
+const WITHHELD_KINDS = ["item", "question", "review", "checkpoint", "stage", "source"];
+const WITHHELD_LINES = ["summary", "next_step", "target"];
+/** The well-formed withheld rows of a runtime draft; a malformed entry is shown as unreadable, never dropped. */
+export function withheldRows(value: unknown): WithheldRow[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((entry, index) => {
+    const e = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+    const ok = WITHHELD_KINDS.includes(e.kind as string) && typeof e.ref === "string" && typeof e.title === "string"
+      && typeof e.reason === "string" && typeof e.detail === "string"
+      && (e.line === undefined || WITHHELD_LINES.includes(e.line as string));
+    if (!ok) return { kind: "item" as const, ref: `unreadable-${index}`, title: "Unreadable entry", reason: "unreadable",
+      detail: "Praxis listed a row here that this page cannot read. Open the report in Praxis to see it." };
+    return {
+      kind: e.kind as WithheldRow["kind"], ref: e.ref as string, title: e.title as string, reason: e.reason as string, detail: e.detail as string,
+      ...(typeof e.task_id === "string" ? { task_id: e.task_id } : {}),
+      ...(e.line !== undefined ? { line: e.line as WithheldRow["line"] } : {}),
+    };
+  });
+}
 export type MailDraft = {
   id: string;
   key: string;
@@ -56,6 +89,8 @@ export type MailDraft = {
   createdAt: string;
   updatedAt: string;
   blocked?: string | null;
+  /** A status report's rows kept out of the client copy, each with its reason. */
+  withheld?: WithheldRow[];
   feedback?: {
     comments: string;
     returned_at?: string;
@@ -233,6 +268,7 @@ export async function getMailDrafts(folder: DraftFolder, signal?: AbortSignal) {
               }
             : null,
           aliases: [item.source?.id].filter(Boolean),
+          withheld: withheldRows((item as { withheld?: unknown }).withheld),
           source: "runtime",
           key: `runtime:${item.id}`,
         });

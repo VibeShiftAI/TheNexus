@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { resolveModelAssignment, recordModelExecutionSnapshot } = require('../services/model-control');
 const { hasRealActivity } = require('../lib/task-activity');
 const { requireValidKnowledgeMetadata } = require('../lib/task-knowledge');
+const { requireValidReportAudience, requireValidReportSummary, reportAudienceError, stampReportAudience } = require('../lib/report-audience');
 const { TaskBoardStatusSchema, normalizeTaskBoardStatus, AntigravityPayloadSchema } = require('@praxis/contract');
 const { checkPredecessorGate, triggerSuccessors } = require('../lib/task-sequence');
 const { praxisFetch } = require('../services/praxis-client');
@@ -197,6 +198,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
         const taskName = title || name;
         if (!project_id || !taskName) return res.status(400).json({ error: 'project_id and title are required' });
         if (!requireValidKnowledgeMetadata(res, metadata)) return;
+        if (!requireValidReportAudience(res, metadata)) return;
         const qaImprovement = metadata?.qaImprovement;
         if (qaImprovement !== undefined && (!qaImprovement || typeof qaImprovement !== 'object' || Array.isArray(qaImprovement)
             || Object.keys(qaImprovement).some(key => !['parentTaskId', 'finalizationId'].includes(key))
@@ -330,7 +332,9 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
 
     router.patch('/:taskId', async (req, res) => {
         const { taskId } = req.params;
-        const { status, research_output, plan_output, walkthrough, status_message, priority, dependencies, successor_id, description, model_assignment, antigravity_payload, name, title, default_executor, default_model, dispatch_instructions, source, suspended_at, suspended_reason, suspended_context, resume_action, knowledge_context, knowledge_need_ids, knowledge_unresolved_need_ids, internal_only } = req.body;
+        const { status, research_output, plan_output, walkthrough, status_message, priority, dependencies, successor_id, description, model_assignment, antigravity_payload, name, title, default_executor, default_model, dispatch_instructions, source, suspended_at, suspended_reason, suspended_context, resume_action, knowledge_context, knowledge_need_ids, knowledge_unresolved_need_ids, internal_only, report_audience } = req.body;
+        const { report_summary } = req.body;
+        if (!requireValidReportSummary(res, report_summary)) return;
         const expectedVersion = req.body.expected_version;
         if (expectedVersion !== undefined && (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)) {
             return res.status(400).json({ error: 'expected_version must be a non-negative safe integer' });
@@ -342,6 +346,12 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
         try {
             const existing = await db.getTask(taskId);
             if (!existing) return res.status(404).json({ error: 'Task not found' });
+            // The recorded status-report audience (null clears it). Checked against the stored
+            // marker: an inherited starting value can be kept as it is, never written anew.
+            if (report_audience !== undefined && report_audience !== null) {
+                const audienceError = reportAudienceError(report_audience, existing.metadata?.report_audience);
+                if (audienceError) return res.status(400).json({ error: audienceError, code: 'invalid_report_audience' });
+            }
             const updates = { updated_at: new Date().toISOString() };
             // Accept either `name` (db column) or `title` (UI/MCP term) to fix a task's title.
             if (name !== undefined) updates.name = name;
@@ -420,7 +430,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
             // "suspended" via PATCH keeps the block as history unless the
             // caller explicitly nulls the fields.
             const suspensionPatch = buildSuspensionPatch(existing, { suspended_at, suspended_reason, suspended_context, resume_action, status: updates.status });
-            if (status_message !== undefined || suspensionPatch !== undefined || knowledge_context !== undefined || knowledge_need_ids !== undefined || knowledge_unresolved_need_ids !== undefined || internal_only !== undefined) {
+            if (status_message !== undefined || suspensionPatch !== undefined || knowledge_context !== undefined || knowledge_need_ids !== undefined || knowledge_unresolved_need_ids !== undefined || internal_only !== undefined || report_audience !== undefined || report_summary !== undefined) {
                 updates.metadata = { ...(existing.metadata || {}) };
                 // A narrow PATCH surface prevents knowledge backfills from
                 // replacing unrelated metadata or writing verification state.
@@ -429,6 +439,11 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
                 // (Praxis src/stakeholders/report-model.ts). false clears the flag.
                 if (internal_only === true) updates.metadata.internal_only = true;
                 else if (internal_only === false) delete updates.metadata.internal_only;
+                // Who sees this task in a client status report, as recorded by whoever sets it.
+                if (report_audience === null) delete updates.metadata.report_audience;
+                else if (report_audience !== undefined) updates.metadata.report_audience = stampReportAudience(report_audience, existing.metadata?.report_audience);
+                if (report_summary === null) delete updates.metadata.report_summary;
+                else if (report_summary !== undefined) updates.metadata.report_summary = report_summary;
                 if (knowledge_need_ids !== undefined) updates.metadata.knowledge_need_ids = knowledge_need_ids;
                 if (knowledge_unresolved_need_ids !== undefined) updates.metadata.knowledge_unresolved_need_ids = knowledge_unresolved_need_ids;
                 if (status_message !== undefined) updates.metadata.status_message = status_message;
@@ -459,6 +474,13 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
                 nextSource = payloadDowngrade;
             }
             if (nextSource !== undefined) updates.source = nextSource;
+            // A write that only records the report audience is a label, as on a checkpoint
+            // definition. It keeps updated_at, which Praxis reads as a done task's delivery date when
+            // no completion instant is recorded (taskCompletionDate in its report model), so
+            // confirming or changing an audience never moves old work into the current report.
+            if (existing.updated_at && Object.keys(req.body).every(key => ['report_audience', 'report_summary', 'expected_version'].includes(key))) {
+                updates.updated_at = existing.updated_at;
+            }
             // last_activity_at moves only on REAL changes (never on the
             // same-value rewrites the daily sweeps produce) — Groundskeeper.
             if (hasRealActivity(existing, updates, req.headers)) {
@@ -500,6 +522,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
             const stableIdToRealId = new Map();
             for (const task of tasks) {
                 if (!requireValidKnowledgeMetadata(res, task.metadata)) return;
+                if (!requireValidReportAudience(res, task.metadata)) return;
                 if (task.status !== undefined && task.status !== null) {
                     const canonicalStatus = requireValidStatus(res, task.status);
                     if (canonicalStatus === null) return;
@@ -586,6 +609,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
         const { title, description, model_assignment, dependencies, successor_id, antigravity_payload, source, metadata } = req.body;
         if (!title?.trim()) return res.status(400).json({ error: 'Task title is required' });
         if (!requireValidKnowledgeMetadata(res, metadata)) return;
+        if (!requireValidReportAudience(res, metadata)) return;
         let payload;
         if (antigravity_payload !== undefined && antigravity_payload !== null) {
             const parsed = AntigravityPayloadSchema.safeParse(antigravity_payload);

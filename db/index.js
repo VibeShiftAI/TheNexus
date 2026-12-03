@@ -246,6 +246,8 @@ try {
     }
 
     require('./question-audience-backfill').backfillQuestionAudience(db);
+    // Once: the retired report wording rules' last result, as starting values Robert can change.
+    require('./report-audience-inherited').carryOverReportAudience(db);
 
     // Migration: real-activity timestamp for the Board Groundskeeper (task
     // 02f3c8a7). Seeded from created_at, deliberately NOT updated_at — the

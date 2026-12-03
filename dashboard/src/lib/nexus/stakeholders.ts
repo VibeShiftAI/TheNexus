@@ -183,11 +183,13 @@ export async function generateStakeholderReport(projectId: string, opts: { dryRu
     return data.report as StakeholderReport;
 }
 
-/** Send a draft/review report to its recipients. */
-export async function sendStakeholderReport(id: string): Promise<void> {
+/** Prepare the report's recipient drafts for the operator to review in Mail. */
+export async function sendStakeholderReport(id: string): Promise<StakeholderReport> {
     const res = await authFetch(`${STAKEHOLDER_REPORTS_URL}/${encodeURIComponent(id)}/send`, { method: 'POST' });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || data?.ok === false) throw new Error(data.error || `Failed to send report (${res.status})`);
+    if (!res.ok || data?.ok === false) throw new Error(data.error || `Failed to prepare report (${res.status})`);
+    if (data?.report?.id !== id || !data.report.status) throw new Error('Praxis returned no matching report');
+    return data.report as StakeholderReport;
 }
 
 /** Dashboard-relative URL of a report's rendered HTML (served by the existing Praxis report proxy). */

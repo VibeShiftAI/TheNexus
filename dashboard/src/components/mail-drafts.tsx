@@ -9,6 +9,7 @@ import {
   type DraftCounts,
   type DraftFolder,
   type MailDraft,
+  type WithheldRow,
 } from "@/lib/mail-drafts";
 import { DocumentApiError } from "@/lib/document-review";
 import {
@@ -32,6 +33,72 @@ const status: Record<string, string> = {
   returned: "Changes requested · sending held",
   attempting: "Delivery in progress",
 };
+const withheldKinds: Record<WithheldRow["kind"], string> = {
+  item: "Work item",
+  question: "Question",
+  review: "For review",
+  checkpoint: "Checkpoint",
+  stage: "Checkpoint stage",
+  source: "Source work item",
+};
+const withheldLines: Record<NonNullable<WithheldRow["line"]>, string> = {
+  summary: "summary",
+  next_step: "next step",
+  target: "target",
+};
+/** What a withheld entry is: a row left out, or one line of a row that is shown. */
+function withheldLabel(row: WithheldRow) {
+  return row.line
+    ? `${withheldKinds[row.kind]}, ${withheldLines[row.line]} only`
+    : withheldKinds[row.kind];
+}
+/**
+ * Every row of a status report kept out of the client copy, with the reason
+ * and how to bring it in. Only Robert sees this list; it is never sent. The
+ * project's report history shows it for a report that was skipped.
+ */
+export function WithheldList({
+  rows,
+  note = "Only you see this list; it is not part of the message. A row stays out until its recorded audience says client.",
+}: {
+  rows: WithheldRow[];
+  note?: string;
+}) {
+  return (
+    <section
+      aria-label="Kept out of the client copy"
+      className="rounded border border-slate-700 p-3 text-sm"
+    >
+      <p className="text-slate-200">
+        Kept out of the client copy ({rows.length})
+      </p>
+      <p className="mt-1 text-xs text-slate-400">{note}</p>
+      <ul className="mt-2 space-y-2">
+        {rows.map((row) => (
+          <li
+            key={`${row.kind}:${row.ref}:${row.line ?? ""}:${row.reason}`}
+            data-withheld={row.reason}
+          >
+            <span className="text-xs uppercase tracking-wide text-slate-400">
+              {withheldLabel(row)}
+            </span>{" "}
+            {row.task_id ? (
+              <Link
+                href={`/task/${encodeURIComponent(row.task_id)}`}
+                className="text-cyan-300 underline"
+              >
+                {row.title}
+              </Link>
+            ) : (
+              <span className="text-slate-100">{row.title}</span>
+            )}
+            <p className="text-xs text-slate-400">{row.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 function date(value: string) {
   return new Date(value).toLocaleString();
 }
@@ -441,6 +508,7 @@ function DraftEditor({
           )}
         </div>
       )}
+      {!!draft.withheld?.length && <WithheldList rows={draft.withheld} />}
       {draft.blocked && (
         <p role="alert" className="text-amber-200">
           {draft.blocked}
