@@ -2,12 +2,45 @@
 
 import { useEffect, useState } from "react";
 
-type Role = 'routine' | 'advanced' | 'apex';
-type Settings = Record<Role, string>;
-/** Per role: "auto" or the model on the other CLI the tier switches to. */
-type Fallbacks = Record<Role, string>;
-const roles = [ ['apex', 'Top tier · complexity 5'], ['advanced', 'Advanced work · complexity 4'], ['routine', 'Bulk of the work · complexity 1–3'] ] as const;
+/** One ladder position as Praxis serves it: one per complexity level, 1 to 5. */
+interface PositionView {
+    position: number;
+    model: string;
+    /** "auto" or a model on the other CLI. */
+    fallback: string;
+    /** The model the fallback runs, "auto" resolved. */
+    resolvedFallback: string;
+    /** The thinking level the position runs its first choice at. */
+    thinkingLevel: string;
+    /** No saved pick: the position runs its starting assignment. */
+    starting: boolean;
+}
+
+interface LadderView {
+    positions?: PositionView[];
+    models?: string[];
+    modelsByPosition?: Record<string, string[]>;
+    labels?: Record<string, string>;
+    providers?: Record<string, string>;
+    /** flagship, mid or light per model. */
+    classes?: Record<string, string>;
+    /** What "auto" runs behind each first choice: the same class on the other CLI. */
+    automaticFallbacks?: Record<string, string>;
+    /** Why the ladder differs from the saved file (an unreadable or older file). */
+    notices?: string[];
+    error?: string;
+}
+
+interface Choice { model: string; fallback: string }
+
 const endpoint = '/api/praxis/models/ladder-settings';
+const LEVEL_WORK: Record<number, string> = {
+    1: 'Trivial tweaks',
+    2: 'Well-specified single-file work',
+    3: 'Standard multi-file features',
+    4: 'Cross-cutting refactors, gnarly debugging, fuzzy specs',
+    5: 'Architecture and multi-repo work',
+};
 
 /** Models grouped by the CLI that runs them, in list order; one unnamed group when providers are unknown. */
 function groupByProvider(models: string[], providers: Record<string, string>): Array<[string, string[]]> {
@@ -19,9 +52,9 @@ function groupByProvider(models: string[], providers: Record<string, string>): A
     return [...groups.entries()];
 }
 
-function ModelOptions({ models, providers, labels }: { models: string[]; providers: Record<string, string>; labels: Record<string, string> }) {
+function ModelOptions({ models, providers, labels, classes }: { models: string[]; providers: Record<string, string>; labels: Record<string, string>; classes: Record<string, string> }) {
     return <>{groupByProvider(models, providers).flatMap(([provider, group]) => {
-        const options = group.map(model => <option key={model} value={model}>{labels[model] || model}</option>);
+        const options = group.map(model => <option key={model} value={model}>{labels[model] || model}{classes[model] ? ` · ${classes[model]}` : ''}</option>);
         return provider ? [<optgroup key={provider} label={provider}>{options}</optgroup>] : options;
     })}</>;
 }
@@ -29,28 +62,14 @@ function ModelOptions({ models, providers, labels }: { models: string[]; provide
 const selectClass = "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-white";
 
 export function ModelLadderSettings() {
-    const [settings, setSettings] = useState<Settings | null>(null);
-    const [models, setModels] = useState<string[]>([]);
-    const [modelsByRole, setModelsByRole] = useState<Record<string, string[]>>({});
-    // Display names from the model registry, served with the ladder; raw id when absent.
-    const [labels, setLabels] = useState<Record<string, string>>({});
-    // The CLI that runs each model ("Claude Code", "Codex"), for grouping the menus.
-    const [providers, setProviders] = useState<Record<string, string>>({});
-    // Null when Praxis predates per-tier fallbacks; the fallback menus stay hidden then.
-    const [fallbacks, setFallbacks] = useState<Fallbacks | null>(null);
-    // What "auto" resolves to per role, keyed by the CLI of the tier's first choice.
-    const [automatic, setAutomatic] = useState<Record<string, Record<string, string>>>({});
+    const [view, setView] = useState<LadderView | null>(null);
+    const [choices, setChoices] = useState<Record<number, Choice>>({});
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [saved, setSaved] = useState(false);
-    function apply(body: { settings: Settings; models?: string[]; modelsByRole?: Record<string, string[]>; labels?: Record<string, string>; providers?: Record<string, string>; fallbacks?: Fallbacks; automaticFallbacks?: Record<string, Record<string, string>> }) {
-        setSettings(body.settings);
-        if (body.models) setModels(body.models);
-        setModelsByRole(body.modelsByRole || {});
-        setLabels(body.labels || {});
-        setProviders(body.providers || {});
-        setFallbacks(body.fallbacks || null);
-        setAutomatic(body.automaticFallbacks || {});
+    function apply(body: LadderView) {
+        setView(body);
+        setChoices(Object.fromEntries((body.positions || []).map(p => [p.position, { model: p.model, fallback: p.fallback || 'auto' }])));
     }
     useEffect(() => {
         let cancelled = false;
@@ -61,43 +80,60 @@ export function ModelLadderSettings() {
         }).catch(error => { if (!cancelled) setError(String(error.message || error)); });
         return () => { cancelled = true; };
     }, []);
+    const positions = view?.positions || [];
+    const labels = view?.labels || {};
+    const providers = view?.providers || {};
+    const classes = view?.classes || {};
     async function save() {
         setSaving(true); setError(''); setSaved(false);
         try {
-            const response = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...settings, ...(fallbacks ? { fallbacks } : {}) }) });
-            const body = await response.json();
-            if (!response.ok) throw new Error(body.error || 'Unable to save model ladder');
-            apply(body); setSaved(true);
+            const body = { positions: Object.fromEntries(positions.map(p => [String(p.position), choices[p.position]])) };
+            const response = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Unable to save model ladder');
+            apply(result); setSaved(true);
         } catch (error) { setError(error instanceof Error ? error.message : String(error)); }
         finally { setSaving(false); }
     }
-    function chooseFirst(role: Role, model: string) {
-        if (!settings) return;
+    function chooseFirst(position: number, model: string) {
+        const current = choices[position];
         // A fallback must run on the other CLI, so moving the first choice across CLIs resets it.
-        if (fallbacks && providers[model] !== providers[settings[role]]) setFallbacks({ ...fallbacks, [role]: 'auto' });
-        setSettings({ ...settings, [role]: model }); setSaved(false);
+        const fallback = providers[model] !== providers[current.model] ? 'auto' : current.fallback;
+        setChoices({ ...choices, [position]: { model, fallback } }); setSaved(false);
     }
+    function chooseFallback(position: number, fallback: string) {
+        setChoices({ ...choices, [position]: { ...choices[position], fallback } }); setSaved(false);
+    }
+    // A Praxis from before 2026-12-03 serves no positions: nothing to edit until it restarts.
+    const olderPraxis = view !== null && positions.length === 0;
     return <section aria-label="Model ladder settings" className="rounded-xl border border-slate-800 bg-slate-950/50 p-5 space-y-4">
         <div><h2 className="text-lg font-semibold text-white">Model ladder</h2>
-            <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. Each tier runs its first choice; when that CLI is suspended, out of quota or cooling down, the tier switches to its fallback on the other CLI, and if both are limited the work waits for a reset.</p>
-            <p className="mt-1 text-sm text-slate-400">The lists offer the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid tier (Sonnet, GPT Terra), the light tier (Haiku, GPT Luna) and any new line. A cheaper model is never picked for you: a tier changes only when you choose one here. Automatic follows the newest GPT Astra or Opus. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p></div>
+            <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on the other CLI, and if both are limited the work waits for a reset.</p>
+            <p className="mt-1 text-sm text-slate-400">Every position offers the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid class (Sonnet, GPT Terra), the light class (Haiku, GPT Luna) and any new line. Until you save a pick, positions 1 and 2 run the newest light and mid model. Automatic picks the same class on the other CLI. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p></div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-        {!settings && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
-        {settings && <><div className="grid gap-4 md:grid-cols-3">{roles.map(([role, label]) => {
-            const options = modelsByRole[role] || models;
-            const firstCli = providers[settings[role]] || '';
-            const auto = automatic[role]?.[firstCli];
-            return <div key={role} role="group" aria-label={label} className="space-y-3 rounded-lg border border-slate-800 p-3">
-                <div className="text-sm font-medium text-slate-200">{label}</div>
+        {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
+        {!view && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
+        {olderPraxis && <p role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">Praxis is running an older version without a position per complexity level, so the ladder can&apos;t be edited here until Praxis restarts. Routing keeps the ladder it has.</p>}
+        {positions.length > 0 && <><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">{positions.map(p => {
+            const choice = choices[p.position] || { model: p.model, fallback: p.fallback };
+            const label = `Position ${p.position} · complexity ${p.position}`;
+            const options = view?.modelsByPosition?.[String(p.position)] || view?.models || [];
+            const firstCli = providers[choice.model] || '';
+            const auto = view?.automaticFallbacks?.[choice.model];
+            const changed = choice.model !== p.model;
+            return <div key={p.position} role="group" aria-label={label} className="space-y-3 rounded-lg border border-slate-800 p-3">
+                <div><div className="text-sm font-medium text-slate-200">{label}</div>
+                    <div className="text-xs text-slate-500">{LEVEL_WORK[p.position]}</div></div>
                 <label className="block text-xs text-slate-400">First choice
-                    <select aria-label={`${label}: first choice`} disabled={saving} className={selectClass} value={settings[role]} onChange={event => chooseFirst(role, event.target.value)}>
-                        <ModelOptions models={options} providers={providers} labels={labels} />
+                    <select aria-label={`${label}: first choice`} disabled={saving} className={selectClass} value={choice.model} onChange={event => chooseFirst(p.position, event.target.value)}>
+                        <ModelOptions models={options} providers={providers} labels={labels} classes={classes} />
                     </select></label>
-                {fallbacks && <label className="block text-xs text-slate-400">If {firstCli || 'it'} can&apos;t take it
-                    <select aria-label={`${label}: fallback`} disabled={saving} className={selectClass} value={fallbacks[role] || 'auto'} onChange={event => { setFallbacks({ ...fallbacks, [role]: event.target.value }); setSaved(false); }}>
+                <label className="block text-xs text-slate-400">If {firstCli || 'it'} can&apos;t take it
+                    <select aria-label={`${label}: fallback`} disabled={saving} className={selectClass} value={choice.fallback} onChange={event => chooseFallback(p.position, event.target.value)}>
                         <option value="auto">{auto ? `Automatic · ${labels[auto] || auto}` : 'Automatic'}</option>
-                        <ModelOptions models={options.filter(model => providers[model] && providers[model] !== firstCli)} providers={providers} labels={labels} />
-                    </select></label>}
+                        <ModelOptions models={options.filter(model => providers[model] && providers[model] !== firstCli)} providers={providers} labels={labels} classes={classes} />
+                    </select></label>
+                <div className="text-xs text-slate-500">{changed ? 'Thinking level set on save' : `Thinks at ${p.thinkingLevel}`}{!changed && p.starting ? ' · starting assignment' : ''}</div>
             </div>;
         })}</div>
             <div className="flex items-center gap-3"><button disabled={saving} onClick={save} className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save ladder'}</button>

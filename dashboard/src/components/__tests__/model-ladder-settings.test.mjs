@@ -1,11 +1,11 @@
 // The Model Control ladder card, mounted against a fake
-// /api/praxis/models/ladder-settings. Praxis offers the newest version of every
-// Claude Code and Codex line (flagship, mid and light since 2026-12-03: Sonnet,
-// Haiku, GPT Terra and GPT Luna sit beside Opus, Sol and Astra), says which CLI runs each model, and
-// carries each tier's fallback on the other CLI ("auto" or a model) with what
-// "auto" resolves to. The menus group options by CLI; the fallback menu offers
-// only the other CLI's models; an older Praxis (no providers, no fallbacks)
-// gets a flat first-choice menu and no fallback menu.
+// /api/praxis/models/ladder-settings. Since 2026-12-03 Praxis serves one
+// position per complexity level (1 to 5), each with its own first choice and
+// fallback on the other CLI ("auto" or a model), the thinking level it runs
+// at, and whether it is on the starting assignment. Every position offers
+// every model class (flagship, mid, light) of both CLIs, grouped by CLI;
+// "auto" runs the same class on the other CLI. A Praxis that serves no
+// positions (an older one, before its restart) gets a notice and no editor.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement, act } from "react";
@@ -13,27 +13,37 @@ import { createRoot } from "react-dom/client";
 
 import { ModelLadderSettings } from "../model-ladder-settings.tsx";
 
+const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"];
 const VIEW = {
-    settings: { routine: "claude-opus-5-5", advanced: "gpt-6-astra", apex: "claude-fable-5-2" },
-    models: ["claude-opus-5-5", "claude-fable-5-2", "gpt-6.1-sol", "gpt-6-astra"],
-    modelsByRole: {
-        routine: ["claude-opus-5-5", "claude-fable-5-2", "gpt-6.1-sol", "gpt-6-astra"],
-        advanced: ["claude-opus-5-5", "claude-fable-5-2", "gpt-6.1-sol", "gpt-6-astra"],
-        apex: ["claude-fable-5-2", "gpt-6.1-sol", "gpt-6-astra"],
+    positions: [
+        { position: 1, model: "claude-haiku-5-5", fallback: "auto", resolvedFallback: "gpt-6-luna", thinkingLevel: "medium", starting: true },
+        { position: 2, model: "claude-sonnet-5-5", fallback: "auto", resolvedFallback: "gpt-6.1-terra", thinkingLevel: "medium", starting: true },
+        { position: 3, model: "claude-opus-5-5", fallback: "auto", resolvedFallback: "gpt-6.2-astra", thinkingLevel: "high", starting: false },
+        { position: 4, model: "claude-opus-5-5", fallback: "gpt-6.2-sol", resolvedFallback: "gpt-6.2-sol", thinkingLevel: "xhigh", starting: false },
+        { position: 5, model: "gpt-6.2-astra", fallback: "auto", resolvedFallback: "claude-opus-5-5", thinkingLevel: "max", starting: false },
+    ],
+    models: MODELS,
+    modelsByPosition: { 1: MODELS, 2: MODELS, 3: MODELS, 4: MODELS, 5: MODELS },
+    labels: {
+        "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "claude-haiku-5-5": "Haiku 5.5",
+        "gpt-6.2-sol": "GPT-6.2 Sol", "gpt-6.2-astra": "GPT-6.2 Astra", "gpt-6.1-terra": "GPT-6.1 Terra", "gpt-6-luna": "GPT-6 Luna",
     },
-    labels: { "claude-opus-5-5": "Opus 5.5", "claude-fable-5-2": "Fable 5.2", "gpt-6.1-sol": "GPT-6.1 Sol", "gpt-6-astra": "GPT-6 Astra" },
-    providers: { "claude-opus-5-5": "Claude Code", "claude-fable-5-2": "Claude Code", "gpt-6.1-sol": "Codex", "gpt-6-astra": "Codex" },
-    fallbacks: { routine: "auto", advanced: "auto", apex: "gpt-6.1-sol" },
+    providers: {
+        "claude-opus-5-5": "Claude Code", "claude-sonnet-5-5": "Claude Code", "claude-haiku-5-5": "Claude Code",
+        "gpt-6.2-sol": "Codex", "gpt-6.2-astra": "Codex", "gpt-6.1-terra": "Codex", "gpt-6-luna": "Codex",
+    },
+    classes: {
+        "claude-opus-5-5": "flagship", "claude-sonnet-5-5": "mid", "claude-haiku-5-5": "light",
+        "gpt-6.2-sol": "flagship", "gpt-6.2-astra": "flagship", "gpt-6.1-terra": "mid", "gpt-6-luna": "light",
+    },
     automaticFallbacks: {
-        routine: { "Claude Code": "gpt-6-astra", Codex: "claude-opus-5-5" },
-        advanced: { "Claude Code": "gpt-6-astra", Codex: "claude-fable-5-2" },
-        apex: { "Claude Code": "gpt-6-astra", Codex: "claude-fable-5-2" },
+        "claude-opus-5-5": "gpt-6.2-astra", "claude-sonnet-5-5": "gpt-6.1-terra", "claude-haiku-5-5": "gpt-6-luna",
+        "gpt-6.2-sol": "claude-opus-5-5", "gpt-6.2-astra": "claude-opus-5-5", "gpt-6.1-terra": "claude-sonnet-5-5", "gpt-6-luna": "claude-haiku-5-5",
     },
+    notices: [],
 };
 
-const TOP = "Top tier · complexity 5";
-const ADVANCED = "Advanced work · complexity 4";
-const ROUTINE = "Bulk of the work · complexity 1–3";
+const position = (n) => `Position ${n} · complexity ${n}`;
 
 async function mount(view) {
     const original = globalThis.fetch;
@@ -42,8 +52,8 @@ async function mount(view) {
         if (init.method === "PUT") {
             const body = JSON.parse(init.body);
             puts.push(body);
-            const { fallbacks, ...settings } = body;
-            return { ok: true, status: 200, json: async () => ({ ...view, settings, ...(fallbacks ? { fallbacks } : {}) }) };
+            const positions = view.positions.map((p) => ({ ...p, ...body.positions[String(p.position)], starting: false }));
+            return { ok: true, status: 200, json: async () => ({ ...view, positions }) };
         }
         return { ok: true, status: 200, json: async () => view };
     };
@@ -56,6 +66,7 @@ async function mount(view) {
         host,
         puts,
         select: (name) => host.querySelector(`select[aria-label="${name}"]`),
+        group: (name) => host.querySelector(`[role="group"][aria-label="${name}"]`),
         cleanup: () => { act(() => root.unmount()); host.remove(); globalThis.fetch = original; },
     };
 }
@@ -70,111 +81,105 @@ async function choose(select, value) {
     });
 }
 
-test("each tier's first-choice menu groups the newest models under the CLI that runs them", async () => {
+async function clickSave(view) {
+    const button = [...view.host.querySelectorAll("button")].find((b) => b.textContent === "Save ladder");
+    await act(async () => { button.click(); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+}
+
+test("five positions, one per complexity level, each with its own first choice and fallback; the three groups are gone", async () => {
     const view = await mount(VIEW);
     try {
-        const advanced = view.select(`${ADVANCED}: first choice`);
-        assert.equal(advanced.value, "gpt-6-astra");
-        assert.deepEqual(groupsOf(advanced), [["Claude Code", ["Opus 5.5", "Fable 5.2"]], ["Codex", ["GPT-6.1 Sol", "GPT-6 Astra"]]]);
-        assert.deepEqual([...view.select(`${TOP}: first choice`).querySelectorAll("option")].map((o) => o.value), ["claude-fable-5-2", "gpt-6.1-sol", "gpt-6-astra"]);
+        const groups = [...view.host.querySelectorAll('[role="group"]')].map((g) => g.getAttribute("aria-label"));
+        assert.deepEqual(groups, [1, 2, 3, 4, 5].map(position));
+        assert.deepEqual([1, 2, 3, 4, 5].map((n) => view.select(`${position(n)}: first choice`).value),
+            ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5-5", "gpt-6.2-astra"]);
+        assert.deepEqual([1, 2, 3, 4, 5].map((n) => view.select(`${position(n)}: fallback`).value), ["auto", "auto", "auto", "gpt-6.2-sol", "auto"]);
+        assert.doesNotMatch(view.host.textContent, /routine|Bulk of the work|Top tier|Advanced work|complexity 1–3/i);
+        assert.match(view.host.textContent, /the higher of its complexity and risk scores/);
     } finally { view.cleanup(); }
 });
 
-test("the fallback menu offers the other CLI's models and names what Automatic picks", async () => {
+test("every position offers every class of both CLIs, grouped by CLI and named by class", async () => {
     const view = await mount(VIEW);
     try {
-        const top = view.select(`${TOP}: fallback`);
-        assert.equal(top.value, "gpt-6.1-sol");
-        assert.equal(top.closest("label").textContent.startsWith("If Claude Code can't take it"), true);
-        assert.equal(top.querySelector('option[value="auto"]').textContent, "Automatic · GPT-6 Astra");
-        assert.deepEqual(groupsOf(top), [["Codex", ["GPT-6.1 Sol", "GPT-6 Astra"]]]);
-        const advanced = view.select(`${ADVANCED}: fallback`);
-        assert.equal(advanced.value, "auto");
-        assert.equal(advanced.querySelector('option[value="auto"]').textContent, "Automatic · Fable 5.2");
-        assert.deepEqual(groupsOf(advanced), [["Claude Code", ["Opus 5.5", "Fable 5.2"]]]);
+        const expected = [
+            ["Claude Code", ["Opus 5.5 · flagship", "Sonnet 5.5 · mid", "Haiku 5.5 · light"]],
+            ["Codex", ["GPT-6.2 Sol · flagship", "GPT-6.2 Astra · flagship", "GPT-6.1 Terra · mid", "GPT-6 Luna · light"]],
+        ];
+        for (const n of [1, 2, 3, 4, 5]) assert.deepEqual(groupsOf(view.select(`${position(n)}: first choice`)), expected, `position ${n}`);
+        assert.match(view.host.textContent, /Fable is never on the ladder/);
     } finally { view.cleanup(); }
 });
 
-test("moving a tier's first choice to the other CLI resets its fallback, and Save sends both", async () => {
+test("Automatic names the same class on the other CLI, and the fallback menu offers only that CLI's models", async () => {
     const view = await mount(VIEW);
     try {
-        await choose(view.select(`${TOP}: first choice`), "gpt-6-astra");
-        const top = view.select(`${TOP}: fallback`);
-        assert.equal(top.value, "auto");
-        assert.equal(top.querySelector('option[value="auto"]').textContent, "Automatic · Fable 5.2");
-        assert.deepEqual(groupsOf(top), [["Claude Code", ["Fable 5.2"]]]);
-        await choose(view.select(`${ROUTINE}: fallback`), "gpt-6.1-sol");
-        const button = [...view.host.querySelectorAll("button")].find((b) => b.textContent === "Save ladder");
-        await act(async () => { button.click(); });
-        await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+        const autoText = (n) => view.select(`${position(n)}: fallback`).querySelector('option[value="auto"]').textContent;
+        assert.deepEqual([1, 2, 3, 5].map(autoText), ["Automatic · GPT-6 Luna", "Automatic · GPT-6.1 Terra", "Automatic · GPT-6.2 Astra", "Automatic · Opus 5.5"]);
+        const one = view.select(`${position(1)}: fallback`);
+        assert.equal(one.closest("label").textContent.startsWith("If Claude Code can't take it"), true);
+        assert.deepEqual(groupsOf(one), [["Codex", ["GPT-6.2 Sol · flagship", "GPT-6.2 Astra · flagship", "GPT-6.1 Terra · mid", "GPT-6 Luna · light"]]]);
+    } finally { view.cleanup(); }
+});
+
+test("each position shows its thinking level and whether it runs the starting assignment", async () => {
+    const view = await mount(VIEW);
+    try {
+        assert.match(view.group(position(1)).textContent, /Thinks at medium · starting assignment/);
+        assert.match(view.group(position(4)).textContent, /Thinks at xhigh/);
+        assert.doesNotMatch(view.group(position(4)).textContent, /starting assignment/);
+        await choose(view.select(`${position(3)}: first choice`), "claude-sonnet-5-5");
+        assert.match(view.group(position(3)).textContent, /Thinking level set on save/);
+    } finally { view.cleanup(); }
+});
+
+test("moving a position's first choice to the other CLI resets its fallback, and Save sends all five positions", async () => {
+    const view = await mount(VIEW);
+    try {
+        await choose(view.select(`${position(4)}: first choice`), "gpt-6.1-terra");
+        const four = view.select(`${position(4)}: fallback`);
+        assert.equal(four.value, "auto");
+        assert.equal(four.querySelector('option[value="auto"]').textContent, "Automatic · Sonnet 5.5");
+        await choose(view.select(`${position(1)}: fallback`), "gpt-6.1-terra");
+        await clickSave(view);
         assert.deepEqual(view.puts, [{
-            routine: "claude-opus-5-5", advanced: "gpt-6-astra", apex: "gpt-6-astra",
-            fallbacks: { routine: "gpt-6.1-sol", advanced: "auto", apex: "auto" },
+            positions: {
+                1: { model: "claude-haiku-5-5", fallback: "gpt-6.1-terra" },
+                2: { model: "claude-sonnet-5-5", fallback: "auto" },
+                3: { model: "claude-opus-5-5", fallback: "auto" },
+                4: { model: "gpt-6.1-terra", fallback: "auto" },
+                5: { model: "gpt-6.2-astra", fallback: "auto" },
+            },
         }]);
         assert.ok(view.host.querySelector('[role="status"]'), "Ladder saved");
+        assert.equal(view.select(`${position(4)}: first choice`).value, "gpt-6.1-terra");
     } finally { view.cleanup(); }
 });
 
-test("an older Praxis without providers or fallbacks gets a flat menu and no fallback menu", async () => {
-    const { providers: _p, fallbacks: _f, automaticFallbacks: _a, ...older } = VIEW;
-    const view = await mount(older);
+test("a refused save shows Praxis's reason", async () => {
+    const original = globalThis.fetch;
+    const view = await mount(VIEW);
     try {
-        const routine = view.select(`${ROUTINE}: first choice`);
-        assert.equal(routine.querySelectorAll("optgroup").length, 0);
-        assert.deepEqual([...routine.querySelectorAll("option")].map((o) => o.textContent), ["Opus 5.5", "Fable 5.2", "GPT-6.1 Sol", "GPT-6 Astra"]);
-        assert.equal(view.select(`${ROUTINE}: fallback`), null);
+        globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: "Not allowed: position 1 claude-fable-5-2." }) });
+        await clickSave(view);
+        assert.equal(view.host.querySelector('[role="alert"]').textContent, "Not allowed: position 1 claude-fable-5-2.");
+    } finally { view.cleanup(); globalThis.fetch = original; }
+});
+
+test("Praxis's notices about the saved file are shown", async () => {
+    const notice = "This ladder was saved as three groups (complexity 1 to 3, 4 and 5) before each level had its own position. Positions 3, 4 and 5 carry those picks; positions 1 and 2 run the starting assignment. Save in Model Control to keep the five positions.";
+    const view = await mount({ ...VIEW, notices: [notice] });
+    try {
+        assert.deepEqual([...view.host.querySelectorAll('[role="note"]')].map((n) => n.textContent), [notice]);
     } finally { view.cleanup(); }
 });
 
-// Robert, 2026-12-03: "Add sonnet and haiku level models into the discovery and
-// assignment process." Praxis now sends the mid and light lines in each menu;
-// the card renders whatever Praxis offers, grouped by CLI, and a Sonnet pick saves.
-const MID_LIGHT_VIEW = {
-    settings: { routine: "claude-opus-5-5", advanced: "claude-opus-5-5", apex: "gpt-6-astra" },
-    models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"],
-    modelsByRole: {
-        routine: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"],
-        advanced: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"],
-        apex: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6-astra", "gpt-6.1-terra", "gpt-6-luna"],
-    },
-    labels: {
-        "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "claude-haiku-5-5": "Haiku 5.5",
-        "gpt-6.2-sol": "GPT-6.2 Sol", "gpt-6.2-astra": "GPT-6.2 Astra", "gpt-6-astra": "GPT-6 Astra", "gpt-6.1-terra": "GPT-6.1 Terra", "gpt-6-luna": "GPT-6 Luna",
-    },
-    providers: {
-        "claude-opus-5-5": "Claude Code", "claude-sonnet-5-5": "Claude Code", "claude-haiku-5-5": "Claude Code",
-        "gpt-6.2-sol": "Codex", "gpt-6.2-astra": "Codex", "gpt-6-astra": "Codex", "gpt-6.1-terra": "Codex", "gpt-6-luna": "Codex",
-    },
-    fallbacks: { routine: "auto", advanced: "auto", apex: "auto" },
-    automaticFallbacks: {
-        routine: { "Claude Code": "gpt-6.2-astra", Codex: "claude-opus-5-5" },
-        advanced: { "Claude Code": "gpt-6.2-astra", Codex: "claude-opus-5-5" },
-        apex: { "Claude Code": "gpt-6.2-astra", Codex: "claude-opus-5-5" },
-    },
-};
-
-test("Sonnet, Haiku, Terra and Luna are offered under their CLI, a Sonnet tier saves, and Opus is no longer called the minimum", async () => {
-    const view = await mount(MID_LIGHT_VIEW);
+test("a Praxis that serves no positions (an older one, before its restart) gets a notice and nothing to save", async () => {
+    const view = await mount({ models: MODELS, labels: VIEW.labels, providers: VIEW.providers });
     try {
-        const routine = view.select(`${ROUTINE}: first choice`);
-        assert.deepEqual(groupsOf(routine), [
-            ["Claude Code", ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"]],
-            ["Codex", ["GPT-6.2 Sol", "GPT-6.2 Astra", "GPT-6.1 Terra", "GPT-6 Luna"]],
-        ]);
-        assert.equal(view.host.textContent.includes("Opus is the minimum"), false);
-        assert.match(view.host.textContent, /the mid tier \(Sonnet, GPT Terra\), the light tier \(Haiku, GPT Luna\)/);
-        assert.match(view.host.textContent, /Fable is never on the ladder/);
-        await choose(routine, "claude-sonnet-5-5");
-        const fallback = view.select(`${ROUTINE}: fallback`);
-        assert.equal(fallback.querySelector('option[value="auto"]').textContent, "Automatic · GPT-6.2 Astra", "Automatic behind Sonnet is still a flagship");
-        assert.deepEqual(groupsOf(fallback), [["Codex", ["GPT-6.2 Sol", "GPT-6.2 Astra", "GPT-6.1 Terra", "GPT-6 Luna"]]]);
-        const button = [...view.host.querySelectorAll("button")].find((b) => b.textContent === "Save ladder");
-        await act(async () => { button.click(); });
-        await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-        assert.deepEqual(view.puts, [{
-            routine: "claude-sonnet-5-5", advanced: "claude-opus-5-5", apex: "gpt-6-astra",
-            fallbacks: { routine: "auto", advanced: "auto", apex: "auto" },
-        }]);
-        assert.equal(routine.value, "claude-sonnet-5-5");
+        assert.equal(view.host.querySelectorAll("select").length, 0);
+        assert.equal([...view.host.querySelectorAll("button")].some((b) => b.textContent === "Save ladder"), false);
+        assert.match(view.host.querySelector('[role="note"]').textContent, /older version without a position per complexity level/);
     } finally { view.cleanup(); }
 });
