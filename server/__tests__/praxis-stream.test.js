@@ -627,8 +627,9 @@ describe('praxis-stream route', () => {
     });
 
     // Task runs' step frames (one per 1.5s flush while runs work) fan out live
-    // but take no replay room: no ring entry, no SSE id, their own dedupe set.
-    it('relays a step frame once per eventId, to SSE without an id line, and never into the ring a Last-Event-ID replay reads', async () => {
+    // but take no replay room: no ring entry, no SSE id, and their copies are
+    // known by their runs' frame counters, not by a window of ids.
+    it('relays a step frame once, to SSE without an id line, and never into the ring a Last-Event-ID replay reads', async () => {
       const ingest = await startIngest();
       const controller = new AbortController();
       const sse = await fetch(`${nexusHandle.baseUrl}/api/praxis/stream`, { signal: controller.signal });
@@ -644,7 +645,7 @@ describe('praxis-stream route', () => {
         return seen;
       };
 
-      const steps = { type: 'executor.steps', eventId: 'steps-1', at: '2026-12-03T10:00:01.000Z', runs: [{ taskId: 't1', seq: 1, steps: [] }] };
+      const steps = { type: 'executor.steps', eventId: 'steps-1', at: '2026-12-03T10:00:01.000Z', runs: [{ taskId: 't1', runStartedAt: '2026-12-03T10:00:00.000Z', seq: 1, steps: [] }] };
       expect(await (await ingest.post({ type: 'task.started', eventId: 'evt-s1' })).json()).toEqual({ ok: true, accepted: 1, duplicates: 0 });
       expect(await (await ingest.post(steps)).json()).toEqual({ ok: true, accepted: 1, duplicates: 0 });
       // The SSE relay's copy of the same step frame, arriving second.
@@ -666,6 +667,71 @@ describe('praxis-stream route', () => {
       expect(replayed).toContain('id: evt-s2');
       expect(replayed).not.toContain('executor.steps');
       again.abort();
+    });
+
+    // A step frame reaches the relay by POST and on the SSE upstream, and the
+    // publisher sends a batch again after a failure it cannot tell from a loss,
+    // so a copy can trail its first arrival by any number of frames.
+    it("knows a step frame's copy by its runs' counters however late it comes, with one entry per run id", async () => {
+      const ingest = await startIngest();
+      const T0 = '2026-12-03T10:00:00.000Z';
+      const T1 = '2026-12-03T11:00:00.000Z';
+      const run = (taskId, runStartedAt, seq, extra = {}) => ({ taskId, executor: 'codex', runStartedAt, seq, steps: [], stepCount: seq, ...extra });
+      const frame = (eventId, ...runs) => ({ type: 'executor.steps', eventId, runs });
+      const post = async (events) => (await ingest.post({ events })).json();
+      const relayed = () => ingest.emitted.filter(([, p]) => p.type === 'executor.steps').map(([, p]) => p.eventId);
+
+      // A thousand frames of t1's run: five times the 200 frame ids the relay used to remember.
+      const first = Array.from({ length: 1000 }, (_, i) => frame(`a-${i + 1}`, run('t1', T0, i + 1)));
+      expect(await post(first.slice(0, 500))).toEqual({ ok: true, accepted: 500, duplicates: 0 });
+      expect(await post(first.slice(500))).toEqual({ ok: true, accepted: 500, duplicates: 0 });
+      // A retried batch's copies of the oldest frame and the newest.
+      expect(await post([first[0], first[999]])).toEqual({ ok: true, accepted: 0, duplicates: 2 });
+
+      // A frame naming two runs, then its copy; then t1's last frame and its copy.
+      const both = frame('b-1', run('t1', T0, 1001), run('qa--t1', T0, 1));
+      const last = frame('c-1', run('t1', T0, 1002, { finished: true }));
+      expect(await post([both, both, last, last])).toEqual({ ok: true, accepted: 2, duplicates: 2 });
+
+      // t1's next run is news; a late copy of its earlier run's frame is not.
+      const next = frame('d-1', run('t1', T1, 1));
+      expect(await post([next, first[999], last])).toEqual({ ok: true, accepted: 1, duplicates: 2 });
+      // A run no client could read (no start time, a counter of 0) moves nothing.
+      expect(await post([frame('e-1', run('t2', '', 1)), frame('e-2', run('t2', T0, 0))])).toEqual({ ok: true, accepted: 0, duplicates: 2 });
+
+      const expected = [...first.map((f) => f.eventId), 'b-1', 'c-1', 'd-1'];
+      expect(relayed()).toEqual(expected);
+    });
+
+    // The counters live in Praxis's memory: after a restart, a run Praxis
+    // adopts gets a new recorder that counts from 1 again under the same start
+    // time, and each run's entry names the process by its start time.
+    it("takes a restarted Praxis's frames as news though their counters start again, and anything later from the process before as late", async () => {
+      const ingest = await startIngest();
+      const T0 = '2026-12-03T10:00:00.000Z';
+      const P1 = Date.parse('2026-12-03T09:00:00.000Z');
+      const P2 = Date.parse('2026-12-03T10:30:00.000Z');
+      const run = (taskId, epoch, seq) => ({ taskId, executor: 'claude-code', runStartedAt: T0, epoch, seq, steps: [], stepCount: seq });
+      const frame = (eventId, ...runs) => ({ type: 'executor.steps', eventId, runs });
+      const post = async (events) => (await ingest.post({ events })).json();
+      const relayed = () => ingest.emitted.filter(([, p]) => p.type === 'executor.steps').map(([, p]) => p.eventId);
+
+      const before = Array.from({ length: 5 }, (_, i) => frame(`p1-${i + 1}`, run('t1', P1, i + 1), run('t2', P1, i + 1)));
+      expect(await post(before)).toEqual({ ok: true, accepted: 5, duplicates: 0 });
+
+      // Praxis restarts and adopts t1: the new recorder's frames 1 and 2, then their copies.
+      const after = [frame('p2-1', run('t1', P2, 1)), frame('p2-2', run('t1', P2, 2))];
+      expect(await post(after)).toEqual({ ok: true, accepted: 2, duplicates: 0 });
+      expect(await post(after)).toEqual({ ok: true, accepted: 0, duplicates: 2 });
+
+      // A late copy from the process before, and a frame from it not seen before: late all the same.
+      expect(await post([before[4], frame('p1-6', run('t1', P1, 6), run('t2', P1, 6))])).toEqual({ ok: true, accepted: 0, duplicates: 2 });
+      // A run that names no process counts as older than any process that does.
+      expect(await post([frame('none-1', run('t3', undefined, 1))])).toEqual({ ok: true, accepted: 0, duplicates: 1 });
+      // The new process's record starts with it: t2 at counter 1 is news.
+      expect(await post([frame('p2-3', run('t2', P2, 1))])).toEqual({ ok: true, accepted: 1, duplicates: 0 });
+
+      expect(relayed()).toEqual([...before.map((f) => f.eventId), 'p2-1', 'p2-2', 'p2-3']);
     });
   });
 
@@ -804,7 +870,9 @@ describe('praxis-stream route', () => {
       await relay.send({ type: 'task.started', eventId: 'evt-1', taskId: 't1' });
       // More step frames than the ring holds: ten-odd minutes of working runs.
       const steps = [];
-      for (let i = 0; i < 520; i += 1) steps.push({ type: 'executor.steps', eventId: `steps-${i}`, runs: [] });
+      for (let i = 0; i < 520; i += 1) {
+        steps.push({ type: 'executor.steps', eventId: `steps-${i}`, runs: [{ taskId: 't1', runStartedAt: '2026-12-03T10:00:00.000Z', seq: i + 1, steps: [] }] });
+      }
       await relay.sendMany(steps);
       expect(relay.broadcasted.filter(([, p]) => p.type === 'executor.steps')).toHaveLength(520);
       // What a reconnect to Praxis resumes from still names the last event Praxis rings.

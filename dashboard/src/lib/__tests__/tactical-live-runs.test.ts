@@ -29,8 +29,8 @@ test("each live run goes on its task's card with its registry record, model line
     // The review's item comes first, as the activity can order it; the worker's section still leads.
     const live = tacticalLiveRuns({ activeItems: [item("qa--t1"), item("t1", { executor: "claude-code" })], runs, feeds, registry });
     assert.deepEqual(live.map(run => [run.runTaskId, run.taskId, run.review]), [["t1", "t1", false], ["qa--t1", "t1", true]]);
-    assert.deepEqual([live[0].line.model, live[0].line.modelSource, live[0].line.effort], ["Claude Opus 5.5", "reported", "High"]);
-    assert.deepEqual([live[1].line.model, live[1].line.modelSource, live[1].line.effort], ["GPT-6 Astra", "requested", "X-High"]);
+    assert.deepEqual([live[0].line.model, live[0].line.modelSource, live[0].line.requestedEffort], ["Claude Opus 5.5", "reported", "High"]);
+    assert.deepEqual([live[1].line.model, live[1].line.modelSource, live[1].line.requestedModel, live[1].line.requestedEffort], [null, "unknown", "GPT-6 Astra", "X-High"]);
     assert.equal(live[0].feed?.steps[0].text, "step of t1");
     assert.equal(live[1].feed?.steps[0].text, "step of qa--t1");
     assert.equal(live[0].startedAt, T0);
@@ -59,7 +59,7 @@ test("a feed from an earlier run of the task is not this run's; a run the regist
 
 test("a model only the bridge activity carries (the open CLI session's, which Praxis did not record for this run) is not shown as recorded at dispatch", () => {
     const live = tacticalLiveRuns({ activeItems: [item("t1", { model: "gpt-5.6-terra" })], runs: [], feeds: new Map(), registry });
-    assert.deepEqual([live[0].line.model, live[0].line.modelSource], [null, "unknown"]);
+    assert.deepEqual([live[0].line.model, live[0].line.modelSource, live[0].line.requestedModel], [null, "unknown", null], "nor as the request");
     assert.equal(live[0].executor, "codex");
     const unrecorded = tacticalLiveRuns({
         activeItems: [item("t1", { model: "gpt-5.6-terra" })],
@@ -67,14 +67,14 @@ test("a model only the bridge activity carries (the open CLI session's, which Pr
         feeds: new Map(),
         registry,
     });
-    assert.equal(unrecorded[0].line.modelSource, "unknown", "a record without a model is not filled from the item either");
+    assert.deepEqual([unrecorded[0].line.modelSource, unrecorded[0].line.requestedModel], ["unknown", null], "a record without a model is not filled from the item either");
     const recorded = tacticalLiveRuns({
         activeItems: [item("t1", { model: "gpt-5.6-terra" })],
         runs: [{ taskId: "t1", executor: "codex", status: "active", startedAt: T0, requestedModel: "gpt-6-astra" }],
         feeds: new Map(),
         registry,
     });
-    assert.deepEqual([recorded[0].line.model, recorded[0].line.modelSource], ["GPT-6 Astra", "requested"], "the record's own model, as requested");
+    assert.deepEqual([recorded[0].line.model, recorded[0].line.modelSource, recorded[0].line.requestedModel], [null, "unknown", "GPT-6 Astra"], "the record's own model, kept apart as the request");
 });
 
 test("a run whose record did not change keeps its model line object, so its live section skips the re-render another run's steps cause", () => {
@@ -97,7 +97,7 @@ test("a run whose record did not change keeps its model line object, so its live
     assert.equal(second[0].line, first[0].line, "t1's record did not change either");
     const changed = tacticalLiveRuns({ activeItems, runs: [runs[0], { ...runs[1], requestedEffort: "xhigh" }], feeds: new Map(), registry });
     assert.notEqual(changed[1].line, first[1].line, "a changed record gets a new line");
-    assert.equal(changed[1].line.effort, "X-High");
+    assert.equal(changed[1].line.requestedEffort, "X-High");
     const otherRegistry = tacticalLiveRuns({ activeItems, runs, feeds: new Map(), registry: { ...registry } });
     assert.notEqual(otherRegistry[1].line, first[1].line, "a refetched registry makes new lines");
     assert.deepEqual(otherRegistry[1].line, first[1].line);

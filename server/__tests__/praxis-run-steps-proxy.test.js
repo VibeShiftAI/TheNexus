@@ -46,20 +46,29 @@ async function relayTo(praxisAnswer) {
 }
 
 describe('praxis relay: run steps', () => {
-    test('returns the live runs Praxis lists, uncached', async () => {
+    test('returns the live runs Praxis lists and the Praxis process that listed them, uncached', async () => {
         const runs = [{
             taskId: 'qa--abc', executor: 'codex', runStartedAt: '2026-12-03T10:00:00.000Z', seq: 4, stepCount: 1,
             steps: [{ id: 's1', seq: 1, kind: 'tool', text: 'Run git diff', status: 'done', started_ms: 1200 }],
         }];
-        const relay = await relayTo((res) => res.json({ runs }));
+        const epoch = Date.parse('2026-12-03T09:00:00.000Z');
+        const relay = await relayTo((res) => res.json({ epoch, runs }));
         try {
             const response = await fetch(`${relay.baseUrl}/api/praxis/run-steps`);
             expect(response.status).toBe(200);
             expect(response.headers.get('cache-control')).toBe('no-store');
-            expect(await response.json()).toEqual({ runs });
+            expect(await response.json()).toEqual({ epoch, runs });
             expect(relay.reads()).toBe(1);
         } finally {
             await relay.close();
+        }
+        // A Praxis that names no process: the list alone.
+        const unnamed = await relayTo((res) => res.json({ runs }));
+        try {
+            const response = await fetch(`${unnamed.baseUrl}/api/praxis/run-steps`);
+            expect(await response.json()).toEqual({ runs });
+        } finally {
+            await unnamed.close();
         }
     });
 

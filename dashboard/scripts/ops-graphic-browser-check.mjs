@@ -407,7 +407,8 @@ for (const vp of VIEWPORTS) {
     const wires = `document.querySelectorAll('.dispatch-wires path[data-wire="spoke"]').length > 0`;
     const ready = await until(expected.unavailable
       // The old tree (before mode) has no trouble marks; there every pod read "Signal delayed".
-      ? `document.querySelector('.dispatch-map')?.dataset.live === 'false' && [...document.querySelectorAll('[data-provider]')].length > 0 && [...document.querySelectorAll('[data-provider]')].every((p) => ${AFTER ? `p.dataset.trouble === 'delayed'` : `/Signal delayed/i.test(p.innerText)`}) && ${wires}`
+      // Scoped to the map: the allowance tracker on the same page has [data-provider] rows of its own (c4722f71), which carry no trouble mark.
+      ? `document.querySelector('.dispatch-map')?.dataset.live === 'false' && [...document.querySelectorAll('.dispatch-map [data-provider]')].length > 0 && [...document.querySelectorAll('.dispatch-map [data-provider]')].every((p) => ${AFTER ? `p.dataset.trouble === 'delayed'` : `/Signal delayed/i.test(p.innerText)`}) && ${wires}`
       : `document.querySelector('.dispatch-map')?.dataset.live === 'true' && document.querySelector('.dispatch-map').dataset.runs === '${want}' && ${wires}${expected.ended ? ` && /Run failed/.test(document.querySelector('[data-provider="antigravity"] .dispatch-provider-button')?.getAttribute('aria-label') + document.querySelector('[data-provider="antigravity"]')?.innerText)` : ""}`);
     await evalJs("document.fonts.ready.then(() => true)");
     await painted();

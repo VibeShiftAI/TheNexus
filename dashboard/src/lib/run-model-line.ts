@@ -3,21 +3,26 @@
  * where each value came from. Pure: the card passes the run from dispatch state
  * and the model registry (hooks/use-available-models.ts).
  *
- * Model, best source first:
- *   reported   the CLI itself named it in its own stream (`servedModel`). Only
- *              Claude Code does; Codex's JSON stream and agy name no model.
- *   requested  what Praxis recorded for the run at dispatch (`requestedModel`,
- *              or the older `model` field, which Praxis fills from the same
- *              record). Shown as requested, never as confirmed.
- *   unknown    nothing recorded. Never filled from a default or from the
- *              executor's name.
+ * The values a card leads with are the ones the run is actually using, and they
+ * come only from what the CLI itself reported:
+ *   model      `servedModel`, the model the CLI named in its own stream. Only
+ *              Claude Code names one (its stream-json `init` event and its main
+ *              assistant messages; Praxis executors/claude-stream.ts). Codex's
+ *              JSON stream and agy name none. Without it the model is unknown.
+ *   thinking   no CLI reports the level it runs at (Claude Code's `init` event
+ *              says only whether per-turn effort is on), so the level a run is
+ *              using is always unknown.
  *
- * Thinking level: no CLI reports the level it runs at, so the only source is
- * what Praxis recorded at dispatch (`requestedEffort`), shown as requested. For
- * Antigravity the level is part of the agy display name Praxis passed at
- * dispatch ("Gemini 4 Neon (High)"); the registry's displayByEffort maps it
- * back. With neither, the level is unknown: a launch without one runs at the
- * CLI's own default, which the CLI does not report.
+ * What Praxis asked the CLI for at dispatch is shown beside those, marked as
+ * requested, whenever it adds something: the actual value is unknown, or the
+ * CLI reported a different model. It is never shown as the actual value.
+ *   requested model   `requestedModel`; without it, the older `model` field,
+ *                     which Praxis fills from the same record while the CLI
+ *                     has reported nothing (Praxis executors/run-registry.ts).
+ *   requested level   `requestedEffort`. For Antigravity the level is part of
+ *                     the agy display name Praxis passed ("Gemini 4 Neon
+ *                     (High)"), and the registry's displayByEffort maps it back.
+ * Nothing is filled from a default or from the executor's name.
  *
  * Display names come from the model registry, never from a list kept here; an
  * id the registry does not list is shown as recorded.
@@ -25,8 +30,8 @@
 
 import { CHAT_THINKING_LABELS, findRegistryModel, REGISTRY_EXECUTORS, type AvailableModels, type ChatThinkingLevel, type RegistryExecutor, type RegistryModel } from "./model-control";
 
-export type RunModelSource = "reported" | "requested" | "unknown";
-export type RunEffortSource = "requested" | "unknown";
+/** Where the model a card leads with came from: the CLI's own report, or nowhere. */
+export type RunModelSource = "reported" | "unknown";
 
 export interface RunModelFields {
     executor?: string | null;
@@ -37,12 +42,20 @@ export interface RunModelFields {
 }
 
 export interface RunModelLine {
-    /** Display name, or null when unknown. */
+    /** The model the run is using, as its CLI reported it, by display name. Null when unknown. */
     model: string | null;
     modelSource: RunModelSource;
-    /** Display label of the thinking level, or null when unknown. */
-    effort: string | null;
-    effortSource: RunEffortSource;
+    /**
+     * The model Praxis asked for at dispatch, by display name, when it adds
+     * something: the model is unknown, or the CLI reported a different one.
+     * Otherwise null.
+     */
+    requestedModel: string | null;
+    /**
+     * The thinking level Praxis asked for at dispatch, by label, or null when
+     * none was recorded. The level the run is using is always unknown.
+     */
+    requestedEffort: string | null;
     /** Where each value came from, in one or two sentences, for the hover title and assistive tech. */
     description: string;
 }
@@ -89,34 +102,44 @@ export function thinkingLabel(effort: string): string {
     return CHAT_THINKING_LABELS[effort.toLowerCase() as ChatThinkingLevel] ?? effort;
 }
 
+/** Why the CLI's own report is missing, as a clause. */
+function unreportedClause(executor: string | null): string {
+    if (executor === "claude-code") return "Claude Code has not reported its model yet";
+    if (executor === "codex" || executor === "antigravity") return `${cliName(executor)} does not report the model it runs`;
+    return "no CLI has reported a model for this run";
+}
+
 export function runModelLine(run: RunModelFields | null | undefined, registry: AvailableModels | null | undefined): RunModelLine {
     const executor = text(run?.executor);
-    const cli = cliName(executor);
     const served = text(run?.servedModel);
-    const requested = text(run?.requestedModel) ?? text(run?.model);
-    const modelId = served ?? requested;
-    const model = modelId ? registryDisplayName(registry, modelId, executor) : null;
-    const modelSource: RunModelSource = served ? "reported" : requested ? "requested" : "unknown";
+    // Praxis's `model` is the served model once there is one, so it stands for the request only before that.
+    const requestedId = text(run?.requestedModel) ?? (served ? null : text(run?.model));
+    const model = served ? registryDisplayName(registry, served, executor) : null;
+    const requestedName = requestedId ? registryDisplayName(registry, requestedId, executor) : null;
+    const requestedModel = requestedName && requestedName !== model ? requestedName : null;
 
     let effortId = text(run?.requestedEffort);
     let effortFromName = false;
-    if (!effortId && executor === "antigravity" && requested) {
-        const display = antigravityDisplay(registry, requested);
+    if (!effortId && executor === "antigravity" && requestedId) {
+        const display = antigravityDisplay(registry, requestedId);
         if (display) {
             effortId = display.effort;
             effortFromName = true;
         }
     }
-    const effort = effortId ? thinkingLabel(effortId) : null;
-    const effortSource: RunEffortSource = effort ? "requested" : "unknown";
+    const requestedEffort = effortId ? thinkingLabel(effortId) : null;
 
-    const modelSentence = modelSource === "reported"
-        ? `Model ${model}, as ${cli} itself reported it.`
-        : modelSource === "requested"
-            ? `Model ${model}, as Praxis recorded it at dispatch; ${executor === "claude-code" ? "Claude Code has not reported its model yet" : `${cli} does not report the model it runs`}, so it is not confirmed.`
-            : "Model unknown: Praxis recorded none for this run.";
-    const effortSentence = effort
-        ? `Thinking level ${effort}, as Praxis recorded it at dispatch${effortFromName ? " (part of the model name it passed)" : ""}; no CLI reports the level it runs at, so it is not confirmed.`
+    const modelSentence = model
+        ? `Model ${model}, as ${cliName(executor)} itself reported it${requestedModel ? `; Praxis asked for ${requestedModel} at dispatch` : ""}.`
+        : `Model unknown: ${unreportedClause(executor)}${requestedModel ? `. Praxis asked for ${requestedModel} at dispatch, which does not confirm what runs.` : ", and Praxis recorded no request for this run."}`;
+    const effortSentence = requestedEffort
+        ? `Thinking level unknown: no CLI reports the level it runs at. Praxis asked for ${requestedEffort} at dispatch${effortFromName ? " (part of the model name it passed)" : ""}.`
         : "Thinking level unknown: none was recorded for this run, and a launch without one runs at the CLI's own default, which the CLI does not report.";
-    return { model, modelSource, effort, effortSource, description: `${modelSentence} ${effortSentence}` };
+    return {
+        model,
+        modelSource: model ? "reported" : "unknown",
+        requestedModel,
+        requestedEffort,
+        description: `${modelSentence} ${effortSentence}`,
+    };
 }

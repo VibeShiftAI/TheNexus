@@ -180,6 +180,67 @@ test("a finished run leaves its card, and a snapshot read before it ended cannot
     off();
 });
 
+test("a copy is told from news by its run's frame counter, however many frames came between, with no frame ids remembered", () => {
+    const store = createTaskRunStepsStore({ fetchSnapshot: async () => ({ runs: [] }) });
+    store.ingest(frame("first", run("t1", 1, [step(1, "one")])));
+    for (let seq = 2; seq <= 1000; seq += 1) store.ingest(frame(`f${seq}`, run("t1", seq, [step(seq, `step ${seq}`)])));
+    const before = store.getSnapshot();
+    // The slower transport's copies, a thousand frames late, with or without their ids.
+    store.ingest(frame("first", run("t1", 1, [step(1, "a copy must not add this")])));
+    store.ingest(frame(undefined, run("t1", 500, [step(500, "nor this")])));
+    assert.equal(store.getSnapshot(), before, "nothing changed");
+    assert.equal(store.feed("t1")?.steps.length, 1000);
+});
+
+test("a run that ended stays ended however many runs end after it, even against a snapshot read that began before its end", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    store.ingest(frame("a1", run("t0", 1, [step(1, "one")])));
+    const off = store.subscribe(() => {}); // the read begins while Praxis still lists t0
+    store.ingest(frame("a2", run("t0", 2, [], { finished: true })));
+    // A thousand more runs end before that read answers: nothing is forgotten to make room.
+    for (let i = 1; i <= 1000; i += 1) store.ingest(frame(`b${i}`, run(`t${i}`, 1, [], { finished: true })));
+    reads.answer({ runs: [run("t0", 1, [step(1, "one")])] });
+    await store.settled();
+    assert.equal(store.feed("t0"), null, "t0 ended before the read answered");
+    store.ingest(frame("a1", run("t0", 1, [step(1, "one")])));
+    assert.equal(store.feed("t0"), null, "nor does a copy of its first frame bring it back");
+    assert.equal(store.endedRunIds(), 1001, "one entry per run id that ended");
+    off();
+});
+
+test("one entry per run id: a later run of the id starts its own feed, and its end replaces the earlier run's entry", () => {
+    const store = createTaskRunStepsStore({ fetchSnapshot: async () => ({ runs: [] }) });
+    store.ingest(frame("e1", run("t1", 1, [step(1, "first run")])));
+    store.ingest(frame("e2", run("t1", 2, [], { finished: true })));
+    assert.equal(store.feed("t1"), null);
+    store.ingest(frame("e3", run("t1", 1, [step(1, "second run")], { runStartedAt: T1 })));
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["second run"], "the re-dispatch is a new run");
+    store.ingest(frame("e4", run("t1", 2, [], { runStartedAt: T1, finished: true })));
+    assert.equal(store.feed("t1"), null);
+    assert.equal(store.endedRunIds(), 1, "the second end replaced the first; it did not add to it");
+    store.ingest(frame("e1", run("t1", 1, [step(1, "first run, late")])));
+    store.ingest(frame("e3", run("t1", 1, [step(1, "second run, late")], { runStartedAt: T1 })));
+    assert.equal(store.feed("t1"), null, "late copies of either run change nothing");
+});
+
+test("a snapshot that no longer lists a run ends it: a copy of its frame still on the slower transport does not bring it back", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    store.ingest(frame("e1", run("t1", 1, [step(1, "one")])));
+    const off = store.subscribe(() => {});
+    // Its finished frame never reached this page; Praxis's list, read after the run ended, leaves it out.
+    reads.answer({ runs: [] });
+    await store.settled();
+    assert.equal(store.feed("t1"), null);
+    store.ingest(frame("e1", run("t1", 1, [step(1, "one")])));
+    assert.equal(store.feed("t1"), null, "the SSE fallback's copy, arriving after the read");
+    assert.equal(store.reads(), 1, "and it asks for no read");
+    store.ingest(frame("n1", run("t1", 1, [step(1, "next run")], { runStartedAt: T1 })));
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["next run"], "the task's next run still shows");
+    off();
+});
+
 test("a snapshot keeps a run a frame named after the read began, adds runs joined mid-way, and drops runs Praxis no longer lists", async () => {
     const reads = deferredReads();
     const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
@@ -204,6 +265,96 @@ test("a late frame from an earlier run changes nothing; a new run of the task re
     assert.equal(store.feed("t1")?.runStartedAt, T1);
     store.ingest(frame("e3", run("t1", 2, [step(2, "first run, late")])));
     assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["second run"]);
+});
+
+// Praxis keeps a run's frame counter in memory: after a restart, a run it adopts gets a new recorder
+// that counts from 1 again under the same start time. Frames and lists name the process by its start time.
+const P1 = Date.parse("2026-12-03T09:00:00.000Z");
+const P2 = Date.parse("2026-12-03T10:30:00.000Z");
+
+test("after a Praxis restart an adopted run's frames count from 1 again: they replace what the earlier process sent, and the new process's list is read", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    const off = store.subscribe(() => {});
+    reads.answer({ epoch: P1, runs: [] });
+    await store.settled();
+    for (let seq = 1; seq <= 3; seq += 1) store.ingest(frame(`a${seq}`, run("t1", seq, [step(seq, `before ${seq}`)], { epoch: P1 })));
+    assert.equal(store.feed("t1")?.seq, 3);
+    assert.equal(store.reads(), 1);
+
+    // The new recorder is filled from the run log, so its first frame carries the run's steps again.
+    store.ingest(frame("b1", run("t1", 1, [step(1, "Read the brief"), step(2, "Edit the store", "running")], { epoch: P2 })));
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["Read the brief", "Edit the store"], "the new recorder's steps, not merged with the earlier process's");
+    assert.equal(store.feed("t1")?.seq, 1);
+    assert.equal(store.reads(), 2, "a new process: what it holds is read");
+    store.ingest(frame("b2", run("t1", 2, [step(2, "Edit the store", "done")], { epoch: P2 })));
+    store.ingest(frame("b2", run("t1", 2, [step(3, "a copy must not add this")], { epoch: P2 })));
+    assert.deepEqual(store.feed("t1")?.steps.map(s => `${s.text}:${s.status}`), ["Read the brief:done", "Edit the store:done"]);
+    reads.answer({ epoch: P2, runs: [run("t1", 2, [step(1, "Read the brief"), step(2, "Edit the store")])] });
+    await store.settled();
+    assert.equal(store.feed("t1")?.seq, 2);
+    assert.equal(store.reads(), 2);
+    off();
+});
+
+test("what the replaced Praxis process still sends changes nothing: a late frame, a run it never handed over, or a list it answered late", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    store.ingest(frame("a1", run("t1", 1, [step(1, "one")], { epoch: P1 })));
+    const off = store.subscribe(() => {}); // this read is answered by the earlier process
+    store.ingest(frame("b1", run("t1", 1, [step(1, "after the restart")], { epoch: P2 })));
+    const before = store.getSnapshot();
+    store.ingest(frame("a2", run("t1", 2, [step(2, "late, from the process before")], { epoch: P1 }), run("t2", 1, [step(1, "nor this")], { epoch: P1 })));
+    store.ingest(frame("x1", run("t3", 1, [step(1, "a run that names no process")])));
+    assert.equal(store.getSnapshot(), before, "nothing changed");
+
+    reads.answer({ epoch: P1, runs: [run("t1", 2, [step(1, "one"), step(2, "two")]), run("t4", 1, [step(1, "listed by the process before")])] });
+    await store.settled();
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["after the restart"], "the earlier process's list changes nothing");
+    assert.equal(store.feed("t4"), null);
+    assert.equal(store.reads(), 2, "and the restart's own read, of the new process's list, follows it");
+    reads.answer({ epoch: P2, runs: [run("t1", 1, [step(1, "after the restart")])] });
+    await store.settled();
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["after the restart"]);
+    off();
+});
+
+test("the new process's list drops a run only the earlier process sent, with no end on record, so the adopted run's first frame brings it back", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    store.ingest(frame("a1", run("t1", 1, [step(1, "one")], { epoch: P1 })));
+    store.ingest(frame("a2", run("t1", 2, [step(2, "two")], { epoch: P1 })));
+    const off = store.subscribe(() => {});
+    // Read before the restarted Praxis has opened a recorder for the run it adopts.
+    reads.answer({ epoch: P2, runs: [] });
+    await store.settled();
+    assert.equal(store.feed("t1"), null);
+    assert.equal(store.endedRunIds(), 0, "not ended: the new process has nothing of it yet");
+    store.ingest(frame("b1", run("t1", 1, [step(1, "one"), step(2, "two"), step(3, "three", "running")], { epoch: P2 })));
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["one", "two", "three"], "the adopted run's feed is back");
+
+    // Its own process leaving it out still ends it.
+    store.noteGap();
+    reads.answer({ epoch: P2, runs: [] });
+    await store.settled();
+    assert.equal(store.feed("t1"), null);
+    assert.equal(store.endedRunIds(), 1);
+    store.ingest(frame("b1", run("t1", 1, [step(1, "one")], { epoch: P2 })));
+    assert.equal(store.feed("t1"), null, "a copy of its frame does not bring it back");
+    off();
+});
+
+test("the runs that ended under one Praxis process are forgotten when a newer one speaks; the older one's copies are refused by its start time", () => {
+    const store = createTaskRunStepsStore({ fetchSnapshot: async () => ({ runs: [] }) });
+    for (let i = 1; i <= 3; i += 1) {
+        store.ingest(frame(`a${i}`, run(`t${i}`, 1, [step(1, "one")], { epoch: P1 })));
+        store.ingest(frame(`z${i}`, run(`t${i}`, 2, [], { epoch: P1, finished: true })));
+    }
+    assert.equal(store.endedRunIds(), 3);
+    store.ingest(frame("b1", run("t9", 1, [step(1, "after the restart")], { epoch: P2 })));
+    assert.equal(store.endedRunIds(), 0, "a process's ends are kept while it is the newest");
+    store.ingest(frame("a1", run("t1", 1, [step(1, "a late copy")], { epoch: P1 })));
+    assert.equal(store.feed("t1"), null, "a late copy from the earlier process stays out without them");
 });
 
 test("a closed card lists the current step and the two before it, keeping a long step that is still running", () => {

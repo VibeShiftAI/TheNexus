@@ -15,9 +15,10 @@
  * follows the newest unless the reader has scrolled back. Step text is plain
  * text, rendered as such.
  *
- * The model line (lib/run-model-line.ts) marks every value it cannot confirm:
- * one Praxis recorded at dispatch but no CLI reported reads "(requested)", and
- * one nobody recorded reads "unknown". The sentence saying where each value
+ * The model line (lib/run-model-line.ts) leads with what the run is actually
+ * using, which only the CLI's own report can say: a model or level no CLI
+ * reported reads "unknown". What Praxis asked for at dispatch follows it as
+ * "(requested ...)", never in its place. The sentence saying where each value
  * came from is the line's hover title, is read to assistive tech, and shows in
  * the open section.
  */
@@ -38,10 +39,11 @@ function ModelLine({ line }: { line: RunModelLine }) {
         <span data-run-model className="min-w-0 text-slate-300" title={line.description}>
             <span aria-hidden="true">
                 <span data-model-source={line.modelSource} className={line.model ? undefined : "text-slate-500"}>{line.model ?? "model unknown"}</span>
-                {line.modelSource === "requested" && <span className="text-slate-500"> (requested)</span>}
+                {line.requestedModel && <span data-requested="model" className="text-slate-500"> (requested {line.requestedModel})</span>}
                 <span className="text-slate-600"> · </span>
-                <span data-effort-source={line.effortSource} className={line.effort ? undefined : "text-slate-500"}>{line.effort ? `${line.effort} thinking` : "thinking unknown"}</span>
-                {line.effortSource === "requested" && <span className="text-slate-500"> (requested)</span>}
+                {/* No CLI reports the level it runs at, so the level a run is using is never known. */}
+                <span data-effort-source="unknown" className="text-slate-500">thinking unknown</span>
+                {line.requestedEffort && <span data-requested="effort" className="text-slate-500"> (requested {line.requestedEffort})</span>}
             </span>
             <span className="sr-only">{line.description}</span>
         </span>

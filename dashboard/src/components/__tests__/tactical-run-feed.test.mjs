@@ -60,6 +60,8 @@ async function fetchStub(url) {
 const card = (container, key) => container.querySelector(`[data-tactical-card="${key}"]`);
 const live = (container, key) => [...(card(container, key)?.querySelectorAll('[data-tactical-live]') ?? [])];
 const modelText = (section) => section.querySelector('[data-run-model] [aria-hidden="true"]').textContent;
+/** Where the line says the model and the thinking level it leads with came from. */
+const sources = (section) => [section.querySelector('[data-model-source]').dataset.modelSource, section.querySelector('[data-effort-source]').dataset.effortSource];
 const stepTexts = (section) => [...section.querySelectorAll('li[data-step-status]')].map((li) => li.textContent.replace(/(running|done|failed|did not finish)$/, ''));
 
 test('each card with a live run shows its model line and steps; a review shows on the reviewed task as the review; no live run, no feed', async () => {
@@ -79,23 +81,28 @@ test('each card with a live run shows its model line and steps; a review shows o
     await settle();
     await settle();
 
-    // Worker: the model the CLI reported, by its registry name, unmarked; the level Praxis passed, marked as requested.
+    // Worker: the model the CLI reported, by its registry name, is the actual model. No CLI reports its
+    // thinking level, so that reads unknown, with the level Praxis passed kept apart as the request.
     const [worker] = live(container, 'flight:working');
     assert.ok(worker, 'the working card has a live section');
     assert.equal(worker.dataset.role, 'worker');
     assert.equal(worker.getAttribute('aria-label'), 'Worker run: Task working');
-    assert.equal(modelText(worker), 'Claude Opus 5.5 · High thinking (requested)');
-    assert.match(worker.querySelector('[data-run-model]').getAttribute('title'), /as Claude Code itself reported it/);
+    assert.equal(modelText(worker), 'Claude Opus 5.5 · thinking unknown (requested High)');
+    assert.deepEqual(sources(worker), ['reported', 'unknown']);
+    assert.match(worker.querySelector('[data-run-model]').getAttribute('title'), /^Model Claude Opus 5\.5, as Claude Code itself reported it\. Thinking level unknown: no CLI reports the level it runs at\. Praxis asked for High at dispatch\.$/);
     // Closed: the latest three steps, and how many of how many.
     assert.deepEqual(stepTexts(worker), ['Search the repository', 'Edit taskboard-station.tsx', 'Run the dashboard tests']);
     assert.match(worker.textContent, /Latest 3 of 5 steps · show all/);
 
-    // Review: on the reviewed task's card, labelled as the review; a model only Praxis recorded is marked as requested.
+    // Review: on the reviewed task's card, labelled as the review. Codex reports no model, so the model reads
+    // unknown; what Praxis asked for is kept apart as the request, never shown as the model.
     const [review] = live(container, 'flight:reviewing');
     assert.equal(review.dataset.role, 'review');
     assert.equal(review.getAttribute('aria-label'), 'Review run: Task reviewing');
     assert.match(review.textContent, /^Review/);
-    assert.equal(modelText(review), 'GPT-6 Astra (requested) · X-High thinking (requested)');
+    assert.equal(modelText(review), 'model unknown (requested GPT-6 Astra) · thinking unknown (requested X-High)');
+    assert.deepEqual(sources(review), ['unknown', 'unknown']);
+    assert.match(review.querySelector('[data-run-model]').getAttribute('title'), /^Model unknown: Codex does not report the model it runs\. Praxis asked for GPT-6 Astra at dispatch, which does not confirm what runs\./);
     assert.deepEqual(stepTexts(review), ['Read the diff', 'Run npm test']);
     assert.equal(review.dataset.tacticalLive, 'qa--reviewing');
 
@@ -103,15 +110,18 @@ test('each card with a live run shows its model line and steps; a review shows o
     assert.equal(live(container, 'flight:idle').length, 0);
     assert.match(card(container, 'flight:idle').textContent, /No live run/);
 
-    // Antigravity names no model and reports no tool steps: the level comes from the display name, and the card says why it is quiet.
+    // Antigravity names no model and reports no tool steps: the requested level comes from the display name, and the card says why it is quiet.
     const [agy] = live(container, 'flight:agy');
-    assert.equal(modelText(agy), 'Gemini 4 Argon (requested) · High thinking (requested)');
+    assert.equal(modelText(agy), 'model unknown (requested Gemini 4 Argon) · thinking unknown (requested High)');
+    assert.deepEqual(sources(agy), ['unknown', 'unknown']);
     assert.match(agy.textContent, /Antigravity does not report its working steps, so only the launch steps show here\./);
 
-    // Being prepared: the run's own section on its row under "preparing for dispatch"; a level nobody recorded is unknown.
+    // Being prepared: the run's own section on its row under "preparing for dispatch". Claude Code has not reported
+    // its model yet, so the model reads unknown beside the request; a level nobody recorded has no request beside it.
     const [prep] = live(container, 'prep:preparing');
     assert.ok(prep, 'the preparing card has a live section');
-    assert.equal(modelText(prep), 'Claude Sonnet 5.5 (requested) · thinking unknown');
+    assert.equal(modelText(prep), 'model unknown (requested Claude Sonnet 5.5) · thinking unknown');
+    assert.deepEqual(sources(prep), ['unknown', 'unknown']);
     assert.deepEqual(stepTexts(prep), ['Hand the task to Claude Code']);
 
     // The sections sit beside the nodes the wires and the dispatch flight measure, never inside them.
@@ -122,7 +132,7 @@ test('each card with a live run shows its model line and steps; a review shows o
     assert.equal(worker.querySelector('button[aria-expanded]').getAttribute('aria-expanded'), 'true');
     assert.ok(stepTexts(worker).includes(HOSTILE), 'the step reads exactly as Praxis sent it');
     assert.equal(worker.querySelector('img, strong, b, em'), null);
-    assert.match(worker.textContent, /Thinking level High, as Praxis recorded it at dispatch/, 'open, the card says where each value came from');
+    assert.match(worker.querySelector('[data-tactical-live] > p')?.textContent ?? '', /^Model Claude Opus 5\.5, as Claude Code itself reported it\. Thinking level unknown: no CLI reports the level it runs at\. Praxis asked for High at dispatch\.$/, 'open, the card says where each value came from');
     assert.equal(stepTexts(worker).length, 5);
 
     // One snapshot read for every card on the station.

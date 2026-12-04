@@ -4,12 +4,38 @@ Recorded 2026-12-03 on the final code of this branch: this TheNexus worktree and
 the Praxis checkout made for the task
 (`/Volumes/Projects/.praxis-worktrees/488d899a-0fce-4f19-97fa-1ab1740401cc/Praxis`).
 
+The QA repair round re-ran the live-feed, flight and Ops checks, the test
+suites, the build and the test merge with main on the worktree as it stands
+after that round: 8f914381 plus the round's changes, left uncommitted under
+the commit hold. Praxis changed in the repair round too: its step frames and
+its run-steps list now name the Praxis process that recorded them (see "Step
+frames" below), left uncommitted in its checkout under the same hold. The
+document review page check is from round 1: the round changed the model line,
+the step store, the relay, Praxis's step frames and the Ops check script, none
+of which places a floating control.
+
 ## Tactical live feed, model line and status dock
 
 `node dashboard/scripts/tactical-live-feed-browser-check.mjs` (default
 CHECK_OUT, this folder): 95 CHECK_OK, 0 failed, CHECK_RESULT PASS. Every
 assertion and its measured values are in `report.json`; the stills, the contact
-sheet and `desktop-feed-updating.mp4` come from the same run.
+sheet and `desktop-feed-updating.mp4` come from the same run, which started at
+2026-12-04T04:20:57Z on the final code. The check's stand-in Praxis names its
+process on every frame and on its run-steps list, as Praxis now does.
+
+Each live section's model line leads with what the run is actually using, as
+only the CLI's own report can say it, and reads "unknown" otherwise; what
+Praxis asked for at dispatch stays beside it as "(requested ...)". No CLI
+reports the thinking level it runs at, so that always reads "thinking
+unknown". In this run the Claude Code worker reads "Claude Opus 5.5 · thinking
+unknown (requested X-High)", the Codex review "model unknown (requested
+GPT-6.2 Astra) · thinking unknown (requested High)", the Antigravity run
+"model unknown (requested Gemini 4 Neon) · thinking unknown (requested High)",
+the run with nothing recorded "model unknown · thinking unknown", and the run
+being prepared "model unknown (requested Claude Sonnet 5.5) · thinking unknown
+(requested Medium)" (`desktop-worker-card-open.png`,
+`phone-tactical-live-cards.png`). The open section's sentence names the source
+of each value.
 
 The floating-controls part now also loads the home page in a display shell. The
 check sets `window.__NEXUS_DISPLAYS__` before any page script, as the Windows
@@ -46,9 +72,13 @@ log showed next dev compiling `/api/token-usage`, a route the home page calls,
 at about that moment, and the hot update after such a compile is the likely
 cause. The check now waits for the stylesheet before each still and read. It
 takes a still again if the stylesheet was missing or changed while the still was
-being taken. Both lists are in `report.json` under `styles`. In this run one
-still, `desktop-tactical-beside-ops.png`, was taken a second time because the
-stylesheet changed while it was being taken. Nothing was unstyled.
+being taken. Both lists are in `report.json` under `styles`. In the run kept
+here no still had to be taken again and nothing was unstyled (`"retaken":[]`,
+`"unstyled":[]`). The run just before it, on the same code, also passed with
+95 CHECK_OK, but its second take of `desktop-tactical-live-cards.png` caught
+the page mid-settle: the left part of the board was covered. The stylesheet
+guard cannot see that, so that run was set aside and the check run again, and
+every still of the kept run was looked at.
 
 ## Document review page: floating controls
 
@@ -81,7 +111,11 @@ no socket and no Praxis stream.
 
 `node dashboard/scripts/tactical-flight-browser-check.mjs` with CHECK_OUT in a
 scratch folder (this check's own evidence folder belongs to bf889b8a):
-158 CHECK_OK, CHECK_RESULT pass.
+158 CHECK_OK, CHECK_RESULT pass. The repair round ran it twice, the second
+time at the end of the round on the final source (started
+2026-12-04T04:38:11Z): 158 CHECK_OK and pass both times, and that run's
+side-by-side still shows the slot tags, stage colours and both stations
+styled.
 
 The run before that one, on the same code, gave 156 CHECK_OK and 2 CHECK_FAIL.
 Both failures were layout reads on the first page load: every station measured
@@ -94,50 +128,167 @@ the same run measured the styled page.
 
 ## Ops graphic
 
-`node dashboard/scripts/ops-graphic-browser-check.mjs` with CHECK_OUT in a
-scratch folder: 185 CHECK_OK and 2 CHECK_FAIL, "desktop delayed" and "phone
-delayed: the Ops graphic shows the scenario" (`data-live=false data-runs=0`).
-The same check run against a `git archive` of the merge base 10a92454
-(CHECK_DASHBOARD) gives the same 185 CHECK_OK and the same 2 failures with the
-same values, so they predate this task.
+Round 1 recorded 185 CHECK_OK and 2 CHECK_FAIL here, "desktop delayed" and
+"phone delayed: the Ops graphic shows the scenario" (`data-live=false
+data-runs=0`), and the same on the baseline. The repair round reproduced both
+on both trees and found the cause (`ops-check-diagnosis.txt`). In the delayed
+scenario the check waits until every `[data-provider]` on the page is marked
+delayed. The weekly allowance tracker (c4722f71, already in the baseline
+10a92454) puts three `[data-provider]` rows of its own on the same page
+(`dashboard/src/components/bridge/allowance-tracker.tsx`), with no trouble
+mark. Every node of the map was marked delayed, and the map read live=false
+with its spokes drawn, but the wait timed out on those rows, so no tree could
+pass it. main fixed the same wait in 1785ea59 (task 001ca237) by scoping it to
+`.dispatch-map`. This branch takes that hunk verbatim (3 changed lines, the
+only change to the script).
 
-This check also writes its two "busy" stills into
-`docs/reviews/2026-11-24-ops-panel-compact/after/` (CHECK_PACKAGE, which was not
-redirected). Those two files were put back to their committed bytes and are not
-part of this task's changes.
+With the fixed script (sha256 5946afb6), CHECK_OUT and CHECK_PACKAGE in a
+scratch folder, and the same node, Next and Chrome:
+
+- candidate (this worktree with the repair round's changes, run again at the
+  end of the round on the final source; the log names that source by the
+  sha256 of `git diff 8f914381` outside this folder, e24f61b9...): 187
+  CHECK_OK, 0 failed, CHECK_RESULT pass (`ops-check-candidate.txt`)
+- baseline (a `git archive` of 10a92454 with the same script): 187 CHECK_OK,
+  0 failed, CHECK_RESULT pass (`ops-check-baseline.txt`)
+
+Both runs report the same 197 check lines in the same order. The 13 lines that
+differ hold clock values only: the flow marker's dash offset between two
+frames, run start times and elapsed minutes, queued ages, and the main
+viewer's connection badge. The badge reads RECONNECTING on some page loads of
+either tree: in this pair, twice on the baseline where the candidate read LIVE
+and once on the candidate where the baseline read LIVE
+(`ops-check-diagnosis.txt`, part 3). The round's first candidate run, before
+the step-frame change below, gave the same 187 CHECK_OK and pass. With
+CHECK_PACKAGE redirected, nothing was written into
+`docs/reviews/2026-11-24-ops-panel-compact/`.
+
+## Step frames: copies told apart by each run's counter and its Praxis process
+
+The repair round removed the three 200-entry windows (the relay's step-frame
+ids, the store's frame ids and its ended runs); nothing is evicted by count
+any more. The relay and the store tell a copy from news by each run's own
+frame counter, and keep one entry per run id, replaced by that id's next run.
+
+The counter lives in Praxis memory. After a Praxis restart, the run Praxis
+adopts gets a new recorder, backfilled from the run log, whose counter starts
+again from 1 under the same run start time. So Praxis now sends the time its
+process started on every run in a frame and on its run-steps list
+(`RUN_STEPS_EPOCH` in `Praxis/src/executors/run-steps.ts`, read as the
+executors load at boot), and a run's frames are ordered by that first and by
+the counter second. A run that names no process counts as 0, older than any
+process that does. What is kept, and until when:
+
+- relay (`server/routes/praxis-stream.js`): for the newest Praxis process
+  whose frames reached it, each run id's latest run start and counter. A
+  frame from an older process is a duplicate. When a newer process speaks,
+  everything kept is dropped.
+- store (`dashboard/src/lib/task-run-steps.ts`): for the newest process, each
+  run id's feed while its run is live, and for each run id the start time of
+  its last run that ended. A frame or list from an older process changes
+  nothing. A newer process's first frame forgets the ended runs and reads the
+  list again. A list from the current process ends only that process's runs;
+  a run only an earlier process sent is dropped with no end on record, so the
+  adopted run's next frame brings it back.
+
+So the relay holds at most the runs of one Praxis process, and the store the
+runs of one Praxis process for as long as the page is open.
+
+Reproductions (scratch scripts, their output quoted):
+
+- relay, a copy after 200 later frames: round 1 accepted the copy and fanned
+  it out again (`second copy of frame 1: {"ok":true,"accepted":1,"duplicates":0}`,
+  `frame 1 fanned out to Socket.IO 2 time(s)`); the final relay counts it as
+  a duplicate (`{"ok":true,"accepted":0,"duplicates":1}`,
+  `frame 1 fanned out to Socket.IO 1 time(s)`).
+- store, a snapshot read that began before a run ended and answers after 200
+  more runs ended: round 1 put the run back on its card (`t0 ended before the
+  read answered`, 0 of 1 pass); the final store keeps it off (1 of 1 pass).
+- relay, a Praxis restart: process 1 sends frames 1 to 5 of a run, process 2
+  frames 1 and 2 of the same run, then a late copy of process 1's frame 5
+  arrives. Round 1 relayed both new frames by remembering frame ids
+  (`process 2 frames fanned out: 2 of 2`). Counters alone, as this round
+  first had them, took process 2's frames for copies (`process 2 frames
+  fanned out: 0 of 2`, exit 1), which would have frozen every card after a
+  Praxis restart; the code review caught it. The final relay: `2 of 2`, and
+  the late copy counted as a duplicate, so frame 5 went out once in all
+  (exit 0).
+- store, the same restart: the four restart tests in `task-run-steps.test.ts`
+  fail on the counters-only store (14 pass, 4 fail; the first failure reads
+  "the new recorder's steps, not merged with the earlier process's") and pass
+  on the final one (18 of 18).
+
+The unit tests carry all of this. `server/__tests__/praxis-stream.test.js` and
+`dashboard/src/lib/__tests__/task-run-steps.test.ts` hold the 1000-frame and
+1000-ended-run cases and the restart cases ("takes a restarted Praxis's frames
+as news though their counters start again, and anything later from the
+process before as late"). `server/__tests__/praxis-run-steps-proxy.test.js`
+checks that the list's process passes through the relay. In Praxis,
+`tests/run_steps.test.ts` checks "a recorder rebuilt after a restart counts
+from 1 again, so every frame and the snapshot name the Praxis process".
 
 ## Test suites and build
+
+Repair round, on the worktree and the Praxis checkout with the round's final
+changes:
+
+- dashboard `npm test`: 1620 of 1620 pass. `tsc --noEmit`: clean
+- dashboard production build, `NEXT_DIST_DIR=.next-verify npm run build` in a
+  scratch copy refreshed from the worktree at the end of the round, with real
+  node_modules (`dashboard/src`, `dashboard/scripts` and the build
+  configuration compared with the worktree: identical; removed afterwards):
+  exit 0, compiled, TypeScript passed, 31 of 31 pages
+- server jest (praxis-stream, praxis-stream-reconnect, ai-chat-praxis-stream,
+  praxis-run-steps-proxy): 4 suites, 34 tests pass
+- Praxis `npm test` on the 17 suites that cover runs, steps, redaction, the
+  stream and the route inventory: 265 tests pass (11 in the runner's serial
+  group, 254 in the rest). `tsc --noEmit`: clean. `npm run check:encoding` on
+  the 3 changed files: "Encoding scan passed: 3 text files checked"
+
+Round 1, still standing:
 
 - dashboard `npm test` at e90c8e00: 1612 of 1612 pass, including the two
   Displays-button tests. Laid over a scratch archive of 4b5cbc8a, the
   floating-controls test file fails exactly its three new or changed tests
-  (8 pass, 3 fail). `tsc --noEmit`: clean
-- dashboard production build at e90c8e00, `NEXT_DIST_DIR=.next-verify npm run
-  build` in the scratch copy `/Volumes/Projects/.scratch-488d899a/TheNexus/dashboard`
-  (`git archive` of the branch with real node_modules, sources compared file by
-  file with the worktree, removed afterwards): exit 0, compiled, TypeScript
-  passed, 31 of 31 pages
-- server jest (praxis-stream, praxis-stream-reconnect, ai-chat-praxis-stream,
-  praxis-run-steps-proxy), run again at e90c8e00: 4 suites, 32 tests pass
-- Praxis, its checkout for this task (unchanged since 2aae6f583): `npm test` on
-  the 17 suites that cover runs, steps, redaction and the stream: 333 tests
-  pass; `tsc --noEmit` clean; `npm run check:encoding` passed on the changed
-  files
+  (8 pass, 3 fail)
 
 ## Merged with main
 
-TheNexus main had moved to e9865d45 (18 commits since the merge base 10a92454,
-none touching a file this branch changes). `git merge-tree --write-tree main
-HEAD` is clean. Its tree (e17ec8ba), unpacked in a scratch folder with
-node_modules linked:
+TheNexus main is at fdf3b8ee (23 commits since the merge base 10a92454). One
+file is changed on both sides, `dashboard/scripts/ops-graphic-browser-check.mjs`,
+where this branch's one hunk is main's own (1785ea59). The worktree as it
+stands after the round's last code change, written as a tree object through a
+scratch index (no commit, the real index untouched; `git diff --quiet <tree>`
+confirmed it equals the working tree), merges cleanly: `git merge-tree
+--write-tree --merge-base=10a92454 main <tree>` exits 0, and in the merged tree
+that script is byte for byte main's. The merged tree, unpacked in a scratch
+folder with node_modules linked:
 
-- dashboard `npm test`: 1636 tests, 1635 pass. The one failure is
-  "the barrel re-exports exactly the pre-split export surface", which runs
-  `git log` and fails without a `.git`. Neither side changed
-  `dashboard/src/lib/nexus.ts`. Run alone with GIT_DIR pointing at this
-  worktree's git dir (read-only `git log` and `git show`), it passes.
-- server jest: this branch's four suites and main's new
-  `cross-site-api-guard` suite: 5 suites, 36 tests pass.
+- dashboard `npm test`: 1654 tests, 1653 pass. The one failure is "the barrel
+  re-exports exactly the pre-split export surface", which runs `git log` and
+  fails without a `.git`. Neither side changed `dashboard/src/lib/nexus.ts`.
+  Run alone with GIT_DIR pointing at this worktree's git dir (read-only `git
+  log` and `git show`), its file passes 2 of 2. `tsc --noEmit`: clean.
+- server jest: the eight suites that load the relay (`grep -l praxis-stream
+  server/__tests__/*.js`), `ai-chat-praxis-stream`, and main's
+  `cross-site-api-guard` and `document-media` suites: 11 suites, 115 tests
+  pass.
 
-Praxis main (b0bd44281) is an ancestor of the task branch, so that merge is a
-fast-forward.
+Praxis main is at c3f04164 (8 commits since the task branch's merge base
+b0bd44281). Two files are changed on both sides, `src/chat-cli-session.ts` and
+`src/executors/index.ts`: round 1's step recorders on this side, main's model
+ladder (e64035dac) on the other. The checkout as it stands, written as a tree
+the same way (equal to the working tree), merges cleanly: `git merge-tree
+--write-tree --merge-base=b0bd44281 main <tree>` exits 0. The merged tree,
+unpacked in a scratch folder with node_modules linked:
+
+- `npm test` on the 17 suites above plus `chat_cli_session`,
+  `chat_cli_context`, `chat_cli_failure_receipts`, `executor_discovery`,
+  `mid_light_ladder` and `model_status_board`: 373 tests, 372 pass. The one
+  failure is webhook_routes_inventory's "the split routers register exactly
+  the pre-split route surface plus the inventoried additions", which runs `git
+  show 1cac649:src/webhook.ts` and fails without a `.git` (the runner passes
+  no GIT_DIR to its workers). With the Praxis objects made readable in the
+  scratch copy (`git init` there plus an alternates file), that suite passes
+  4 of 4.
+- `tsc --noEmit`: clean.

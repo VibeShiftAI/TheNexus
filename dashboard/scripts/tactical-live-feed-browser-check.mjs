@@ -53,9 +53,11 @@
  *             review's on the reviewed task's card labelled Review, a run being
  *             prepared on its row in "preparing for dispatch", an Antigravity
  *             run (launch steps only) and a run with nothing recorded about its
- *             model; a task with no live run has no section. Each section names
- *             its model and thinking level with the source marked (reported,
- *             "(requested)", "unknown"). The worker's feed updates frame by
+ *             model; a task with no live run has no section. Each section leads
+ *             with the model and thinking level the run is actually using,
+ *             which only the CLI's own report can say (else "unknown"), and
+ *             keeps what Praxis asked for apart as "(requested ...)". The
+ *             worker's feed updates frame by
  *             frame; markup in step text stays text; opening a section lists
  *             every step. The cards read one snapshot and the live connection:
  *             the snapshot reads and the page's connections are counted.
@@ -123,6 +125,8 @@ const iso = (offsetMs = 0) => new Date(Date.now() + offsetMs).toISOString();
 const fixture = { runs: [], queue: [], hitl: [] };
 /** What Praxis's run-steps recorder holds for each live run (executors/run-steps.ts), by run id. */
 const recorded = new Map();
+/** The stand-in Praxis process's start time, which every frame's runs and the snapshot carry (RUN_STEPS_EPOCH). */
+const EPOCH = Date.now();
 /** Requests the stand-in answered, by path: the run-steps snapshot count is part of the evidence. */
 const served = {};
 const streams = new Set();
@@ -141,7 +145,7 @@ function stepFrame(runTaskId, changed) {
   const run = recorded.get(runTaskId);
   for (const s of changed) run.steps.set(s.id, { ...run.steps.get(s.id), ...s });
   run.seq += 1;
-  return emit("executor.steps", { runs: [{ taskId: run.taskId, executor: run.executor, runStartedAt: run.runStartedAt, seq: run.seq, steps: changed.map((s) => run.steps.get(s.id)), stepCount: run.steps.size }] });
+  return emit("executor.steps", { runs: [{ taskId: run.taskId, executor: run.executor, runStartedAt: run.runStartedAt, epoch: EPOCH, seq: run.seq, steps: changed.map((s) => run.steps.get(s.id)), stepCount: run.steps.size }] });
 }
 const EXECUTORS = ["claude-code", "codex", "antigravity", "openrouter"];
 function dispatchState() {
@@ -178,7 +182,7 @@ const praxis = http.createServer((req, res) => {
     return;
   }
   if (url.pathname === "/api/dispatch/state") return json(200, dispatchState());
-  if (url.pathname === "/api/dispatch/run-steps") return json(200, { runs: runStepsSnapshot() });
+  if (url.pathname === "/api/dispatch/run-steps") return json(200, { epoch: EPOCH, runs: runStepsSnapshot() });
   if (url.pathname === "/hitl/pending") return json(200, { requests: fixture.hitl });
   if (url.pathname === "/hitl/recent") return json(200, { requests: [] });
   if (url.pathname === "/api/council/sessions") return json(200, { sessions: [] });
@@ -301,7 +305,7 @@ const STARTED = { worker: iso(-14 * 60e3), review: iso(-3 * 60e3), agy: iso(-8 *
 fixture.runs = [
   // Claude Code names its model in its own stream (servedModel): reported. The level is only ever what Praxis recorded.
   run(TASK.worker, "claude-code", titleOf("worker"), STARTED.worker, { phase: "writing", requestedModel: "claude-opus-5-5", model: "claude-opus-5-5", servedModel: "claude-opus-5-5", requestedEffort: "xhigh" }),
-  // A QA review run of another task: its section belongs on the reviewed task's card. Codex names no model: requested.
+  // A QA review run of another task: its section belongs on the reviewed task's card. Codex names no model: unknown, beside the request.
   run(REVIEW, "codex", `Review: ${titleOf("reviewed")}`, STARTED.review, { phase: "reviewing", requestedModel: "gpt-6.2-astra", model: "gpt-6.2-astra", requestedEffort: "high" }),
   // agy takes the level as part of the display name Praxis passes: the registry maps it back.
   run(TASK.agy, "antigravity", titleOf("agy"), STARTED.agy, { phase: "browsing", requestedModel: "Gemini 4 Neon (High)", model: "Gemini 4 Neon (High)" }),
@@ -341,11 +345,11 @@ record(TASK.prep, "claude-code", STARTED.prep, [
 ], 1);
 /** The model line each section must show (the visible text), from the registry fixture above. */
 const MODEL_LINE = {
-  [TASK.worker]: { text: "Claude Opus 5.5 · X-High thinking (requested)", model: "reported", effort: "requested" },
-  [REVIEW]: { text: "GPT-6.2 Astra (requested) · High thinking (requested)", model: "requested", effort: "requested" },
-  [TASK.agy]: { text: "Gemini 4 Neon (requested) · High thinking (requested)", model: "requested", effort: "requested" },
+  [TASK.worker]: { text: "Claude Opus 5.5 · thinking unknown (requested X-High)", model: "reported", effort: "unknown" },
+  [REVIEW]: { text: "model unknown (requested GPT-6.2 Astra) · thinking unknown (requested High)", model: "unknown", effort: "unknown" },
+  [TASK.agy]: { text: "model unknown (requested Gemini 4 Neon) · thinking unknown (requested High)", model: "unknown", effort: "unknown" },
   [TASK.unknown]: { text: "model unknown · thinking unknown", model: "unknown", effort: "unknown" },
-  [TASK.prep]: { text: "Claude Sonnet 5.5 (requested) · Medium thinking (requested)", model: "requested", effort: "requested" },
+  [TASK.prep]: { text: "model unknown (requested Claude Sonnet 5.5) · thinking unknown (requested Medium)", model: "unknown", effort: "unknown" },
 };
 /** An ordinary request in the inbox, as Praxis's ask_robert files one. */
 const ASK = {
@@ -696,13 +700,18 @@ function assertTactical(tag, t) {
   const idle = t.cards[`flight:${TASK.idle}`];
   // innerText applies the row's uppercase transform, so the words are matched without case.
   check(idle?.live === 0 && /no live run/i.test(idle.row ?? ""), `${tag}: a task with no live run has no feed (its row reads "No live run")`, idle ? `${idle.row} · ${idle.live} sections` : "no card");
-  // The model line, with every unconfirmed value marked, and the sentence naming each source.
+  // The model line: what the run is actually using (the CLI's own report, else "unknown"), what Praxis asked for kept apart, and the sentence naming each source.
   const lineWrong = Object.entries(MODEL_LINE).filter(([id, m]) => by[id]?.line !== m.text || by[id]?.modelSource !== m.model || by[id]?.effortSource !== m.effort);
-  check(lineWrong.length === 0, `${tag}: each section names its model and thinking level, reported / "(requested)" / "unknown" as the source allows`,
+  check(lineWrong.length === 0, `${tag}: each section leads with the model and thinking level the run is using (reported, else "unknown") and keeps what Praxis asked for apart as "(requested ...)"`,
     lineWrong.map(([id]) => `${id}: "${by[id]?.line}" (${by[id]?.modelSource}/${by[id]?.effortSource})`).join(" | ") || Object.values(by).map((s) => `"${s.line}"`).join(", "));
-  const sources = [[TASK.worker, /as Claude Code itself reported it/], [REVIEW, /as Praxis recorded it at dispatch; Codex does not report the model it runs/], [TASK.agy, /part of the model name it passed/], [TASK.unknown, /Model unknown: Praxis recorded none/]];
+  const sources = [
+    [TASK.worker, /^Model Claude Opus 5\.5, as Claude Code itself reported it\. Thinking level unknown: no CLI reports the level it runs at\. Praxis asked for X-High at dispatch\.$/],
+    [REVIEW, /^Model unknown: Codex does not report the model it runs\. Praxis asked for GPT-6\.2 Astra at dispatch, which does not confirm what runs\. Thinking level unknown: no CLI reports the level it runs at\. Praxis asked for High at dispatch\.$/],
+    [TASK.agy, /^Model unknown: Antigravity does not report the model it runs\. Praxis asked for Gemini 4 Neon at dispatch, which does not confirm what runs\. .*Praxis asked for High at dispatch \(part of the model name it passed\)\.$/],
+    [TASK.unknown, /^Model unknown: Codex does not report the model it runs, and Praxis recorded no request for this run\. Thinking level unknown: none was recorded/],
+  ];
   const unsourced = sources.filter(([id, re]) => !re.test(by[id]?.description ?? ""));
-  check(unsourced.length === 0, `${tag}: each model line's title says where its values came from`, unsourced.map(([id]) => `${id}: ${by[id]?.description}`).join(" | ") || "worker reported, review and agy requested, unknown run unknown");
+  check(unsourced.length === 0, `${tag}: each model line's title says where its values came from`, unsourced.map(([id]) => `${id}: ${by[id]?.description}`).join(" | ") || "worker's model reported; review and agy unknown beside their requests; nothing recorded for the unknown run");
   // Steps: the latest three of each run, in the chat's order and statuses, and the count of all.
   const stepsWrong = fixture.runs.filter((r) => JSON.stringify(by[r.taskId]?.steps) !== JSON.stringify(shown(restingOf(sortedSteps(r.taskId)))) || (by[r.taskId]?.toggle ?? null) !== toggleText(r.taskId));
   check(stepsWrong.length === 0, `${tag}: each section lists its run's latest steps (three at most) and says how many of how many`, stepsWrong.map((r) => `${r.taskId}: ${JSON.stringify(by[r.taskId]?.steps)} / ${by[r.taskId]?.toggle}`).join(" | ") || fixture.runs.map((r) => by[r.taskId]?.toggle ?? `${by[r.taskId]?.steps.length} steps`).join(", "));
