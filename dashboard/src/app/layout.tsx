@@ -6,7 +6,7 @@ import { HitlInboxProvider } from "@/hooks/use-hitl-inbox";
 import { BridgeActivityProvider } from "@/components/bridge/activity-provider";
 import { CortexProvider } from "@/components/cortex-provider";
 import { GlobalVoiceDock } from "@/components/global-voice-dock";
-import { EventTicker } from "@/components/bridge/event-ticker";
+import { StatusDock } from "@/components/status-dock";
 import { LiveBoardStateProvider } from "@/components/live-board-state";
 import { ConnectionBanner } from "@/components/connection-banner";
 import { MobileShellBridge } from "@/components/mobile-shell-bridge";
@@ -65,8 +65,8 @@ export default function RootLayout({
             }}>
               © {new Date().getFullYear()} VibeShift AI. All rights reserved.
             </footer>
-            {/* Live Praxis event strip — pinned to the bottom on every page */}
-            <EventTicker />
+            {/* Bottom-left status dock on every page: connection, alerts, event log, display size */}
+            <StatusDock />
             {/* Connection truth: hidden while live; reconnecting / offline / sign-in-needed otherwise */}
             <ConnectionBanner />
             {/* Android shell seam — renders nothing in a browser (docs/mobile-shell.md) */}

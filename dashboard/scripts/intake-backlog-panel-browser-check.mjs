@@ -94,7 +94,7 @@ const check = (ok, message) => {
 // 1. The real API on a temporary database. Its environment is built here, not inherited, so no
 //    live endpoint or key from this shell reaches it. The shell polls the knowledge activity feed,
 //    which would read the vault, the praxis-mind ledger and the Cortex gateway: each is pointed at
-//    an empty or closed place, so the footer ticker shows no real file name.
+//    an empty or closed place, so no real file name reaches the page.
 mkdirSync(join(TMP, "projects"), { recursive: true });
 mkdirSync(join(TMP, "vault"), { recursive: true });
 writeFileSync(join(TMP, "empty-fleet-env"), "");

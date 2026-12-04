@@ -1,0 +1,1187 @@
+{
+  "at": "2026-12-04T04:21:14.488Z",
+  "base": "http://localhost:3000",
+  "praxis": "stand-in in this process; executor.steps frames shaped as Praxis executors/run-steps.ts sends them; no real dispatch",
+  "tasks": {
+    "worker": "b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+    "reviewed": "9b978b69-491e-462d-8903-ec1c6dfd6c07",
+    "agy": "c000fbf8-821d-432f-8ba5-02dee393e5df",
+    "unknown": "7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+    "idle": "0857e4f6-40e0-4910-8311-1fae0a372ce1",
+    "prep": "adfae4bd-4732-407c-a0cd-321327d95d71",
+    "later1": "ef928457-b495-4fde-8639-7937a5421cdc",
+    "later2": "67dab98b-9e23-4bb0-ac93-74bc45e5f415"
+  },
+  "phases": {
+    "desktopTactical": {
+      "sections": [
+        {
+          "run": "adfae4bd-4732-407c-a0cd-321327d95d71",
+          "role": "worker",
+          "open": "false",
+          "card": "prep:adfae4bd-4732-407c-a0cd-321327d95d71",
+          "lane": "prep",
+          "label": "Worker run: Refresh the model registry fixture",
+          "badge": "Worker",
+          "line": "model unknown (requested Claude Sonnet 5.5) · thinking unknown (requested Medium)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Claude Code has not reported its model yet. Praxis asked for Claude Sonnet 5.5 at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for Medium at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Claude Code"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Start the Claude Code process"
+            }
+          ],
+          "toggle": null,
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 93,
+            "top": 843,
+            "right": 458,
+            "bottom": 952,
+            "width": 365,
+            "height": 109
+          }
+        },
+        {
+          "run": "qa--9b978b69-491e-462d-8903-ec1c6dfd6c07",
+          "role": "review",
+          "open": "false",
+          "card": "flight:9b978b69-491e-462d-8903-ec1c6dfd6c07",
+          "lane": "flight",
+          "label": "Review run: Number the day's schedule slots",
+          "badge": "Review",
+          "line": "model unknown (requested GPT-6.2 Astra) · thinking unknown (requested High)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Codex does not report the model it runs. Praxis asked for GPT-6.2 Astra at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for High at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Start the Codex process"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Run git diff"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Run npm test"
+            }
+          ],
+          "toggle": "Latest 3 of 4 steps · show all",
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 93,
+            "top": 1027,
+            "right": 458,
+            "bottom": 1184,
+            "width": 365,
+            "height": 157
+          }
+        },
+        {
+          "run": "b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "lane": "flight",
+          "label": "Worker run: Repair the intake form validation",
+          "badge": "Worker",
+          "line": "Claude Opus 5.5 · thinking unknown (requested X-High)",
+          "modelSource": "reported",
+          "effortSource": "unknown",
+          "description": "Model Claude Opus 5.5, as Claude Code itself reported it. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for X-High at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Read intake-form.tsx"
+            },
+            {
+              "status": "done",
+              "kind": "reasoning",
+              "text": "The form labels the field <b>Email</b>; the check has to run before blur"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Run npm test"
+            }
+          ],
+          "toggle": "Latest 3 of 6 steps · show all",
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 93,
+            "top": 1235,
+            "right": 458,
+            "bottom": 1378,
+            "width": 365,
+            "height": 143
+          }
+        },
+        {
+          "run": "7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "lane": "flight",
+          "label": "Worker run: Thought stream box follows the live run",
+          "badge": "Worker",
+          "line": "model unknown · thinking unknown",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Codex does not report the model it runs, and Praxis recorded no request for this run. Thinking level unknown: none was recorded for this run, and a launch without one runs at the CLI's own default, which the CLI does not report.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Codex"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Start the Codex process"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Read thought-stream.tsx"
+            }
+          ],
+          "toggle": null,
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 93,
+            "top": 1429,
+            "right": 458,
+            "bottom": 1526,
+            "width": 365,
+            "height": 97
+          }
+        },
+        {
+          "run": "c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "lane": "flight",
+          "label": "Worker run: Audit the landing page on a phone",
+          "badge": "Worker",
+          "line": "model unknown (requested Gemini 4 Neon) · thinking unknown (requested High)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Antigravity does not report the model it runs. Praxis asked for Gemini 4 Neon at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for High at dispatch (part of the model name it passed).",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Antigravity"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Start the Antigravity process"
+            }
+          ],
+          "toggle": null,
+          "notes": [
+            "Antigravity does not report its working steps, so only the launch steps show here."
+          ],
+          "markup": 0,
+          "box": {
+            "left": 93,
+            "top": 1577,
+            "right": 458,
+            "bottom": 1720,
+            "width": 365,
+            "height": 143
+          }
+        }
+      ],
+      "cards": {
+        "prep:adfae4bd-4732-407c-a0cd-321327d95d71": {
+          "row": "Refresh the model registry fixture live-feed-check · for Claude Code PREPARING <1m",
+          "href": "/task/adfae4bd-4732-407c-a0cd-321327d95d71",
+          "live": 1
+        },
+        "flight:9b978b69-491e-462d-8903-ec1c6dfd6c07": {
+          "row": "Number the day's schedule slots live-feed-check · on Codex QA · REVIEWING now",
+          "href": "/task/9b978b69-491e-462d-8903-ec1c6dfd6c07#qa-reviews",
+          "live": 1
+        },
+        "flight:b8069d7c-4665-49e1-a9b1-7fe24ed28501": {
+          "row": "Repair the intake form validation live-feed-check · on Claude Code WRITING now",
+          "href": "/task/b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "live": 1
+        },
+        "flight:7148a69c-d6b5-42c2-a7f2-9d675a5afb71": {
+          "row": "Thought stream box follows the live run live-feed-check · on Codex THINKING now",
+          "href": "/task/7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "live": 1
+        },
+        "flight:c000fbf8-821d-432f-8ba5-02dee393e5df": {
+          "row": "Audit the landing page on a phone live-feed-check · on Antigravity BROWSING now",
+          "href": "/task/c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "live": 1
+        },
+        "flight:0857e4f6-40e0-4910-8311-1fae0a372ce1": {
+          "row": "Tidy the vault index projection live-feed-check NO LIVE RUN now",
+          "href": "/task/0857e4f6-40e0-4910-8311-1fae0a372ce1",
+          "live": 0
+        },
+        "queued:ef928457-b495-4fde-8639-7937a5421cdc": {
+          "row": "Rebuild the fleet system map live-feed-check P1",
+          "href": "/task/ef928457-b495-4fde-8639-7937a5421cdc",
+          "live": 0
+        },
+        "queued:67dab98b-9e23-4bb0-ac93-74bc45e5f415": {
+          "row": "Weekly vault index live-feed-check P1",
+          "href": "/task/67dab98b-9e23-4bb0-ac93-74bc45e5f415",
+          "live": 0
+        }
+      },
+      "panel": {
+        "left": 24,
+        "top": 660,
+        "right": 475,
+        "bottom": 1868,
+        "width": 451,
+        "height": 1209
+      },
+      "ops": {
+        "left": 491,
+        "top": 660,
+        "right": 941,
+        "bottom": 1868,
+        "width": 451,
+        "height": 1209
+      },
+      "pageOverflowX": 0,
+      "viewport": 1440
+    },
+    "feedSequence": {
+      "frames": 10,
+      "stills": 11,
+      "clip": {
+        "x": 77,
+        "y": 954.25,
+        "width": 388.65625,
+        "height": 872.5,
+        "scale": 1
+      },
+      "readsBefore": {
+        "page": 1,
+        "praxis": 1
+      },
+      "readsAfter": {
+        "page": 1,
+        "praxis": 1
+      },
+      "traffic": {
+        "sockets": 1,
+        "eventSources": 1,
+        "runStepReads": 1,
+        "runStepPolls": 1
+      },
+      "files": {
+        "states": 11,
+        "sheet": "desktop-feed-updating-contact-sheet.png",
+        "recording": "desktop-feed-updating.mp4",
+        "folder": null
+      }
+    },
+    "noStrip": {
+      "desktop home": {
+        "strips": [],
+        "inFixed": [],
+        "onPage": false,
+        "dock": {
+          "left": 12,
+          "top": 852,
+          "right": 263,
+          "bottom": 892,
+          "width": 251,
+          "height": 40
+        },
+        "innerWidth": 1440,
+        "innerHeight": 900
+      },
+      "phone home": {
+        "strips": [],
+        "inFixed": [],
+        "onPage": false,
+        "dock": {
+          "left": 12,
+          "top": 778,
+          "right": 263,
+          "bottom": 836,
+          "width": 251,
+          "height": 58
+        },
+        "innerWidth": 390,
+        "innerHeight": 844
+      },
+      "desktop activity": {
+        "strips": [],
+        "inFixed": [],
+        "onPage": false,
+        "dock": {
+          "left": 12,
+          "top": 852,
+          "right": 263,
+          "bottom": 892,
+          "width": 251,
+          "height": 40
+        },
+        "innerWidth": 1440,
+        "innerHeight": 900
+      },
+      "phone activity": {
+        "strips": [],
+        "inFixed": [],
+        "onPage": false,
+        "dock": {
+          "left": 12,
+          "top": 665,
+          "right": 378,
+          "bottom": 836,
+          "width": 366,
+          "height": 171
+        },
+        "innerWidth": 390,
+        "innerHeight": 844
+      }
+    },
+    "phoneTactical": {
+      "sections": [
+        {
+          "run": "adfae4bd-4732-407c-a0cd-321327d95d71",
+          "role": "worker",
+          "open": "false",
+          "card": "prep:adfae4bd-4732-407c-a0cd-321327d95d71",
+          "lane": "prep",
+          "label": "Worker run: Refresh the model registry fixture",
+          "badge": "Worker",
+          "line": "model unknown (requested Claude Sonnet 5.5) · thinking unknown (requested Medium)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Claude Code has not reported its model yet. Praxis asked for Claude Sonnet 5.5 at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for Medium at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Claude Code"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Start the Claude Code process"
+            }
+          ],
+          "toggle": null,
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 81,
+            "top": 1676,
+            "right": 361,
+            "bottom": 1785,
+            "width": 280,
+            "height": 109
+          }
+        },
+        {
+          "run": "qa--9b978b69-491e-462d-8903-ec1c6dfd6c07",
+          "role": "review",
+          "open": "false",
+          "card": "flight:9b978b69-491e-462d-8903-ec1c6dfd6c07",
+          "lane": "flight",
+          "label": "Review run: Number the day's schedule slots",
+          "badge": "Review",
+          "line": "model unknown (requested GPT-6.2 Astra) · thinking unknown (requested High)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Codex does not report the model it runs. Praxis asked for GPT-6.2 Astra at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for High at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Run npm test"
+            },
+            {
+              "status": "done",
+              "kind": "reasoning",
+              "text": "The diff numbers slots once per local day; checking the reset at midnight"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Run npm test"
+            }
+          ],
+          "toggle": "Latest 3 of 6 steps · show all",
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 81,
+            "top": 1860,
+            "right": 361,
+            "bottom": 2057,
+            "width": 280,
+            "height": 197
+          }
+        },
+        {
+          "run": "b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "lane": "flight",
+          "label": "Worker run: Repair the intake form validation",
+          "badge": "Worker",
+          "line": "Claude Opus 5.5 · thinking unknown (requested X-High)",
+          "modelSource": "reported",
+          "effortSource": "unknown",
+          "description": "Model Claude Opus 5.5, as Claude Code itself reported it. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for X-High at dispatch.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "reasoning",
+              "text": "The new pattern rejected plus-addressing; the fixture's API key ([redacted]) plays no part"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Edit intake-validation.ts"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Run npm test"
+            }
+          ],
+          "toggle": "Latest 3 of 12 steps · show all",
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 81,
+            "top": 2108,
+            "right": 361,
+            "bottom": 2305,
+            "width": 280,
+            "height": 197
+          }
+        },
+        {
+          "run": "7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "lane": "flight",
+          "label": "Worker run: Thought stream box follows the live run",
+          "badge": "Worker",
+          "line": "model unknown · thinking unknown",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Codex does not report the model it runs, and Praxis recorded no request for this run. Thinking level unknown: none was recorded for this run, and a launch without one runs at the CLI's own default, which the CLI does not report.",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Codex"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Start the Codex process"
+            },
+            {
+              "status": "running",
+              "kind": "tool",
+              "text": "Read thought-stream.tsx"
+            }
+          ],
+          "toggle": null,
+          "notes": [],
+          "markup": 0,
+          "box": {
+            "left": 81,
+            "top": 2356,
+            "right": 361,
+            "bottom": 2453,
+            "width": 280,
+            "height": 97
+          }
+        },
+        {
+          "run": "c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "role": "worker",
+          "open": "false",
+          "card": "flight:c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "lane": "flight",
+          "label": "Worker run: Audit the landing page on a phone",
+          "badge": "Worker",
+          "line": "model unknown (requested Gemini 4 Neon) · thinking unknown (requested High)",
+          "modelSource": "unknown",
+          "effortSource": "unknown",
+          "description": "Model unknown: Antigravity does not report the model it runs. Praxis asked for Gemini 4 Neon at dispatch, which does not confirm what runs. Thinking level unknown: no CLI reports the level it runs at. Praxis asked for High at dispatch (part of the model name it passed).",
+          "steps": [
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Hand the task to Antigravity"
+            },
+            {
+              "status": "done",
+              "kind": "tool",
+              "text": "Start the Antigravity process"
+            }
+          ],
+          "toggle": null,
+          "notes": [
+            "Antigravity does not report its working steps, so only the launch steps show here."
+          ],
+          "markup": 0,
+          "box": {
+            "left": 81,
+            "top": 2504,
+            "right": 361,
+            "bottom": 2647,
+            "width": 280,
+            "height": 143
+          }
+        }
+      ],
+      "cards": {
+        "prep:adfae4bd-4732-407c-a0cd-321327d95d71": {
+          "row": "Refresh the model registry fixture live-feed-check · for Claude Code PREPARING 1m",
+          "href": "/task/adfae4bd-4732-407c-a0cd-321327d95d71",
+          "live": 1
+        },
+        "flight:9b978b69-491e-462d-8903-ec1c6dfd6c07": {
+          "row": "Number the day's schedule slots live-feed-check · on Codex QA · REVIEWING now",
+          "href": "/task/9b978b69-491e-462d-8903-ec1c6dfd6c07#qa-reviews",
+          "live": 1
+        },
+        "flight:b8069d7c-4665-49e1-a9b1-7fe24ed28501": {
+          "row": "Repair the intake form validation live-feed-check · on Claude Code WRITING now",
+          "href": "/task/b8069d7c-4665-49e1-a9b1-7fe24ed28501",
+          "live": 1
+        },
+        "flight:7148a69c-d6b5-42c2-a7f2-9d675a5afb71": {
+          "row": "Thought stream box follows the live run live-feed-check · on Codex THINKING now",
+          "href": "/task/7148a69c-d6b5-42c2-a7f2-9d675a5afb71",
+          "live": 1
+        },
+        "flight:c000fbf8-821d-432f-8ba5-02dee393e5df": {
+          "row": "Audit the landing page on a phone live-feed-check · on Antigravity BROWSING now",
+          "href": "/task/c000fbf8-821d-432f-8ba5-02dee393e5df",
+          "live": 1
+        },
+        "flight:0857e4f6-40e0-4910-8311-1fae0a372ce1": {
+          "row": "Tidy the vault index projection live-feed-check NO LIVE RUN now",
+          "href": "/task/0857e4f6-40e0-4910-8311-1fae0a372ce1",
+          "live": 0
+        },
+        "queued:ef928457-b495-4fde-8639-7937a5421cdc": {
+          "row": "Rebuild the fleet system map live-feed-check P1",
+          "href": "/task/ef928457-b495-4fde-8639-7937a5421cdc",
+          "live": 0
+        },
+        "queued:67dab98b-9e23-4bb0-ac93-74bc45e5f415": {
+          "row": "Weekly vault index live-feed-check P1",
+          "href": "/task/67dab98b-9e23-4bb0-ac93-74bc45e5f415",
+          "live": 0
+        }
+      },
+      "panel": {
+        "left": 12,
+        "top": 1464,
+        "right": 378,
+        "bottom": 2795,
+        "width": 366,
+        "height": 1331
+      },
+      "ops": {
+        "left": 12,
+        "top": 2811,
+        "right": 378,
+        "bottom": 3712,
+        "width": 366,
+        "height": 901
+      },
+      "pageOverflowX": 0,
+      "viewport": 390
+    },
+    "dockInputNeeded": {
+      "alert": "amber",
+      "connection": "Live",
+      "label": "input needed",
+      "text": "live-feed-check: Answer the fixture question below.",
+      "links": [
+        {
+          "text": "Answer in Inbox →",
+          "href": "/inbox#fixture-ask-1"
+        }
+      ],
+      "chipClass": "inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-wider border-amber-500/50 bg-amber-500/15 text-amber-300",
+      "chipAnimation": "none",
+      "log": true,
+      "size": true,
+      "box": {
+        "left": 12,
+        "top": 816,
+        "right": 652,
+        "bottom": 892,
+        "width": 640,
+        "height": 76
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900
+    },
+    "dockFailure": {
+      "alert": "red",
+      "connection": "Live",
+      "label": "recent failure",
+      "text": "task 0857e4f6-40e0-4910-8311-1fae0a372ce1 FAILED: Build broke in the fixture",
+      "links": [
+        {
+          "text": "Review current task status →",
+          "href": "/task/0857e4f6-40e0-4910-8311-1fae0a372ce1"
+        },
+        {
+          "text": "Review pending input →",
+          "href": "/inbox#fixture-ask-1"
+        }
+      ],
+      "chipClass": "inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-wider border-red-500/60 bg-red-500/15 text-red-300 motion-safe:animate-pulse",
+      "chipAnimation": "pulse",
+      "log": true,
+      "size": true,
+      "box": {
+        "left": 12,
+        "top": 816,
+        "right": 652,
+        "bottom": 892,
+        "width": 640,
+        "height": 76
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900
+    },
+    "eventLog": {
+      "rows": [
+        {
+          "type": "something.new",
+          "text": "something.new",
+          "href": "/activity"
+        },
+        {
+          "type": "council.update",
+          "text": "council deliberation: Fixture plan",
+          "href": "/council?session=fixture-council"
+        },
+        {
+          "type": "task.failed",
+          "text": "task 0857e4f6-40e0-4910-8311-1fae0a372ce1 FAILED: Build broke in the fixture",
+          "href": "/task/0857e4f6-40e0-4910-8311-1fae0a372ce1"
+        },
+        {
+          "type": "hitl.created",
+          "text": "Input requested: **Project:** live-feed-check 1. Keep the dock's chime?",
+          "href": "/inbox#fixture-ask-1"
+        },
+        {
+          "type": "task.created",
+          "text": "task created: Strip probe 3 (desktop activity): this event shows only in the event log",
+          "href": "/activity"
+        }
+      ],
+      "subtitle": [
+        "5",
+        "50"
+      ]
+    },
+    "phoneDock": {
+      "dock": {
+        "alert": "red",
+        "connection": "Live",
+        "label": "recent failure",
+        "text": "task 0857e4f6-40e0-4910-8311-1fae0a372ce1 FAILED: Build broke in the fixture",
+        "links": [
+          {
+            "text": "Review current task status →",
+            "href": "/task/0857e4f6-40e0-4910-8311-1fae0a372ce1"
+          },
+          {
+            "text": "Review pending input →",
+            "href": "/inbox#fixture-ask-1"
+          }
+        ],
+        "chipClass": "inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-wider border-red-500/60 bg-red-500/15 text-red-300 motion-safe:animate-pulse",
+        "chipAnimation": "pulse",
+        "log": true,
+        "size": true,
+        "box": {
+          "left": 12,
+          "top": 665,
+          "right": 378,
+          "bottom": 836,
+          "width": 366,
+          "height": 171
+        },
+        "innerWidth": 390,
+        "innerHeight": 844
+      },
+      "targets": [
+        {
+          "label": "Review current task status →",
+          "height": 44
+        },
+        {
+          "label": "Review pending input →",
+          "height": 44
+        },
+        {
+          "label": "Open full event log",
+          "height": 44
+        },
+        {
+          "label": "Text and display size",
+          "height": 44
+        }
+      ]
+    },
+    "floating": {
+      "desktop home": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 816,
+            "right": 652,
+            "bottom": 892,
+            "width": 640,
+            "height": 76
+          },
+          "audio player": {
+            "left": 1048,
+            "top": 834,
+            "right": 1370,
+            "bottom": 892,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 763,
+            "top": 848,
+            "right": 1040,
+            "bottom": 892,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 1378,
+            "top": 838,
+            "right": 1426,
+            "bottom": 886,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 10,
+        "contentBottom": 788,
+        "highestControlTop": 816,
+        "innerWidth": 1440,
+        "innerHeight": 900
+      },
+      "desktop activity": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 816,
+            "right": 652,
+            "bottom": 892,
+            "width": 640,
+            "height": 76
+          },
+          "audio player": {
+            "left": 1048,
+            "top": 834,
+            "right": 1370,
+            "bottom": 892,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 763,
+            "top": 848,
+            "right": 1040,
+            "bottom": 892,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 1378,
+            "top": 838,
+            "right": 1426,
+            "bottom": 886,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 11,
+        "contentBottom": 788,
+        "highestControlTop": 816,
+        "innerWidth": 1440,
+        "innerHeight": 900
+      },
+      "desktop home in the display shell": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 816,
+            "right": 652,
+            "bottom": 892,
+            "width": 640,
+            "height": 76
+          },
+          "audio player": {
+            "left": 1048,
+            "top": 834,
+            "right": 1370,
+            "bottom": 892,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 763,
+            "top": 848,
+            "right": 1040,
+            "bottom": 892,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 1378,
+            "top": 838,
+            "right": 1426,
+            "bottom": 886,
+            "width": 48,
+            "height": 48
+          },
+          "displays button": {
+            "left": 16,
+            "top": 770,
+            "right": 129,
+            "bottom": 808,
+            "width": 113,
+            "height": 38
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 11,
+        "contentBottom": 762,
+        "highestControlTop": 770,
+        "innerWidth": 1440,
+        "innerHeight": 900
+      },
+      "phone home": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 729,
+            "right": 320,
+            "bottom": 836,
+            "width": 308,
+            "height": 107
+          },
+          "audio player": {
+            "left": 56,
+            "top": 663,
+            "right": 378,
+            "bottom": 721,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 101,
+            "top": 610,
+            "right": 378,
+            "bottom": 654,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 328,
+            "top": 782,
+            "right": 376,
+            "bottom": 830,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 10,
+        "contentBottom": 602,
+        "highestControlTop": 610,
+        "innerWidth": 390,
+        "innerHeight": 844
+      },
+      "phone activity": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 617,
+            "right": 320,
+            "bottom": 836,
+            "width": 308,
+            "height": 219
+          },
+          "audio player": {
+            "left": 56,
+            "top": 551,
+            "right": 378,
+            "bottom": 609,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 101,
+            "top": 498,
+            "right": 378,
+            "bottom": 542,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 328,
+            "top": 782,
+            "right": 376,
+            "bottom": 830,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 11,
+        "contentBottom": 490,
+        "highestControlTop": 498,
+        "innerWidth": 390,
+        "innerHeight": 844
+      },
+      "phone home in the display shell": {
+        "played": true,
+        "settled": true,
+        "boxes": {
+          "status dock": {
+            "left": 12,
+            "top": 729,
+            "right": 320,
+            "bottom": 836,
+            "width": 308,
+            "height": 107
+          },
+          "audio player": {
+            "left": 56,
+            "top": 617,
+            "right": 378,
+            "bottom": 675,
+            "width": 322,
+            "height": 59
+          },
+          "voice dock": {
+            "left": 101,
+            "top": 564,
+            "right": 378,
+            "bottom": 608,
+            "width": 277,
+            "height": 44
+          },
+          "feedback launcher": {
+            "left": 328,
+            "top": 782,
+            "right": 376,
+            "bottom": 830,
+            "width": 48,
+            "height": 48
+          },
+          "displays button": {
+            "left": 16,
+            "top": 683,
+            "right": 129,
+            "bottom": 721,
+            "width": 113,
+            "height": 38
+          }
+        },
+        "overlaps": [],
+        "outside": [],
+        "missing": [],
+        "misses": [],
+        "targets": 11,
+        "contentBottom": 556,
+        "highestControlTop": 564,
+        "innerWidth": 390,
+        "innerHeight": 844
+      }
+    },
+    "offlineNetwork": {
+      "alert": "none",
+      "connection": "Offline",
+      "label": null,
+      "text": null,
+      "links": [],
+      "chipClass": "",
+      "chipAnimation": null,
+      "log": true,
+      "size": true,
+      "box": {
+        "left": 12,
+        "top": 852,
+        "right": 285,
+        "bottom": 892,
+        "width": 273,
+        "height": 40
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900
+    },
+    "offline": {
+      "alert": "none",
+      "connection": "Offline",
+      "label": null,
+      "text": null,
+      "links": [
+        {
+          "text": "Request status unavailable: check the Inbox",
+          "href": "/inbox"
+        }
+      ],
+      "chipClass": "",
+      "chipAnimation": null,
+      "log": true,
+      "size": true,
+      "box": {
+        "left": 12,
+        "top": 852,
+        "right": 552,
+        "bottom": 892,
+        "width": 540,
+        "height": 40
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "banner": true
+    }
+  },
+  "origin": {
+    "base": "http://localhost:3000",
+    "devServer": "127.0.0.1:63307",
+    "api": "http://127.0.0.1:63303",
+    "proof": "GET /api/praxis/dispatch-state through localhost:3000 returned the stand-in's fixture state"
+  },
+  "styles": {
+    "firstPage": {
+      "key": "1796358075183.9 6 1 http://localhost:3000/_next/static/css/app/layout.css?v=1796358081417",
+      "links": 1,
+      "styles": 1,
+      "background": "rgb(2, 6, 23)",
+      "applied": true
+    },
+    "retaken": [],
+    "unstyled": []
+  },
+  "exceptions": [],
+  "failures": [],
+  "files": [
+    "check-results.md",
+    "desktop-activity-dock-input-needed.png",
+    "desktop-activity-dock-offline-network.png",
+    "desktop-activity-dock-offline.png",
+    "desktop-activity-dock-recent-failure.png",
+    "desktop-activity-floating-controls.png",
+    "desktop-activity-no-strip.png",
+    "desktop-display-size-dialog.png",
+    "desktop-dock-input-needed.png",
+    "desktop-dock-offline-network.png",
+    "desktop-dock-offline.png",
+    "desktop-dock-recent-failure.png",
+    "desktop-event-log.png",
+    "desktop-feed-updating-contact-sheet.png",
+    "desktop-feed-updating.mp4",
+    "desktop-home-display-shell-floating-controls.png",
+    "desktop-home-floating-controls.png",
+    "desktop-home-no-strip.png",
+    "desktop-reviewed-card-with-review-feed.png",
+    "desktop-tactical-beside-ops.png",
+    "desktop-tactical-live-cards.png",
+    "desktop-worker-card-open.png",
+    "desktop-worker-card.png",
+    "ops-check-baseline.txt",
+    "ops-check-candidate.txt",
+    "ops-check-diagnosis.txt",
+    "phone-activity-dock-recent-failure.png",
+    "phone-activity-floating-controls.png",
+    "phone-activity-no-strip.png",
+    "phone-cards-after-frames.png",
+    "phone-event-log.png",
+    "phone-home-display-shell-floating-controls-before-fix.png",
+    "phone-home-display-shell-floating-controls.png",
+    "phone-home-floating-controls.png",
+    "phone-home-no-strip.png",
+    "phone-reviewed-card-with-review-feed.png",
+    "phone-tactical-live-cards.png",
+    "phone-worker-card-open.png",
+    "phone-worker-card.png",
+    "review-page-desktop-1209x389-2x-controls.png",
+    "review-page-desktop-1209x389-2x-display-shell-controls.png",
+    "review-page-desktop-1440x900-controls.png",
+    "review-page-desktop-1440x900-display-shell-controls.png",
+    "review-page-phone-390x844-controls.png",
+    "review-page-phone-390x844-display-shell-controls.png",
+    "review-page-phone-landscape-844x390-controls.png",
+    "review-page-phone-landscape-844x390-display-shell-controls.png"
+  ]
+}

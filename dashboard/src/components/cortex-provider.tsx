@@ -814,8 +814,8 @@ function GlobalAudioMiniPlayer({
     const { item, playing, currentTime, duration } = nowPlaying;
     const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
     return (
-        // Placed just above the ticker and left of the feedback launcher by lib/floating-controls; it narrows on a phone
-        // rather than running off the left edge (task 7fe1005f).
+        // Placed beside or just above the status dock and left of the feedback launcher by lib/floating-controls; it
+        // narrows on a phone rather than running off the left edge (task 7fe1005f).
         <div
             ref={floatingControlRef("audio")}
             style={{ bottom: "var(--nexus-audio-bottom, 1rem)", right: "var(--nexus-audio-right, 1rem)" }}

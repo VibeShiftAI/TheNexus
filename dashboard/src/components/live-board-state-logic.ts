@@ -6,6 +6,7 @@
  * (components/__tests__/live-board-state.test.ts).
  */
 import type { PresenceState, StreamEvent, StreamEventType } from "@praxis/contract";
+import { RUN_STEPS_FRAME } from "@/lib/task-run-steps";
 
 /** How many recent frames the context retains for feed-style consumers. */
 export const MAX_RECENT_EVENTS = 50;
@@ -98,9 +99,13 @@ export const EVENT_DOMAINS: Record<StreamEventType, LiveDomain[]> = {
 
 /**
  * Domains invalidated by one frame. Types outside the contract (an older or
- * newer Praxis than this build) still bump `activity` so feeds stay live.
+ * newer Praxis than this build) still bump `activity` so feeds stay live,
+ * except task runs' step frames (`executor.steps`, not in the contract yet):
+ * they feed the Tactical cards' own store (lib/task-run-steps.ts) and would
+ * otherwise refetch every activity surface every 1.5s while a run works.
  */
 export function domainsForEvent(type: string): LiveDomain[] {
+    if (type === RUN_STEPS_FRAME) return [];
     return EVENT_DOMAINS[type as StreamEventType] ?? ["activity"];
 }
 
@@ -156,7 +161,7 @@ export function applyFrame<S extends LiveFrameState>(
     const revisions = domains.length ? { ...prev.revisions } : prev.revisions;
     for (const d of domains) revisions[d] = revisions[d] + 1;
     const recentEvents =
-        event.type === "heartbeat"
+        event.type === "heartbeat" || (event.type as string) === RUN_STEPS_FRAME
             ? prev.recentEvents
             : event.type === "stream.reset"
               // Everything we held predates a gap nobody can replay. Keeping it

@@ -30,6 +30,7 @@
  */
 import type { PresenceState, StreamEvent } from "@praxis/contract";
 import { getConnectionLifecycle, type ConnectionLifecycle } from "./connection-lifecycle";
+import { RUN_STEPS_FRAME, getTaskRunSteps, isRunStepsFrame } from "./task-run-steps";
 
 export const STREAM_URL = "/api/praxis/stream";
 export const SNAPSHOT_URL = "/api/praxis/stream/snapshot";
@@ -78,6 +79,13 @@ export interface PraxisStreamStoreDeps {
     fetchSnapshot: () => Promise<unknown>;
     lifecycle: Pick<ConnectionLifecycle, "noteTransportFailure" | "noteTransportUp" | "onRecovered" | "getState">;
     now: () => number;
+    /**
+     * Where `executor.steps` frames go: the Tactical cards' step store
+     * (lib/task-run-steps.ts). They come every 1.5s while task runs work, so
+     * they never enter the recent-events ring the event log and activity read,
+     * never move the resume cursor and notify no listener.
+     */
+    onRunSteps: (frame: unknown) => void;
 }
 
 export interface PraxisStreamStore {
@@ -117,6 +125,7 @@ function defaultDeps(): PraxisStreamStoreDeps {
             ),
         lifecycle: getConnectionLifecycle(),
         now: () => Date.now(),
+        onRunSteps: (frame) => getTaskRunSteps().ingest(frame),
     };
 }
 
@@ -169,6 +178,14 @@ export function createPraxisStreamStore(overrides: Partial<PraxisStreamStoreDeps
             return;
         }
         lastFrameAt = deps.now();
+        if (isRunStepsFrame(event)) {
+            // Task runs' working steps go to their own store. The relay sends them
+            // without an SSE id and rings none, so they never move the resume cursor
+            // (a resume after one would find nothing to replay from), and nothing
+            // here changes: no listener hears about them.
+            deps.onRunSteps(event);
+            return;
+        }
         const patch: Partial<PraxisStreamState> = {};
         if (event.eventId) patch.lastEventId = event.eventId;
         if (event.type === "presence.changed") {
@@ -249,6 +266,8 @@ export function createPraxisStreamStore(overrides: Partial<PraxisStreamStoreDeps
         for (const type of EVENT_TYPES) {
             next.addEventListener(type, handleFrame as EventListener);
         }
+        // Not in the contract's event union yet (Praxis 488d899a): listened for by name like the rest.
+        next.addEventListener(RUN_STEPS_FRAME, handleFrame as EventListener);
         bootstrapSnapshot();
     }
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MonitorUp, RefreshCw, X } from 'lucide-react';
 import { DisplayInventorySchema, PresentationViewSchema, type DisplayInventory, type PresentationSession, type PresentationView } from '@praxis/contract';
+import { floatingControlRef } from '@/lib/floating-controls';
 import { displayShellAvailable, requestNativeDisplay } from '@/lib/presentation-native';
 import { createPresentationOperationQueue } from '@/lib/presentation-operations';
 import { presentationRequest } from '@/lib/presentation-transport';
@@ -178,7 +179,9 @@ export function TravelPresentationLauncher() {
   });
   const viewOption = view.kind === 'focus' ? `focus-${view.mode}` : view.kind;
   return <>
-    <button type="button" onClick={() => { setOpen(true); void perform(async () => { await refresh(); }); }} className="fixed bottom-12 left-4 z-40 flex items-center gap-2 rounded-full border border-cyan-700 bg-slate-950 px-4 py-2 text-sm text-cyan-100 shadow-xl"><MonitorUp size={17} /> Displays{sessions.some(live) ? ' · presenting' : ''}</button>
+    {/* Bottom left, just above the status dock (lib/floating-controls publishes where its top is, and keeps the mini
+        player and the voice dock clear of this button). */}
+    <button ref={floatingControlRef('displays')} type="button" onClick={() => { setOpen(true); void perform(async () => { await refresh(); }); }} style={{ bottom: 'var(--nexus-status-top, 3rem)' }} className="fixed left-4 z-40 flex items-center gap-2 rounded-full border border-cyan-700 bg-slate-950 px-4 py-2 text-sm text-cyan-100 shadow-xl"><MonitorUp size={17} /> Displays{sessions.some(live) ? ' · presenting' : ''}</button>
     {open && createPortal(<div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-4" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label="Present on a display" className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl">
         <header className="flex items-center justify-between border-b border-slate-800 p-5"><div><h2 className="text-xl font-semibold text-white">Present on a display</h2><p className="mt-1 text-xs text-slate-400">Choose a read-only view. Keep review controls here.</p></div><button ref={close} type="button" onClick={() => setOpen(false)} aria-label="Close displays" className={buttonClass}><X size={18} /></button></header>

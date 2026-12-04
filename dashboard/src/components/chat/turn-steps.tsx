@@ -4,6 +4,10 @@
  * A chat turn's working steps: the live panel under the pending reply, and the
  * single expandable line a finished turn folds into. Step text is rendered as
  * plain text, never as markdown or links.
+ *
+ * The step list and row are also the Tactical cards' run feed
+ * (components/bridge/tactical-run-live.tsx), so a task run's steps read the
+ * way a chat turn's do.
  */
 
 import { memo, useEffect, useId, useReducer, useState } from "react";
@@ -21,19 +25,28 @@ const STATUS_LABEL: Record<TurnStepStatus, string> = {
 
 function StepIcon({ step }: { step: TurnStep }) {
     const className = "mt-0.5 shrink-0";
-    if (step.status === "running") return <Loader2 aria-hidden size={13} className={`${className} animate-spin text-cyan-400`} />;
+    // Under reduced motion the running icon holds still; the row still says "running" to assistive tech.
+    if (step.status === "running") return <Loader2 aria-hidden size={13} className={`${className} motion-safe:animate-spin text-cyan-400`} />;
     if (step.status === "failed") return <X aria-hidden size={13} className={`${className} text-red-400`} />;
     if (step.status === "unfinished") return <CircleDashed aria-hidden size={13} className={`${className} text-amber-300`} />;
     if (step.kind === "reasoning") return <Brain aria-hidden size={13} className={`${className} text-violet-300`} />;
     return <Check aria-hidden size={13} className={`${className} text-emerald-400`} />;
 }
 
-/** Memoized: a long turn re-renders only the row that changed. */
-const TurnStepRow = memo(function TurnStepRow({ step }: { step: TurnStep }) {
+/**
+ * Memoized: a long turn re-renders only the row that changed. `clamp` holds a
+ * long step to two lines (with an ellipsis, and the whole text as the hover
+ * title) where a compact view lists only the latest steps; the full list never
+ * clamps.
+ */
+export const TurnStepRow = memo(function TurnStepRow({ step, clamp = false }: { step: TurnStep; clamp?: boolean }) {
     return (
-        <li data-step-status={step.status} className="flex items-start gap-2 text-xs leading-5 text-slate-300">
+        <li data-step-status={step.status} data-step-kind={step.kind} className="flex items-start gap-2 text-xs leading-5 text-slate-300">
             <StepIcon step={step} />
-            <span className={`min-w-0 [overflow-wrap:anywhere] ${step.kind === "reasoning" ? "whitespace-pre-wrap italic text-slate-400" : ""}`}>
+            <span
+                title={clamp ? step.text : undefined}
+                className={`min-w-0 [overflow-wrap:anywhere] ${clamp ? "line-clamp-2" : ""} ${step.kind === "reasoning" ? "whitespace-pre-wrap italic text-slate-400" : ""}`}
+            >
                 {step.kind === "reasoning" && <span className="sr-only">Reasoning: </span>}
                 {step.text}
             </span>
@@ -44,9 +57,9 @@ const TurnStepRow = memo(function TurnStepRow({ step }: { step: TurnStep }) {
     );
 });
 
-export function TurnStepList({ steps, hiddenSteps = 0 }: { steps: readonly TurnStep[]; hiddenSteps?: number }) {
+export function TurnStepList({ steps, hiddenSteps = 0, label = "Working steps" }: { steps: readonly TurnStep[]; hiddenSteps?: number; label?: string }) {
     return (
-        <ol aria-label="Working steps" className="mt-1.5 space-y-1">
+        <ol aria-label={label} className="mt-1.5 space-y-1">
             {hiddenSteps > 0 && (
                 <li className="text-xs text-slate-500">
                     {hiddenSteps} {hiddenSteps === 1 ? "step" : "steps"} did not reach this page.

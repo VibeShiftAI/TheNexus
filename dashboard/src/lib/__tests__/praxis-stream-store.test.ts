@@ -42,7 +42,7 @@ class FakeSource implements EventSourceLike {
     }
 }
 
-function harness() {
+function harness(overrides: Partial<Parameters<typeof createPraxisStreamStore>[0]> = {}) {
     let clock = 1_000_000;
     let phase: LivePhase = "live";
     const sources: FakeSource[] = [];
@@ -71,6 +71,7 @@ function harness() {
         },
         lifecycle,
         now: () => clock,
+        ...overrides,
     });
     return {
         store,
@@ -264,6 +265,36 @@ test("frames: heartbeats stay out of the ring, presence is applied, stream.reset
             await flush();
             assert.equal(h.snapshotFetches(), after + 1);
             assert.equal(h.store.getSnapshot().recentEvents[0].type, "stream.reset");
+        } finally {
+            unsub();
+            h.store.dispose();
+        }
+    }));
+
+test("a task run's step frame goes to the step store: never into the ring the event log reads, never the resume cursor, and no listener hears it", () =>
+    withTimers(async () => {
+        const handed: unknown[] = [];
+        const h = harness({ onRunSteps: (frame) => void handed.push(frame) });
+        let heard = 0;
+        const unsub = h.store.subscribe(() => void (heard += 1));
+        try {
+            await flush();
+            h.sources[0].open();
+            h.sources[0].message({ type: "task.updated", eventId: "u1", at: "x", taskId: "t1" });
+            const before = h.store.getSnapshot();
+            const heardBefore = heard;
+            const steps = (eventId: string, seq: number) => ({ type: "executor.steps", eventId, at: "x", runs: [{ taskId: "t1", executor: "codex", runStartedAt: "x", seq, steps: [], stepCount: 0 }] });
+            for (let seq = 1; seq <= 5; seq += 1) h.sources[0].message(steps(`s${seq}`, seq));
+            assert.deepEqual(handed, [1, 2, 3, 4, 5].map((seq) => steps(`s${seq}`, seq)));
+            assert.equal(heard, heardBefore, "a step frame re-renders no stream subscriber");
+            assert.equal(h.store.getSnapshot(), before, "the snapshot is untouched");
+            assert.deepEqual(h.store.getSnapshot().recentEvents.map((e) => e.type), ["task.updated"]);
+            assert.equal(h.store.getSnapshot().lastEventId, "u1", "the relay rings no step frame, so the cursor stays on the last event it can replay from");
+
+            // A reconnect resumes from that event, where the relay's ring still holds it.
+            h.sources[0].fail(true);
+            await h.step(REOPEN_BASE_MS);
+            assert.equal(h.sources[1].url, "/api/praxis/stream?lastEventId=u1");
         } finally {
             unsub();
             h.store.dispose();

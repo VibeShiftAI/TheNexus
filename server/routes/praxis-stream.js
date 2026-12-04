@@ -60,6 +60,19 @@ const RING_BUFFER_SIZE = 500;
  * a frame the relay would then happily re-broadcast as new.
  */
 const SEEN_EVENT_IDS_MAX = 2000;
+/**
+ * Task runs' working steps (Praxis src/executors/run-steps.ts): one frame per
+ * 1.5s flush while any run works. They fan out live like every frame, but they
+ * are not ringed, carry no SSE `id:` and are deduped by their runs' frame
+ * counters (freshStepFrame below), not by id: in the ring they would push every
+ * other event out of the 500-frame replay window in about twelve minutes of
+ * working runs, so a tab back from sleep would resync where it could have
+ * resumed. A client that misses some reads them back from
+ * GET /api/praxis/run-steps (a run's frame counter shows the gap), so they need
+ * no replay, and with no id no client can resume from one. Praxis does the same
+ * on its side (src/stream/bus.ts, src/stream/sse.ts).
+ */
+const RUN_STEPS_TYPE = 'executor.steps';
 const HEARTBEAT_MS = 15000;
 
 /**
@@ -102,6 +115,10 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
     let upstreamAlive = false;
     const pushedHitlIds = new Set();
     const seenEventIds = new Set();
+    /** Run id → that id's latest run and the newest frame counter relayed for it, in the newest Praxis process: { runStartedAt, seq }. */
+    const stepRuns = new Map();
+    /** The newest Praxis process whose step frames reached this relay, by its start time (Praxis RUN_STEPS_EPOCH); 0 before any. */
+    let stepEpoch = 0;
 
     /**
      * Cross-path dedupe for {@link broadcast}. Bounded the same way the HITL
@@ -119,6 +136,53 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
         }
         seenEventIds.add(eventId);
         return true;
+    }
+
+    /**
+     * Whether a step frame carries news: the dual-publish dedupe for step
+     * frames. Each one reaches this relay by POST and on the SSE upstream, and
+     * the publisher sends a batch again after a failure it cannot tell from a
+     * loss, so a copy can come any number of frames late. Each run's own frame
+     * counter tells a copy from news (Praxis run-steps.ts: a run's frames count
+     * from 1 and go up by one, the `finished` one last, and a copy repeats its
+     * counters): a frame is news when it moves at least one run past the
+     * newest counter relayed for that run, and is then fanned out whole. A
+     * frame that moves none is a copy, or a late frame of an earlier run of
+     * the same id, or carries no run a client could use (the cards read only
+     * runs with an id, a start time and a counter from 1).
+     *
+     * The counters live in Praxis's memory: a restarted Praxis gives a run it
+     * adopts a new recorder that counts from 1 again under the same start
+     * time. So each run's entry also names the Praxis process by its start
+     * time (`epoch`). A frame from a newer process is judged afresh, and a
+     * frame from an older one is late, whatever its counter says. A run
+     * without one counts as 0, older than any process that names itself. The
+     * relay keeps one entry per run id the current Praxis process has sent,
+     * for that id's latest run: replaced when the id's next run starts, and
+     * all dropped together when a newer process speaks, never evicted
+     * otherwise, so however late a copy comes it is known.
+     */
+    function freshStepFrame(event) {
+        let fresh = false;
+        for (const run of Array.isArray(event.runs) ? event.runs : []) {
+            if (!run || typeof run !== 'object') continue;
+            const taskId = typeof run.taskId === 'string' ? run.taskId.trim() : '';
+            const runStartedAt = typeof run.runStartedAt === 'string' ? run.runStartedAt : '';
+            const seq = Number(run.seq);
+            if (!taskId || !runStartedAt || !Number.isSafeInteger(seq) || seq < 1) continue;
+            const epoch = Number.isSafeInteger(run.epoch) && run.epoch > 0 ? run.epoch : 0;
+            if (epoch < stepEpoch) continue;
+            if (epoch > stepEpoch) {
+                stepEpoch = epoch;
+                stepRuns.clear();
+            }
+            const known = stepRuns.get(taskId);
+            if (known && known.runStartedAt === runStartedAt && seq <= known.seq) continue;
+            if (known && known.runStartedAt !== runStartedAt && Date.parse(runStartedAt) < Date.parse(known.runStartedAt)) continue;
+            stepRuns.set(taskId, { runStartedAt, seq });
+            fresh = true;
+        }
+        return fresh;
     }
 
     function pushEventToRing(event) {
@@ -198,11 +262,14 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
         // ringed twice, delivered twice, and (worst) pushed to Robert's phone
         // twice. Ids are UUIDs stamped once by Praxis's event bus, so the two
         // copies of one event are genuinely identical.
-        if (!markEventSeen(event && event.eventId)) return false;
-        pushEventToRing(event);
+        const steps = Boolean(event) && event.type === RUN_STEPS_TYPE;
+        const fresh = steps ? freshStepFrame(event) : markEventSeen(event && event.eventId);
+        if (!fresh) return false;
+        if (!steps) pushEventToRing(event);
         for (const res of subscribers) {
             try {
-                res.write(`id: ${event.eventId}\n`);
+                // A step frame goes without an id, so a client's resume cursor stays on an event the ring holds.
+                if (!steps) res.write(`id: ${event.eventId}\n`);
                 res.write(`event: ${event.type}\n`);
                 res.write(`data: ${JSON.stringify(event)}\n\n`);
             } catch (_err) {
@@ -340,7 +407,8 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
                     buf = buf.slice(idx + 2);
                     const parsed = parseSseFrame(raw);
                     if (!parsed) continue;
-                    if (parsed.id) lastEventId = parsed.id;
+                    // The upstream resume cursor names only frames Praxis rings, never a step frame.
+                    if (parsed.id && parsed.event !== RUN_STEPS_TYPE) lastEventId = parsed.id;
                     if (!parsed.data) continue;
                     try {
                         const event = JSON.parse(parsed.data);
@@ -619,6 +687,26 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
             return res.json({ ...data, executors: { ...data.executors, usageWaits: readUsageWaits() } });
         } catch {
             return res.status(502).json({ error: 'Dispatch activity is unavailable.' });
+        }
+    });
+    // Every live task run's working steps (Praxis executors/run-steps.ts). The
+    // Tactical cards read it once when they connect mid-run or miss a run's
+    // `executor.steps` frame; the stream carries every other update. It waits
+    // on Praxis as long as the dispatch-state read above does (a timeout
+    // copied from there, not measured for this read). `epoch` names the Praxis
+    // process that answered, as each frame's runs do; it is passed on when
+    // Praxis sends one.
+    router.get('/run-steps', async (_req, res) => {
+        res.setHeader('Cache-Control', 'no-store');
+        try {
+            const upstream = await praxisFetch('/api/dispatch/run-steps', { timeoutMs: 8000 });
+            const data = await upstream.json();
+            if (!upstream.ok) return res.status(upstream.status).json(data);
+            if (!data || !Array.isArray(data.runs)) throw new Error('Invalid run steps snapshot');
+            const epoch = Number.isSafeInteger(data.epoch) && data.epoch > 0 ? data.epoch : undefined;
+            return res.json({ epoch, runs: data.runs });
+        } catch {
+            return res.status(502).json({ error: 'Run steps are unavailable.' });
         }
     });
     // Fleet switch: the browser reaches the loopback-only Praxis API through this relay.

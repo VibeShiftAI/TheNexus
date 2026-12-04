@@ -1,7 +1,10 @@
 // Chrome (CDP) check that the document review's Finish review and Send to Praxis stay visible and reachable by
-// pointer, keyboard and touch while the audio mini player, the voice dock and the feedback launcher are on screen,
-// and that those floating controls stay reachable themselves (task 7fe1005f). Runs on the ISOLATED stack only:
+// pointer, keyboard and touch while the audio mini player, the voice dock, the feedback launcher and the status dock
+// are on screen, and that those floating controls stay reachable themselves (task 7fe1005f; the status dock in the
+// bottom-left corner replaced the bottom event ticker in task 488d899a). Runs on the ISOLATED stack only:
 // api.cjs (:4100, temp DB), receiver.cjs (:4199), `next dev` on :3100 and headless Chrome, all stopped at the end.
+// Chrome maps localhost:4000 to the isolated API, so the page's socket, which the dashboard opens to localhost:4000
+// from a local page, never reaches the live API.
 //
 //   node scripts/document-review-qa/verify-floating-controls.mjs
 //
@@ -10,6 +13,9 @@
 // widget, so nothing can be sent to the feedback service. Audio is a generated silent WAV played through the
 // CortexProvider's own playChatAudio. Send to Praxis is hit-tested and never clicked; the run ends by asserting the
 // isolated API holds no finished review and the Praxis stand-in received nothing. Screenshots land in <QA_DIR>/shots.
+// The "-display-shell" cases load the page in a display shell (window.__NEXUS_DISPLAYS__ set before any page script, as
+// the Windows desktop shell does), which adds the Displays button just above the status dock; it joins the overlap and
+// reach checks.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -49,7 +55,17 @@ const CASES = [
   { name: "phone-390x844", width: 390, height: 844, dpr: 3, scale: 1, mobile: true },
   { name: "phone-390x844-scale125", width: 390, height: 844, dpr: 3, scale: 1.25, mobile: true },
   { name: "phone-landscape-844x390", width: 844, height: 390, dpr: 3, scale: 1, mobile: true },
+  // The display shells add the Displays button bottom left (task 488d899a): a standard and the screenshot's desktop,
+  // and a phone upright and on its side.
+  { name: "desktop-1440x900-display-shell", width: 1440, height: 900, dpr: 1, scale: 1, shell: true },
+  { name: "desktop-screenshot-1209x389@2x-display-shell", width: 1209, height: 389, dpr: 2, scale: 1, shell: true },
+  { name: "phone-390x844-display-shell", width: 390, height: 844, dpr: 3, scale: 1, mobile: true, shell: true },
+  { name: "phone-landscape-844x390-display-shell", width: 844, height: 390, dpr: 3, scale: 1, mobile: true, shell: true },
 ];
+/** What a display shell sets before the page runs (the Windows desktop shell: desktop/src-tauri/src/presentation_wire.rs).
+ *  Platform "android" looks for displays only when the button is tapped (it never is here), so the button renders with
+ *  no native bridge behind it; "windows" would start looking through nexus-shell:// as the page mounts. */
+const DISPLAY_SHELL = "window.__NEXUS_DISPLAYS__ = { version: 1, platform: 'android' };";
 
 // ── The stack ──
 const children = [];
@@ -96,7 +112,7 @@ window.__qa = {
     if (!el) return "nothing";
     if (el.id === "praxis-feedback-host") return "feedback launcher";
     const label = el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("title"));
-    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : "";
+    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : el.closest && el.closest("[data-status-dock]") ? "status dock" : this.displays() && this.displays().contains(el) ? "displays button" : "";
     return [el.tagName.toLowerCase(), label, region, (el.textContent || "").trim().slice(0, 30)].filter(Boolean).join(" | ");
   },
   /** Every sample point of el must hit el itself: the centre, four inner points and (for square controls) four corners,
@@ -150,10 +166,13 @@ window.__qa = {
     return true;
   },
   audioPlayer() { return document.querySelector('[aria-label="Stop and dismiss"]')?.parentElement || null; },
-  vars() { const s = document.documentElement.style; return Object.fromEntries(["--nexus-floating-bottom", "--nexus-floating-overlay-bottom", "--nexus-audio-bottom", "--nexus-audio-right", "--nexus-voice-bottom", "--nexus-voice-right", "--nexus-ticker-right"].map((n) => [n, s.getPropertyValue(n)])); },
+  vars() { const s = document.documentElement.style; return Object.fromEntries(["--nexus-floating-bottom", "--nexus-floating-overlay-bottom", "--nexus-audio-bottom", "--nexus-audio-right", "--nexus-voice-bottom", "--nexus-voice-right", "--nexus-status-right", "--nexus-status-top"].map((n) => [n, s.getPropertyValue(n)])); },
+  statusDock() { return document.querySelector("[data-status-dock]"); },
+  /** The display shells' Displays button (presentation-controller.tsx), bottom left just above the status dock. */
+  displays() { return [...document.querySelectorAll("button.fixed")].find((b) => /^Displays/.test(b.textContent.trim())) || null; },
   /** The floating controls must not cover one another. */
   overlaps() {
-    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
+    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()], ["status dock", this.statusDock()], ["displays button", this.displays()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
     const found = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -184,7 +203,7 @@ try {
   // ── Chrome ──
   const port = 9334 + Math.floor(Math.random() * 500);
   const profile = mkdtempSync(join(tmpdir(), "nexus-verify-floating-"));
-  chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+  chrome = spawn(CHROME, ["--host-resolver-rules=MAP localhost:4000 127.0.0.1:4100, MAP 127.0.0.1:4000 127.0.0.1:4100", "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
   let version = null;
   for (let i = 0; i < 50 && !version; i++) { try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch { await sleep(200); } }
   log("CHROME", version?.Browser);
@@ -253,8 +272,10 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width: c.width, height: c.height, deviceScaleFactor: c.dpr, mobile: !!c.mobile });
     await send("Emulation.setTouchEmulationEnabled", { enabled: !!c.mobile, maxTouchPoints: c.mobile ? 5 : 1 });
     await evalJs(`localStorage.setItem("nexus.displayScale", "${c.scale}"); localStorage.setItem("nexus.voice.dock.collapsed", "${c.collapsed ? 1 : 0}"); true`);
+    const shellScript = c.shell ? (await send("Page.addScriptToEvaluateOnNewDocument", { source: DISPLAY_SHELL })).result.identifier : null;
     await send("Page.navigate", { url: PAGE });
     assert.ok(await waitFor("!!document.querySelector('[data-document-markdown]') && !!document.querySelector('main')"), "review page rendered");
+    if (shellScript) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: shellScript });
     await evalJs(PAGE_HELPERS);
     if (c.launcher !== false) await evalJs("window.__qa.mountLauncher()");
     assert.ok(await evalJs("window.__qa.playAudio()"), "reached playChatAudio");
@@ -282,7 +303,7 @@ try {
       // leaves less than the rail's 8rem minimum between the header and the controls, the rail scrolls with the page
       // instead, and its end must scroll clear of the controls and of the header.
       const railClear = () => evalJs(`(() => { const el = window.__qa.visible('[data-review-panel]').parentElement; const rail = el.getBoundingClientRect();
-        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), document.querySelector('[aria-label="Open full event log"]')?.closest('.fixed')]
+        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), window.__qa.statusDock(), window.__qa.displays()]
           .filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.right > rail.left && r.left < rail.right).map((r) => r.top);
         const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; const header = document.querySelector('header').getBoundingClientRect().bottom;
         const reserve = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nexus-floating-bottom'));
@@ -307,7 +328,14 @@ try {
           Math.abs(atTop.railTop - moved.railTop - (moved.scrollY - atTop.scrollY)) <= 1 && end.clear && end.railBottom > end.headerBottom, { atTop, moved, end });
       }
     }
-    check(`${c.name}: audio, voice dock and launcher do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
+    check(`${c.name}: audio, voice dock, launcher and status dock${c.shell ? " and the Displays button" : ""} do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
+    if (c.shell) {
+      const shellButton = await evalJs(`(() => { const b = window.__qa.displays(), d = window.__qa.statusDock(); if (!b || !d) return { button: !!b, dock: !!d };
+        const rb = b.getBoundingClientRect(), rd = d.getBoundingClientRect(); return { button: true, dock: true, buttonBottom: Math.round(rb.bottom), dockTop: Math.round(rd.top), above: rb.bottom <= rd.top + 0.5 }; })()`);
+      check(`${c.name}: the display shell shows the Displays button, standing above the status dock`, !!shellButton.above, shellButton);
+      // A pill: its corners are outside the drawn shape, so only the inner points are tested (as for the launcher).
+      await hit("window.__qa.displays()", `${c.name}: Displays button fully reachable`, false);
+    }
 
     // The floating controls themselves, before any drawer covers the page.
     await hit("window.__qa.audioPlayer()?.querySelector('button')", `${c.name}: audio play/pause fully reachable`, false);
@@ -320,7 +348,12 @@ try {
       const dockButtons = await evalJs("[...document.querySelectorAll('#global-voice-bar button')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('aria-label'))");
       for (const label of dockButtons) await hit(`document.querySelector('#global-voice-bar [aria-label="${label}"]')`, `${c.name}: voice dock "${label}" fully reachable`);
     }
-    await hit("document.querySelector('[aria-label=\"Text and display size\"]')", `${c.name}: ticker display size control fully reachable`);
+    // The status dock (bottom left): every link and button on it, the event log and the display size control among them.
+    const DOCK_TARGETS = "[...(window.__qa.statusDock()?.querySelectorAll('a[href], button') ?? [])].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')";
+    const dockTargets = await evalJs(`${DOCK_TARGETS}.map((el) => el.getAttribute('aria-label') || el.textContent.replace(/\\s+/g, ' ').trim())`);
+    check(`${c.name}: the status dock shows the event log and the display size control`, dockTargets.includes("Open full event log") && dockTargets.includes("Text and display size"), dockTargets);
+    for (const [i, label] of dockTargets.entries()) await hit(`${DOCK_TARGETS}[${i}]`, `${c.name}: status dock "${label}" fully reachable`);
+    await shot(`${c.name}-controls`);
     if (!c.collapsed) {
       // The dock's setup popover opens up and left from wherever the dock now sits; it must stay inside the window.
       if (c.mobile) await tap("document.querySelector('[aria-label=\"Voice settings\"]')"); else await mouseClick("document.querySelector('[aria-label=\"Voice settings\"]')");

@@ -15,6 +15,7 @@ import { MAX_RECENT_EVENTS } from "../live-board-state-logic.ts";
 import { __setConnectionLifecycleForTests, createConnectionLifecycle } from "../../lib/connection-lifecycle.ts";
 import { createPraxisStreamStore } from "../../lib/praxis-stream-store.ts";
 import { __setPraxisStreamStoreForTests } from "../../hooks/use-praxis-stream.ts";
+import { createTaskRunStepsStore, setTaskRunStepsForTests } from "../../lib/task-run-steps.ts";
 
 const T0 = Date.parse("2026-10-03T15:00:00Z");
 const SOCKET_EVENTS = ["praxis:event", "praxis:resync", "connect", "disconnect", "connect_error"];
@@ -327,6 +328,89 @@ test("a burst between paints folds every SSE frame and counts a socket duplicate
         assert.equal(h.attr("feed", "data-newest"), `step-${frames - 1}`);
     } finally {
         h.cleanup();
+    }
+});
+
+test("task runs' step frames on either transport fill the step store once and reach no consumer; a resync or a stream reset makes the store read its snapshot again", async (t) => {
+    let reads = 0;
+    const steps = createTaskRunStepsStore({ fetchSnapshot: async () => { reads += 1; return { runs: [] }; } });
+    setTaskRunStepsForTests(steps);
+    const h = harness(t, async () => "ok");
+    const offCard = steps.subscribe(() => {});
+    try {
+        await h.mount([["ops", ["dispatch", "system", "activity"]], ["board", ["board", "task"]]]);
+        await h.do();
+        const socket = h.socket();
+        socket.connected = true;
+        await h.do(() => socket.__emit("connect"));
+        const counts = { ...h.counts };
+        const readsAtStart = reads;
+
+        const frame = (eventId, seq, text) => ({
+            type: "executor.steps", eventId, at: "2026-10-03T15:00:01Z",
+            runs: [{ taskId: "qa--t1", executor: "codex", runStartedAt: "2026-10-03T14:59:00Z", seq, stepCount: seq, steps: [{ id: `s${seq}`, seq, kind: "tool", text, status: "running" }] }],
+        });
+        await h.do(() => {
+            socket.__emit("praxis:event", frame("f1", 1, "Read the diff"));
+            // The SSE fallback delivers the same frame: applied once.
+            h.sources[0].onmessage({ data: JSON.stringify(frame("f1", 1, "Read the diff")) });
+            h.sources[0].onmessage({ data: JSON.stringify(frame("f2", 2, "Run the tests")) });
+        });
+        assert.deepEqual(steps.feed("qa--t1")?.steps.map((s) => s.text), ["Read the diff", "Run the tests"]);
+        assert.equal(steps.feed("qa--t1")?.taskId, "t1");
+        assert.deepEqual(h.counts, counts, "no consumer refetched for a step");
+        assert.equal(h.attr("ops", "data-activity"), "0", "the activity domain did not move");
+        assert.equal(h.attr("ops", "data-newest"), null, "the ring the event log and activity read holds no step frame");
+        assert.equal(reads, readsAtStart, "frames in order read nothing");
+
+        await h.do(() => socket.__emit("praxis:resync"));
+        assert.equal(reads, readsAtStart + 1, "a resync is a gap: the store reads its snapshot");
+        await h.do(() => socket.__emit("praxis:event", { type: "stream.reset", eventId: "r1", at: "2026-10-03T15:00:02Z" }));
+        assert.equal(reads, readsAtStart + 2, "so is a stream reset");
+    } finally {
+        offCard();
+        h.cleanup();
+        setTaskRunStepsForTests(null);
+    }
+});
+
+test("step frames take no room in the dedupe window and never become the resume cursor: a reconnect asks the relay to replay after the last event it rings", async (t) => {
+    const steps = createTaskRunStepsStore({ fetchSnapshot: async () => ({ runs: [] }) });
+    setTaskRunStepsForTests(steps);
+    const h = harness(t, async () => "ok");
+    try {
+        await h.mount([["ops", ["activity"]]]);
+        await h.do();
+        const socket = h.socket();
+        const sent = [];
+        socket.emit = (name, payload) => {
+            sent.push([name, payload]);
+            return socket;
+        };
+        socket.connected = true;
+        await h.do(() => socket.__emit("connect"));
+        const event = { type: "some.future.event", eventId: "u1", at: "2026-10-03T15:00:01Z" };
+        await h.do(() => socket.__emit("praxis:event", event));
+        const activity = h.attr("ops", "data-activity");
+        // More step frames than the dedupe window holds (about ten minutes of working runs).
+        await h.do(() => {
+            for (let seq = 1; seq <= 450; seq += 1) {
+                socket.__emit("praxis:event", {
+                    type: "executor.steps", eventId: `f${seq}`, at: "2026-10-03T15:00:02Z",
+                    runs: [{ taskId: "t1", executor: "codex", runStartedAt: "2026-10-03T14:59:00Z", seq, stepCount: seq, steps: [{ id: `s${seq}`, seq, kind: "tool", text: `step ${seq}`, status: "done" }] }],
+                });
+            }
+        });
+        assert.equal(steps.feed("t1")?.steps.length, 450, "every frame reached the step store");
+        // The SSE fallback's copy of the event arrives after them: still known, so applied once.
+        await h.do(() => h.sources[0].onmessage({ data: JSON.stringify(event) }));
+        assert.equal(h.attr("ops", "data-activity"), activity, "the late copy was not applied a second time");
+
+        await h.do(() => socket.__emit("connect"));
+        assert.deepEqual(sent.filter(([name]) => name === "praxis:resume").at(-1), ["praxis:resume", { since: "u1" }]);
+    } finally {
+        h.cleanup();
+        setTaskRunStepsForTests(null);
     }
 });
 
