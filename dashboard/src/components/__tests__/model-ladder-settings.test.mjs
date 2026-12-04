@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 
-import { ModelLadderSettings } from "../model-ladder-settings.tsx";
+import { ModelLadderSettings, automaticOptionLabel } from "../model-ladder-settings.tsx";
 
 const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"];
 const VIEW = {
@@ -182,4 +182,48 @@ test("a Praxis that serves no positions (an older one, before its restart) gets 
         assert.equal([...view.host.querySelectorAll("button")].some((b) => b.textContent === "Save ladder"), false);
         assert.match(view.host.querySelector('[role="note"]').textContent, /older version without a position per complexity level/);
     } finally { view.cleanup(); }
+});
+
+// "auto" never moves a task to another class: when the other CLI offers no
+// model of the first choice's class, Praxis serves null with the reason, and
+// the card says "none" and that the task waits, instead of naming a heavier
+// model (2026-12-03 QA repair).
+test("Automatic behind a class the other CLI lacks says none and why, and never names a heavier model", async () => {
+    const models = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-astra"];
+    const view = await mount({
+        ...VIEW,
+        positions: [
+            { position: 1, model: "claude-haiku-5-5", fallback: "auto", resolvedFallback: null, fallbackGap: "Codex lists no light model", thinkingLevel: "medium", starting: true },
+            { position: 2, model: "claude-sonnet-5-5", fallback: "auto", resolvedFallback: null, fallbackGap: "Codex lists no mid model", thinkingLevel: "medium", starting: true },
+            { position: 3, model: "claude-opus-5-5", fallback: "auto", resolvedFallback: "gpt-6.2-astra", thinkingLevel: "high", starting: false },
+            { position: 4, model: "claude-opus-5-5", fallback: "auto", resolvedFallback: "gpt-6.2-astra", thinkingLevel: "xhigh", starting: false },
+            { position: 5, model: "claude-opus-5-5", fallback: "auto", resolvedFallback: "gpt-6.2-astra", thinkingLevel: "max", starting: false },
+        ],
+        models,
+        modelsByPosition: { 1: models, 2: models, 3: models, 4: models, 5: models },
+        automaticFallbacks: { "claude-opus-5-5": "gpt-6.2-astra", "claude-sonnet-5-5": null, "claude-haiku-5-5": null, "gpt-6.2-astra": "claude-opus-5-5" },
+        automaticFallbackGaps: { "claude-sonnet-5-5": "Codex lists no mid model", "claude-haiku-5-5": "Codex lists no light model" },
+    });
+    try {
+        const autoText = (n) => view.select(`${position(n)}: fallback`).querySelector('option[value="auto"]').textContent;
+        assert.deepEqual([1, 2, 3].map(autoText), ["Automatic · none (Codex lists no light model)", "Automatic · none (Codex lists no mid model)", "Automatic · GPT-6.2 Astra"]);
+        assert.match(view.group(position(1)).textContent, /No fallback: when Claude Code can't take it, the task waits\./);
+        assert.doesNotMatch(view.group(position(3)).textContent, /No fallback/);
+        assert.match(view.host.textContent, /it never moves a task to another class/);
+        // A first choice moved to the light class shows the gap before it is saved.
+        await choose(view.select(`${position(3)}: first choice`), "claude-haiku-5-5");
+        assert.equal(autoText(3), "Automatic · none (Codex lists no light model)");
+        // A chosen fallback model replaces the note.
+        await choose(view.select(`${position(1)}: fallback`), "gpt-6.2-astra");
+        assert.doesNotMatch(view.group(position(1)).textContent, /No fallback/);
+    } finally { view.cleanup(); }
+});
+
+test("the Automatic label: the model it runs, none with the reason in either CLI direction, or plain when Praxis did not say", () => {
+    const labels = VIEW.labels;
+    assert.equal(automaticOptionLabel("gpt-6-luna", undefined, labels), "Automatic · GPT-6 Luna");
+    assert.equal(automaticOptionLabel(null, "Codex lists no light model", labels), "Automatic · none (Codex lists no light model)");
+    assert.equal(automaticOptionLabel(null, "Claude Code lists no mid model", labels), "Automatic · none (Claude Code lists no mid model)");
+    assert.equal(automaticOptionLabel(null, undefined, labels), "Automatic · none (the other CLI offers no model of this class)");
+    assert.equal(automaticOptionLabel(undefined, undefined, labels), "Automatic");
 });

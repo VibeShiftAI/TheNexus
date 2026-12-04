@@ -182,3 +182,21 @@ test("an unreadable store and a never-balloted task each say so instead of readi
     assert.equal(m.node.innerHTML, "");
   } finally { await m.dispose(); }
 });
+
+// A ballot row carries complexity but no risk score (seats score complexity
+// only; the router scores risk when it routes the task), so each voted seat
+// says the risk is not scored beside its complexity: a missing risk never
+// reads as a low one, and no risk is borrowed from elsewhere (2026-12-03).
+test("each voted seat shows its complexity with the risk explicitly not scored", async () => {
+  const { node, dispose } = await mount({ council: council([splitSession]) });
+  try {
+    const seats = [...node.querySelectorAll('[data-seat-state="voted"]')];
+    assert.equal(seats.length, 4);
+    for (const seat of seats) {
+      assert.match(seat.querySelector("p").textContent, /~45m · complexity 3 · risk not scored$/);
+      const risk = seat.querySelector('[data-risk="not-scored"]');
+      assert.equal(risk.getAttribute("title"), "Council seats score complexity only; the router scores risk when it routes the task.");
+    }
+    assert.doesNotMatch(node.textContent, /risk [0-9]/);
+  } finally { await dispose(); }
+});

@@ -95,7 +95,8 @@ export interface LadderRung {
     executor: "claude-code" | "codex";
     model: string;
     thinkingLevel: string;
-    nominal: { claude: string; codex: string };
+    /** A slot is null when the position has no model on that CLI: "auto" found none of the first choice's class there. */
+    nominal: { claude: string | null; codex: string | null };
     substituted: boolean;
     dispatchable: boolean;
 }
@@ -159,6 +160,8 @@ function countdown(delta: number): string {
     return `in ${days}d ${hours % 24}h`;
 }
 
-export function shortModel(model: string): string {
+export function shortModel(model: string | null): string {
+    // An empty ladder slot: the position has no model of its class on that CLI.
+    if (model === null) return "none";
     return model.replace(/^claude-/, "").replace(/^gpt-/, "");
 }

@@ -58,3 +58,21 @@ test('the Model Status board names ladder positions and the complexity and risk 
         await act(async () => root.unmount());
     }
 });
+
+// A position whose "auto" fallback found no model of its first choice's class
+// on the other CLI has an empty slot (null): the ladder names it "none" and
+// never shows a heavier model there.
+test('an empty ladder slot reads "none", not a model of another class', async (t) => {
+    const ladder = BOARD.ladder.map((r) => r.tier === 1 ? rung(1, 'claude-haiku-5-5', 'medium', { claude: 'claude-haiku-5-5', codex: null }) : r);
+    t.mock.method(globalThis, 'fetch', async () => Response.json({ ...BOARD, ladder }));
+    const node = document.createElement('div');
+    const root = createRoot(node);
+    try {
+        await act(async () => root.render(React.createElement(ModelStatusPanel)));
+        const svgText = [...node.querySelectorAll('svg[role="img"] text')].map((el) => el.textContent);
+        assert.ok(svgText.includes('haiku-5-5 / none'), svgText.join(' | '));
+        assert.ok(svgText.includes('sonnet-5-5 / 6.1-terra'), svgText.join(' | '));
+    } finally {
+        await act(async () => root.unmount());
+    }
+});

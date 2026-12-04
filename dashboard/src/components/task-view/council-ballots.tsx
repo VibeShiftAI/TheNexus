@@ -87,6 +87,14 @@ function coverageText(session: CouncilBallotSession): string {
   return parts.join(" · ");
 }
 
+/**
+ * A ballot row (VOTE|task|decision|rank|minutes|complexity|reason) carries no
+ * risk score: seats score complexity only, and the router scores risk when it
+ * routes the task. Each voted seat says so beside its complexity, so a missing
+ * risk never reads as a low one.
+ */
+const RISK_UNSCORED_TITLE = "Council seats score complexity only; the router scores risk when it routes the task.";
+
 function SeatRow({ seat }: { seat: CouncilSeatPosition }) {
   if (seat.state !== "voted") {
     return (
@@ -112,6 +120,7 @@ function SeatRow({ seat }: { seat: CouncilSeatPosition }) {
           {seat.decision}
         </span>
         {meta.length > 0 && <span className="text-slate-500"> · {meta.join(" · ")}</span>}
+        <span className="text-slate-500" title={RISK_UNSCORED_TITLE} data-risk="not-scored"> · risk not scored</span>
       </p>
       <p className="whitespace-pre-wrap break-words text-xs text-slate-300">
         <span className="text-slate-500">Cue: </span>
