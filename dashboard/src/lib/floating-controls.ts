@@ -15,7 +15,10 @@
  * player when the row has room (above it otherwise), steps either one left of
  * the feedback launcher when they would overlap it, keeps the status dock's
  * right end clear of the launcher, and publishes the height they take as CSS
- * variables so pages keep their own controls above them:
+ * variables so pages keep their own controls above them. In the display shells
+ * a Displays button (presentation-controller.tsx) stands just above the status
+ * dock; the mini player and the voice dock then go beside it when the row has
+ * room and above it otherwise, and the reserve counts it.
  *
  *   --nexus-floating-bottom          bottom space covered by all of them
  *   --nexus-floating-overlay-bottom  the part that stays over sheets and drawers (mini player, launcher)
@@ -33,7 +36,7 @@
  * boundaries (see voice-dock-preferences.ts).
  */
 
-export type FloatingControlKind = "status" | "audio" | "voice";
+export type FloatingControlKind = "status" | "audio" | "voice" | "displays";
 
 export interface FloatingBox {
   width: number;
@@ -44,6 +47,11 @@ export interface FloatingBox {
 export interface LauncherBox extends FloatingBox {
   right: number;
   bottom: number;
+}
+
+/** The display shells' Displays button: pinned just above the status dock (at statusTop), `left` from the left edge. */
+export interface DisplaysBox extends FloatingBox {
+  left: number;
 }
 
 export interface FloatingPlan {
@@ -71,6 +79,7 @@ export function planFloatingControls({
   audio = null,
   voice = null,
   launcher = null,
+  displays = null,
   viewportWidth = 0,
 }: {
   /** The status dock, fixed FLOATING_EDGE from the left and FLOATING_GAP from the bottom. */
@@ -78,6 +87,8 @@ export function planFloatingControls({
   audio?: FloatingBox | null;
   voice?: FloatingBox | null;
   launcher?: LauncherBox | null;
+  /** The display shells' Displays button, which stands on the status dock (bottom statusTop). */
+  displays?: DisplaysBox | null;
   /** Layout width of the page: the right stack shares the status dock's row, and the voice dock the mini player's, only where the row has room, which saves height on short windows. */
   viewportWidth?: number;
 }): FloatingPlan {
@@ -87,7 +98,7 @@ export function planFloatingControls({
     !!launcher && bottom < launcherTop && launcher.bottom < bottom + height;
   const rightFor = (bottom: number, height: number) => (overlapsLauncher(bottom, height) ? clearOfLauncher : FLOATING_EDGE);
 
-  /** The right stack with its lowest row at `row`; `boxes` holds each placed control's bottom and how far it extends from the right edge. */
+  /** The right stack with its lowest row at `row`; `boxes` holds each placed control's bottom, height and how far it extends from the right edge. */
   const stackFrom = (row: number) => {
     let next = row;
     const audioBottom = row;
@@ -103,20 +114,28 @@ export function planFloatingControls({
     } else if (voice) {
       next += voice.height + FLOATING_GAP;
     }
-    const boxes: { bottom: number; reach: number }[] = [];
-    if (audio) boxes.push({ bottom: audioBottom, reach: audioRight + audio.width });
-    if (voice) boxes.push({ bottom: voiceBottom, reach: voiceRight + voice.width });
+    const boxes: { bottom: number; height: number; reach: number }[] = [];
+    if (audio) boxes.push({ bottom: audioBottom, height: audio.height, reach: audioRight + audio.width });
+    if (voice) boxes.push({ bottom: voiceBottom, height: voice.height, reach: voiceRight + voice.width });
     return { audioBottom, audioRight, voiceBottom, voiceRight, next, boxes };
   };
 
-  // The stack shares the status dock's rows when every control starting below the dock's top (and the gap above it)
-  // clears the dock's right end; otherwise it stands on top of the dock. That includes a voice dock standing over the
-  // mini player: it can be wider than the player and reach into the column of a dock whose controls wrapped.
+  // The left column, bottom up: the status dock, then the Displays button standing on it. Each band runs from its
+  // bottom to the gap above its top and reaches `reach` from the left edge.
   const statusTop = status ? FLOATING_GAP + status.height + FLOATING_GAP : FLOATING_GAP;
-  const low = stackFrom(FLOATING_GAP);
-  const roomBeside = !status || low.boxes.every(box =>
-    box.bottom >= statusTop || FLOATING_EDGE + status.width + FLOATING_GAP + box.reach <= viewportWidth);
-  const stack = roomBeside ? low : stackFrom(statusTop);
+  const bands: { bottom: number; top: number; reach: number }[] = [];
+  if (status) bands.push({ bottom: FLOATING_GAP, top: statusTop, reach: FLOATING_EDGE + status.width });
+  if (displays) bands.push({ bottom: statusTop, top: statusTop + displays.height + FLOATING_GAP, reach: displays.left + displays.width });
+  // A control clears a band when it starts above the band, ends below it, or fits beside it with the gap between.
+  const clears = (box: { bottom: number; height: number; reach: number }, band: { bottom: number; top: number; reach: number }) =>
+    box.bottom >= band.top || box.bottom + box.height <= band.bottom || band.reach + FLOATING_GAP + box.reach <= viewportWidth;
+  // The stack takes the lowest row where every control clears the left column: the status dock's row, the Displays
+  // button's (on top of the dock), or above everything there. That includes a voice dock standing over the mini
+  // player: it can be wider than the player and reach into the column of a dock whose controls wrapped.
+  const rows = [FLOATING_GAP, ...bands.map(band => band.top)];
+  const stack = rows.map(stackFrom).find(candidate => candidate.boxes.every(box => bands.every(band => clears(box, band))))
+    ?? stackFrom(rows[rows.length - 1]);
+  const leftTop = rows[rows.length - 1];
 
   const launcherReserve = launcher ? launcherTop + FLOATING_GAP : 0;
   const overlayReserve = Math.max(audio ? stack.audioBottom + audio.height + FLOATING_GAP : 0, launcherReserve);
@@ -127,7 +146,7 @@ export function planFloatingControls({
     voiceRight: stack.voiceRight,
     statusRight: status ? rightFor(FLOATING_GAP, status.height) : FLOATING_EDGE,
     statusTop,
-    reserve: Math.ceil(Math.max(stack.next, statusTop, overlayReserve)),
+    reserve: Math.ceil(Math.max(stack.next, leftTop, overlayReserve)),
     overlayReserve: Math.ceil(overlayReserve),
   };
 }
@@ -175,6 +194,9 @@ export function measureFloatingControls(doc: Document = document): FloatingPlan 
     const el = controls.get(kind);
     return el && el.isConnected && el.offsetHeight ? { width: Math.max(el.offsetWidth, el.scrollWidth), height: el.offsetHeight } : null;
   };
+  // The Displays button's left inset, a computed length in the same units as its offset size.
+  const displaysBox = box("displays");
+  const displaysLeft = displaysBox ? parseFloat(doc.defaultView?.getComputedStyle(controls.get("displays")!).left ?? "") : NaN;
   // Offset sizes are in the zoomed body's units; the viewport is not, so divide it by the display scale.
   const zoom = parseFloat(doc.defaultView?.getComputedStyle(doc.body).zoom ?? "") || 1;
   const plan = planFloatingControls({
@@ -182,6 +204,7 @@ export function measureFloatingControls(doc: Document = document): FloatingPlan 
     audio: box("audio"),
     voice: box("voice"),
     launcher: measureFeedbackLauncher(doc),
+    displays: displaysBox ? { ...displaysBox, left: Number.isFinite(displaysLeft) ? displaysLeft : FLOATING_EDGE } : null,
     viewportWidth: doc.documentElement.clientWidth / zoom,
   });
   const root = doc.documentElement.style;

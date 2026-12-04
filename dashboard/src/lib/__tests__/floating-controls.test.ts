@@ -97,6 +97,61 @@ test('with no audio the voice dock takes the low slot and steps around the launc
   assert.deepEqual(planFloatingControls({}), { audioBottom: 8, audioRight: 12, voiceBottom: 8, voiceRight: 12, statusRight: 12, statusTop: 8, reserve: 8, overlayReserve: 0 });
 });
 
+// The display shells' Displays button (presentation-controller.tsx): 16px from the left, standing on the status dock's
+// top (56), so its band runs from 56 to 56 + 38 + 8 = 102 and reaches 16 + 110 = 126 from the left edge.
+const DISPLAYS = { left: 16, width: 110, height: 38 };
+
+test('in a display shell the mini player and the voice dock keep clear of the Displays button standing on the status dock', () => {
+  // A phone: the mini player is too wide to share a row with the button, so the stack stands above it.
+  const phone = planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, launcher: LAUNCHER, displays: DISPLAYS, viewportWidth: 390 });
+  assert.deepEqual([phone.audioBottom, phone.audioRight, phone.voiceBottom, phone.statusTop], [102, 12, 162, 56], 'above the button, which stays on the dock');
+  assert.equal(phone.reserve, 162 + 46 + 8);
+  assert.equal(planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, launcher: LAUNCHER, viewportWidth: 390 }).audioBottom, 56, 'the button is what lifts it');
+  // 1000px without the launcher: the pair (782 wide) does not fit beside the status dock (1030) but fits beside the
+  // button (126 + 8 + 770 = 904), so it stands on the dock beside the button, as it would without one.
+  const beside = planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, displays: DISPLAYS, viewportWidth: 1000 });
+  assert.deepEqual([beside.audioBottom, beside.voiceBottom, beside.voiceRight, beside.reserve], [56, 56, 12 + 330 + 8, 116]);
+  // 900px: too narrow beside the button too, so the pair stands above it, still side by side.
+  const above = planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, displays: DISPLAYS, viewportWidth: 900 });
+  assert.deepEqual([above.audioBottom, above.voiceBottom, above.reserve], [102, 102, 102 + 52 + 8]);
+  // A wide window keeps everything on the status dock's row: the mini player (rows 8 to 60) reaches into the button's
+  // rows but not its column, the voice dock (8 to 54) ends below it. The reserve now covers the button.
+  const wide = planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, launcher: LAUNCHER, displays: DISPLAYS, viewportWidth: 1440 });
+  assert.deepEqual([wide.audioBottom, wide.voiceBottom, wide.reserve], [8, 8, 102]);
+  // A collapsed voice dock on a phone still fits beside both.
+  const pip = planFloatingControls({ status: STATUS, voice: { width: 40, height: 30 }, displays: DISPLAYS, viewportWidth: 390 });
+  assert.deepEqual([pip.voiceBottom, pip.reserve], [8, 102]);
+});
+
+test('the Displays button registers for the plan, measured with its left inset, and the plan lets go of it when it leaves', async t => {
+  const sizes = new Map<Element, { width: number; height: number }>();
+  t.mock.getter(HTMLElement.prototype, 'offsetHeight', function (this: HTMLElement) { return sizes.get(this)?.height ?? 0; });
+  t.mock.getter(HTMLElement.prototype, 'offsetWidth', function (this: HTMLElement) { return sizes.get(this)?.width ?? 0; });
+  let viewport = 495;
+  t.mock.getter(Element.prototype, 'clientWidth', function (this: Element) { return this === document.documentElement ? viewport : 0; });
+  const make = (size: { width: number; height: number }) => { const el = document.createElement('div'); document.body.append(el); sizes.set(el, size); return el; };
+  const status = make(STATUS); const audio = make(AUDIO); const button = make({ width: DISPLAYS.width, height: DISPLAYS.height });
+  // 40px in, so the button reaches 150 from the left edge: the mini player (342 from the right) fits beside it at 500px.
+  button.setAttribute('style', 'position: fixed; left: 40px; bottom: 56px');
+  const offStatus = registerFloatingControl('status', status); const offAudio = registerFloatingControl('audio', audio);
+  const offButton = registerFloatingControl('displays', button);
+  t.after(() => { offStatus(); offAudio(); offButton(); status.remove(); audio.remove(); button.remove(); });
+
+  measureFloatingControls();
+  assert.equal(rootVar('--nexus-status-top'), '56px', 'the button stands on the status dock');
+  assert.equal(rootVar('--nexus-audio-bottom'), '102px', 'at 495px the mini player does not fit beside the button (150 + 8 + 342 = 500), so it stands above it');
+  assert.equal(rootVar('--nexus-floating-bottom'), '162px');
+  viewport = 500;
+  measureFloatingControls();
+  assert.equal(rootVar('--nexus-audio-bottom'), '56px', 'at 500px it fits beside the button, measured from its own left inset');
+  assert.equal(rootVar('--nexus-floating-bottom'), '116px');
+  offButton();
+  viewport = 495;
+  measureFloatingControls();
+  assert.equal(rootVar('--nexus-audio-bottom'), '56px', 'without the button the mini player stands on the dock again');
+  assert.equal(rootVar('--nexus-floating-bottom'), '116px');
+});
+
 test('registered controls and the injected launcher are measured into CSS variables, and the plan follows them away', async t => {
   const sizes = new Map<Element, { width: number; height: number }>();
   t.mock.getter(HTMLElement.prototype, 'offsetHeight', function (this: HTMLElement) { return sizes.get(this)?.height ?? 0; });
@@ -209,7 +264,8 @@ test('the review page keeps Finish review above the floating controls on desktop
   assert.match(dock, /max-w-\[min\(40rem,calc\(100vw\/var\(--nexus-display-scale,1\)-0\.75rem-var\(--nexus-status-right,0\.75rem\)\)\)\]/);
   assert.match(layout, /<StatusDock \/>/);
   assert.doesNotMatch(layout, /EventTicker|event-ticker/, 'the ticker is gone from every page');
-  assert.match(present, /style=\{\{ bottom: 'var\(--nexus-status-top, 3rem\)' \}\} className="fixed left-4 /);
+  assert.match(present, /<button ref=\{floatingControlRef\('displays'\)\} type="button" [^\n]*?style=\{\{ bottom: 'var\(--nexus-status-top, 3rem\)' \}\} className="fixed left-4 /,
+    'the Displays button registers for the plan, which keeps the mini player and the voice dock clear of it');
   // The dock's popovers grow up and left from the dock, so their limits follow where the plan put it.
   const bar = readFileSync(new URL('../../components/bridge/voice-command-bar.tsx', import.meta.url), 'utf8');
   const popovers = bar.match(/absolute right-0 bottom-full[^"]*/g) ?? [];
