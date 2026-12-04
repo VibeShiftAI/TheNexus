@@ -40,6 +40,14 @@
  * frame of the feed sequence is sent only once the page has painted the one
  * before it, so the sequence shows every state.
  *
+ * Each still and each layout read is made with the page's stylesheet applied.
+ * next dev compiles a route the first time a page calls it, and the hot update
+ * that follows can leave the page unstyled for a moment: an earlier run saved
+ * a still of bare HTML that way, and a read such as "no fixed strip" holds on
+ * bare HTML for the wrong reason. The check waits for the stylesheet, takes a
+ * still again when the stylesheet was not applied or changed while it was
+ * taken, and fails if any still or read never had it.
+ *
  * What it checks, at desktop 1440x900 and phone 390x844:
  *   Tactical  each live run's section on its own card: the worker's, a QA
  *             review's on the reviewed task's card labelled Review, a run being
@@ -399,6 +407,15 @@ const resetTraffic = () => Object.assign(traffic, { sockets: 0, eventSources: 0,
 
 // In-page probes, installed before any page script on every load.
 const PAGE_HELPERS = String.raw`
+// Each stylesheet link or style element added or removed, and each stylesheet load, since this document started: a
+// swap that begins and ends while a still is taken changes the count even when the new link has the old href.
+window.__qaSheetEvents = 0;
+new MutationObserver((records) => {
+  for (const r of records) for (const n of [...r.addedNodes, ...r.removedNodes]) {
+    if (n.nodeName === "STYLE" || (n.nodeName === "LINK" && /stylesheet/i.test(n.rel || ""))) window.__qaSheetEvents += 1;
+  }
+}).observe(document, { subtree: true, childList: true });
+document.addEventListener("load", (e) => { if (e.target && e.target.nodeName === "LINK") window.__qaSheetEvents += 1; }, true);
 window.__qa = {
   describe(el) {
     if (!el) return "nothing";
@@ -479,6 +496,17 @@ window.__qa = {
     }).map((el) => el.tagName.toLowerCase() + "." + String(el.className).slice(0, 80));
   },
   rect(el) { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; },
+  /** The page's stylesheet links (each with whether it has loaded) and whether globals.css applies: its body rule gives
+   *  the body the theme's background, which bare HTML does not have. The key changes with the document, the links,
+   *  the style elements and each stylesheet swap or load. */
+  css() {
+    const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+    const styles = document.querySelectorAll("style").length;
+    const background = document.body ? getComputedStyle(document.body).backgroundColor : "";
+    return { key: [performance.timeOrigin, window.__qaSheetEvents, styles, ...links.map((l) => l.href + (l.sheet ? "" : " (loading)"))].join(" "),
+      links: links.length, styles, background,
+      applied: links.every((l) => l.sheet) && background !== "" && background !== "rgba(0, 0, 0, 0)" };
+  },
 };
 true`;
 await send("Page.enable");
@@ -496,6 +524,60 @@ const until = (predicate, limitMs = 60_000) => evalJs(`new Promise((resolve) => 
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
   const limit = setTimeout(() => { observer.disconnect(); resolve(holds()); }, ${limitMs});
 })`);
+/**
+ * Resolves true as soon as the page's stylesheets have loaded and apply (window.__qa.css()), watching stylesheet loads
+ * and the DOM; false if they do not within `limitMs` (a failure bound). next dev compiles a route the first time a page
+ * calls it (the home page's /api/token-usage, for one), and the hot update that follows can leave the page unstyled for
+ * a moment: a still taken then shows bare HTML, and a layout read then measures it.
+ */
+const stylesApplied = (limitMs = 30_000) => evalJs(`new Promise((resolve) => {
+  if (window.__qa.css().applied) return resolve(true);
+  const check = () => { if (window.__qa.css().applied) finish(true); };
+  const observer = new MutationObserver(check);
+  const limit = setTimeout(() => finish(window.__qa.css().applied), ${limitMs});
+  function finish(value) { observer.disconnect(); document.removeEventListener("load", check, true); clearTimeout(limit); resolve(value); }
+  observer.observe(document, { subtree: true, childList: true, attributes: true });
+  document.addEventListener("load", check, true);
+})`);
+/** Stills taken again because the stylesheet changed while they were taken, and any still or read made without it. */
+const styleLog = { retaken: [], unstyled: [] };
+/**
+ * A screenshot with the page's stylesheet applied throughout: it waits for the stylesheet, and is taken again when the
+ * stylesheet was not applied or changed while it was taken (three tries, then it is logged as unstyled). `capture`
+ * lays out and captures, returning the image data, or null when its target is missing.
+ */
+async function styledCapture(name, capture) {
+  let data = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const ready = await stylesApplied();
+    const before = await evalJs("window.__qa.css()");
+    data = await capture();
+    if (data === null) return null;
+    const after = await evalJs("window.__qa.css()");
+    if (ready && before.applied && after.applied && before.key === after.key) {
+      if (attempt > 1) styleLog.retaken.push(`${name} (try ${attempt})`);
+      return data;
+    }
+    note(`${name}: the stylesheet was not applied or changed while the still was taken (${before.links} -> ${after.links} links, body ${after.background}); taking it again`);
+  }
+  styleLog.unstyled.push(name);
+  return data;
+}
+/**
+ * A page read (an expression) made with the stylesheet applied: bare HTML lays out differently, and a check such as
+ * "no strip along the bottom" would hold on it for the wrong reason. The stylesheet is checked in the same evaluation
+ * as the read, which is read again when it was not applied (three tries, then the read is logged as unstyled).
+ */
+async function styledRead(tag, expression) {
+  let read = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await stylesApplied();
+    read = await evalJs(`(() => { const applied = window.__qa.css().applied; return { applied, value: ${expression} }; })()`);
+    if (read.applied) return read.value;
+  }
+  styleLog.unstyled.push(`${tag} (read)`);
+  return read.value;
+}
 async function navigate(url) {
   resetTraffic();
   const loaded = once("Page.loadEventFired");
@@ -507,31 +589,40 @@ const setViewport = async (vp, height = vp.height) => {
   await send("Emulation.setTouchEmulationEnabled", { enabled: vp.mobile, maxTouchPoints: vp.mobile ? 5 : 1 });
 };
 const save = (name, base64) => { fs.writeFileSync(path.join(OUT, name), Buffer.from(base64, "base64")); return name; };
-/** The page box of the union of `selectors` (page px). */
-const unionBox = (selectors) => evalJs(`(() => { const rs = ${JSON.stringify(selectors)}.map((s) => document.querySelector(s)).filter(Boolean).map((el) => el.getBoundingClientRect()); if (!rs.length) return null;
+/** Page expression: the page box of the union of `selectors` (page px). */
+const UNION_BOX = (selectors) => `(() => { const rs = ${JSON.stringify(selectors)}.map((s) => document.querySelector(s)).filter(Boolean).map((el) => el.getBoundingClientRect()); if (!rs.length) return null;
   const left = Math.min(...rs.map((r) => r.left)), top = Math.min(...rs.map((r) => r.top)), right = Math.max(...rs.map((r) => r.right)), bottom = Math.max(...rs.map((r) => r.bottom));
-  return { x: left + scrollX, y: top + scrollY, width: right - left, height: bottom - top, page: document.documentElement.scrollWidth }; })()`);
+  return { x: left + scrollX, y: top + scrollY, width: right - left, height: bottom - top, page: document.documentElement.scrollWidth }; })()`;
+const unionBox = (selectors) => evalJs(UNION_BOX(selectors));
 /** A still of one or more elements (their union), the page laid out page-tall so nothing scrolls under the sticky header. */
 async function still(vp, selectors, name, pad = 8) {
-  const pageHeight = await evalJs("document.documentElement.scrollHeight");
-  await setViewport(vp, Math.max(vp.height, pageHeight));
-  await evalJs("(scrollTo(0, 0), true)");
-  await painted();
-  const box = await unionBox(selectors);
-  if (box) {
+  const data = await styledCapture(name, async () => {
+    const pageHeight = await evalJs("document.documentElement.scrollHeight");
+    await setViewport(vp, Math.max(vp.height, pageHeight));
+    await evalJs("(scrollTo(0, 0), true)");
+    await painted();
+    const box = await unionBox(selectors);
+    if (!box) return null;
     const x = Math.max(0, box.x - pad);
     const { result } = await send("Page.captureScreenshot", { format: "png", clip: { x, y: Math.max(0, box.y - pad), width: Math.min(box.width + pad * 2, box.page - x), height: box.height + pad * 2, scale: 1 }, captureBeyondViewport: true });
-    save(name, result.data);
-  } else check(false, "screenshot target exists", `${name}: ${selectors.join(", ")}`);
+    return result.data;
+  });
   await setViewport(vp);
   await painted();
-  return box ? name : null;
+  if (data === null) {
+    check(false, "screenshot target exists", `${name}: ${selectors.join(", ")}`);
+    return null;
+  }
+  return save(name, data);
 }
 /** The window exactly as it is: fixed controls where the reader sees them. */
 async function windowShot(name) {
-  await painted();
-  const { result } = await send("Page.captureScreenshot", { format: "png" });
-  return save(name, result.data);
+  const data = await styledCapture(name, async () => {
+    await painted();
+    const { result } = await send("Page.captureScreenshot", { format: "png" });
+    return result.data;
+  });
+  return save(name, data);
 }
 /** Real pointer or touch input at an element's centre (CSS px of the window). */
 async function press(vp, expr) {
@@ -639,7 +730,10 @@ await navigate(`${BASE}/`);
 let ready = await until(TACTICAL_READY());
 await evalJs("document.fonts.ready.then(() => true)");
 await painted();
-let tactical = await evalJs(READ_TACTICAL);
+// What the stylesheet probe sees on the first page (window.__qa.css()), for the report.
+const firstPageCss = await evalJs("window.__qa.css()");
+note(`stylesheet probe on the home page: ${firstPageCss.links} stylesheet links, ${firstPageCss.styles} style elements, body background ${firstPageCss.background}, applied ${firstPageCss.applied}`);
+let tactical = await styledRead("desktop Tactical", READ_TACTICAL);
 check(ready, "desktop: Tactical shows every live run's section with its steps and model line", `${tactical.sections.length} sections`);
 assertTactical("desktop", tactical);
 check(tactical.panel && tactical.ops && tactical.panel.right <= tactical.ops.left + 1 && Math.abs(tactical.panel.top - tactical.ops.top) <= 2, "desktop: Tactical still sits beside Ops (left of it, same top)", `Tactical ${JSON.stringify(tactical.panel)}, Ops ${JSON.stringify(tactical.ops)}`);
@@ -665,16 +759,22 @@ const SEQUENCE = [
   { run: TASK.worker, changed: [{ id: "w12", status: "done" }] },
 ];
 const readsBefore = { page: traffic.runStepReads, praxis: served["/api/dispatch/run-steps"] ?? 0 };
-const pageHeight = await evalJs("document.documentElement.scrollHeight");
+const pageHeight = await styledRead("desktop page height", "document.documentElement.scrollHeight");
 await setViewport(DESKTOP, Math.max(DESKTOP.height, pageHeight));
 await evalJs("(scrollTo(0, 0), true)");
 await painted();
 // The lane's own box (the ring's SVG circle for the lane carries data-lane too).
-const laneBox = await unionBox(['div[data-lane="flight"]']);
+const laneBox = await styledRead("desktop feed lane box", UNION_BOX(['div[data-lane="flight"]']));
 // Room below the lane for it to grow by a row as steps wrap; the clip is fixed for the whole sequence.
 const clip = { x: Math.max(0, laneBox.x - 8), y: Math.max(0, laneBox.y - 8), width: laneBox.width + 16, height: laneBox.height + 64, scale: 1 };
 const feedFrames = [];
-const captureLane = async () => { await painted(); const { result } = await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true }); feedFrames.push(result.data); };
+const captureLane = async () => {
+  feedFrames.push(await styledCapture(`desktop feed state ${feedFrames.length + 1}`, async () => {
+    await painted();
+    const { result } = await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true });
+    return result.data;
+  }));
+};
 await captureLane();
 for (const [i, frame] of SEQUENCE.entries()) {
   stepFrame(frame.run, frame.changed);
@@ -722,7 +822,7 @@ await painted();
 /** Page expression: the open list of a run's section shows the markup step's brackets as text and draws no markup element. */
 const OPEN_PLAIN = (runTaskId) => `(() => { const box = document.querySelector('[data-tactical-live="${runTaskId}"] [role="group"]'); const stepText = ${STEP_TEXT};
   return box ? { literal: [...box.querySelectorAll('li[data-step-status]')].some((li) => stepText(li).includes('<b>Email</b>')), markup: box.querySelectorAll('li b, li strong, li a, li img').length } : null; })()`;
-const openState = await evalJs(`(() => { const s = document.querySelector('[data-tactical-live="${TASK.worker}"]'); const box = s.querySelector('[role="group"]');
+const openState = await styledRead("desktop open section", `(() => { const s = document.querySelector('[data-tactical-live="${TASK.worker}"]'); const box = s.querySelector('[role="group"]');
   return { toggle: s.querySelector('button[aria-expanded]')?.innerText.trim(), expanded: s.querySelector('button[aria-expanded]')?.getAttribute('aria-expanded'), group: box?.getAttribute('aria-label'),
     sentence: [...s.querySelectorAll(':scope > p')].map((p) => p.innerText.trim()).join(' '), followsNewest: box ? box.scrollTop + box.clientHeight >= box.scrollHeight - 8 : null, rows: box?.querySelectorAll('li[data-step-status]').length ?? 0, plain: ${OPEN_PLAIN(TASK.worker)} }; })()`);
 check(opened && openState.toggle === `${workerTotal} steps · show the latest 3` && openState.expanded === "true" && openState.group === `All ${workerTotal} steps, scrollable` && /as Claude Code itself reported it/.test(openState.sentence) && openState.followsNewest,
@@ -734,10 +834,11 @@ check(await until(`document.querySelector('[data-tactical-live="${TASK.worker}"]
 
 // Reduced motion: a running step's spinner turns only for people who allow motion.
 const ANIMATED = (scope) => `[...document.querySelectorAll(${q(`${scope} *`)})].filter((el) => getComputedStyle(el).animationName !== 'none').map((el) => window.__qa.describe(el))`;
-const animatedSteps = await evalJs(ANIMATED("[data-tactical-live]"));
+const animatedSteps = await styledRead("desktop spinners", ANIMATED("[data-tactical-live]"));
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await painted();
-const animatedReduced = await evalJs(ANIMATED("[data-tactical-live]"));
+// Bare HTML animates nothing, so this read would pass without the stylesheet: it is made with it applied.
+const animatedReduced = await styledRead("desktop spinners with reduced motion", ANIMATED("[data-tactical-live]"));
 await send("Emulation.setEmulatedMedia", { features: [] });
 check(animatedSteps.length > 0 && animatedReduced.length === 0, "desktop: running steps' spinners turn when motion is allowed and stand still when reduced motion is asked for",
   `${animatedSteps.length} animated with motion allowed; ${animatedReduced.length} with reduced motion${animatedReduced.length ? `: ${animatedReduced.join(", ")}` : ""}`);
@@ -758,13 +859,17 @@ async function closeLog() {
 }
 /** A crop of the window around one element as the reader sees it (fixed controls stay where they are). */
 async function elementShot(selector, name, pad = 8) {
-  await painted();
-  const r = await evalJs(`(() => { const el = document.querySelector(${q(selector)}); if (!el) return null; const b = el.getBoundingClientRect();
-    return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height, sx: scrollX, sy: scrollY, w: innerWidth, h: innerHeight }; })()`);
-  if (!r) return check(false, "screenshot target exists", `${name}: ${selector}`);
-  const x = Math.max(r.sx, r.x - pad), y = Math.max(r.sy, r.y - pad);
-  const { result } = await send("Page.captureScreenshot", { format: "png", clip: { x, y, width: Math.min(r.width + pad * 2, r.sx + r.w - x), height: Math.min(r.height + pad * 2, r.sy + r.h - y), scale: 1 } });
-  return save(name, result.data);
+  const data = await styledCapture(name, async () => {
+    await painted();
+    const r = await evalJs(`(() => { const el = document.querySelector(${q(selector)}); if (!el) return null; const b = el.getBoundingClientRect();
+      return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height, sx: scrollX, sy: scrollY, w: innerWidth, h: innerHeight }; })()`);
+    if (!r) return null;
+    const x = Math.max(r.sx, r.x - pad), y = Math.max(r.sy, r.y - pad);
+    const { result } = await send("Page.captureScreenshot", { format: "png", clip: { x, y, width: Math.min(r.width + pad * 2, r.sx + r.w - x), height: Math.min(r.height + pad * 2, r.sy + r.h - y), scale: 1 } });
+    return result.data;
+  });
+  if (data === null) return check(false, "screenshot target exists", `${name}: ${selector}`);
+  return save(name, data);
 }
 let probes = 0;
 /**
@@ -780,7 +885,8 @@ async function noStrip(tag, vp, shot, { pageListsEvents = false } = {}) {
   const logged = opened && await until(`${LOG_ROWS}.some((li) => li.textContent.includes(${q(text)}))`, 20_000);
   const closed = await closeLog();
   await painted();
-  const state = await evalJs(`({ strips: window.__qa.bottomStrips(),
+  // Bare HTML has no fixed element at all, so this read would pass without the stylesheet: it is made with it applied.
+  const state = await styledRead(`${tag} strip`, `({ strips: window.__qa.bottomStrips(),
     inFixed: [...document.querySelectorAll('body *')].filter((el) => getComputedStyle(el).position === 'fixed' && el.textContent.includes(${q(text)})).map((el) => window.__qa.describe(el)),
     onPage: document.body.innerText.includes(${q(text)}), dock: window.__qa.rect(window.__qa.dock()), innerWidth, innerHeight })`);
   check(logged && closed && state.strips.length === 0 && state.inFixed.length === 0 && (pageListsEvents || !state.onPage),
@@ -796,12 +902,12 @@ await navigate(`${BASE}/`);
 ready = await until(TACTICAL_READY());
 await evalJs("document.fonts.ready.then(() => true)");
 await painted();
-tactical = await evalJs(READ_TACTICAL);
+tactical = await styledRead("phone Tactical", READ_TACTICAL);
 check(ready, "phone: Tactical shows every live run's section with its steps and model line", `${tactical.sections.length} sections`);
 assertTactical("phone", tactical);
 const stacked = tactical.panel && tactical.ops && (tactical.ops.top >= tactical.panel.bottom - 1 || tactical.panel.top >= tactical.ops.bottom - 1);
 check(stacked && tactical.panel.width >= PHONE.width - 48, "phone: Tactical and Ops stack, Tactical close to the full width", `Tactical ${JSON.stringify(tactical.panel)}, Ops ${JSON.stringify(tactical.ops)}`);
-const phoneToggles = await evalJs(`[...document.querySelectorAll('[data-tactical-live] button[aria-expanded]')].map((b) => Math.round(b.getBoundingClientRect().height))`);
+const phoneToggles = await styledRead("phone show-all controls", `[...document.querySelectorAll('[data-tactical-live] button[aria-expanded]')].map((b) => Math.round(b.getBoundingClientRect().height))`);
 check(phoneToggles.length > 0 && phoneToggles.every((h) => h >= 44), "phone: each section's show-all control is a 44 px tap target", phoneToggles);
 report.phases.phoneTactical = tactical;
 await still(PHONE, ["#station-taskboard"], "phone-tactical-live-cards.png");
@@ -822,7 +928,7 @@ const phoneTotal = recorded.get(TASK.worker).steps.size;
 await press(PHONE, `document.querySelector('[data-tactical-live="${TASK.worker}"] button[aria-expanded]')`);
 const phoneOpened = await until(`document.querySelector('[data-tactical-live="${TASK.worker}"]')?.dataset.open === 'true' && document.querySelectorAll('[data-tactical-live="${TASK.worker}"] [role="group"] li[data-step-status]').length === ${phoneTotal}`, 10_000);
 await painted();
-const phoneOpen = await evalJs(`(() => { const box = document.querySelector('[data-tactical-live="${TASK.worker}"] [role="group"]'); const r = box?.getBoundingClientRect();
+const phoneOpen = await styledRead("phone open section", `(() => { const box = document.querySelector('[data-tactical-live="${TASK.worker}"] [role="group"]'); const r = box?.getBoundingClientRect();
   return box ? { rows: box.querySelectorAll('li[data-step-status]').length, left: Math.round(r.left), right: Math.round(r.right), height: Math.round(r.height), scrolls: box.scrollHeight > box.clientHeight,
     followsNewest: box.scrollTop + box.clientHeight >= box.scrollHeight - 8, overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, plain: ${OPEN_PLAIN(TASK.worker)} } : null; })()`);
 check(phoneOpened && phoneOpen && phoneOpen.left >= 0 && phoneOpen.right <= PHONE.width && phoneOpen.overflowX <= 0 && phoneOpen.followsNewest,
@@ -838,11 +944,13 @@ const READ_DOCK = `(() => { const d = window.__qa.dock(); if (!d) return null; c
   return { alert: d.dataset.alert, connection: t(d.querySelector('[data-status-connection]')), label: t(chip), text: d.querySelector('[data-status-alert-text]')?.textContent ?? null,
     links: [...d.querySelectorAll('a')].map((a) => ({ text: t(a), href: a.getAttribute('href') })), chipClass: chip?.className ?? '', chipAnimation: chip ? getComputedStyle(chip).animationName : null,
     log: Boolean(d.querySelector('[aria-label="Open full event log"]')), size: Boolean(d.querySelector('[aria-label="Text and display size"]')), box: window.__qa.rect(d), innerWidth, innerHeight }; })()`;
+/** The dock as READ_DOCK reads it, with the stylesheet applied (its box and the chip's animation are layout reads). */
+const readDock = (tag) => styledRead(`${tag} dock`, READ_DOCK);
 const LIVE = `document.querySelector('[data-status-dock] [data-status-connection]')?.textContent.trim() === 'Live'`;
 await setViewport(DESKTOP);
 await navigate(`${BASE}/activity`);
 const activityLive = await until(LIVE, 30_000);
-let dock = await evalJs(READ_DOCK);
+let dock = await readDock("desktop activity");
 check(activityLive && dock?.alert === "none" && dock.log && dock.size, "desktop activity: the status dock is on the Activity page: Live, no alert, the event log and the display size control", dock);
 report.phases.noStrip["desktop activity"] = await noStrip("desktop activity", DESKTOP, "desktop-activity-no-strip.png", { pageListsEvents: true });
 
@@ -851,7 +959,7 @@ fixture.hitl = [ASK];
 emit("hitl.created", { request: ASK });
 const askText = "live-feed-check: Answer the fixture question below.";
 const amber = await until(`document.querySelector('[data-status-dock]')?.dataset.alert === 'amber' && document.querySelector('[data-status-alert-text]')?.textContent === ${q(askText)}`, 20_000);
-dock = await evalJs(READ_DOCK);
+dock = await readDock("desktop input needed");
 check(amber && dock.label === "input needed" && dock.links.some((l) => l.href === `/inbox#${ASK.id}` && l.text === "Answer in Inbox →"),
   "desktop activity: a pending request turns the dock amber, says input needed, names the ask and links to it in the Inbox", dock);
 report.phases.dockInputNeeded = dock;
@@ -862,14 +970,15 @@ await elementShot("[data-status-dock]", "desktop-dock-input-needed.png");
 const failError = "Build broke in the fixture";
 emit("task.failed", { taskId: TASK.idle, error: failError });
 const red = await until(`document.querySelector('[data-status-dock]')?.dataset.alert === 'red'`, 20_000);
-dock = await evalJs(READ_DOCK);
+dock = await readDock("desktop recent failure");
 check(red && dock.label === "recent failure" && dock.text === `task ${TASK.idle} FAILED: ${failError}`
   && dock.links.some((l) => l.href === `/task/${TASK.idle}` && l.text === "Review current task status →") && dock.links.some((l) => l.href === `/inbox#${ASK.id}` && l.text === "Review pending input →"),
   "desktop activity: a task failure turns the dock red with a link to the task, and keeps the request it outranks one tap away", dock);
 check(/motion-safe:animate-pulse/.test(dock.chipClass) && dock.chipAnimation !== "none", "desktop activity: the red chip pulses when motion is allowed", dock.chipAnimation);
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await painted();
-const reducedChip = await evalJs(`getComputedStyle(document.querySelector('[data-status-alert]')).animationName`);
+// Bare HTML animates nothing, so this read would pass without the stylesheet: it is made with it applied.
+const reducedChip = await styledRead("desktop red chip with reduced motion", `getComputedStyle(document.querySelector('[data-status-alert]')).animationName`);
 await send("Emulation.setEmulatedMedia", { features: [] });
 check(reducedChip === "none", "desktop activity: with reduced motion asked for, the red chip does not pulse", reducedChip);
 report.phases.dockFailure = dock;
@@ -917,10 +1026,10 @@ await navigate(`${BASE}/activity`);
 const phoneAmber = await until(`${LIVE} && document.querySelector('[data-status-dock]')?.dataset.alert === 'amber'`, 30_000);
 emit("task.failed", { taskId: TASK.idle, error: failError });
 const phoneRed = await until(`document.querySelector('[data-status-dock]')?.dataset.alert === 'red'`, 20_000);
-dock = await evalJs(READ_DOCK);
+dock = await readDock("phone recent failure");
 check(phoneAmber && phoneRed && dock.box.left >= 0 && dock.box.right <= PHONE.width && dock.box.bottom <= PHONE.height,
   "phone activity: the dock shows the request, then the failure, inside the window", dock);
-const phoneTargets = await evalJs(`[...window.__qa.dock().querySelectorAll('a, button')].map((el) => ({ label: el.getAttribute('aria-label') || el.textContent.replace(/\\s+/g, ' ').trim(), height: Math.round(el.getBoundingClientRect().height) }))`);
+const phoneTargets = await styledRead("phone dock targets", `[...window.__qa.dock().querySelectorAll('a, button')].map((el) => ({ label: el.getAttribute('aria-label') || el.textContent.replace(/\\s+/g, ' ').trim(), height: Math.round(el.getBoundingClientRect().height) }))`);
 check(phoneTargets.length >= 4 && phoneTargets.every((t) => t.height >= 44), "phone activity: every link and button on the dock is a 44 px tap target", phoneTargets);
 report.phases.phoneDock = { dock, targets: phoneTargets };
 await windowShot("phone-activity-dock-recent-failure.png");
@@ -988,7 +1097,7 @@ for (const vp of [DESKTOP, PHONE]) {
       check(await until(`document.querySelector('[data-status-dock]')?.dataset.alert === 'red'`, 20_000), `${tag}: the dock is red, with the request it outranks, for the floating check`);
     }
     const settled = await settleLayout();
-    const state = await evalJs(FLOATING_STATE);
+    const state = await styledRead(`${tag} floating controls`, FLOATING_STATE);
     report.phases.floating[tag] = { played, settled, ...state };
     check(base && played && onScreen && settled && state.missing.length === 0, `${tag}: the status dock, mini player, voice dock and feedback launcher are all on screen`, { played, settled, missing: state.missing });
     check(state.overlaps.length === 0 && state.outside.length === 0, `${tag}: the floating controls do not overlap one another and stay inside the window`, { overlaps: state.overlaps, outside: state.outside, boxes: state.boxes });
@@ -1008,19 +1117,19 @@ const liveBeforeOffline = await until(LIVE, 30_000);
 const pageExceptions = [...exceptions];
 await network(true);
 const netOffline = await until(OFFLINE, 20_000);
-dock = await evalJs(READ_DOCK);
+dock = await readDock("desktop offline network");
 check(liveBeforeOffline && netOffline && dock.log && dock.size, "desktop activity: when the browser loses the network the dock says Offline and keeps the event log and the display size control", dock);
 report.phases.offlineNetwork = dock;
 await windowShot("desktop-activity-dock-offline-network.png");
 await elementShot("[data-status-dock]", "desktop-dock-offline-network.png");
 await network(false);
 const liveAgain = await until(LIVE, 60_000);
-check(liveAgain, "desktop activity: when the network comes back the dock says Live again", await evalJs(READ_DOCK));
+check(liveAgain, "desktop activity: when the network comes back the dock says Live again", await readDock("desktop live again"));
 // The API process stops. The socket drops, but the SSE stream through next dev's /api proxy still reads open: the
 // dock must take the lifecycle's word (its probe of /api/health), the same word the connection banner shows.
 await stopChild(api.entry);
 const apiOffline = await until(OFFLINE, 60_000);
-dock = await evalJs(READ_DOCK);
+dock = await readDock("desktop API stopped");
 const banner = await evalJs(BANNER);
 check(apiOffline && dock.log && dock.size, "desktop activity: with the API stopped the dock says Offline and keeps the event log and the display size control", { ...dock, banner });
 check(banner, "desktop activity: the connection banner says Nexus unreachable at the same time");
@@ -1028,6 +1137,9 @@ report.phases.offline = { ...dock, banner };
 await windowShot("desktop-activity-dock-offline.png");
 await elementShot("[data-status-dock]", "desktop-dock-offline.png");
 
+check(styleLog.unstyled.length === 0, "every still and every layout read was made with the page's stylesheet applied (a still is taken again when the stylesheet changed while it was taken)",
+  { retaken: styleLog.retaken, unstyled: styleLog.unstyled });
+report.styles = { firstPage: firstPageCss, ...styleLog };
 check(pageExceptions.length === 0, "no uncaught page exception while the network and the API were up", pageExceptions);
 if (exceptions.length > pageExceptions.length) note(`after the network or the API went away the page raised: ${exceptions.slice(pageExceptions.length).join(" | ")}`);
 report.exceptions = exceptions;
