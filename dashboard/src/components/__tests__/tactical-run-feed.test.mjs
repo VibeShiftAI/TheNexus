@@ -144,3 +144,44 @@ test('each card with a live run shows its model line and steps; a review shows o
     setTaskRunStepsForTests(null);
   }
 });
+
+test("a live section is not remounted (which would close an open one) when its run's start time reaches dispatch state after the run shows as live", async () => {
+  const original = globalThis.fetch;
+  // JSON drops the undefined start: dispatch state lists the run before it knows when it started.
+  const dispatch = { executors: { runs: [run('working', 'claude-code', { startedAt: undefined, servedModel: 'claude-opus-5-5' })], cliQueue: [] } };
+  globalThis.fetch = async (url) => {
+    const target = String(url);
+    if (target.includes('dispatch-state')) return json(dispatch);
+    if (target.includes('board-state')) return json(BOARD);
+    if (target.includes('available-models')) return json(MODEL_REGISTRY);
+    if (target.includes('/api/praxis/run-steps')) return json({ runs: [] });
+    return json({});
+  };
+  setTaskRunStepsForTests(createTaskRunStepsStore());
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  const settle = async () => {
+    await act(async () => { await refreshDispatchState(); });
+    await act(async () => { await getTaskRunSteps().settled(); await new Promise((resolve) => setImmediate(resolve)); });
+    await act(async () => document.dispatchEvent(new window.Event('visibilitychange')));
+  };
+  try {
+    await act(async () => root.render(createElement(BridgeActivityProvider, null, createElement(DispatchFlightDeck, null, createElement(TaskBoardStation)))));
+    await settle();
+    await settle();
+    const [before] = live(container, 'flight:working');
+    assert.ok(before, 'the run shows as live before its start time is known');
+    dispatch.executors.runs = [run('working', 'claude-code', { servedModel: 'claude-opus-5-5' })];
+    await settle();
+    const [after] = live(container, 'flight:working');
+    assert.ok(after, 'still live once the start time is known');
+    // A boolean, not the elements: a failing comparison of two jsdom nodes formats them until the heap runs out.
+    assert.equal(after === before, true, 'the same section, not a remounted one');
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    globalThis.fetch = original;
+    setTaskRunStepsForTests(null);
+  }
+});

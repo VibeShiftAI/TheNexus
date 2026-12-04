@@ -144,7 +144,10 @@ function TacticalNode({ nodeKey, tone, flow = false, origin, launching = false, 
 /**
  * A card: its node, then the live section of each live run its task has (a
  * worker's, a review's). The wrapper is there with or without a live run, so a
- * run starting or ending never remounts the node and replays its entrance.
+ * run starting or ending never remounts the node and replays its entrance. A
+ * section is keyed by its run id alone: the run's start time can arrive after
+ * the run shows as live, and keying on it would remount an open section,
+ * closing it (a feed from another run of the task is filtered out upstream).
  */
 function TacticalCard({ cardKey, live, title, children }: { cardKey: string; live: readonly TacticalLiveRun[]; title: string; children: ReactNode }) {
   return (
@@ -152,7 +155,7 @@ function TacticalCard({ cardKey, live, title, children }: { cardKey: string; liv
       {children}
       {live.map((run) => (
         <TacticalRunLive
-          key={`${run.runTaskId}@${run.startedAt ?? ""}`}
+          key={run.runTaskId}
           runTaskId={run.runTaskId}
           review={run.review}
           executor={run.executor}
