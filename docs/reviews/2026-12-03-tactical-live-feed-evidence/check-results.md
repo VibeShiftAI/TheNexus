@@ -119,3 +119,21 @@ part of this task's changes.
   the 17 suites that cover runs, steps, redaction and the stream: 333 tests
   pass; `tsc --noEmit` clean; `npm run check:encoding` passed on the changed
   files
+
+## Merged with main
+
+TheNexus main had moved to e9865d45 (18 commits since the merge base 10a92454,
+none touching a file this branch changes). `git merge-tree --write-tree main
+HEAD` is clean. Its tree (e17ec8ba), unpacked in a scratch folder with
+node_modules linked:
+
+- dashboard `npm test`: 1636 tests, 1635 pass. The one failure is
+  "the barrel re-exports exactly the pre-split export surface", which runs
+  `git log` and fails without a `.git`. Neither side changed
+  `dashboard/src/lib/nexus.ts`. Run alone with GIT_DIR pointing at this
+  worktree's git dir (read-only `git log` and `git show`), it passes.
+- server jest: this branch's four suites and main's new
+  `cross-site-api-guard` suite: 5 suites, 36 tests pass.
+
+Praxis main (b0bd44281) is an ancestor of the task branch, so that merge is a
+fast-forward.
