@@ -61,6 +61,19 @@ test('on a wide window the mini player and the voice dock share the status dock 
   assert.deepEqual([between.audioBottom, between.voiceBottom, between.voiceRight, between.reserve], [56, 56, 12 + 330 + 8, 116]);
 });
 
+test('a voice dock standing over the mini player beside a status dock whose controls wrapped must clear the dock too, or the stack stands above the dock', () => {
+  // Below lg the status dock's 44px controls can wrap to two rows (about 300 by 100). At 700px the mini player alone
+  // fits beside it, but the expanded voice dock over the player is wider than the player, so at rows 68 to 108 it
+  // would reach into the dock's column.
+  const wrapped = { width: 300, height: 100 };
+  const plan = planFloatingControls({ status: wrapped, audio: AUDIO, voice: VOICE, viewportWidth: 700 });
+  assert.deepEqual([plan.audioBottom, plan.voiceBottom], [116, 176], 'both above the status dock, whose top with the gap is 8 + 100 + 8');
+  assert.equal(plan.reserve, 176 + 46 + 8);
+  // The same window with a one-row status dock: the voice dock starts above the dock's top, so the mini player keeps the bottom row.
+  const oneRow = planFloatingControls({ status: STATUS, audio: AUDIO, voice: VOICE, viewportWidth: 700 });
+  assert.deepEqual([oneRow.audioBottom, oneRow.voiceBottom], [8, 68]);
+});
+
 test('a collapsed voice dock fits beside the status dock on a phone; an alert that widens the status dock lifts it', () => {
   const phoneStatus = { width: 240, height: 54 };
   const pip = { width: 40, height: 30 };

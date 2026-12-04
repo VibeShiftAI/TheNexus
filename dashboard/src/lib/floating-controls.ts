@@ -87,7 +87,7 @@ export function planFloatingControls({
     !!launcher && bottom < launcherTop && launcher.bottom < bottom + height;
   const rightFor = (bottom: number, height: number) => (overlapsLauncher(bottom, height) ? clearOfLauncher : FLOATING_EDGE);
 
-  /** The right stack with its lowest row at `row`; `reach` is how far that row extends from the right edge. */
+  /** The right stack with its lowest row at `row`; `boxes` holds each placed control's bottom and how far it extends from the right edge. */
   const stackFrom = (row: number) => {
     let next = row;
     const audioBottom = row;
@@ -103,14 +103,19 @@ export function planFloatingControls({
     } else if (voice) {
       next += voice.height + FLOATING_GAP;
     }
-    const reach = voice && voiceBottom === row ? voiceRight + voice.width : audio ? audioRight + audio.width : 0;
-    return { audioBottom, audioRight, voiceBottom, voiceRight, next, reach };
+    const boxes: { bottom: number; reach: number }[] = [];
+    if (audio) boxes.push({ bottom: audioBottom, reach: audioRight + audio.width });
+    if (voice) boxes.push({ bottom: voiceBottom, reach: voiceRight + voice.width });
+    return { audioBottom, audioRight, voiceBottom, voiceRight, next, boxes };
   };
 
-  // The stack shares the status dock's row when the row has room for both; otherwise it stands on top of the dock.
+  // The stack shares the status dock's rows when every control starting below the dock's top (and the gap above it)
+  // clears the dock's right end; otherwise it stands on top of the dock. That includes a voice dock standing over the
+  // mini player: it can be wider than the player and reach into the column of a dock whose controls wrapped.
   const statusTop = status ? FLOATING_GAP + status.height + FLOATING_GAP : FLOATING_GAP;
   const low = stackFrom(FLOATING_GAP);
-  const roomBeside = !status || low.reach === 0 || FLOATING_EDGE + status.width + FLOATING_GAP + low.reach <= viewportWidth;
+  const roomBeside = !status || low.boxes.every(box =>
+    box.bottom >= statusTop || FLOATING_EDGE + status.width + FLOATING_GAP + box.reach <= viewportWidth);
   const stack = roomBeside ? low : stackFrom(statusTop);
 
   const launcherReserve = launcher ? launcherTop + FLOATING_GAP : 0;
