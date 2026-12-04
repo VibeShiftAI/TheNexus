@@ -7,9 +7,20 @@ the Praxis checkout made for the task
 ## Tactical live feed, model line and status dock
 
 `node dashboard/scripts/tactical-live-feed-browser-check.mjs` (default
-CHECK_OUT, this folder): 86 CHECK_OK, 0 failed, CHECK_RESULT PASS. Every
+CHECK_OUT, this folder): 87 CHECK_OK, 0 failed, CHECK_RESULT PASS. Every
 assertion and its measured values are in `report.json`; the stills, the contact
 sheet and `desktop-feed-updating.mp4` come from the same run.
+
+The check takes every still and makes every layout read with the page's
+stylesheet applied, and one of its checks fails if any still or read was made
+without it. The run first committed here (f200c7a2) saved
+`desktop-tactical-live-cards.png` as bare, unstyled HTML. That run's dev-server
+log showed next dev compiling `/api/token-usage`, a route the home page calls,
+at about that moment, and the hot update after such a compile is the likely
+cause. The check now waits for the stylesheet before each still and read. It
+takes a still again if the stylesheet was missing or changed while the still was
+being taken. Both lists are in `report.json` under `styles`. In this run no
+still was taken twice and nothing was unstyled.
 
 ## Document review page: floating controls
 
@@ -43,7 +54,9 @@ task.
 
 ## Test suites and build
 
-- dashboard `npm test`: 1610 of 1610 pass; `tsc --noEmit`: clean
+- dashboard `npm test`: 1610 of 1610 pass, and again 1610 of 1610 after the
+  stylesheet guard went into the browser check (the browser check scripts are
+  not part of the suite); `tsc --noEmit`: clean
 - dashboard production build, `NEXT_DIST_DIR=.next-verify npm run build` in the
   scratch copy `/Volumes/Projects/.scratch-488d899a/TheNexus/dashboard`
   (removed afterwards): exit 0, compiled, TypeScript passed, 31 of 31 pages

@@ -1,25 +1,25 @@
 {
-  "at": "2026-12-04T00:53:07.338Z",
+  "at": "2026-12-04T01:22:51.752Z",
   "base": "http://localhost:3000",
   "praxis": "stand-in in this process; executor.steps frames shaped as Praxis executors/run-steps.ts sends them; no real dispatch",
   "tasks": {
-    "worker": "3e592c5f-85c0-4a3a-ba97-a63cff06006a",
-    "reviewed": "0077b7e1-6ec3-4836-b032-bc07904eeac5",
-    "agy": "01dac5ec-19e8-4f81-bf02-63f5caca8543",
-    "unknown": "148f9bb9-8add-44c7-a134-b6ec59386b07",
-    "idle": "8258c18c-5d0f-4319-b73b-1012e92076e6",
-    "prep": "d7cfc752-9305-4dac-95f6-b9870a4550f9",
-    "later1": "3760a916-0724-4a6b-ad5e-aedf3819db5c",
-    "later2": "f48468e8-2ab5-470d-a26a-66b0ff30430b"
+    "worker": "3888dedc-71ee-4587-8e21-21ab85dfb0ef",
+    "reviewed": "e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe",
+    "agy": "10dadd9c-9038-4778-9a3d-a22ac95f74b3",
+    "unknown": "148d8d48-d3db-4cc2-ac3a-52782b78dec7",
+    "idle": "b2ee0359-26e5-4d4e-8ecf-142ce7fb222a",
+    "prep": "79299356-d16d-4892-92d9-19773c231cfd",
+    "later1": "f078c3b2-d6ba-4db4-9c80-e36150ebef7e",
+    "later2": "9ef42923-78f2-4ff1-afa3-ae7699d8890e"
   },
   "phases": {
     "desktopTactical": {
       "sections": [
         {
-          "run": "d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "run": "79299356-d16d-4892-92d9-19773c231cfd",
           "role": "worker",
           "open": "false",
-          "card": "prep:d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "card": "prep:79299356-d16d-4892-92d9-19773c231cfd",
           "lane": "prep",
           "label": "Worker run: Refresh the model registry fixture",
           "badge": "Worker",
@@ -52,10 +52,10 @@
           }
         },
         {
-          "run": "qa--0077b7e1-6ec3-4836-b032-bc07904eeac5",
+          "run": "qa--e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe",
           "role": "review",
           "open": "false",
-          "card": "flight:0077b7e1-6ec3-4836-b032-bc07904eeac5",
+          "card": "flight:e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe",
           "lane": "flight",
           "label": "Review run: Number the day's schedule slots",
           "badge": "Review",
@@ -93,10 +93,10 @@
           }
         },
         {
-          "run": "3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "run": "3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "role": "worker",
           "open": "false",
-          "card": "flight:3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "card": "flight:3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "lane": "flight",
           "label": "Worker run: Repair the intake form validation",
           "badge": "Worker",
@@ -134,10 +134,10 @@
           }
         },
         {
-          "run": "148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "run": "148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "role": "worker",
           "open": "false",
-          "card": "flight:148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "card": "flight:148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "lane": "flight",
           "label": "Worker run: Thought stream box follows the live run",
           "badge": "Worker",
@@ -175,10 +175,10 @@
           }
         },
         {
-          "run": "01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "run": "10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "role": "worker",
           "open": "false",
-          "card": "flight:01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "card": "flight:10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "lane": "flight",
           "label": "Worker run: Audit the landing page on a phone",
           "badge": "Worker",
@@ -214,44 +214,44 @@
         }
       ],
       "cards": {
-        "prep:d7cfc752-9305-4dac-95f6-b9870a4550f9": {
+        "prep:79299356-d16d-4892-92d9-19773c231cfd": {
           "row": "Refresh the model registry fixture live-feed-check · for Claude Code PREPARING <1m",
-          "href": "/task/d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "href": "/task/79299356-d16d-4892-92d9-19773c231cfd",
           "live": 1
         },
-        "flight:0077b7e1-6ec3-4836-b032-bc07904eeac5": {
+        "flight:e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe": {
           "row": "Number the day's schedule slots live-feed-check · on Codex QA · REVIEWING now",
-          "href": "/task/0077b7e1-6ec3-4836-b032-bc07904eeac5#qa-reviews",
+          "href": "/task/e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe#qa-reviews",
           "live": 1
         },
-        "flight:3e592c5f-85c0-4a3a-ba97-a63cff06006a": {
+        "flight:3888dedc-71ee-4587-8e21-21ab85dfb0ef": {
           "row": "Repair the intake form validation live-feed-check · on Claude Code WRITING now",
-          "href": "/task/3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "href": "/task/3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "live": 1
         },
-        "flight:148f9bb9-8add-44c7-a134-b6ec59386b07": {
+        "flight:148d8d48-d3db-4cc2-ac3a-52782b78dec7": {
           "row": "Thought stream box follows the live run live-feed-check · on Codex THINKING now",
-          "href": "/task/148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "href": "/task/148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "live": 1
         },
-        "flight:01dac5ec-19e8-4f81-bf02-63f5caca8543": {
+        "flight:10dadd9c-9038-4778-9a3d-a22ac95f74b3": {
           "row": "Audit the landing page on a phone live-feed-check · on Antigravity BROWSING now",
-          "href": "/task/01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "href": "/task/10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "live": 1
         },
-        "flight:8258c18c-5d0f-4319-b73b-1012e92076e6": {
+        "flight:b2ee0359-26e5-4d4e-8ecf-142ce7fb222a": {
           "row": "Tidy the vault index projection live-feed-check NO LIVE RUN now",
-          "href": "/task/8258c18c-5d0f-4319-b73b-1012e92076e6",
+          "href": "/task/b2ee0359-26e5-4d4e-8ecf-142ce7fb222a",
           "live": 0
         },
-        "queued:f48468e8-2ab5-470d-a26a-66b0ff30430b": {
-          "row": "Weekly vault index live-feed-check P1",
-          "href": "/task/f48468e8-2ab5-470d-a26a-66b0ff30430b",
-          "live": 0
-        },
-        "queued:3760a916-0724-4a6b-ad5e-aedf3819db5c": {
+        "queued:f078c3b2-d6ba-4db4-9c80-e36150ebef7e": {
           "row": "Rebuild the fleet system map live-feed-check P1",
-          "href": "/task/3760a916-0724-4a6b-ad5e-aedf3819db5c",
+          "href": "/task/f078c3b2-d6ba-4db4-9c80-e36150ebef7e",
+          "live": 0
+        },
+        "queued:9ef42923-78f2-4ff1-afa3-ae7699d8890e": {
+          "row": "Weekly vault index live-feed-check P1",
+          "href": "/task/9ef42923-78f2-4ff1-afa3-ae7699d8890e",
           "live": 0
         }
       },
@@ -370,10 +370,10 @@
     "phoneTactical": {
       "sections": [
         {
-          "run": "d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "run": "79299356-d16d-4892-92d9-19773c231cfd",
           "role": "worker",
           "open": "false",
-          "card": "prep:d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "card": "prep:79299356-d16d-4892-92d9-19773c231cfd",
           "lane": "prep",
           "label": "Worker run: Refresh the model registry fixture",
           "badge": "Worker",
@@ -406,10 +406,10 @@
           }
         },
         {
-          "run": "qa--0077b7e1-6ec3-4836-b032-bc07904eeac5",
+          "run": "qa--e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe",
           "role": "review",
           "open": "false",
-          "card": "flight:0077b7e1-6ec3-4836-b032-bc07904eeac5",
+          "card": "flight:e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe",
           "lane": "flight",
           "label": "Review run: Number the day's schedule slots",
           "badge": "Review",
@@ -447,10 +447,10 @@
           }
         },
         {
-          "run": "3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "run": "3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "role": "worker",
           "open": "false",
-          "card": "flight:3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "card": "flight:3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "lane": "flight",
           "label": "Worker run: Repair the intake form validation",
           "badge": "Worker",
@@ -488,10 +488,10 @@
           }
         },
         {
-          "run": "148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "run": "148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "role": "worker",
           "open": "false",
-          "card": "flight:148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "card": "flight:148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "lane": "flight",
           "label": "Worker run: Thought stream box follows the live run",
           "badge": "Worker",
@@ -529,10 +529,10 @@
           }
         },
         {
-          "run": "01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "run": "10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "role": "worker",
           "open": "false",
-          "card": "flight:01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "card": "flight:10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "lane": "flight",
           "label": "Worker run: Audit the landing page on a phone",
           "badge": "Worker",
@@ -568,44 +568,44 @@
         }
       ],
       "cards": {
-        "prep:d7cfc752-9305-4dac-95f6-b9870a4550f9": {
+        "prep:79299356-d16d-4892-92d9-19773c231cfd": {
           "row": "Refresh the model registry fixture live-feed-check · for Claude Code PREPARING <1m",
-          "href": "/task/d7cfc752-9305-4dac-95f6-b9870a4550f9",
+          "href": "/task/79299356-d16d-4892-92d9-19773c231cfd",
           "live": 1
         },
-        "flight:0077b7e1-6ec3-4836-b032-bc07904eeac5": {
+        "flight:e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe": {
           "row": "Number the day's schedule slots live-feed-check · on Codex QA · REVIEWING now",
-          "href": "/task/0077b7e1-6ec3-4836-b032-bc07904eeac5#qa-reviews",
+          "href": "/task/e2c59bb1-5b34-4c38-abac-bc7dd8cc03fe#qa-reviews",
           "live": 1
         },
-        "flight:3e592c5f-85c0-4a3a-ba97-a63cff06006a": {
+        "flight:3888dedc-71ee-4587-8e21-21ab85dfb0ef": {
           "row": "Repair the intake form validation live-feed-check · on Claude Code WRITING now",
-          "href": "/task/3e592c5f-85c0-4a3a-ba97-a63cff06006a",
+          "href": "/task/3888dedc-71ee-4587-8e21-21ab85dfb0ef",
           "live": 1
         },
-        "flight:148f9bb9-8add-44c7-a134-b6ec59386b07": {
+        "flight:148d8d48-d3db-4cc2-ac3a-52782b78dec7": {
           "row": "Thought stream box follows the live run live-feed-check · on Codex THINKING now",
-          "href": "/task/148f9bb9-8add-44c7-a134-b6ec59386b07",
+          "href": "/task/148d8d48-d3db-4cc2-ac3a-52782b78dec7",
           "live": 1
         },
-        "flight:01dac5ec-19e8-4f81-bf02-63f5caca8543": {
+        "flight:10dadd9c-9038-4778-9a3d-a22ac95f74b3": {
           "row": "Audit the landing page on a phone live-feed-check · on Antigravity BROWSING now",
-          "href": "/task/01dac5ec-19e8-4f81-bf02-63f5caca8543",
+          "href": "/task/10dadd9c-9038-4778-9a3d-a22ac95f74b3",
           "live": 1
         },
-        "flight:8258c18c-5d0f-4319-b73b-1012e92076e6": {
+        "flight:b2ee0359-26e5-4d4e-8ecf-142ce7fb222a": {
           "row": "Tidy the vault index projection live-feed-check NO LIVE RUN now",
-          "href": "/task/8258c18c-5d0f-4319-b73b-1012e92076e6",
+          "href": "/task/b2ee0359-26e5-4d4e-8ecf-142ce7fb222a",
           "live": 0
         },
-        "queued:f48468e8-2ab5-470d-a26a-66b0ff30430b": {
-          "row": "Weekly vault index live-feed-check P1",
-          "href": "/task/f48468e8-2ab5-470d-a26a-66b0ff30430b",
-          "live": 0
-        },
-        "queued:3760a916-0724-4a6b-ad5e-aedf3819db5c": {
+        "queued:f078c3b2-d6ba-4db4-9c80-e36150ebef7e": {
           "row": "Rebuild the fleet system map live-feed-check P1",
-          "href": "/task/3760a916-0724-4a6b-ad5e-aedf3819db5c",
+          "href": "/task/f078c3b2-d6ba-4db4-9c80-e36150ebef7e",
+          "live": 0
+        },
+        "queued:9ef42923-78f2-4ff1-afa3-ae7699d8890e": {
+          "row": "Weekly vault index live-feed-check P1",
+          "href": "/task/9ef42923-78f2-4ff1-afa3-ae7699d8890e",
           "live": 0
         }
       },
@@ -658,11 +658,11 @@
       "alert": "red",
       "connection": "Live",
       "label": "recent failure",
-      "text": "task 8258c18c-5d0f-4319-b73b-1012e92076e6 FAILED: Build broke in the fixture",
+      "text": "task b2ee0359-26e5-4d4e-8ecf-142ce7fb222a FAILED: Build broke in the fixture",
       "links": [
         {
           "text": "Review current task status →",
-          "href": "/task/8258c18c-5d0f-4319-b73b-1012e92076e6"
+          "href": "/task/b2ee0359-26e5-4d4e-8ecf-142ce7fb222a"
         },
         {
           "text": "Review pending input →",
@@ -698,8 +698,8 @@
         },
         {
           "type": "task.failed",
-          "text": "task 8258c18c-5d0f-4319-b73b-1012e92076e6 FAILED: Build broke in the fixture",
-          "href": "/task/8258c18c-5d0f-4319-b73b-1012e92076e6"
+          "text": "task b2ee0359-26e5-4d4e-8ecf-142ce7fb222a FAILED: Build broke in the fixture",
+          "href": "/task/b2ee0359-26e5-4d4e-8ecf-142ce7fb222a"
         },
         {
           "type": "hitl.created",
@@ -722,11 +722,11 @@
         "alert": "red",
         "connection": "Live",
         "label": "recent failure",
-        "text": "task 8258c18c-5d0f-4319-b73b-1012e92076e6 FAILED: Build broke in the fixture",
+        "text": "task b2ee0359-26e5-4d4e-8ecf-142ce7fb222a FAILED: Build broke in the fixture",
         "links": [
           {
             "text": "Review current task status →",
-            "href": "/task/8258c18c-5d0f-4319-b73b-1012e92076e6"
+            "href": "/task/b2ee0359-26e5-4d4e-8ecf-142ce7fb222a"
           },
           {
             "text": "Review pending input →",
@@ -1013,13 +1013,25 @@
   },
   "origin": {
     "base": "http://localhost:3000",
-    "devServer": "127.0.0.1:64697",
-    "api": "http://127.0.0.1:64547",
+    "devServer": "127.0.0.1:60832",
+    "api": "http://127.0.0.1:60826",
     "proof": "GET /api/praxis/dispatch-state through localhost:3000 returned the stand-in's fixture state"
+  },
+  "styles": {
+    "firstPage": {
+      "key": "1796347372231 10 1 http://localhost:3000/_next/static/css/app/layout.css?v=1796347380679",
+      "links": 1,
+      "styles": 1,
+      "background": "rgb(2, 6, 23)",
+      "applied": true
+    },
+    "retaken": [],
+    "unstyled": []
   },
   "exceptions": [],
   "failures": [],
   "files": [
+    "check-results.md",
     "desktop-activity-dock-input-needed.png",
     "desktop-activity-dock-offline-network.png",
     "desktop-activity-dock-offline.png",
@@ -1051,6 +1063,10 @@
     "phone-reviewed-card-with-review-feed.png",
     "phone-tactical-live-cards.png",
     "phone-worker-card-open.png",
-    "phone-worker-card.png"
+    "phone-worker-card.png",
+    "review-page-desktop-1209x389-2x-controls.png",
+    "review-page-desktop-1440x900-controls.png",
+    "review-page-phone-390x844-controls.png",
+    "review-page-phone-landscape-844x390-controls.png"
   ]
 }
