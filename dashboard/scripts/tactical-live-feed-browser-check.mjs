@@ -73,10 +73,11 @@
  *             the travel shell's feedback launcher on screen, on the home page
  *             and the Activity page: the status dock, mini player, voice dock
  *             and launcher do not overlap and each control is on top where it
- *             sits. The home page again as the Android travel shell loads it
- *             (window.__NEXUS_DISPLAYS__ set before any page script), which adds
- *             the Displays button just above the status dock: it joins the same
- *             checks. (The document review page is checked by
+ *             sits. The home page again in a display shell: the check sets
+ *             window.__NEXUS_DISPLAYS__ before any page script, as the Windows
+ *             desktop shell does, which adds the Displays button just above the
+ *             status dock, and the button joins the same checks. (The document
+ *             review page is checked by
  *             scripts/document-review-qa/verify-floating-controls.mjs.)
  *
  *   node scripts/tactical-live-feed-browser-check.mjs
@@ -1086,8 +1087,9 @@ const FLOATING_STATE = `(() => {
     misses: [...atTop, ...atFoot].filter((h) => !h.ok).map((h) => ({ control: h.control, label: h.label, misses: h.misses })), targets: atTop.length,
     contentBottom: contentBottom === null ? null : Math.round(contentBottom), highestControlTop: Math.round(highest), innerWidth, innerHeight };
 })()`;
-/** What the Android travel shell sets before the page runs. Android finds displays only when the button is tapped (it
- *  never is here), so the button renders with no native bridge behind it. */
+/** What a display shell sets before the page runs (the Windows desktop shell: desktop/src-tauri/src/presentation_wire.rs).
+ *  Platform "android" looks for displays only when the button is tapped (it never is here), so the button renders with
+ *  no native bridge behind it; "windows" would start looking through nexus-shell:// as the page mounts. */
 const DISPLAY_SHELL = "window.__NEXUS_DISPLAYS__ = { version: 1, platform: 'android' };";
 report.phases.floating = {};
 for (const vp of [DESKTOP, PHONE]) {

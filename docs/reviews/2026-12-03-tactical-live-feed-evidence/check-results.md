@@ -11,9 +11,13 @@ CHECK_OUT, this folder): 95 CHECK_OK, 0 failed, CHECK_RESULT PASS. Every
 assertion and its measured values are in `report.json`; the stills, the contact
 sheet and `desktop-feed-updating.mp4` come from the same run.
 
-The floating-controls part now also loads the home page as the Android travel
-shell does (`window.__NEXUS_DISPLAYS__` set before any page script). The shell
-adds a Displays button just above the status dock. Before e90c8e00 the
+The floating-controls part now also loads the home page in a display shell. The
+check sets `window.__NEXUS_DISPLAYS__` before any page script, as the Windows
+desktop shell does (`desktop/src-tauri/src/presentation_wire.rs`). It uses
+platform `android`, which looks for displays only when the button is tapped;
+`windows` would start looking through `nexus-shell://` as the page mounts. The
+shell adds a Displays button just above the status dock, the same on either
+platform. Before e90c8e00 the
 floating-controls plan did not know about that button, so on a phone the mini
 player sat on top of it. In this run, on the phone the mini player stands above
 the button (mini player 617 to 675, button 683 to 721, status dock from 729),
@@ -57,8 +61,8 @@ node_modules, sources compared file by file with the worktree):
 - phone cases (`NEXUS_QA_ONLY='^phone'`, upright, scaled and landscape, and
   upright and landscape in the display shell): 156 OK, RESULT PASS
 
-The display-shell cases load the page as the Android travel shell does. They
-check that the Displays button stands above the status dock, that it overlaps
+The display-shell cases set the same flag before the page loads. They check
+that the Displays button stands above the status dock, that it overlaps
 none of the other floating controls, and that it is reachable. They also run
 every other check in the case. At 1209x389 the button makes the reserved space
 at the foot taller, so the review rail scrolls with the page instead of

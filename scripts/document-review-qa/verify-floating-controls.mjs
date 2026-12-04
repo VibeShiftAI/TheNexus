@@ -13,8 +13,9 @@
 // widget, so nothing can be sent to the feedback service. Audio is a generated silent WAV played through the
 // CortexProvider's own playChatAudio. Send to Praxis is hit-tested and never clicked; the run ends by asserting the
 // isolated API holds no finished review and the Praxis stand-in received nothing. Screenshots land in <QA_DIR>/shots.
-// The "-display-shell" cases load the page as the Android travel shell does (window.__NEXUS_DISPLAYS__ set before any
-// page script), which adds the Displays button just above the status dock; it joins the overlap and reach checks.
+// The "-display-shell" cases load the page in a display shell (window.__NEXUS_DISPLAYS__ set before any page script, as
+// the Windows desktop shell does), which adds the Displays button just above the status dock; it joins the overlap and
+// reach checks.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -61,8 +62,9 @@ const CASES = [
   { name: "phone-390x844-display-shell", width: 390, height: 844, dpr: 3, scale: 1, mobile: true, shell: true },
   { name: "phone-landscape-844x390-display-shell", width: 844, height: 390, dpr: 3, scale: 1, mobile: true, shell: true },
 ];
-/** What the Android travel shell sets before the page runs. Android finds displays only when the button is tapped (it
- *  never is here), so the button renders with no native bridge behind it. */
+/** What a display shell sets before the page runs (the Windows desktop shell: desktop/src-tauri/src/presentation_wire.rs).
+ *  Platform "android" looks for displays only when the button is tapped (it never is here), so the button renders with
+ *  no native bridge behind it; "windows" would start looking through nexus-shell:// as the page mounts. */
 const DISPLAY_SHELL = "window.__NEXUS_DISPLAYS__ = { version: 1, platform: 'android' };";
 
 // ── The stack ──
