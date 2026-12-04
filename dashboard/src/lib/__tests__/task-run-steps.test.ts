@@ -126,6 +126,27 @@ test("a skipped frame counter reads the snapshot again, and a skip during that r
     off();
 });
 
+test("a skip during a read that outlives every card is still known when it ends: the next card to mount reads again", async () => {
+    const reads = deferredReads();
+    const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });
+    const off = store.subscribe(() => {});
+    assert.equal(store.reads(), 1);
+    store.ingest(frame("e1", run("t1", 1, [step(1, "one")])));
+    store.ingest(frame("e3", run("t1", 3, [step(3, "three")])));
+    assert.equal(store.reads(), 1, "the skip waits for the read under way");
+    // Robert leaves the bridge before the read answers; the read began before frame 2 was lost.
+    off();
+    reads.answer({ runs: [run("t1", 1, [step(1, "one")])] });
+    await store.settled();
+    assert.equal(store.reads(), 1, "with no card listening, nothing reads yet");
+    const back = store.subscribe(() => {});
+    assert.equal(store.reads(), 2, "the first card back reads the gap that read could not fill");
+    reads.answer({ runs: [run("t1", 3, [step(1, "one"), step(2, "two"), step(3, "three")])] });
+    await store.settled();
+    assert.deepEqual(store.feed("t1")?.steps.map(s => s.text), ["one", "two", "three"]);
+    back();
+});
+
 test("a failed read keeps what the frames brought; the next gap, reset or recovery asks again", async () => {
     const reads = deferredReads();
     const store = createTaskRunStepsStore({ fetchSnapshot: reads.fetchSnapshot });

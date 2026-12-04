@@ -154,7 +154,9 @@ export function createTaskRunStepsStore(overrides: Partial<TaskRunStepsDeps> = {
                 const list = body && typeof body === "object" ? (body as { runs?: unknown }).runs : undefined;
                 if (!Array.isArray(list)) throw new Error("run steps: malformed snapshot");
                 applySnapshot(list, since);
-                stale = false;
+                // A gap noted while this read was under way is not filled by it. When no card
+                // is left to read again for, the next card to mount does.
+                stale = again;
             })
             .catch(() => {
                 // Keep what the frames brought; the next gap, reset, recovery or mount asks again.
