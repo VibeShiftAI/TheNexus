@@ -13,6 +13,8 @@
 // widget, so nothing can be sent to the feedback service. Audio is a generated silent WAV played through the
 // CortexProvider's own playChatAudio. Send to Praxis is hit-tested and never clicked; the run ends by asserting the
 // isolated API holds no finished review and the Praxis stand-in received nothing. Screenshots land in <QA_DIR>/shots.
+// The "-display-shell" cases load the page as the Android travel shell does (window.__NEXUS_DISPLAYS__ set before any
+// page script), which adds the Displays button just above the status dock; it joins the overlap and reach checks.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -52,7 +54,16 @@ const CASES = [
   { name: "phone-390x844", width: 390, height: 844, dpr: 3, scale: 1, mobile: true },
   { name: "phone-390x844-scale125", width: 390, height: 844, dpr: 3, scale: 1.25, mobile: true },
   { name: "phone-landscape-844x390", width: 844, height: 390, dpr: 3, scale: 1, mobile: true },
+  // The display shells add the Displays button bottom left (task 488d899a): a standard and the screenshot's desktop,
+  // and a phone upright and on its side.
+  { name: "desktop-1440x900-display-shell", width: 1440, height: 900, dpr: 1, scale: 1, shell: true },
+  { name: "desktop-screenshot-1209x389@2x-display-shell", width: 1209, height: 389, dpr: 2, scale: 1, shell: true },
+  { name: "phone-390x844-display-shell", width: 390, height: 844, dpr: 3, scale: 1, mobile: true, shell: true },
+  { name: "phone-landscape-844x390-display-shell", width: 844, height: 390, dpr: 3, scale: 1, mobile: true, shell: true },
 ];
+/** What the Android travel shell sets before the page runs. Android finds displays only when the button is tapped (it
+ *  never is here), so the button renders with no native bridge behind it. */
+const DISPLAY_SHELL = "window.__NEXUS_DISPLAYS__ = { version: 1, platform: 'android' };";
 
 // ── The stack ──
 const children = [];
@@ -99,7 +110,7 @@ window.__qa = {
     if (!el) return "nothing";
     if (el.id === "praxis-feedback-host") return "feedback launcher";
     const label = el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("title"));
-    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : el.closest && el.closest("[data-status-dock]") ? "status dock" : "";
+    const region = el.closest && el.closest('[aria-label="Global voice controls"]') ? "voice dock" : el.closest && el.closest("[data-floating-audio]") ? "audio player" : el.closest && el.closest("[data-status-dock]") ? "status dock" : this.displays() && this.displays().contains(el) ? "displays button" : "";
     return [el.tagName.toLowerCase(), label, region, (el.textContent || "").trim().slice(0, 30)].filter(Boolean).join(" | ");
   },
   /** Every sample point of el must hit el itself: the centre, four inner points and (for square controls) four corners,
@@ -155,9 +166,11 @@ window.__qa = {
   audioPlayer() { return document.querySelector('[aria-label="Stop and dismiss"]')?.parentElement || null; },
   vars() { const s = document.documentElement.style; return Object.fromEntries(["--nexus-floating-bottom", "--nexus-floating-overlay-bottom", "--nexus-audio-bottom", "--nexus-audio-right", "--nexus-voice-bottom", "--nexus-voice-right", "--nexus-status-right", "--nexus-status-top"].map((n) => [n, s.getPropertyValue(n)])); },
   statusDock() { return document.querySelector("[data-status-dock]"); },
+  /** The display shells' Displays button (presentation-controller.tsx), bottom left just above the status dock. */
+  displays() { return [...document.querySelectorAll("button.fixed")].find((b) => /^Displays/.test(b.textContent.trim())) || null; },
   /** The floating controls must not cover one another. */
   overlaps() {
-    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()], ["status dock", this.statusDock()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
+    const boxes = [["audio player", this.audioPlayer()], ["voice dock", document.querySelector('[aria-label="Global voice controls"]')], ["feedback launcher", this.launcher()], ["status dock", this.statusDock()], ["displays button", this.displays()]].filter(([, el]) => el).map(([name, el]) => [name, el.getBoundingClientRect()]);
     const found = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -257,8 +270,10 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width: c.width, height: c.height, deviceScaleFactor: c.dpr, mobile: !!c.mobile });
     await send("Emulation.setTouchEmulationEnabled", { enabled: !!c.mobile, maxTouchPoints: c.mobile ? 5 : 1 });
     await evalJs(`localStorage.setItem("nexus.displayScale", "${c.scale}"); localStorage.setItem("nexus.voice.dock.collapsed", "${c.collapsed ? 1 : 0}"); true`);
+    const shellScript = c.shell ? (await send("Page.addScriptToEvaluateOnNewDocument", { source: DISPLAY_SHELL })).result.identifier : null;
     await send("Page.navigate", { url: PAGE });
     assert.ok(await waitFor("!!document.querySelector('[data-document-markdown]') && !!document.querySelector('main')"), "review page rendered");
+    if (shellScript) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: shellScript });
     await evalJs(PAGE_HELPERS);
     if (c.launcher !== false) await evalJs("window.__qa.mountLauncher()");
     assert.ok(await evalJs("window.__qa.playAudio()"), "reached playChatAudio");
@@ -286,7 +301,7 @@ try {
       // leaves less than the rail's 8rem minimum between the header and the controls, the rail scrolls with the page
       // instead, and its end must scroll clear of the controls and of the header.
       const railClear = () => evalJs(`(() => { const el = window.__qa.visible('[data-review-panel]').parentElement; const rail = el.getBoundingClientRect();
-        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), window.__qa.statusDock()]
+        const tops = [window.__qa.audioPlayer(), document.querySelector('[aria-label="Global voice controls"]'), window.__qa.launcher(), window.__qa.statusDock(), window.__qa.displays()]
           .filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.right > rail.left && r.left < rail.right).map((r) => r.top);
         const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; const header = document.querySelector('header').getBoundingClientRect().bottom;
         const reserve = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nexus-floating-bottom'));
@@ -311,7 +326,14 @@ try {
           Math.abs(atTop.railTop - moved.railTop - (moved.scrollY - atTop.scrollY)) <= 1 && end.clear && end.railBottom > end.headerBottom, { atTop, moved, end });
       }
     }
-    check(`${c.name}: audio, voice dock, launcher and status dock do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
+    check(`${c.name}: audio, voice dock, launcher and status dock${c.shell ? " and the Displays button" : ""} do not overlap`, (await evalJs("window.__qa.overlaps()")).length === 0, await evalJs("window.__qa.overlaps()"));
+    if (c.shell) {
+      const shellButton = await evalJs(`(() => { const b = window.__qa.displays(), d = window.__qa.statusDock(); if (!b || !d) return { button: !!b, dock: !!d };
+        const rb = b.getBoundingClientRect(), rd = d.getBoundingClientRect(); return { button: true, dock: true, buttonBottom: Math.round(rb.bottom), dockTop: Math.round(rd.top), above: rb.bottom <= rd.top + 0.5 }; })()`);
+      check(`${c.name}: the display shell shows the Displays button, standing above the status dock`, !!shellButton.above, shellButton);
+      // A pill: its corners are outside the drawn shape, so only the inner points are tested (as for the launcher).
+      await hit("window.__qa.displays()", `${c.name}: Displays button fully reachable`, false);
+    }
 
     // The floating controls themselves, before any drawer covers the page.
     await hit("window.__qa.audioPlayer()?.querySelector('button')", `${c.name}: audio play/pause fully reachable`, false);

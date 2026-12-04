@@ -73,7 +73,10 @@
  *             the travel shell's feedback launcher on screen, on the home page
  *             and the Activity page: the status dock, mini player, voice dock
  *             and launcher do not overlap and each control is on top where it
- *             sits. (The document review page is checked by
+ *             sits. The home page again as the Android travel shell loads it
+ *             (window.__NEXUS_DISPLAYS__ set before any page script), which adds
+ *             the Displays button just above the status dock: it joins the same
+ *             checks. (The document review page is checked by
  *             scripts/document-review-qa/verify-floating-controls.mjs.)
  *
  *   node scripts/tactical-live-feed-browser-check.mjs
@@ -474,10 +477,11 @@ window.__qa = {
   audioPlayer() { return document.querySelector('[aria-label="Stop and dismiss"]')?.parentElement || null; },
   dock() { return document.querySelector("[data-status-dock]"); },
   voice() { return document.querySelector('[aria-label="Global voice controls"]'); },
+  /** The display shells' Displays button (presentation-controller.tsx), bottom left just above the status dock. */
+  displays() { return [...document.querySelectorAll("button.fixed")].find((b) => /^Displays/.test(b.textContent.trim())) || null; },
   /** The floating controls must not cover one another. */
   overlaps() {
-    const displays = [...document.querySelectorAll("button.fixed")].find((b) => /^Displays/.test(b.textContent.trim())) || null;
-    const boxes = [["status dock", this.dock()], ["audio player", this.audioPlayer()], ["voice dock", this.voice()], ["feedback launcher", this.launcher()], ["displays button", displays]]
+    const boxes = [["status dock", this.dock()], ["audio player", this.audioPlayer()], ["voice dock", this.voice()], ["feedback launcher", this.launcher()], ["displays button", this.displays()]]
       .filter(([, el]) => el && el.getClientRects().length).map(([name, el]) => [name, el.getBoundingClientRect()]);
     const found = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -1041,7 +1045,7 @@ report.phases.noStrip["phone activity"] = await noStrip("phone activity", PHONE,
 
 // ── 5. The floating controls together: status dock, mini player, voice dock and the feedback launcher ──
 const LAYOUT_SIGNATURE = `JSON.stringify([...['--nexus-floating-bottom', '--nexus-audio-bottom', '--nexus-audio-right', '--nexus-voice-bottom', '--nexus-voice-right', '--nexus-status-right', '--nexus-status-top']
-  .map((name) => document.documentElement.style.getPropertyValue(name)), ...[window.__qa.dock(), window.__qa.audioPlayer(), window.__qa.voice(), window.__qa.launcher()].map((el) => JSON.stringify(window.__qa.rect(el)))])`;
+  .map((name) => document.documentElement.style.getPropertyValue(name)), ...[window.__qa.dock(), window.__qa.audioPlayer(), window.__qa.voice(), window.__qa.launcher(), window.__qa.displays()].map((el) => JSON.stringify(window.__qa.rect(el)))])`;
 /** The planner re-plans on resize and mutation: wait until its variables and the controls' boxes hold across two paints. */
 async function settleLayout(frames = 120) {
   let last = null;
@@ -1057,12 +1061,13 @@ async function settleLayout(frames = 120) {
  *  no control leaves the window, and the page's last content scrolls clear above them. */
 const FLOATING_STATE = `(() => {
   const qa = window.__qa;
-  const controls = { "status dock": qa.dock(), "audio player": qa.audioPlayer(), "voice dock": qa.voice(), "feedback launcher": qa.launcher() };
+  // The Displays button is there only in a display shell, so it is never listed as missing.
+  const controls = { "status dock": qa.dock(), "audio player": qa.audioPlayer(), "voice dock": qa.voice(), "feedback launcher": qa.launcher(), ...(qa.displays() ? { "displays button": qa.displays() } : {}) };
   const hits = () => {
     const out = [];
     for (const [name, el] of Object.entries(controls)) {
       if (!el) continue;
-      const items = name === "feedback launcher" ? [el] : [...el.querySelectorAll("a[href], button")].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== "hidden");
+      const items = name === "feedback launcher" || name === "displays button" ? [el] : [...el.querySelectorAll("a[href], button")].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== "hidden");
       for (const x of items) out.push({ control: name, label: x.getAttribute("aria-label") || x.textContent.replace(/\\s+/g, " ").trim(), ...qa.hit(x) });
     }
     return out;
@@ -1081,13 +1086,18 @@ const FLOATING_STATE = `(() => {
     misses: [...atTop, ...atFoot].filter((h) => !h.ok).map((h) => ({ control: h.control, label: h.label, misses: h.misses })), targets: atTop.length,
     contentBottom: contentBottom === null ? null : Math.round(contentBottom), highestControlTop: Math.round(highest), innerWidth, innerHeight };
 })()`;
+/** What the Android travel shell sets before the page runs. Android finds displays only when the button is tapped (it
+ *  never is here), so the button renders with no native bridge behind it. */
+const DISPLAY_SHELL = "window.__NEXUS_DISPLAYS__ = { version: 1, platform: 'android' };";
 report.phases.floating = {};
 for (const vp of [DESKTOP, PHONE]) {
-  for (const [route, page] of [["/", "home"], ["/activity", "activity"]]) {
-    const tag = `${vp.name} ${page}`;
+  for (const [route, page, shell] of [["/", "home", false], ["/activity", "activity", false], ["/", "home", true]]) {
+    const tag = `${vp.name} ${page}${shell ? " in the display shell" : ""}`;
     await setViewport(vp);
+    const shellScript = shell ? (await send("Page.addScriptToEvaluateOnNewDocument", { source: DISPLAY_SHELL })).result.identifier : null;
     await navigate(`${BASE}${route}`);
-    const base = await until(`${LIVE} && Boolean(window.__qa.voice() && document.querySelector('main'))`, 30_000);
+    if (shellScript) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: shellScript });
+    const base = await until(`${LIVE} && Boolean(window.__qa.voice() && document.querySelector('main'))${shell ? " && Boolean(window.__qa.displays())" : ""}`, 30_000);
     await evalJs("window.__qa.mountLauncher()");
     const played = await evalJs("window.__qa.playAudio()");
     const onScreen = await until("Boolean(window.__qa.audioPlayer() && window.__qa.launcher())", 20_000);
@@ -1099,11 +1109,12 @@ for (const vp of [DESKTOP, PHONE]) {
     const settled = await settleLayout();
     const state = await styledRead(`${tag} floating controls`, FLOATING_STATE);
     report.phases.floating[tag] = { played, settled, ...state };
-    check(base && played && onScreen && settled && state.missing.length === 0, `${tag}: the status dock, mini player, voice dock and feedback launcher are all on screen`, { played, settled, missing: state.missing });
+    check(base && played && onScreen && settled && state.missing.length === 0 && (!shell || Boolean(state.boxes["displays button"])),
+      `${tag}: the status dock, mini player, voice dock and feedback launcher${shell ? ", and the Displays button above the status dock," : ""} are all on screen`, { played, settled, missing: state.missing, displays: state.boxes["displays button"] ?? null });
     check(state.overlaps.length === 0 && state.outside.length === 0, `${tag}: the floating controls do not overlap one another and stay inside the window`, { overlaps: state.overlaps, outside: state.outside, boxes: state.boxes });
     check(state.misses.length === 0, `${tag}: each of the ${state.targets} links and buttons on the floating controls is on top where it sits, at the top and at the foot of the page`, state.misses);
     check(state.contentBottom === null || state.contentBottom <= state.highestControlTop + 0.5, `${tag}: the page's last content scrolls clear above the floating controls`, { contentBottom: state.contentBottom, highestControlTop: state.highestControlTop });
-    await windowShot(`${vp.name}-${page}-floating-controls.png`);
+    await windowShot(`${vp.name}-${page}${shell ? "-display-shell" : ""}-floating-controls.png`);
   }
 }
 
