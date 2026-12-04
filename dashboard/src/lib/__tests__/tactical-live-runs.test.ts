@@ -57,8 +57,48 @@ test("a feed from an earlier run of the task is not this run's; a run the regist
     assert.equal(live[1].line.modelSource, "unknown");
 });
 
-test("the open CLI session's model, which the bridge activity fills in, is shown as requested", () => {
+test("a model only the bridge activity carries (the open CLI session's, which Praxis did not record for this run) is not shown as recorded at dispatch", () => {
     const live = tacticalLiveRuns({ activeItems: [item("t1", { model: "gpt-5.6-terra" })], runs: [], feeds: new Map(), registry });
-    assert.deepEqual([live[0].line.model, live[0].line.modelSource], ["GPT-5.6 Terra", "requested"]);
+    assert.deepEqual([live[0].line.model, live[0].line.modelSource], [null, "unknown"]);
     assert.equal(live[0].executor, "codex");
+    const unrecorded = tacticalLiveRuns({
+        activeItems: [item("t1", { model: "gpt-5.6-terra" })],
+        runs: [{ taskId: "t1", executor: "codex", status: "active", startedAt: T0 }],
+        feeds: new Map(),
+        registry,
+    });
+    assert.equal(unrecorded[0].line.modelSource, "unknown", "a record without a model is not filled from the item either");
+    const recorded = tacticalLiveRuns({
+        activeItems: [item("t1", { model: "gpt-5.6-terra" })],
+        runs: [{ taskId: "t1", executor: "codex", status: "active", startedAt: T0, requestedModel: "gpt-6-astra" }],
+        feeds: new Map(),
+        registry,
+    });
+    assert.deepEqual([recorded[0].line.model, recorded[0].line.modelSource], ["GPT-6 Astra", "requested"], "the record's own model, as requested");
+});
+
+test("a run whose record did not change keeps its model line object, so its live section skips the re-render another run's steps cause", () => {
+    const runs: RegistryRunLike[] = [
+        { taskId: "t1", executor: "claude-code", status: "active", startedAt: T0, servedModel: "claude-opus-5-5", requestedEffort: "high" },
+        { taskId: "t2", executor: "codex", status: "active", startedAt: T0, requestedModel: "gpt-6-astra" },
+    ];
+    const activeItems = [item("t1", { executor: "claude-code" }), item("t2")];
+    const first = tacticalLiveRuns({ activeItems, runs, feeds: new Map([["t1", feed("t1")], ["t2", feed("t2")]]), registry });
+    // Only t1's steps moved: a new feed for t1, the same one for t2, and every input rebuilt as a render rebuilds them.
+    const t2Feed = first[1].feed;
+    const second = tacticalLiveRuns({
+        activeItems: activeItems.map(entry => ({ ...entry })),
+        runs: runs.map(run => ({ ...run })),
+        feeds: new Map([["t1", feed("t1")], ["t2", t2Feed!]]),
+        registry,
+    });
+    assert.equal(second[1].line, first[1].line, "t2's line is the same object");
+    assert.equal(second[1].feed, t2Feed);
+    assert.equal(second[0].line, first[0].line, "t1's record did not change either");
+    const changed = tacticalLiveRuns({ activeItems, runs: [runs[0], { ...runs[1], requestedEffort: "xhigh" }], feeds: new Map(), registry });
+    assert.notEqual(changed[1].line, first[1].line, "a changed record gets a new line");
+    assert.equal(changed[1].line.effort, "X-High");
+    const otherRegistry = tacticalLiveRuns({ activeItems, runs, feeds: new Map(), registry: { ...registry } });
+    assert.notEqual(otherRegistry[1].line, first[1].line, "a refetched registry makes new lines");
+    assert.deepEqual(otherRegistry[1].line, first[1].line);
 });

@@ -31,7 +31,7 @@ test("a model only Praxis recorded is shown as requested, never as confirmed", (
     assert.equal(claude.modelSource, "requested");
     assert.match(claude.description, /Claude Code has not reported its model yet/);
 
-    // The older field Praxis fills from the same record (or the open CLI session's model) is no better than requested.
+    // The older field Praxis fills from the same record is no better than requested.
     const legacy = runModelLine({ executor: "codex", model: "gpt-5.6-sol" }, registry);
     assert.deepEqual([legacy.model, legacy.modelSource], ["GPT-5.6 Sol", "requested"]);
 });
