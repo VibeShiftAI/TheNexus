@@ -82,7 +82,8 @@ export interface PraxisStreamStoreDeps {
     /**
      * Where `executor.steps` frames go: the Tactical cards' step store
      * (lib/task-run-steps.ts). They come every 1.5s while task runs work, so
-     * they never enter the recent-events ring the event log and activity read.
+     * they never enter the recent-events ring the event log and activity read,
+     * never move the resume cursor and notify no listener.
      */
     onRunSteps: (frame: unknown) => void;
 }
@@ -177,14 +178,16 @@ export function createPraxisStreamStore(overrides: Partial<PraxisStreamStoreDeps
             return;
         }
         lastFrameAt = deps.now();
-        const patch: Partial<PraxisStreamState> = {};
-        if (event.eventId) patch.lastEventId = event.eventId;
         if (isRunStepsFrame(event)) {
-            // Task runs' working steps: to their own store, and only the resume cursor moves here.
+            // Task runs' working steps go to their own store. The relay sends them
+            // without an SSE id and rings none, so they never move the resume cursor
+            // (a resume after one would find nothing to replay from), and nothing
+            // here changes: no listener hears about them.
             deps.onRunSteps(event);
-            if (patch.lastEventId) emit(patch);
             return;
         }
+        const patch: Partial<PraxisStreamState> = {};
+        if (event.eventId) patch.lastEventId = event.eventId;
         if (event.type === "presence.changed") {
             patch.presence = event.presence;
         }

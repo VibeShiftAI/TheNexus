@@ -625,6 +625,48 @@ describe('praxis-stream route', () => {
 
       expect(emitted).toEqual([['praxis:event', { type: 'task.completed', eventId: 'r-2' }]]);
     });
+
+    // Task runs' step frames (one per 1.5s flush while runs work) fan out live
+    // but take no replay room: no ring entry, no SSE id, their own dedupe set.
+    it('relays a step frame once per eventId, to SSE without an id line, and never into the ring a Last-Event-ID replay reads', async () => {
+      const ingest = await startIngest();
+      const controller = new AbortController();
+      const sse = await fetch(`${nexusHandle.baseUrl}/api/praxis/stream`, { signal: controller.signal });
+      const reader = sse.body.getReader();
+      const decoder = new TextDecoder();
+      const readUntil = async (r, text) => {
+        let seen = '';
+        for (let i = 0; i < 50 && !seen.includes(text); i += 1) {
+          const { value, done } = await r.read();
+          if (done) break;
+          seen += decoder.decode(value, { stream: true });
+        }
+        return seen;
+      };
+
+      const steps = { type: 'executor.steps', eventId: 'steps-1', at: '2026-12-03T10:00:01.000Z', runs: [{ taskId: 't1', seq: 1, steps: [] }] };
+      expect(await (await ingest.post({ type: 'task.started', eventId: 'evt-s1' })).json()).toEqual({ ok: true, accepted: 1, duplicates: 0 });
+      expect(await (await ingest.post(steps)).json()).toEqual({ ok: true, accepted: 1, duplicates: 0 });
+      // The SSE relay's copy of the same step frame, arriving second.
+      expect(await (await ingest.post(steps)).json()).toEqual({ ok: true, accepted: 0, duplicates: 1 });
+      expect(await (await ingest.post({ type: 'task.completed', eventId: 'evt-s2' })).json()).toEqual({ ok: true, accepted: 1, duplicates: 0 });
+      expect(ingest.emitted.filter(([, p]) => p.eventId === 'steps-1')).toEqual([['praxis:event', steps]]);
+
+      const frames = (await readUntil(reader, 'evt-s2')).split('\n\n');
+      const stepFrame = frames.find((f) => f.includes('event: executor.steps'));
+      expect(stepFrame).toBeDefined();
+      expect(stepFrame).not.toMatch(/^id:/m);
+      expect(frames.find((f) => f.includes('event: task.started'))).toMatch(/^id: evt-s1$/m);
+      controller.abort();
+
+      // A Last-Event-ID resume replays the events after the cursor, and no step frame.
+      const again = new AbortController();
+      const replay = await fetch(`${nexusHandle.baseUrl}/api/praxis/stream?lastEventId=evt-s1`, { signal: again.signal });
+      const replayed = await readUntil(replay.body.getReader(), 'evt-s2');
+      expect(replayed).toContain('id: evt-s2');
+      expect(replayed).not.toContain('executor.steps');
+      again.abort();
+    });
   });
 
   // P3-30 phase 2, step 1 — the reconnect handshake.
@@ -651,6 +693,8 @@ describe('praxis-stream route', () => {
         res.flushHeaders();
         upstreamRes = res;
       });
+      // The snapshot route proxies this; it also reports the upstream resume cursor.
+      praxis.get('/presence', (_req, res) => res.json({ activity: 'idle' }));
 
       praxisHandle = await listen(praxis);
       process.env.PRAXIS_URL = praxisHandle.baseUrl;
@@ -752,6 +796,29 @@ describe('praxis-stream route', () => {
         ['praxis:event', 'evt-518'],
         ['praxis:event', 'evt-519'],
       ]);
+      relay.close();
+    }, 30000);
+
+    it("fans task runs' step frames out live but never rings or resumes from one: a burst of them evicts no event", async () => {
+      const relay = await startRelayWithFakeIo();
+      await relay.send({ type: 'task.started', eventId: 'evt-1', taskId: 't1' });
+      // More step frames than the ring holds: ten-odd minutes of working runs.
+      const steps = [];
+      for (let i = 0; i < 520; i += 1) steps.push({ type: 'executor.steps', eventId: `steps-${i}`, runs: [] });
+      await relay.sendMany(steps);
+      expect(relay.broadcasted.filter(([, p]) => p.type === 'executor.steps')).toHaveLength(520);
+      // What a reconnect to Praxis resumes from still names the last event Praxis rings.
+      const snapshot = await requestJson(`${nexusHandle.baseUrl}/api/praxis/stream/snapshot`);
+      expect(snapshot.body.upstream.lastEventId).toBe('evt-1');
+
+      await relay.send({ type: 'task.completed', eventId: 'evt-2', taskId: 't1' });
+      const client = relay.connect();
+      client.resume('evt-1');
+      expect(client.emitted.map(([name, p]) => [name, p.eventId])).toEqual([['praxis:event', 'evt-2']]);
+      // A cursor naming a step frame is not one the ring can place.
+      const stale = relay.connect();
+      stale.resume('steps-519');
+      expect(stale.emitted.map(([name]) => name)).toEqual(['praxis:resync']);
       relay.close();
     }, 30000);
 

@@ -60,6 +60,20 @@ const RING_BUFFER_SIZE = 500;
  * a frame the relay would then happily re-broadcast as new.
  */
 const SEEN_EVENT_IDS_MAX = 2000;
+/**
+ * Task runs' working steps (Praxis src/executors/run-steps.ts): one frame per
+ * 1.5s flush while any run works. They fan out live like every frame, but they
+ * are not ringed, carry no SSE `id:` and have their own dedupe window: in the
+ * ring they would push every other event out of the 500-frame replay window in
+ * about twelve minutes of working runs, so a tab back from sleep would resync
+ * where it could have resumed. A client that misses some reads them back from
+ * GET /api/praxis/run-steps (a run's frame counter shows the gap), so they need
+ * no replay, and with no id no client can resume from one. Praxis does the same
+ * on its side (src/stream/bus.ts, src/stream/sse.ts).
+ */
+const RUN_STEPS_TYPE = 'executor.steps';
+/** Step frame ids remembered for the dual-publish dedupe (the POST and SSE copies of one frame land seconds apart). */
+const SEEN_STEP_FRAME_IDS_MAX = 200;
 const HEARTBEAT_MS = 15000;
 
 /**
@@ -102,6 +116,7 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
     let upstreamAlive = false;
     const pushedHitlIds = new Set();
     const seenEventIds = new Set();
+    const seenStepFrameIds = new Set();
 
     /**
      * Cross-path dedupe for {@link broadcast}. Bounded the same way the HITL
@@ -109,15 +124,16 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
      * above the ring buffer so an event can never be forgotten here while it
      * is still replayable from the ring. An event WITHOUT an id cannot be
      * deduped and is always accepted — a double delivery costs a spare
-     * refetch; a dropped one costs a stale board.
+     * refetch; a dropped one costs a stale board. Step frames use their own
+     * set, so they never take this one's room.
      */
-    function markEventSeen(eventId) {
+    function markSeenIn(seen, max, eventId) {
         if (!eventId || typeof eventId !== 'string') return true;
-        if (seenEventIds.has(eventId)) return false;
-        if (seenEventIds.size >= SEEN_EVENT_IDS_MAX) {
-            seenEventIds.delete(seenEventIds.values().next().value);
+        if (seen.has(eventId)) return false;
+        if (seen.size >= max) {
+            seen.delete(seen.values().next().value);
         }
-        seenEventIds.add(eventId);
+        seen.add(eventId);
         return true;
     }
 
@@ -198,11 +214,16 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
         // ringed twice, delivered twice, and (worst) pushed to Robert's phone
         // twice. Ids are UUIDs stamped once by Praxis's event bus, so the two
         // copies of one event are genuinely identical.
-        if (!markEventSeen(event && event.eventId)) return false;
-        pushEventToRing(event);
+        const steps = Boolean(event) && event.type === RUN_STEPS_TYPE;
+        const fresh = steps
+            ? markSeenIn(seenStepFrameIds, SEEN_STEP_FRAME_IDS_MAX, event.eventId)
+            : markSeenIn(seenEventIds, SEEN_EVENT_IDS_MAX, event && event.eventId);
+        if (!fresh) return false;
+        if (!steps) pushEventToRing(event);
         for (const res of subscribers) {
             try {
-                res.write(`id: ${event.eventId}\n`);
+                // A step frame goes without an id, so a client's resume cursor stays on an event the ring holds.
+                if (!steps) res.write(`id: ${event.eventId}\n`);
                 res.write(`event: ${event.type}\n`);
                 res.write(`data: ${JSON.stringify(event)}\n\n`);
             } catch (_err) {
@@ -340,7 +361,8 @@ function createPraxisStreamRouter({ io, pushService, db } = {}) {
                     buf = buf.slice(idx + 2);
                     const parsed = parseSseFrame(raw);
                     if (!parsed) continue;
-                    if (parsed.id) lastEventId = parsed.id;
+                    // The upstream resume cursor names only frames Praxis rings, never a step frame.
+                    if (parsed.id && parsed.event !== RUN_STEPS_TYPE) lastEventId = parsed.id;
                     if (!parsed.data) continue;
                     try {
                         const event = JSON.parse(parsed.data);

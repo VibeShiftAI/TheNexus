@@ -191,14 +191,17 @@ export function LiveBoardStateProvider({ children }: { children: ReactNode }) {
     const [sse, setSse] = useState(EMPTY_STREAM_STATE);
 
     const applyFrame = useCallback((event: StreamEvent, viaSocket: boolean) => {
-        if (!markSeen(event.eventId)) return;
-        if (event.eventId) lastEventId.current = event.eventId;
         // Task runs' working steps (every 1.5s while runs work) go to the Tactical
-        // cards' store: they bump no domain, stay out of the ring and re-render nothing here.
+        // cards' store, which drops a second copy itself and reads Praxis's snapshot
+        // when a run's counter skips. They take no room in the dedupe window here,
+        // never become the resume cursor (neither Praxis nor the relay rings them,
+        // so no replay could start after one), bump no domain and stay out of the ring.
         if (isRunStepsFrame(event)) {
             getTaskRunSteps().ingest(event);
             return;
         }
+        if (!markSeen(event.eventId)) return;
+        if (event.eventId) lastEventId.current = event.eventId;
         if (event.type === "stream.reset") getTaskRunSteps().noteGap();
         setSocketState((prev) => reduceFrame(prev, event, viaSocket));
     }, [markSeen]);

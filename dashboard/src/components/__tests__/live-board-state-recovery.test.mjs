@@ -374,6 +374,46 @@ test("task runs' step frames on either transport fill the step store once and re
     }
 });
 
+test("step frames take no room in the dedupe window and never become the resume cursor: a reconnect asks the relay to replay after the last event it rings", async (t) => {
+    const steps = createTaskRunStepsStore({ fetchSnapshot: async () => ({ runs: [] }) });
+    setTaskRunStepsForTests(steps);
+    const h = harness(t, async () => "ok");
+    try {
+        await h.mount([["ops", ["activity"]]]);
+        await h.do();
+        const socket = h.socket();
+        const sent = [];
+        socket.emit = (name, payload) => {
+            sent.push([name, payload]);
+            return socket;
+        };
+        socket.connected = true;
+        await h.do(() => socket.__emit("connect"));
+        const event = { type: "some.future.event", eventId: "u1", at: "2026-10-03T15:00:01Z" };
+        await h.do(() => socket.__emit("praxis:event", event));
+        const activity = h.attr("ops", "data-activity");
+        // More step frames than the dedupe window holds (about ten minutes of working runs).
+        await h.do(() => {
+            for (let seq = 1; seq <= 450; seq += 1) {
+                socket.__emit("praxis:event", {
+                    type: "executor.steps", eventId: `f${seq}`, at: "2026-10-03T15:00:02Z",
+                    runs: [{ taskId: "t1", executor: "codex", runStartedAt: "2026-10-03T14:59:00Z", seq, stepCount: seq, steps: [{ id: `s${seq}`, seq, kind: "tool", text: `step ${seq}`, status: "done" }] }],
+                });
+            }
+        });
+        assert.equal(steps.feed("t1")?.steps.length, 450, "every frame reached the step store");
+        // The SSE fallback's copy of the event arrives after them: still known, so applied once.
+        await h.do(() => h.sources[0].onmessage({ data: JSON.stringify(event) }));
+        assert.equal(h.attr("ops", "data-activity"), activity, "the late copy was not applied a second time");
+
+        await h.do(() => socket.__emit("connect"));
+        assert.deepEqual(sent.filter(([name]) => name === "praxis:resume").at(-1), ["praxis:resume", { since: "u1" }]);
+    } finally {
+        h.cleanup();
+        setTaskRunStepsForTests(null);
+    }
+});
+
 test("unmount releases everything: socket listeners, the socket itself after the linger, the SSE source, and the wake listeners", async (t) => {
     const probes = [];
     const h = harness(t, async () => {
