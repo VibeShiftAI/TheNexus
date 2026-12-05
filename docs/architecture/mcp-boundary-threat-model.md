@@ -78,13 +78,13 @@ praxis-mind MCP surface every session rides" refers to.
   -> `full` minus a self-management denylist. Loopback enforced (`isLoopbackRequest`). This is the
   read-only subset a dispatched executor (like this task run) is served.
 
-### Retired surface — `server/mcp.js` ("Local Nexus" stdio MCP)
+### Retired surface — Local Nexus stdio MCP
 **Retired 2026-09-04 (ticket M-1).** The 11-tool stdio server never had a configured client
 (re-checked 2026-09-04: not in `~/.claude.json`, `~/.codex/config.toml`, Claude Desktop,
 `~/.antigravity`, any `.mcp.json`, or Praxis `mcp-servers.json`; not mounted by
 `server/server.js`). Rather than keep a gated-but-dead surface, the file, its `npm run mcp`
 script, and the three tests that only exercised it (`mcp-stateless-conformance`,
-`mcp-board-governance`, `mcp-tool-gating`) were moved to `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/`. The four privileges it alone
+`mcp-board-governance`, `mcp-tool-gating`) were archived together. The [former server entry point](/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/server/mcp.js) is in that backup. The four privileges it alone
 consumed (`nexus.scaffold`, `nexus.git_write`, `nexus.git_read`, `nexus.system_read`) were
 dropped from `lib/auth.js` `PRIVILEGES`; no key ever held them. The governed board
 implementation it delegated to (`lib/board-ops.js`, P1-15) stays — praxis-mind is its only
@@ -127,7 +127,7 @@ the Praxis LLM cascade (spend); the audit/transition logs and cost ledger; the s
 | T5 | **DoS / resource exhaustion**: runaway loop or cost blowout | A | rate limits on brain/memory/vault-write; `daily_cap_usd` field | Board-write tools have **no effective rate limit** (no `rate_limits_per_hour` entry -> `checkAndIncrement` no-ops); `daily_cap_usd` is **computed but never enforced** (**G7, G8**) |
 | T6 | **Info disclosure / spoofing at the edge**: remote board access with a stub app-auth | B | Cloudflare Access + loopback intent | Entire remote authz is one edge control with no app-layer defense in depth; a tunnel/Access misconfig exposes an admin-everything API (**G9**) |
 | T7 | **Harvest-now-decrypt-later**: classical TLS on the tunnel; long-lived secrets in transit/at rest | B/A | TLS 1.3 at edge | No PQC/hybrid KEX posture; long-lived static secrets maximize the value of a later decrypt (**G10**) |
-| T8 | **Latent surface**: `server/mcp.js` scaffolds projects and mutates the board | C(retired) | **Retired 2026-09-04 (M-1)** — file removed from the tree, archived at `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/` | None; the surface no longer exists (**G11** closed) |
+| T8 | **Former Local Nexus surface** could scaffold projects and mutate the board | C(retired) | **Retired 2026-09-04 (M-1)** — file removed from the tree, archived at `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/` | None; the surface no longer exists (**G11** closed) |
 
 ---
 
@@ -242,9 +242,8 @@ Each requirement has an ID, the finding(s) it answers, and a **verifiable accept
   finding) at the TLS terminator, and prefer PQC-ready signature schemes for any token signing.
   *Accept:* a migration checklist item exists and is referenced by the tunnel/transport config;
   rotation (ID-2) is shipped as the near-term deliverable. Findings: PQC, MCP-2026.
-- **MG-5 (P1) — Gate the latent surface.** `server/mcp.js` must not be wired to any client until it
-  meets ID-1/AZ-1/AU-1, or it must be explicitly retired.
-  *Status 2026-09-04 (M-1):* **closed by retirement.** `server/mcp.js` and its tests moved to
+- **MG-5 (P1) — Gate the latent surface.** The original requirement called for ID-1/AZ-1/AU-1 before connecting Local Nexus to a client, or for explicit retirement.
+  *Status 2026-09-04 (M-1):* **closed by retirement.** The Local Nexus entry point and its tests moved to
   `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/`; `npm run mcp` removed; the four latent-only privileges dropped from `PRIVILEGES`. The
   H-1 note below is kept as history.
   *Accept:* a note marks it latent; if activated, its diff carries identity + privilege + audit
@@ -273,7 +272,7 @@ Ranked by exploitability × blast radius. IDs referenced by §3.
 | **G6** Surface B mutations bypass the transition-log envelope and attribute to `local_user` | `server/routes/*` | Med | AU-3 |
 | **G4** provenance labels reads but does not gate high-impact writes; no dangerous-action confirm | `lib/provenance.js`, write tools | Med | AZ-4, AZ-5 |
 | **G5** reads are unaudited beyond the cost ledger | `tools/*` | Med | AU-2 |
-| **G11** `server/mcp.js` latent board+filesystem MCP — **retired 2026-09-04 (M-1)**, archived at `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/` | — | Closed | MG-5 |
+| **G11** Former Local Nexus board+filesystem MCP — **retired 2026-09-04 (M-1)**, archived at `/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/` | — | Closed | MG-5 |
 | **G10** no PQC/hybrid posture; long-lived secrets amplify harvest-now-decrypt-later | tunnel + secrets | Low-now | MG-4 |
 
 ---
@@ -285,7 +284,7 @@ Ranked by exploitability × blast radius. IDs referenced by §3.
    `keys.json` — no protocol change, no topology change.
 2. **Next (P1):** ID-2/ID-3 (key expiry, rotation, keychain + perms self-check), AZ-4/AZ-5 (central
    policy + write-side provenance gate), AU-2/AU-3/AU-5 (read audit, remote attribution, secret
-   scrubbing), MG-1/MG-2/MG-5 (transport constraint doc, topology re-affirmation, latent-surface gate).
+   scrubbing), MG-1/MG-2 (transport constraint doc and topology re-affirmation). Retirement closed MG-5.
 3. **Horizon (P2):** ID-4 + MG-3 (pluggable identity resolver -> Enterprise-Managed Authorization
    seam), AU-4 (tamper-evident log), MG-4(b) (PQC/hybrid KEX at the terminator when the transport is
    next touched).
