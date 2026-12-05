@@ -53,8 +53,8 @@ shows the components, routes, scheduled jobs and cross-repo calls found in sourc
   `nexus-shared` so consumers see the new `dist/`. The dashboard installs it
   as a real copy, not a symlink (`dashboard/.npmrc` sets `install-links=true`
   because turbopack refuses to resolve a symlink whose target is outside the
-  repo), and npm does not refresh that copy on a plain install: after the
-  rebuild also run `rm -rf node_modules/@praxis && npm install` in `dashboard/`.
+  repo). Dashboard predev/prebuild refresh the copy from the sibling build
+  in the checkout that owns node_modules. Linked worktrees only warn.
 
 ## Runtime and commands
 
