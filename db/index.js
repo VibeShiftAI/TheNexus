@@ -29,6 +29,7 @@ const { createAgentReviewStore } = require('./document-agent-reviews');
 const { initializeDocumentReviews, createDocumentReviewStore } = require('./document-reviews');
 const { initializeClientAccess, createClientAccess } = require('./client-access');
 const { initializeWorkAdmission, createWorkAdmission } = require('./work-admission');
+const { guardTaskTypeUpdate } = require('./task-type-authority');
 const { initializeActivityEvents, recordActivityEvent, readActivityEvents } = require('./activity-events');
 const { upsertTaskCalendarEvent, projectBoardStatus } = require('./task-calendar');
 const { isActivityOnlyChatMessage, isChatVisibleMessage, chatMessageActivityEvent } = require('./chat-message-policy');
@@ -1411,7 +1412,12 @@ function updateTask(taskId, updates, expectedVersion, context = {}) {
                 if (expectedVersion !== undefined) throw Object.assign(new Error('Task changed since it was read'), { code: 'task_version_conflict' });
                 return null;
             }
-            const normalized = workAdmission.guardUpdate(existing, normalizeTaskStatusField({ ...updates }, 'updateTask'), context);
+            // Who may change the task's declared type (Robert, type-declaration B):
+            // checked here, on the stored row and inside this transaction, for
+            // every route and tool that writes a task (db/task-type-authority.js).
+            const typed = guardTaskTypeUpdate(existing, normalizeTaskStatusField({ ...updates }, 'updateTask'),
+                { origin: context.origin, openDispatches: workAdmission.openDispatches(taskId) });
+            const normalized = workAdmission.guardUpdate(existing, typed, context);
             delete normalized.version; // revisions are owned by the database trigger
             const { sql, values } = buildUpdate('tasks', normalized, 'id', taskId);
             const result = expectedVersion === undefined
