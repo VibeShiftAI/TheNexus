@@ -92,7 +92,8 @@ def validate(staged, manifest):
     runtime = sorted(entry for entry in entries if entry.endswith((".js", ".mjs", ".cjs")))
     if not runtime:
         raise ValueError("contract has no JavaScript entry point")
-    # Allow five seconds of the hook's startup budget for the import smoke test.
+    # Ten probes against the real build with nested zod on macOS (2026-12-05)
+    # took at most 0.082s. Allow ~60x that under load, so Python can clean up.
     result = subprocess.run([sys.argv[1], "--input-type=module", "-e", probe, *runtime],
                             cwd=staged, capture_output=True, text=True, timeout=5)
     if result.returncode != 0:
@@ -102,8 +103,13 @@ def validate(staged, manifest):
 def refresh():
     source = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else SOURCE
     read_only = None
-    if INSTALLED.resolve() != INSTALLED:
-        read_only = f"linked installation belongs to another checkout ({INSTALLED.resolve()})"
+    actual = INSTALLED.resolve()
+    if actual != INSTALLED:
+        read_only = f"linked installation belongs to another checkout ({actual})"
+        owner_modules = actual.parent.parent  # node_modules/@praxis/contract
+        if len(sys.argv) == 2 and not source.exists() and owner_modules.name == "node_modules":
+            owner_dashboard = owner_modules.parent
+            source = owner_dashboard.parent.parent / "nexus-shared"
     elif Path.cwd() != DASHBOARD or source.resolve() != SOURCE:
         read_only = f"only {DASHBOARD} can refresh from its own sibling {SOURCE}"
     if not INSTALLED.is_dir():
@@ -122,6 +128,8 @@ def refresh():
         for name in read_json(INSTALLED / RETAINED):
             installed.pop(Path(name), None)
     if wanted == installed:
+        if actual != INSTALLED:
+            print(f"[contract-freshness] Linked copy at {actual} matches {dist}.")
         return
     if read_only:
         raise ValueError(f"installed copy differs from {dist}; {read_only}")
@@ -177,4 +185,4 @@ if __name__ == "__main__":
         finally:
             os.close(directory)
     except Exception as error:
-        warn(f"Refresh skipped: {error}. Continuing with the installed copy at {INSTALLED}.")
+        warn(f"Refresh skipped: {error}. Continuing with the installed copy at {INSTALLED.resolve()}.")

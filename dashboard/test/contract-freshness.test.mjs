@@ -94,6 +94,23 @@ test("a linked worktree with its own changed contract only warns", t => {
   assert.match(load(owner), /old report$/);
 });
 
+test("a linked worktree without a sibling compares the owner's copy to the owner's build", t => {
+  const { owner, source, installed, root } = fixture(t);
+  const worktree = path.join(root, "worktree/TheNexus/dashboard");
+  fs.cpSync(scripts, path.join(worktree, "scripts"), { recursive: true });
+  fs.symlinkSync(path.join(owner, "node_modules"), path.join(worktree, "node_modules"), "dir");
+  const before = snapshot(owner);
+  const message = run(worktree);
+  assert.ok(message.includes(`installed copy differs from ${path.join(source, "dist")}`), message);
+  assert.ok(message.includes(`Continuing with the installed copy at ${installed}`), message);
+  assert.deepEqual(snapshot(owner), before);
+  assert.match(load(owner), /old report$/);
+  run(owner);
+  const matching = snapshot(owner);
+  assert.ok(run(worktree).includes(`matches ${path.join(source, "dist")}`));
+  assert.deepEqual(snapshot(owner), matching);
+});
+
 test("a reader crossing the swap can still import the previous build's chunk", async t => {
   const { owner, source, installed } = fixture(t);
   const reports = path.join(installed, "dist/reports.mjs");
