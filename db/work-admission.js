@@ -919,7 +919,7 @@ function createWorkAdmission(db, { now = Date.now, lookup } = {}) {
             return readTask(id);
         }).immediate();
     }
-    return { admit, current, resolve, concerns, guardUpdate, resolveContract, contract, governedFields, readReceipt, forget: id => snapshotCache.delete(id) };
+    return { admit, current, resolve, concerns, guardUpdate, resolveContract, contract, governedFields, readReceipt, openDispatches, forget: id => snapshotCache.delete(id) };
 }
 
 module.exports = { initializeWorkAdmission, createWorkAdmission, RESOLUTION_WINDOW_MS, CONTRACT_DRIFT_REASON, RULINGS_REWRITE_REASON };
