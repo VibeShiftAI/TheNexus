@@ -48,6 +48,11 @@ logs/
 .DS_Store
 Thumbs.db
 
+# Watchman sync markers. Its sanity check writes .watchman-cookie-<host>-<pid>-<n>
+# into every watched folder and leaves the file behind when the event never
+# arrives; automatic commits then picked them up (5d3d9a54, 135c33d9, f72f79c7).
+.watchman-cookie-*
+
 # Build outputs
 dist/
 build/
