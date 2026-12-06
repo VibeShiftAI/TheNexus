@@ -1,5 +1,9 @@
 module.exports = {
   testEnvironment: 'node',
+  // Crawl with Node instead of Watchman. With Watchman on, every test run
+  // registers its checkout as a watched folder, and the server leaves
+  // .watchman-cookie-* files behind in it (Watchman stays off on this machine).
+  watchman: false,
   roots: ['<rootDir>/server', '<rootDir>/services'],
   testMatch: [
     '<rootDir>/server/**/__tests__/**/*.test.js',
