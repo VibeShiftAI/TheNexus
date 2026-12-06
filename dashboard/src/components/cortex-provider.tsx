@@ -161,9 +161,10 @@ interface ConversationSnapshot {
 }
 
 interface CortexContextValue {
-    beginChatSend: (message: Message) => SendConversation | Promise<SendConversation>;
+    beginChatSend: (message: Message, expectedConversation?: string) => SendConversation | Promise<SendConversation>;
     messages: Message[];
     setMessages: Dispatch<SetStateAction<Message[]>>;
+    pendingConversationId?: string;
     // Conversation management
     conversationId: string | null;
     conversations: ChatConversation[];
@@ -268,8 +269,8 @@ export function CortexProvider({ children }: { children: ReactNode }) {
     // Network callbacks can run between adopting a conversation and React's next render.
     const activeConversation = useRef<{ id: string | null; history: Message[] }>({ id: null, history: [] });
     const sending = useRef(new Set<{ conversationId: string | null; rows: Message[] }>());
-    const pendingSwitch = useRef<{ ready: Promise<ConversationSnapshot>; outgoing: Message[] } | null>(null);
-    const [switchPreview, setSwitchPreview] = useState<Message[] | null>(null);
+    const pendingSwitch = useRef<{ id?: string; ready: Promise<ConversationSnapshot>; outgoing: Message[] } | null>(null);
+    const [switchPreview, setSwitchPreview] = useState<{ id?: string; outgoing: Message[] } | null>(null);
     const navigationRevision = useRef(0);
     const lastResyncAtRef = useRef(0);
 
@@ -375,7 +376,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
 
     // A send belongs to the selection in effect at submit. Show it immediately,
     // but wait for that selection's id and history before posting the turn.
-    const beginChatSend = (message: Message): SendConversation | Promise<SendConversation> => {
+    const beginChatSend = (message: Message, expectedConversation?: string): SendConversation | Promise<SendConversation> => {
         const revision = navigationRevision.current;
         const forConversation = (id: string | null, history: Message[]): SendConversation => {
             const turn = { conversationId: id, rows: [message] };
@@ -394,12 +395,15 @@ export function CortexProvider({ children }: { children: ReactNode }) {
             };
         };
         const pending = pendingSwitch.current;
+        if (expectedConversation && expectedConversation !== (pending ? pending.id : activeConversation.current.id)) {
+            return Promise.reject(new Error("The note conversation changed before submission."));
+        }
         if (pending) {
             pending.outgoing = [...pending.outgoing, message];
-            setSwitchPreview(pending.outgoing);
+            setSwitchPreview({ id: pending.id, outgoing: pending.outgoing });
             return pending.ready.then(({ id, history }) => forConversation(id, history));
         }
-        setMessages(prev => [...prev, message]);
+        setMessages(prev => message.id && prev.some(row => row.id === message.id) ? prev : [...prev, message]);
         const active = activeConversation.current;
         return forConversation(active.id, active.id === conversationId ? messages : active.history);
     };
@@ -438,14 +442,15 @@ export function CortexProvider({ children }: { children: ReactNode }) {
                 hasMore: data.hasMore ?? false,
             };
         })();
-        const pending = { ready, outgoing: [] as Message[] };
+        const pending = { id, ready, outgoing: [] as Message[] };
         pendingSwitch.current = pending;
-        setSwitchPreview(pending.outgoing);
+        setSwitchPreview({ id: pending.id, outgoing: pending.outgoing });
         try {
             const selected = await ready;
             // Even a superseded success is now active on the server. Keep its
             // transcript behind the newer preview in case that next pick fails.
-            showConversation(selected.id, [...selected.history, ...pending.outgoing], selected.hasMore);
+            const savedIds = new Set(selected.history.map(row => row.id));
+            showConversation(selected.id, [...selected.history, ...pending.outgoing.filter(row => !row.id || !savedIds.has(row.id))], selected.hasMore);
             if (pendingSwitch.current !== pending) return;
         } catch (error) {
             if (pendingSwitch.current !== pending) return;
@@ -759,7 +764,8 @@ export function CortexProvider({ children }: { children: ReactNode }) {
 
     return (
         <CortexContext.Provider value={{
-            messages: switchPreview ?? messages, setMessages, beginChatSend,
+            pendingConversationId: switchPreview?.id,
+            messages: switchPreview?.outgoing ?? messages, setMessages, beginChatSend,
             conversationId: switchPreview === null ? conversationId : null, conversations,
             startNewConversation,
             switchConversation: openConversation,

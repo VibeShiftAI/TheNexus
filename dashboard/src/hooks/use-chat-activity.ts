@@ -46,4 +46,5 @@ export function noteReplyOutcome(clientMessageId: string, reply: { state?: strin
         detail: failed ? reply.error || reply.state : reply.historySaved === false
             ? 'Praxis replied, but Nexus could not save the reply to conversation history.' : undefined,
     });
+    return !failed;
 }

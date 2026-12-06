@@ -52,6 +52,7 @@ function displayReportSummary(msg: Message): string | null {
 
 export interface MessageRowProps {
     msg: Message;
+    noteEditor?: React.ReactNode;
     rowKey: string;
     /** Index within the visible window — the voice-memo filename uses it. */
     i: number;
@@ -78,6 +79,7 @@ export interface MessageRowProps {
 
 export function MessageRow({
     msg,
+    noteEditor,
     rowKey,
     i,
     isLast,
@@ -456,6 +458,7 @@ export function MessageRow({
                 })}
 
                 {timestamp}
+                {noteEditor}
             </div>
         </div>
     );

@@ -12,6 +12,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Loader2, Mic, Square, Paperclip, XCircle, Image } from "lucide-react";
 
 import { transcribeChatClip } from "@/lib/chat-uploads";
+import { SendNotesButton } from "@/components/chat/reply-note";
+import type { ReplyNoteStore } from "@/lib/chat-reply-notes";
 import { AttachmentChips } from "@/components/chat/attachment-chips";
 import { clearChatDraft, readChatDraft, writeChatDraft } from "@/lib/chat-draft";
 import type { AttachmentPreview } from "@/hooks/use-file-attachments";
@@ -180,6 +182,8 @@ export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio,
  * className and disabled rule is unchanged.
  */
 export interface ComposerRowProps {
+    notes?: ReplyNoteStore | null;
+    onSendNotes?: () => void;
     isInline: boolean;
     isOpen: boolean;
     loading: boolean;
@@ -220,7 +224,7 @@ export function ComposerRow({
     startRecording,
     stopRecording,
     clearAudio,
-    onSend, interruptTurnId, conversationId,
+    onSend, interruptTurnId, conversationId, notes, onSendNotes,
 }: ComposerRowProps) {
     const [transcriptionError, setTranscriptionError] = useState("");
     const [transcribing, setTranscribing] = useState(false);
@@ -247,6 +251,7 @@ export function ComposerRow({
         : "px-3 py-2 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
     return (
         <div className={isInline ? 'px-1 pt-3 pb-0.5 border-t border-slate-800/60' : 'p-4 border-t border-slate-700 bg-slate-800/50'}>
+            {notes && onSendNotes && <SendNotesButton store={notes} disabled={loading || isRecording || transcribing} onSend={onSendNotes} />}
             {/* Hidden file input — any file type */}
             <input
                 ref={fileInputRef}

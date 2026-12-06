@@ -26,7 +26,7 @@ import { Bot, Loader2, MessageSquare, Paperclip, Download } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { getAuthHeader } from "@/lib/auth";
-import { ensureLocalOperatorSession, localOperatorHeaders } from "@/lib/local-operator-session";
+import { postChatTurn } from "@/lib/post-chat-turn";
 import { noteChatSend, noteReplyOutcome } from "@/hooks/use-chat-activity";
 import { readPraxisEventStream } from "@/lib/read-praxis-event-stream";
 import { useCortex } from "@/components/cortex-provider";
@@ -40,6 +40,8 @@ import { chatTurnSteps } from "@/lib/chat-turn-steps";
 import { useChatTurnSteps } from "@/hooks/use-chat-turn-steps";
 import { useFileAttachments } from "@/hooks/use-file-attachments";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
+import { conversationNotes, createClientMessageId, formatReplyNotes } from "@/lib/chat-reply-notes";
+import { ReplyNoteEditor } from "@/components/chat/reply-note";
 import { ComposerRow } from "@/components/chat/composer";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { TerminalHeader } from "@/components/chat/terminal-header";
@@ -75,16 +77,12 @@ interface UnconfirmedSend {
     turnId?: string;
 }
 
-function createClientMessageId(): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return crypto.randomUUID();
-    }
-    return `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
 export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function AITerminal({ isOpen = true, onClose, mode = 'modal', hideHeader = false }, ref) {
     const isInline = mode === 'inline';
-    const { messages, setMessages, beginChatSend, conversationId, conversations, startNewConversation, switchConversation, loadConversations, deleteConversation, isLoadingHistory, hasMoreMessages, isLoadingMore, loadMoreMessages, chatAudio, playChatAudio, toggleChatAudio, pauseChatAudio } = useCortex();
+    const { messages, setMessages, beginChatSend, conversationId, pendingConversationId, conversations, startNewConversation, switchConversation, loadConversations, deleteConversation, isLoadingHistory, hasMoreMessages, isLoadingMore, loadMoreMessages, chatAudio, playChatAudio, toggleChatAudio, pauseChatAudio } = useCortex();
+    const noteConversation = pendingConversationId ?? conversationId;
+    const notes = conversationNotes(noteConversation);
+    const latestPraxis = messages.findLast(message => message.role === "assistant" && !message.metadata?.relayError);
     // NOTE: the composer's draft text deliberately does NOT live here — it is
     // ChatComposer's own state, so keystrokes can't re-render the transcript.
     const [pendingSends, setPendingSends] = useState(0);
@@ -165,9 +163,9 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
 
     // A pending switch previews the row immediately. Accept (and clear) the
     // draft only once its conversation opens, so a failed switch is retryable.
-    const sendInConversation = (message: Message, send: (chat: SendConversation) => void) => {
+    const sendInConversation = (message: Message, send: (chat: SendConversation) => void, expectedConversation?: string) => {
         setPendingSends(count => count + 1);
-        const destination = beginChatSend(message);
+        const destination = beginChatSend(message, expectedConversation);
         if (destination instanceof Promise) {
             return destination.then(chat => {
                 send(chat);
@@ -181,10 +179,15 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
         return true;
     };
 
-    const handleSend = (rawText: string, interruptTurnId?: string): boolean | Promise<boolean> => {
-        const text = rawText.trim();
-        const clip = interruptTurnId ? null : audioBlob;
-        if ((!text && attachedFiles.length === 0 && !clip) || (loading && !turnSteps.interruptTurnId && !interruptTurnId)) return false;
+    const handleSend = (rawText: string, interruptTurnId?: string, notesOnly = false): boolean | Promise<boolean> => {
+        const files = notesOnly ? [] : attachedFiles;
+        const clip = notesOnly || interruptTurnId ? null : audioBlob;
+        if (isRecording || (loading && !turnSteps.interruptTurnId && !interruptTurnId) || notes?.isSending()) return false;
+        const reply = rawText.trim();
+        const bundle = notes?.begin(reply);
+        if (notesOnly && !bundle) return false;
+        const text = bundle && noteConversation ? formatReplyNotes(noteConversation, bundle) : reply;
+        if (!text && !files.length && !clip) return false;
 
         // ---------------------------------------------------------------
         // SLASH COMMAND: /ingest <url_or_text>
@@ -214,16 +217,16 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
 
         // Build user message content
         let messageContent = text;
-        if (attachedFiles.length > 0) {
+        if (files.length > 0) {
             messageContent += messageContent ? '\n\n' : '';
-            messageContent += `📎 ${attachedFiles.length} file(s) attached: ${attachedFiles.map(f => f.name).join(', ')}`;
+            messageContent += `📎 ${files.length} file(s) attached: ${files.map(f => f.name).join(', ')}`;
         }
         if (clip) {
             messageContent += messageContent ? '\n\n' : '';
             messageContent += `🎤 Voice memo attached (${recordingTime}s)`;
         }
 
-        const clientMessageId = createClientMessageId();
+        const clientMessageId = bundle?.id ?? createClientMessageId();
         const userMessage: Message = {
             id: clientMessageId,
             role: 'user',
@@ -232,12 +235,29 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             timestamp: new Date(),
         };
 
-        return sendInConversation(userMessage, chat => {
+        // A bundle keeps its turn ID through a lost response and a same-tab reload.
+        // Only an acknowledgement for this snapshot can release its notes.
+        const send = (acknowledge?: (accepted: boolean) => void) => sendInConversation(userMessage, chat => {
             noteChatSend(clientMessageId, 'sending', { conversationId: chat.id, preview: messageContent });
-            clearAttachments(attachedPreviews);
-            clearAudio();
+            if (!bundle) {
+                clearAttachments(attachedPreviews);
+                clearAudio();
+            }
             chatTurnSteps.begin(clientMessageId, chat.id, 'Sending your message…');
-            void runSend(chat, text, clientMessageId, attachedFiles, clip, 0, messageContent, interruptTurnId);
+            void runSend(chat, text, clientMessageId, files, clip, 0, messageContent, interruptTurnId, acknowledge);
+        }, bundle ? noteConversation ?? undefined : undefined);
+        if (!bundle || !notes) return send();
+        return new Promise<boolean>(resolve => {
+            void Promise.resolve(send(resolve)).then(opened => { if (!opened) resolve(false); }, () => resolve(false));
+        }).then(accepted => {
+            notes.finish(bundle, accepted);
+            if (accepted && !notesOnly) {
+                clearAttachments(attachedPreviews);
+                if (clip) clearAudio();
+            }
+            // On an ambiguous retry, the confirmed turn belongs to the original
+            // reply. Keep any different text the operator has since typed.
+            return accepted && (notesOnly || reply === bundle.reply);
         });
     };
 
@@ -313,7 +333,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
     };
 
     // `submitted` is the row's text: the message plus every attached file and voice memo.
-    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string) => {
+    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string, acknowledge?: (accepted: boolean) => void) => {
         const { setMessages } = chat;
         let receivedReply: Message | undefined;
         const reportFailure = (detail: string) => {
@@ -328,18 +348,9 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             }
         };
         try {
-            const authHeader = await getAuthHeader();
-
             // Inline text files and uploaded attachments; the voice clip as base64 (lib/chat-uploads).
             const { fileContents, uploadedAttachments } = await prepareChatFiles(filesToUpload);
             const base64Audio = await voiceClipBase64(currentAudioBlob);
-
-            // Retry-on-connection-reset wrapper: Next.js Fast Refresh (HMR) full reloads
-            // destroy all in-flight proxy connections, causing ECONNRESET / "socket hang up".
-            // This is transient — the backend is still processing — so retry once.
-            const MAX_RETRIES = 1;
-            let lastError: Error | null = null;
-            let response: Response | null = null;
 
             const canStreamPraxis = !base64Audio && uploadedAttachments.length === 0;
             const streamingAssistantId = canStreamPraxis ? createClientMessageId() : null;
@@ -359,42 +370,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             });
             if (!canStreamPraxis) turnSteps.followWithoutStream(clientMessageId);
 
-            for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-                try {
-                    await ensureLocalOperatorSession();
-                    const localHeaders = localOperatorHeaders('/api/ai/chat');
-                    response = await fetch(`/api/ai/chat?_cb=${Date.now()}`, {
-                        method: 'POST',
-                        credentials: 'include',
-                        ...(Object.keys(localHeaders).length ? { redirect: 'error' as const } : {}),
-                        headers: {
-                            ...(canStreamPraxis ? { Accept: 'text/event-stream' } : {}),
-                            ...authHeader as any,
-                            ...localHeaders,
-                        },
-                        body: requestBody,
-                    });
-                    lastError = null;
-                    break; // Success — exit retry loop
-                } catch (fetchErr: any) {
-                    lastError = fetchErr;
-                    const isTransient = fetchErr?.message?.includes('fetch') ||
-                                        fetchErr?.message?.includes('network') ||
-                                        fetchErr?.message?.includes('Failed to fetch') ||
-                                        fetchErr?.name === 'TypeError'; // Network errors in browsers are TypeErrors
-                    if (isTransient && attempt < MAX_RETRIES) {
-                        console.warn(`[Praxis Terminal] Connection reset (attempt ${attempt + 1}/${MAX_RETRIES + 1}), retrying in 2s...`);
-                        await new Promise(r => setTimeout(r, 2000));
-                        continue;
-                    }
-                    throw fetchErr; // Not transient or out of retries
-                }
-            }
-
-            if (!response) {
-                throw lastError || new Error('No response received');
-            }
-
+            const response = await postChatTurn(requestBody, canStreamPraxis);
             if (!response.ok) {
                 // Try to extract a meaningful error + fallback response from the body
                 let detail = `HTTP ${response.status}`;
@@ -411,6 +387,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     setMessages(prev => [...prev, {
                         role: 'assistant',
                         content: fallbackResponse,
+                        metadata: { relayError: true },
                         timestamp: new Date(),
                     }]);
                     return;
@@ -430,8 +407,11 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                         ? prev.map(message => message.id === streamingAssistantId
                             ? { ...message, content: `${message.content}${delta}` }
                             : message)
-                        : [...prev, { id: streamingAssistantId, role: 'assistant', content: delta, timestamp: new Date() }]);
-                }, status => turnSteps.noteStatus(clientMessageId, status), step => turnSteps.noteStep(clientMessageId, step));
+                        : [...prev, { id: streamingAssistantId, role: 'assistant', content: delta, timestamp: new Date(), metadata: { unsaved: true } }]);
+                }, status => {
+                    turnSteps.noteStatus(clientMessageId, status);
+                    if (status.turn_id === clientMessageId && status.state === "accepted") acknowledge?.(true);
+                }, step => turnSteps.noteStep(clientMessageId, step));
 
                 const finalMessage: Message = {
                     id: finalEvent?.assistantMessageId || streamingAssistantId,
@@ -439,7 +419,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     content: finalEvent?.response || 'No response received',
                     timestamp: new Date(),
                     voiceData: finalEvent?.voiceData,
-                    ...(finalEvent?.suppressVoice === true ? { metadata: { suppressVoice: true } } : {}),
+                    metadata: { unsaved: !finalEvent?.assistantMessageId, suppressVoice: finalEvent?.suppressVoice === true },
                 };
 
                 setMessages(prev => {
@@ -452,7 +432,8 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 turnSteps.fold(clientMessageId, messageKey(finalMessage), finalEvent);
                 if (finalEvent?.morningKickoff) dispatchMorningKickoff();
                 relayDisplayDirective(chat, finalEvent, relayDepth);
-                noteReplyOutcome(clientMessageId, finalEvent);
+                const accepted = noteReplyOutcome(clientMessageId, finalEvent);
+                acknowledge?.(accepted);
                 receivedReply = finalMessage;
                 return;
             }
@@ -477,7 +458,8 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             void turnSteps.foldAfterReply(clientMessageId, messageKey(assistantMessage));
             if (data.morningKickoff) dispatchMorningKickoff();
             relayDisplayDirective(chat, data, relayDepth);
-            noteReplyOutcome(clientMessageId, data);
+            const accepted = noteReplyOutcome(clientMessageId, data);
+            acknowledge?.(accepted);
             receivedReply = assistantMessage;
         } catch (error: any) {
             reportFailure(error?.message || 'Reply could not be confirmed');
@@ -498,6 +480,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 timestamp: new Date(),
             }]);
         } finally {
+            acknowledge?.(false); // No-op after a confirmed receipt.
             // Display-report follow-ups reuse the originating chat handle.
             if (relayDepth === 0) chat.finish(receivedReply);
             setPendingSends(count => count - 1);
@@ -630,6 +613,8 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     {foldedTurn && <FoldedTurnSteps turn={foldedTurn} />}
                     <MessageRow
                         msg={msg}
+                        noteEditor={notes && msg.role === "assistant" && msg.id && !msg.metadata?.unsaved && msg !== latestPraxis
+                            ? <ReplyNoteEditor message={msg} history={messages} store={notes} /> : null}
                         rowKey={messageKey(msg)}
                         i={i}
                         isLast={i === visibleMessages.length - 1}
@@ -670,6 +655,8 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 </div>
             ))}
             <ComposerRow
+                notes={notes}
+                onSendNotes={() => { void handleSend("", undefined, true); }}
                 interruptTurnId={turnSteps.interruptTurnId}
                 conversationId={conversationId}
                 isInline={isInline}
