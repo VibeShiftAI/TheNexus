@@ -102,7 +102,7 @@ shows the components, routes, scheduled jobs and cross-repo calls found in sourc
   especially `server/__tests__/mcp-boundary-security.test.js`,
   `server/__tests__/praxis-mind-stateless-conformance.test.js` and
   `server/__tests__/praxis-mind-board-governance.test.js`. The only MCP server
-  in this repo is praxis-mind; `server/mcp.js` was retired 2026-09-04 (M-1).
+  in this repo is praxis-mind. The [archived Local Nexus server](/Volumes/Projects/Backup/TheNexus-server-mcp-2026-09-04/server/mcp.js) was retired 2026-09-04 (M-1).
 - Follow `docs/verification-protocol.md` for task evidence and quality gates;
   point to deeper documentation instead of copying it into this preload map.
 - The review surface (`server/routes/documents.js`, `db/document-reviews.js`,

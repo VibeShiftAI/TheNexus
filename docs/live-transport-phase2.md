@@ -1,12 +1,6 @@
 # Live transport — Phase 2 design
 
-Ticket P3-30. Phase 1 shipped (see the end of this doc for what is already in
-place). This document is the **design only** for Phase 2: retiring the SSE
-route, moving the remaining hooks onto the shared context, and having Praxis
-publish ops-events directly to the Nexus socket instead of through SSE.
-
-Nothing in Phase 2 has been implemented. Each section names the change, the
-order it has to happen in, and what can go wrong.
+Ticket P3-30 proposed moving dashboard consumers onto the shared live context, retiring the SSE route and having Praxis publish events to the Nexus socket. The Phase 1 appendix and the D-1 section record the shipped migrations. Both SSE and Socket.IO still feed the dashboard.
 
 ---
 
@@ -39,7 +33,7 @@ Phase 2 removes the SSE downstream, then removes the SSE upstream.
 Must happen first: the SSE route cannot be removed while anything still opens
 an `EventSource`.
 
-### Still on the SSE store (`usePraxisStream` / `useStreamRefetch`)
+### Consumers on the SSE store when Step 1 was proposed
 
 | Consumer | What it uses the stream for | Target |
 | --- | --- | --- |
@@ -49,7 +43,7 @@ an `EventSource`.
 | `hooks/use-active-work.ts` | task lifecycle + its own poll | `useLiveRefetch(["task"])` |
 | `hooks/use-core-state.ts` | council/presence + council poll | `useLiveRefetch(["system","activity"])` |
 | `hooks/use-hitl-inbox.ts` | `hitl.created` / `hitl.resolved` | new `hitl` domain (see below) |
-| `components/bridge/event-ticker.tsx` | the raw event feed | `useLiveBoardState().recentEvents` |
+| Former bottom event ticker | the raw event feed | Its successor, `components/status-dock.tsx`, reads `useLiveBoardState().recentEvents` for alerts and the event log. |
 | `components/bridge/praxis-core.tsx` | presence | `useLiveBoardState().presence` |
 | `components/bridge/ambient-mode.tsx` | presence + events | same |
 | `components/bridge/status-strip.tsx` | presence badges | same — **owned by another session, coordinate** |
@@ -84,7 +78,7 @@ that work lands.
 
 **Clock ticks are not pollers.** Several of the intervals above only advance a
 "now" cursor (`setNow(Date.now())` in `council`, `schedule-timeline`,
-`usage-routing-panel`, `event-ticker`, `use-core-state`). Those stay as they
+`usage-routing-panel`, `status-dock`, `use-core-state`). Those stay as they
 are — they touch no network and no transport change affects them.
 
 ### New domains needed
@@ -177,8 +171,8 @@ number that can be up to a full interval stale.
 | --- | --- | --- |
 | `app/core-lab/page.tsx` | 7s touring / 30s | Tour cursor + a `now` tick over **synthetic** scenarios. Touches no network. |
 | `app/council/page.tsx` `LiveSessionPanel` | 1s | Clock tick (elapsed-time label). |
-| `components/schedule-timeline.tsx`, `bridge/event-ticker.tsx`, `bridge/dispatch-station.tsx` (:351), `hooks/use-core-state.ts`, `hooks/use-crew-activity.ts`, `components/usage-routing-panel.tsx` | 1s–30s | Clock ticks — `setNow(Date.now())` / re-render cursors, no fetch. |
-| `app/task-board/page.tsx`, `app/task/[id]/page.tsx`, `bridge/ambient-mode.tsx`, `bridge/dispatch-station.tsx` (:324) | 5s–30s | Out of D-1's scope — first-tranche surfaces owned by other sessions. Still on plain intervals; fold in when that work lands. |
+| `components/schedule-timeline.tsx`, `components/status-dock.tsx`, `bridge/dispatch-station.tsx`, `hooks/use-core-state.ts`, `hooks/use-crew-activity.ts`, `components/usage-routing-panel.tsx` | 1s–30s | Clock ticks — `setNow(Date.now())` / re-render cursors, no fetch. |
+| `app/task-board/page.tsx`, `app/task/[id]/page.tsx`, `bridge/ambient-mode.tsx`, `bridge/dispatch-station.tsx` | 5s–30s | Out of D-1's scope — first-tranche surfaces owned by other sessions. Still on plain intervals; fold in when that work lands. |
 | `components/task-manager.tsx` | (removed) | The bounded auto-research completion poll was removed with the Auto Research button on 2026-10-30. |
 | `components/bridge/voice-command-bar.tsx`, `hooks/use-voice-recorder.ts` | sub-second | Audio silence detection and a recording timer. |
 | `hooks/use-board-state.ts`, `use-dispatch-state.ts`, `use-autonomy.ts`, `use-qa-holds.ts` | 20s–60s | Module-level shared stores, already migrated in the first tranche: the store's own timer IS the fallback, so their `useLiveRefetch` passes `fallbackPollMs: 0`. |
