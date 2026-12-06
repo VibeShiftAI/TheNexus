@@ -8,6 +8,7 @@ import { bindMediaSpeech, claimMediaSpeech } from "@/lib/speech-ownership";
 import { reportClientActivity } from "@/lib/active-client";
 import type { ChatAudioItem } from "@/lib/chat-audio";
 import { floatingControlRef } from "@/lib/floating-controls";
+import { reconcileReplyNotes } from "@/lib/chat-reply-notes";
 
 // ────────────────────────────────────────────────────────────
 // Shared types (also used by ai-terminal.tsx)
@@ -209,7 +210,7 @@ function apiBase(): string {
 const LEGACY_TERMINAL_THREAD_KEY = 'cortex_thread_id';
 
 function mapStoredMessage(m: any): Message {
-    return {
+    const message: Message = {
         id: m.id,
         conversation_id: m.conversation_id,
         role: m.role,
@@ -219,6 +220,8 @@ function mapStoredMessage(m: any): Message {
         attachments: mapAttachments(m ?? {}),
         metadata: m.metadata,
     };
+    reconcileReplyNotes(message);
+    return message;
 }
 
 /**
@@ -590,6 +593,8 @@ export function CortexProvider({ children }: { children: ReactNode }) {
             // Only append messages for the conversation on screen — events
             // for other conversations would silently corrupt the view.
             const eventConversation = incoming.conversation_id || event.conversationId;
+            const nextMessage = mapStoredMessage({ ...incoming, conversation_id: eventConversation,
+                created_at: incoming.created_at ?? Date.now() });
             if (eventConversation && activeConversation.current.id && eventConversation !== activeConversation.current.id) {
                 return;
             }
@@ -603,17 +608,6 @@ export function CortexProvider({ children }: { children: ReactNode }) {
                     .then(({ dispatchStatusCondition }) => dispatchStatusCondition(meta.condition!))
                     .catch(() => { /* presentation only */ });
             }
-
-            const nextMessage: Message = {
-                id: incoming.id,
-                conversation_id: incoming.conversation_id || event.conversationId,
-                role: incoming.role,
-                content: incoming.content,
-                timestamp: incoming.created_at ? new Date(incoming.created_at) : new Date(),
-                voiceData: Array.isArray(incoming.voiceData) ? incoming.voiceData : undefined,
-                attachments: mapAttachments(incoming),
-                metadata: incoming.metadata,
-            };
 
             setMessages(prev => {
                 if (nextMessage.id && prev.some(message => message.id === nextMessage.id)) {

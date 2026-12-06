@@ -15,7 +15,7 @@ import { transcribeChatClip } from "@/lib/chat-uploads";
 import { SendNotesButton } from "@/components/chat/reply-note";
 import type { ReplyNoteStore } from "@/lib/chat-reply-notes";
 import { AttachmentChips } from "@/components/chat/attachment-chips";
-import { clearChatDraft, readChatDraft, writeChatDraft } from "@/lib/chat-draft";
+import { clearChatDraft, NOTE_REPLY_CONFIRMED, readChatDraft, writeChatDraft } from "@/lib/chat-draft";
 import type { AttachmentPreview } from "@/hooks/use-file-attachments";
 
 export interface ChatComposerProps {
@@ -60,6 +60,9 @@ export function ChatComposer({ isInline, isOpen, loading, isRecording, hasAudio,
     useEffect(() => {
         const draft = readChatDraft();
         if (draft) setInput((prev) => prev || draft);
+        const onConfirmed = (event: Event) => setInput(value => value === (event as CustomEvent<string>).detail ? "" : value);
+        window.addEventListener(NOTE_REPLY_CONFIRMED, onConfirmed);
+        return () => window.removeEventListener(NOTE_REPLY_CONFIRMED, onConfirmed);
     }, []);
 
     const resizeInput = useCallback(() => {

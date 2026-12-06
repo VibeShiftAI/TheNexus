@@ -98,3 +98,135 @@ test("a fresh store retries offscreen notes with their original turn ID and comp
     reloaded.finish(after, true);
     assert.equal(createReplyNoteStore(id).get(), null);
 });
+
+test("an unconfirmed turn keeps its exact payload across edits and a closed tab", async () => {
+    const { createReplyNoteStore } = await import("../src/lib/chat-reply-notes.ts");
+    const id = "closed-tab";
+    const store = createReplyNoteStore(id);
+    store.edit(rows[0], "Keep original", rows);
+    store.edit(rows[1], "Before correction", rows);
+    const first = store.begin("Original reply");
+    store.edit(rows[1], "Corrected", rows);
+    store.finish(first, false);
+    store.edit(rows[2], "Also send this", rows);
+    window.sessionStorage.clear();
+
+    const reopened = createReplyNoteStore(id);
+    assert.deepEqual(reopened.get()?.notes.map(n => n.text), ["Keep original", "Corrected", "Also send this"]);
+    assert.equal(createReplyNoteStore(id + "-other").get(), null);
+    const retry = reopened.begin("Different reply");
+    assert.deepEqual(retry, first);
+    reopened.finish(retry, true);
+    const next = reopened.begin("Different reply");
+    assert.notEqual(next.id, first.id);
+    assert.deepEqual(next.notes.map(n => n.text), ["Corrected", "Also send this"]);
+    assert.equal(next.reply, "Different reply");
+    reopened.finish(next, true);
+    assert.equal(createReplyNoteStore(id).get(), null);
+});
+
+test("retry before history catches up delivers only the new revisions and new composer text", async t => {
+    const { container, unmount } = mountTerminal(rows);
+    t.after(unmount);
+    act(() => cortexTestStore.setConversation("retry-without-history", rows));
+    const deliveries = new Map();
+    const attempts = [];
+    t.mock.method(globalThis, "fetch", async (url, init) => {
+        if (init?.method !== "POST") return Response.json({});
+        const { clientMessageId, message } = JSON.parse(init.body);
+        attempts.push({ clientMessageId, message });
+        if (!deliveries.has(clientMessageId)) deliveries.set(clientMessageId, message);
+        if (attempts.length === 1) return new Response(null, { status: 502 });
+        return Response.json({ response: "Saved", assistantMessageId: clientMessageId + ":reply" });
+    });
+    addNote(container, 0, "Already delivered");
+    await act(async () => buttons(container, "Send notes")[0].click());
+    addNote(container, 1, "Fresh note");
+    const composer = container.querySelector('[aria-label="Message Praxis"]');
+    typeCharacter(composer, "New reply");
+    await act(async () => container.querySelector('[aria-label="Send message"]').click());
+    assert.deepEqual(attempts[1], attempts[0], "an unknown outcome is resolved with the original exact turn");
+    const delivered = [...deliveries.values()];
+    assert.equal(delivered.length, 2);
+    assert.match(delivered[0], /Already delivered/);
+    assert.doesNotMatch(delivered[1], /Already delivered/);
+    assert.match(delivered[1], /Fresh note[\s\S]*New reply/);
+    assert.equal(composer.value, "");
+    assert.equal(editors(container).length, 0);
+});
+
+test("only a successful reply linked to the submitted turn confirms the notes and their composer", async () => {
+    const { conversationNotes, reconcileReplyNotes } = await import("../src/lib/chat-reply-notes.ts");
+    const { bindNoteReply, writeChatDraft } = await import("../src/lib/chat-draft.ts");
+    const id = "exact-receipt";
+    const { container, unmount } = mountTerminal(rows);
+    try {
+        act(() => cortexTestStore.setConversation(id, rows));
+        addNote(container, 0, "Must keep");
+        const composer = container.querySelector('[aria-label="Message Praxis"]');
+        typeCharacter(composer, "Bundled reply");
+        const store = conversationNotes(id);
+        let submitted;
+        act(() => {
+            submitted = store.begin(composer.value);
+            bindNoteReply(submitted.id, composer.value);
+            store.finish(submitted, false);
+        });
+        const receipt = { ...rows[0], conversation_id: id, id: submitted.id + ":reply", metadata: { replyTo: submitted.id } };
+        for (const message of [
+            { ...receipt, id: submitted.id, role: "user" },
+            { ...receipt, conversation_id: "another-conversation" },
+            { ...receipt, metadata: { replyTo: "other-turn" } },
+            { ...receipt, metadata: { ...receipt.metadata, state: "uncertain" } },
+        ]) {
+            act(() => reconcileReplyNotes(message));
+            assert.equal(store.get().pending.id, submitted.id);
+            assert.equal(composer.value, "Bundled reply");
+        }
+        act(() => reconcileReplyNotes(receipt));
+        assert.equal(store.get(), null);
+        assert.equal(composer.value, "");
+    } finally { unmount(); writeChatDraft(""); }
+});
+
+test("previously saved session drafts migrate with their original retry identity", async () => {
+    const { createReplyNoteStore } = await import("../src/lib/chat-reply-notes.ts");
+    const key = "nexus:chat-reply-notes:legacy";
+    const original = { id: "old-turn", reply: "Old reply", notes: [
+        { messageId: rows[0].id, timestamp: rows[0].timestamp.toISOString(), opening: "Opening", text: "Old note", revision: "old-revision" },
+    ] };
+    window.sessionStorage.setItem(key, JSON.stringify(original));
+    assert.deepEqual(createReplyNoteStore("legacy").get().notes, original.notes);
+    window.sessionStorage.clear();
+    const store = createReplyNoteStore("legacy");
+    assert.deepEqual(store.begin(""), original);
+    store.finish(original, true);
+    assert.equal(createReplyNoteStore("legacy").get(), null);
+});
+
+test("after an explicit rejection, editing and resending delivers the current notes", async t => {
+    const { container, unmount } = mountTerminal(rows);
+    t.after(unmount);
+    act(() => cortexTestStore.setConversation("rejected-before-work", rows));
+    const posts = [];
+    t.mock.method(globalThis, "fetch", async (_url, init) => {
+        if (init?.method !== "POST") return Response.json({});
+        const post = JSON.parse(init.body);
+        posts.push(post);
+        return Response.json(post.clientMessageId === posts[0].clientMessageId
+            ? { state: "rejected", error: "request_rejected", response: "Rejected before work began" }
+            : { response: "Accepted", assistantMessageId: post.clientMessageId + ":reply" });
+    });
+    addNote(container, 0, "Keep after rejection");
+    addNote(container, 1, "Fix this");
+    const send = () => act(async () => buttons(container, "Send notes")[0].click());
+    await send();
+    assert.equal(editors(container).length, 2);
+    await send();
+    assert.equal(posts[1].clientMessageId, posts[0].clientMessageId);
+    typeCharacter(editors(container)[1], " now corrected");
+    await send();
+    assert.notEqual(posts[2].clientMessageId, posts[0].clientMessageId);
+    assert.match(posts[2].message, /Keep after rejection[\s\S]*Fix this now corrected/);
+    assert.equal(editors(container).length, 0);
+});

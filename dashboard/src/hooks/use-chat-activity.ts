@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import {acquireLiveSocket} from '@/lib/live-socket';
-import {deriveChatActivity,type ChatActivitySnapshot,type ChatTurn,type ChatPhase} from '@/lib/chat-activity';
+import {acceptedChatReply,deriveChatActivity,type ChatActivitySnapshot,type ChatTurn,type ChatPhase} from '@/lib/chat-activity';
 
 let local:ChatTurn|null=null;
 const listeners=new Set<()=>void>();
@@ -41,7 +41,7 @@ export function useChatActivity(conversationId:string|null,now:number) {
 }
 
 export function noteReplyOutcome(clientMessageId: string, reply: { state?: string; error?: string; historySaved?: boolean }) {
-    const failed = ['rejected', 'uncertain', 'failed'].includes(reply.state ?? '') || !!reply.error;
+    const failed = !acceptedChatReply(reply);
     noteChatSend(clientMessageId, failed || reply.historySaved === false ? 'failed' : 'completed', {
         detail: failed ? reply.error || reply.state : reply.historySaved === false
             ? 'Praxis replied, but Nexus could not save the reply to conversation history.' : undefined,

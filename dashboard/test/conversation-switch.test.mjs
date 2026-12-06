@@ -32,11 +32,11 @@ function gate() {
     return { promise, resolve };
 }
 
-async function fixture(t, operation, delay, { rejectNavigation = false, modelReply, sendPost, ingestPost } = {}) {
+async function fixture(t, operation, delay, { rejectNavigation = false, modelReply, sendPost, ingestPost, targetHistory = ['Destination history'] } = {}) {
     const target = await db.createConversation('praxis', 'History ' + t.name);
     const previous = await db.createConversation('praxis', 'Previous');
     const seed = (id, content) => db.saveChatMessage({ conversation_id: id, mode: 'praxis', role: 'assistant', content });
-    await seed(target.id, 'Destination history');
+    for (const content of targetHistory) await seed(target.id, content);
     await seed(previous.id, 'Previous history');
 
     const app = express();
@@ -637,3 +637,66 @@ test('a successful /ingest across a repeat pick keeps one row and raises no noti
     assert.equal(view.host.querySelectorAll('[role="alert"]').length, 0);
     assert.deepEqual(turnLookups(), []);
 });
+
+for (const reopen of [true, false]) {
+    test(`lost notes response delivers only the edits after ${reopen ? 'reopening saved chat history' : 'retrying before history arrives'}`, async t => {
+        const firstSaved = gate();
+        const loseResponse = gate();
+        t.after(loseResponse.resolve);
+        let drop = true;
+        const view = await fixture(t, 'switch', 'response', {
+            targetHistory: ['Keep', 'Correct', 'Remove', 'Add', 'Latest'],
+            sendPost: async request => {
+                const response = await request();
+                if (!drop) return response;
+                drop = false;
+                await response.text(); // Nexus has saved the real streamed reply in SQLite.
+                firstSaved.resolve();
+                await loseResponse.promise;
+                return new Response(null, { status: 502 });
+            },
+        });
+        await act(async () => { view.release.resolve(); });
+        await view.until(() => view.currentId() === view.target.id);
+        const noteRow = title => [...view.host.querySelectorAll('[data-message-row="assistant"]')]
+            .find(row => row.querySelector('p')?.textContent === title);
+        const button = (row, text) => [...row.querySelectorAll('button')].find(b => b.textContent.includes(text));
+        const add = (title, text) => {
+            const row = noteRow(title);
+            act(() => button(row, 'Add note').click());
+            typeCharacter(row.querySelector('textarea'), text);
+        };
+        add('Keep', 'Accepted as written');
+        add('Correct', 'Original version');
+        add('Remove', 'Later removed');
+        const composer = view.host.querySelector('[aria-label="Message Praxis"]');
+        typeCharacter(composer, 'Original composer reply');
+        await act(async () => { pressKey(composer, 'Enter'); await firstSaved.promise; });
+        typeCharacter(noteRow('Correct').querySelector('textarea'), ' with correction');
+        await act(async () => { loseResponse.resolve(); });
+        await view.until(() => !composer.disabled);
+        add('Add', 'Fresh note');
+        act(() => button(noteRow('Remove'), 'Remove note').click());
+        typeCharacter(composer, ' amended');
+        if (reopen) {
+            await view.pick(view.target);
+            await view.until(() => view.rows('assistant').some(row => row.includes('Test reply')));
+            assert.deepEqual([...view.host.querySelectorAll('[aria-label="Reply note"]')].map(el => el.value).sort(),
+                ['Fresh note', 'Original version with correction']);
+        }
+        pressKey(composer, 'Enter');
+        await view.until(() => composer.value === '' && !composer.disabled);
+        const upstream = globalThis.fetch.mock.calls
+            .filter(({ arguments: [url] }) => new URL(url, 'http://x').pathname === '/api/chat')
+            .map(({ arguments: [, init] }) => JSON.parse(init.body));
+        assert.equal(upstream.length, 2);
+        assert.notEqual(upstream[0].idempotency_key, upstream[1].idempotency_key);
+        assert.match(upstream[0].message, /Accepted as written/);
+        assert.match(upstream[0].message, /Later removed/);
+        assert.doesNotMatch(upstream[1].message, /Accepted as written|Later removed/);
+        assert.match(upstream[1].message, /Original version with correction/);
+        assert.match(upstream[1].message, /Fresh note/);
+        assert.match(upstream[1].message, /Original composer reply amended/);
+        assert.equal(view.host.querySelectorAll('[aria-label="Reply note"]').length, 0);
+    });
+}

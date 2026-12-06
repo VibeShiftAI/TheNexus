@@ -1,4 +1,7 @@
 export type ChatPhase = 'sending' | 'received' | 'working' | 'replying' | 'completed' | 'failed';
+export function acceptedChatReply(reply: { state?: string; error?: string }) {
+  return !['rejected', 'uncertain', 'failed'].includes(reply.state ?? '') && !reply.error;
+}
 export interface ChatTurn {
   id:string; conversationId:string|null; preview?:string; phase:ChatPhase;
   receivedAt:string; updatedAt:string; detail?:string; acceptedAt?:string;

@@ -41,6 +41,7 @@ import { useChatTurnSteps } from "@/hooks/use-chat-turn-steps";
 import { useFileAttachments } from "@/hooks/use-file-attachments";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { conversationNotes, createClientMessageId, formatReplyNotes } from "@/lib/chat-reply-notes";
+import { bindNoteReply } from "@/lib/chat-draft";
 import { ReplyNoteEditor } from "@/components/chat/reply-note";
 import { ComposerRow } from "@/components/chat/composer";
 import { ConversationList } from "@/components/chat/conversation-list";
@@ -183,10 +184,23 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
         const files = notesOnly ? [] : attachedFiles;
         const clip = notesOnly || interruptTurnId ? null : audioBlob;
         if (isRecording || (loading && !turnSteps.interruptTurnId && !interruptTurnId) || notes?.isSending()) return false;
-        const reply = rawText.trim();
-        const bundle = notes?.begin(reply);
-        if (notesOnly && !bundle) return false;
-        const text = bundle && noteConversation ? formatReplyNotes(noteConversation, bundle) : reply;
+        const text = rawText.trim();
+        if (notes?.hasNotesFor(text) && noteConversation) {
+            return notes.submit(text, (bundle, retry, includeAttachments) => new Promise<boolean>(resolve => {
+                if (!notesOnly && text === bundle.reply) bindNoteReply(bundle.id, text);
+                const opened = sendTurn(formatReplyNotes(noteConversation, bundle), bundle.id,
+                    includeAttachments ? files : [], includeAttachments ? clip : null,
+                    interruptTurnId, noteConversation, resolve, retry);
+                void Promise.resolve(opened).then(ok => { if (!ok) resolve(false); }, () => resolve(false));
+            })).then(accepted => {
+                if (accepted && !notesOnly) {
+                    clearAttachments(attachedPreviews);
+                    if (clip) clearAudio();
+                }
+                return accepted;
+            });
+        }
+        if (notesOnly) return false;
         if (!text && !files.length && !clip) return false;
 
         // ---------------------------------------------------------------
@@ -215,7 +229,11 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             }, chat => { void runIngest(payload, isUrl, chat, rowPayload !== payload); });
         }
 
-        // Build user message content
+        return sendTurn(text, createClientMessageId(), files, clip, interruptTurnId);
+    };
+
+    const sendTurn = (text: string, clientMessageId: string, files: File[], clip: Blob | null,
+        interruptTurnId?: string, expectedConversation?: string, acknowledge?: (accepted: boolean) => void, retry = false) => {
         let messageContent = text;
         if (files.length > 0) {
             messageContent += messageContent ? '\n\n' : '';
@@ -226,7 +244,6 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             messageContent += `🎤 Voice memo attached (${recordingTime}s)`;
         }
 
-        const clientMessageId = bundle?.id ?? createClientMessageId();
         const userMessage: Message = {
             id: clientMessageId,
             role: 'user',
@@ -235,30 +252,15 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             timestamp: new Date(),
         };
 
-        // A bundle keeps its turn ID through a lost response and a same-tab reload.
-        // Only an acknowledgement for this snapshot can release its notes.
-        const send = (acknowledge?: (accepted: boolean) => void) => sendInConversation(userMessage, chat => {
+        return sendInConversation(userMessage, chat => {
             noteChatSend(clientMessageId, 'sending', { conversationId: chat.id, preview: messageContent });
-            if (!bundle) {
+            if (!acknowledge) {
                 clearAttachments(attachedPreviews);
                 clearAudio();
             }
             chatTurnSteps.begin(clientMessageId, chat.id, 'Sending your message…');
-            void runSend(chat, text, clientMessageId, files, clip, 0, messageContent, interruptTurnId, acknowledge);
-        }, bundle ? noteConversation ?? undefined : undefined);
-        if (!bundle || !notes) return send();
-        return new Promise<boolean>(resolve => {
-            void Promise.resolve(send(resolve)).then(opened => { if (!opened) resolve(false); }, () => resolve(false));
-        }).then(accepted => {
-            notes.finish(bundle, accepted);
-            if (accepted && !notesOnly) {
-                clearAttachments(attachedPreviews);
-                if (clip) clearAudio();
-            }
-            // On an ambiguous retry, the confirmed turn belongs to the original
-            // reply. Keep any different text the operator has since typed.
-            return accepted && (notesOnly || reply === bundle.reply);
-        });
+            void runSend(chat, text, clientMessageId, files, clip, 0, messageContent, interruptTurnId, acknowledge, retry);
+        }, expectedConversation);
     };
 
     const runIngest = async (payload: string, isUrl: boolean, chat: SendConversation, rowCutPayload: boolean) => {
@@ -333,9 +335,14 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
     };
 
     // `submitted` is the row's text: the message plus every attached file and voice memo.
-    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string, acknowledge?: (accepted: boolean) => void) => {
+    const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string, acknowledge?: (accepted: boolean) => void, retry = false) => {
         const { setMessages } = chat;
         let receivedReply: Message | undefined;
+        const acknowledgeOutcome = (result: Parameters<typeof noteReplyOutcome>[1]) => {
+            if (acknowledge && result.state === "rejected") conversationNotes(chat.id)?.reject(clientMessageId);
+            const accepted = noteReplyOutcome(clientMessageId, result);
+            acknowledge?.(accepted);
+        };
         const reportFailure = (detail: string) => {
             noteChatSend(clientMessageId, 'failed', { detail });
             if (!chat.isVisible()) {
@@ -352,7 +359,8 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             const { fileContents, uploadedAttachments } = await prepareChatFiles(filesToUpload);
             const base64Audio = await voiceClipBase64(currentAudioBlob);
 
-            const canStreamPraxis = !base64Audio && uploadedAttachments.length === 0;
+            // The JSON route checks for the saved reply by turn ID before relaying a retry.
+            const canStreamPraxis = !retry && !base64Audio && uploadedAttachments.length === 0;
             const streamingAssistantId = canStreamPraxis ? createClientMessageId() : null;
             const requestBody = JSON.stringify({
                 message: text || (currentAudioBlob ? "Voice recording attached" : `Please analyze the attached file(s): ${filesToUpload.map(f => f.name).join(', ')}`),
@@ -432,8 +440,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 turnSteps.fold(clientMessageId, messageKey(finalMessage), finalEvent);
                 if (finalEvent?.morningKickoff) dispatchMorningKickoff();
                 relayDisplayDirective(chat, finalEvent, relayDepth);
-                const accepted = noteReplyOutcome(clientMessageId, finalEvent);
-                acknowledge?.(accepted);
+                acknowledgeOutcome(finalEvent);
                 receivedReply = finalMessage;
                 return;
             }
@@ -458,8 +465,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             void turnSteps.foldAfterReply(clientMessageId, messageKey(assistantMessage));
             if (data.morningKickoff) dispatchMorningKickoff();
             relayDisplayDirective(chat, data, relayDepth);
-            const accepted = noteReplyOutcome(clientMessageId, data);
-            acknowledge?.(accepted);
+            acknowledgeOutcome(data);
             receivedReply = assistantMessage;
         } catch (error: any) {
             reportFailure(error?.message || 'Reply could not be confirmed');
