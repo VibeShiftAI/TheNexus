@@ -1,0 +1,23 @@
+Dashboard browser check — production build with intercepted chat API
+PLAYWRIGHT_PATH="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright" node evidence/d66557b5/browser-check.cjs
+desktop 1280x800: drafts restored after sign-in navigation; failed send kept both; retry used the same ID and text; one operator row; accepted notes cleared
+phone 390x844: drafts restored after sign-in navigation; failed send kept both; retry used the same ID and text; one operator row; accepted notes cleared
+Dashboard tests — cd dashboard && npm test
+ℹ tests 1664
+ℹ pass 1664
+ℹ fail 0
+ℹ skipped 0
+TypeScript — cd dashboard && node_modules/.bin/tsc --noEmit --incremental false — exit 0 after the build
+Production build — cd dashboard && NEXT_PUBLIC_API_URL=http://127.0.0.1:1 npm run build -- --webpack — exit 0
+✓ Compiled successfully in 19.7s
+Relay tests — npm test -- --runInBand --runTestsByPath server/__tests__/ai-chat-durable-dedupe-runtime.test.js server/__tests__/ai-chat-turn-status.test.js server/__tests__/ai-chat-praxis-stream.test.js
+Test Suites: 3 passed, 3 total
+Tests:       14 passed, 14 total
+Lint comparison — dispatch baseline 135c33d92cdc versus feature commit 95725a10
+On both revisions, cd dashboard && npm run lint prints ESLint 4.1.1 usage and exits 0 without checking source.
+With an explicit target (eslint src/components/ai-terminal.tsx), both exit 1: ESLint couldn't find a configuration file.
+Independent run in each dashboard directory: /tmp/d66557-lint/node_modules/.bin/eslint --config /tmp/d66557-lint/eslint.config.mjs src test scripts --format json
+Both runs used ESLint 9.39.5, eslint-config-next 16.1.6 and the same unchanged dashboard/eslint.config.mjs.
+Baseline: 451 errors, 137 warnings. Branch: 449 errors, 137 warnings. Both exit 1.
+Additional findings by file, rule and diagnostic title: 0.
+Removed: 2 src/components/ai-terminal.tsx @typescript-eslint/no-explicit-any (Unexpected any. Specify a different type.)
