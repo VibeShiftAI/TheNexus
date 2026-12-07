@@ -109,7 +109,7 @@ function turnTimingOf(event) {
     return timing;
 }
 
-async function writePraxisStreamToClient({ praxisResponse, res, db, io, conversationId, clientMessageId, metadata = {}, onReply = () => {} }) {
+async function writePraxisStreamToClient({ praxisResponse, res, db, io, conversationId, clientMessageId, metadata = {}, onReply = () => {}, onFinalWritten }) {
     const { buildChatMessageEvent, buildPraxisAssistantMetadata } = require('../chat-message-format');
     const decoder = new TextDecoder();
     const reader = praxisResponse.body?.getReader?.();
@@ -240,7 +240,7 @@ async function writePraxisStreamToClient({ praxisResponse, res, db, io, conversa
         ...displayDirective,
         ...turnTiming,
     };
-    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    res.write(`data: ${JSON.stringify(payload)}\n\n`, onFinalWritten);
     res.write('data: [DONE]\n\n');
     return payload;
 }
@@ -452,6 +452,20 @@ function createAIChatRouter({ db, io }) {
         let conversationId = null;
         let conversationContext;
         const activityId = clientMessageId || require('crypto').randomUUID();
+        // Legacy agent/cortex mode tells Praxis to drive Cortex System-2
+        // instead of its normal agent loop; that path is non-streaming
+        // (the brain streams its artifacts to the Glass Box separately).
+        const isAgentMode = mode === 'agent' || mode === 'cortex';
+        const canStream = wantsEventStream(req) && !audio && !(attachments?.length > 0) && !isAgentMode;
+        const onClientClose = () => {
+            if (res.writableFinished) return;
+            const turnId = conversationContext?.currentMessage?.id ?? activityId;
+            console.warn(`[AI Chat] Client connection closed before the final event for turn ${JSON.stringify(turnId)}`);
+        };
+        if (canStream) {
+            if (res.destroyed) onClientClose();
+            else res.once('close', onClientClose);
+        }
         let activityAttempt;
         try {
             console.log(`[AI Chat] Relaying request to Praxis Agent (Port 54322)...`);
@@ -483,11 +497,6 @@ function createAIChatRouter({ db, io }) {
                 conversationContext = await readConversationContext(db, receipt);
             }
 
-            // Legacy agent/cortex mode tells Praxis to drive Cortex System-2
-            // instead of its normal agent loop; that path is non-streaming
-            // (the brain streams its artifacts to the Glass Box separately).
-            const isAgentMode = mode === 'agent' || mode === 'cortex';
-            const canStream = wantsEventStream(req) && !audio && !(attachments?.length > 0) && !isAgentMode;
             const praxisPayload = {
                 message: inlineFilesIntoMessage(message, files),
                 interruptTurnId: req.body.interruptTurnId,
@@ -537,6 +546,7 @@ function createAIChatRouter({ db, io }) {
                         conversationId,
                         clientMessageId: conversationContext?.currentMessage?.id ?? clientMessageId,
                         onReply: () => activity.update(activityId,'replying',undefined,activityAttempt),
+                        onFinalWritten: error => { if (!error) res.off('close', onClientClose); },
                     });
                     const failed = praxisTurnFailed(result);
                     activity.update(activityId,failed || !result.historySaved ? 'failed' : 'completed',

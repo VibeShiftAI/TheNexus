@@ -83,3 +83,34 @@ test('a completed stream retry archives the same exact reply instead of another 
     expect(rows.get('synthetic-replay:reply')?.content).toBe('Original confirmed answer');
     expect(replay).toContain('"historySaved":true');
 });
+
+test('an early client disconnect logs the turn once while its reply is still saved', async () => {
+    let finishStream;
+    global.fetch = jest.fn(async () => new Response(new ReadableStream({
+        start(controller) {
+            finishStream = () => {
+                controller.enqueue(new TextEncoder().encode('data: {"type":"final","response":"Recovered"}\n\n'));
+                controller.close();
+            };
+        },
+    })));
+    const warning = jest.spyOn(console, 'warn');
+    const closed = new Promise(resolve => server.once('request', (_req, res) => res.once('close', resolve)));
+    const saved = Promise.withResolvers();
+    db.saveChatMessage.mockImplementation(async row => {
+        if (row.role === 'assistant') saved.resolve(row);
+        return row;
+    });
+    const abort = new AbortController();
+    try {
+        await originalFetch(base, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: abort.signal,
+            body: JSON.stringify({ message: 'hello', clientMessageId: 'lost-stream', stream: true }) });
+        abort.abort();
+        await closed;
+        finishStream();
+        expect((await saved.promise).id).toBe('lost-stream:reply');
+        expect(warning.mock.calls.filter(([line]) => /lost-stream/.test(line))).toHaveLength(1);
+    } finally {
+        warning.mockRestore();
+    }
+});
