@@ -33,6 +33,7 @@ export interface TurnStatusNote {
 
 /** What the turn status route and the final frame report about a turn. */
 export interface TurnReceiptSteps {
+    reply?: { response?: string };
     active_turn_id?: string | null;
     state?: string;
     steps?: unknown;

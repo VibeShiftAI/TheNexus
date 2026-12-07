@@ -50,14 +50,18 @@ interface FollowOptions {
 }
 
 /** A saved reply, when there is one, arrives as a newer row and retires this notice. */
-function noteHowItEnded(id: string, receipt: TurnReceiptSteps) {
+function noteHowItEnded(id: string, receipt: TurnReceiptSteps, onReply?: (id: string, text: string) => void) {
+    if (typeof receipt.reply?.response === "string" && receipt.reply.response.trim()) {
+        onReply?.(id, receipt.reply.response);
+    }
     if (receipt.state !== "completed") chatTurnSteps.noteUnconfirmed(id);
 }
 
-async function followTurn(id: string, signal: AbortSignal, { adopt }: FollowOptions) {
+async function followTurn(id: string, signal: AbortSignal, { adopt }: FollowOptions, onReply?: (id: string, text: string) => void) {
     for (let first = true; !signal.aborted; first = false) {
         if (!first) await pause(chatTurnSteps.followSpacing(), signal);
         if (signal.aborted) return;
+        if (!adopt && !chatTurnSteps.has(id)) return;
         if (document.hidden) continue;
         try {
             const receipt = await readTurn(id, signal);
@@ -74,13 +78,13 @@ async function followTurn(id: string, signal: AbortSignal, { adopt }: FollowOpti
             }
             const running = receipt.state === "in_progress";
             if (adopt && !chatTurnSteps.has(id)) {
-                if (!running) { noteHowItEnded(id, receipt); return; }
+                if (!running) { noteHowItEnded(id, receipt, onReply); return; }
                 chatTurnSteps.begin(id, adopt.conversationId, STILL_WORKING, true);
             }
             chatTurnSteps.applyReceipt(id, receipt);
             if (!running) {
                 chatTurnSteps.fold(id, `${id}:reply`, receipt);
-                noteHowItEnded(id, receipt);
+                noteHowItEnded(id, receipt, onReply);
                 return;
             }
         } catch {
@@ -91,10 +95,11 @@ async function followTurn(id: string, signal: AbortSignal, { adopt }: FollowOpti
     }
 }
 
-export function useChatTurnSteps({ messages, conversationId, isLoadingHistory }: {
+export function useChatTurnSteps({ messages, conversationId, isLoadingHistory, onRecoveredReply }: {
     messages: Message[];
     conversationId: string | null;
     isLoadingHistory: boolean;
+    onRecoveredReply?: (id: string, text: string) => void;
 }) {
     const folded = useSyncExternalStore(chatTurnSteps.subscribe, chatTurnSteps.getFolded, chatTurnSteps.getFolded);
     const interruptTurnId = useSyncExternalStore(chatTurnSteps.subscribe, () => chatTurnSteps.interruptTarget(conversationId), () => null);
@@ -104,10 +109,10 @@ export function useChatTurnSteps({ messages, conversationId, isLoadingHistory }:
         if (pollers.current.has(id)) return;
         const controller = new AbortController();
         pollers.current.set(id, controller);
-        void followTurn(id, controller.signal, options).finally(() => {
+        void followTurn(id, controller.signal, options, onRecoveredReply).finally(() => {
             if (pollers.current.get(id) === controller) pollers.current.delete(id);
         });
-    }, []);
+    }, [onRecoveredReply]);
 
     // A turn already being followed carries on when the terminal remounts.
     useEffect(() => {

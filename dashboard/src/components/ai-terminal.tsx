@@ -21,11 +21,12 @@
  * See docs/ai-terminal-map.md for the full inventory.
  */
 
-import { Fragment, useState, forwardRef, useImperativeHandle } from "react";
+import { Fragment, useMemo, useState, useSyncExternalStore, forwardRef, useImperativeHandle } from "react";
 import { Bot, Loader2, MessageSquare, Paperclip, Download } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { getAuthHeader } from "@/lib/auth";
+import { sendFailureMessage, transcriptWithNotices } from "@/lib/chat-send-notices";
 import { postChatTurn } from "@/lib/post-chat-turn";
 import { noteChatSend, noteReplyOutcome } from "@/hooks/use-chat-activity";
 import { readPraxisEventStream } from "@/lib/read-praxis-event-stream";
@@ -80,7 +81,10 @@ interface UnconfirmedSend {
 
 export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function AITerminal({ isOpen = true, onClose, mode = 'modal', hideHeader = false }, ref) {
     const isInline = mode === 'inline';
-    const { messages, setMessages, beginChatSend, conversationId, pendingConversationId, conversations, startNewConversation, switchConversation, loadConversations, deleteConversation, isLoadingHistory, hasMoreMessages, isLoadingMore, loadMoreMessages, chatAudio, playChatAudio, toggleChatAudio, pauseChatAudio } = useCortex();
+    const { messages: storedMessages, sendNotices, setMessages, beginChatSend, conversationId, pendingConversationId, conversations, startNewConversation, switchConversation, loadConversations, deleteConversation, isLoadingHistory, hasMoreMessages, isLoadingMore, loadMoreMessages, chatAudio, playChatAudio, toggleChatAudio, pauseChatAudio } = useCortex();
+    const turnNotices = useSyncExternalStore(sendNotices.subscribe, sendNotices.snapshot, sendNotices.snapshot);
+    const messages = useMemo(() => transcriptWithNotices(storedMessages, pendingConversationId ?? conversationId, turnNotices),
+        [storedMessages, pendingConversationId, conversationId, turnNotices]);
     const noteConversation = pendingConversationId ?? conversationId;
     const notes = conversationNotes(noteConversation);
     const latestPraxis = messages.findLast(message => message.role === "assistant" && !message.metadata?.relayError);
@@ -90,7 +94,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
     const loading = pendingSends > 0;
     const [unconfirmedSends, setUnconfirmedSends] = useState<UnconfirmedSend[]>([]);
     // A turn's status, steps and elapsed time live in the step store, outside the transcript.
-    const turnSteps = useChatTurnSteps({ messages, conversationId, isLoadingHistory });
+    const turnSteps = useChatTurnSteps({ messages, conversationId, isLoadingHistory, onRecoveredReply: sendNotices.recovered });
 
     // Scrollback + DOM render window + the history panel toggle.
     const {
@@ -337,22 +341,17 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
     // `submitted` is the row's text: the message plus every attached file and voice memo.
     const runSend = async (chat: SendConversation, text: string, clientMessageId: string, filesToUpload: File[], currentAudioBlob: Blob | null, relayDepth = 0, submitted = text, interruptTurnId?: string, acknowledge?: (accepted: boolean) => void, retry = false) => {
         const { setMessages } = chat;
+        sendNotices.begin(clientMessageId, chat.id, chat.history);
         let receivedReply: Message | undefined;
         const acknowledgeOutcome = (result: Parameters<typeof noteReplyOutcome>[1]) => {
             if (acknowledge && result.state === "rejected") conversationNotes(chat.id)?.reject(clientMessageId);
             const accepted = noteReplyOutcome(clientMessageId, result);
             acknowledge?.(accepted);
         };
-        const reportFailure = (detail: string) => {
-            noteChatSend(clientMessageId, 'failed', { detail });
-            if (!chat.isVisible()) {
-                setUnconfirmedSends(prev => [...prev, {
-                    id: clientMessageId,
-                    turnId: clientMessageId,
-                    heading: 'A message sent before you switched chats could not be confirmed.',
-                    text: submitted,
-                }]);
-            }
+        const reportFailure = (detail: string, row: Message) => {
+            const unconfirmed = sendNotices.failed(clientMessageId, row, chat.isVisible() ? undefined : submitted);
+            if (unconfirmed) noteChatSend(clientMessageId, 'failed', { detail });
+            return unconfirmed;
         };
         try {
             // Inline text files and uploaded attachments; the voice clip as base64 (lib/chat-uploads).
@@ -391,13 +390,12 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 // If the server included a user-facing response (e.g., Praxis proxy error),
                 // show it instead of a raw error so the user gets context
                 if (fallbackResponse) {
-                    reportFailure(detail);
-                    setMessages(prev => [...prev, {
+                    reportFailure(detail, {
                         role: 'assistant',
                         content: fallbackResponse,
                         metadata: { relayError: true },
                         timestamp: new Date(),
-                    }]);
+                    });
                     return;
                 }
                 throw new Error(`Server returned ${detail}`);
@@ -427,7 +425,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     content: finalEvent?.response || 'No response received',
                     timestamp: new Date(),
                     voiceData: finalEvent?.voiceData,
-                    metadata: { unsaved: !finalEvent?.assistantMessageId, suppressVoice: finalEvent?.suppressVoice === true },
+                    metadata: { replyTo: clientMessageId, unsaved: !finalEvent?.assistantMessageId, suppressVoice: finalEvent?.suppressVoice === true },
                 };
 
                 setMessages(prev => {
@@ -437,6 +435,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     }
                     return [...withoutStreaming, finalMessage];
                 });
+                sendNotices.delivered(clientMessageId);
                 turnSteps.fold(clientMessageId, messageKey(finalMessage), finalEvent);
                 if (finalEvent?.morningKickoff) dispatchMorningKickoff();
                 relayDisplayDirective(chat, finalEvent, relayDepth);
@@ -453,7 +452,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 content: data.response || 'No response received',
                 timestamp: new Date(),
                 voiceData: data.voiceData, // Attach any voice responses
-                ...(data.suppressVoice === true ? { metadata: { suppressVoice: true } } : {}),
+                metadata: { replyTo: clientMessageId, suppressVoice: data.suppressVoice === true },
             };
 
             setMessages(prev => {
@@ -462,29 +461,19 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                 }
                 return [...prev, assistantMessage];
             });
+            sendNotices.delivered(clientMessageId);
             void turnSteps.foldAfterReply(clientMessageId, messageKey(assistantMessage));
             if (data.morningKickoff) dispatchMorningKickoff();
             relayDisplayDirective(chat, data, relayDepth);
             acknowledgeOutcome(data);
             receivedReply = assistantMessage;
         } catch (error: any) {
-            reportFailure(error?.message || 'Reply could not be confirmed');
-            turnSteps.followAfterLoss(clientMessageId);
+            const unconfirmed = reportFailure(error?.message || 'Reply could not be confirmed', {
+                role: 'system', content: sendFailureMessage(clientMessageId, error), timestamp: new Date(),
+            });
+            if (unconfirmed) turnSteps.followAfterLoss(clientMessageId);
+            else turnSteps.fold(clientMessageId, clientMessageId + ":reply");
             console.error('AI Chat error:', error);
-            // Show a diagnostic error instead of the misleading "429 Rate Limit"
-            const errMsg = error?.message || String(error);
-            const isNetworkError = errMsg.includes('fetch') || errMsg.includes('network') || errMsg.includes('Failed to fetch') || error?.name === 'TypeError';
-            const isRateLimit = errMsg.includes('429') || errMsg.includes('Too many');
-            const userMessage = isRateLimit
-                ? `The request reached a rate limit (429).\n\n[Check this saved turn](/chat/turns/${encodeURIComponent(clientMessageId)}) before sending it again.`
-                : isNetworkError
-                ? `Connection lost while waiting for Praxis.\n\n[Check this saved turn](/chat/turns/${encodeURIComponent(clientMessageId)}) before resending; its work may still be running.`
-                : `Reply could not be confirmed: ${errMsg}\n\n[Check this saved turn](/chat/turns/${encodeURIComponent(clientMessageId)}) before sending it again.`;
-            setMessages(prev => [...prev, {
-                role: 'system',
-                content: userMessage,
-                timestamp: new Date(),
-            }]);
         } finally {
             acknowledge?.(false); // No-op after a confirmed receipt.
             // Display-report follow-ups reuse the originating chat handle.
@@ -619,7 +608,7 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
                     {foldedTurn && <FoldedTurnSteps turn={foldedTurn} />}
                     <MessageRow
                         msg={msg}
-                        noteEditor={notes && msg.role === "assistant" && msg.id && !msg.metadata?.unsaved && msg !== latestPraxis
+                        noteEditor={notes && msg.role === "assistant" && msg.id && !msg.metadata?.unsaved && !msg.metadata?.relayError && msg !== latestPraxis
                             ? <ReplyNoteEditor message={msg} history={messages} store={notes} /> : null}
                         rowKey={messageKey(msg)}
                         i={i}
@@ -652,12 +641,14 @@ export const AITerminal = forwardRef<AITerminalHandle, AITerminalProps>(function
             </div>
 
             {/* Input */}
-            {unconfirmedSends.map(failure => (
+            {[...unconfirmedSends, ...turnNotices.flatMap(({ turnId, offscreenText }) => offscreenText === undefined ? [] : [{
+                id: turnId, turnId, heading: 'A message sent before you switched chats could not be confirmed.', text: offscreenText,
+            }])].map(failure => (
                 <div key={failure.id} role="alert" className="shrink-0 rounded-md border border-amber-700/60 p-2 text-sm text-amber-200">
                     {failure.heading}
                     <p className="my-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words">{failure.text}</p>
                     {failure.turnId && <a className="mr-3 underline" href={`/chat/turns/${encodeURIComponent(failure.turnId)}`} target="_blank" rel="noreferrer">Check this saved turn</a>}
-                    <button type="button" className="underline" onClick={() => setUnconfirmedSends(prev => prev.filter(item => item.id !== failure.id))}>Dismiss</button>
+                    <button type="button" className="underline" onClick={() => failure.turnId ? sendNotices.dismissBanner(failure.turnId) : setUnconfirmedSends(prev => prev.filter(item => item.id !== failure.id))}>Dismiss</button>
                 </div>
             ))}
             <ComposerRow

@@ -700,3 +700,42 @@ for (const reopen of [true, false]) {
         assert.equal(view.host.querySelectorAll('[aria-label="Reply note"]').length, 0);
     });
 }
+
+for (const delivery of ['socket before failure', 'history after failure', 'socket after switching away']) {
+    test('a turn-specific reply settles the send notice: ' + delivery, async t => {
+        const { __sockets } = await import('./stubs/socket-io-client.mjs');
+        const failure = gate();
+        t.after(failure.resolve);
+        const view = await fixture(t, 'switch', 'response', {
+            sendPost: async () => { await failure.promise; return new Response(null, { status: 503 }); },
+        });
+        const field = submitDuringSwitch(view);
+        await act(async () => { view.release.resolve(); });
+        await view.until(() => view.posts.length === 1);
+        const turn = view.posts[0].clientMessageId;
+        const reply = { id: turn + ':reply', conversation_id: view.target.id, role: 'assistant', content: 'Recovered answer', mode: 'praxis' };
+        const notice = () => view.host.querySelector('a[href="/chat/turns/' + turn + '"]');
+        const push = row => act(() => __sockets.at(-1).__emit('chat-message', { conversationId: view.target.id, message: row }));
+        if (delivery === 'socket before failure') push(reply);
+        if (delivery === 'socket after switching away') {
+            await view.pick(view.previous);
+            await view.until(() => view.currentId() === view.previous.id);
+        }
+        await act(async () => { failure.resolve(); });
+        await view.until(() => !field.disabled);
+        if (delivery !== 'socket before failure') {
+            assert.equal(notice()?.textContent, 'Check this saved turn');
+            push({ ...reply, id: 'another-turn:reply' });
+            assert.ok(notice(), 'the same answer text from another turn must leave the link visible');
+            if (delivery === 'history after failure') {
+                await db.saveChatMessage(reply);
+                act(() => window.dispatchEvent(new window.Event('focus')));
+                await view.until(() => view.rows('assistant').filter(text => text.includes(reply.content)).length === 2);
+            } else {
+                push({ ...reply, id: 'legacy-row', metadata: { replyTo: turn } });
+                assert.deepEqual(view.rows('assistant').filter(text => text.includes(reply.content)), []);
+            }
+        }
+        assert.ok(!notice(), notice()?.parentElement?.textContent ?? 'the notice for the delivered turn is gone');
+    });
+}

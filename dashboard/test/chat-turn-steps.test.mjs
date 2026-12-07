@@ -507,3 +507,39 @@ test("the saved-turn page lists the steps of an in-flight turn and still copes w
     assert.equal(rows(host).length, 0);
     assert.match(host.textContent, /Saved answer/);
 });
+
+test("a status follow replaces a lost-connection notice only when it brings back the reply", async t => {
+    const result = Promise.withResolvers();
+    const chat = installChat(t, href => href.includes("/turns/") ? result.promise : null);
+    const { container } = begin(t);
+    await send(container);
+    await chat.write({ type: "delta", delta: "Partial answer" });
+    await chat.fail();
+    const link = () => container.querySelector('a[href="/chat/turns/' + chat.body.clientMessageId + '"]');
+    assert.match(container.textContent, /Connection lost while waiting for Praxis/);
+    assert.equal(link()?.textContent, "Check this saved turn");
+    await act(async () => { result.resolve(Response.json({ state: "completed", reply: { response: "Complete answer" } })); });
+    await flush();
+    assert.match(container.textContent, /Complete answer/);
+    assert.equal(link(), null);
+});
+
+test("a complete final frame survives a subsequent connection reset", async t => {
+    const chat = installChat(t);
+    const { container } = begin(t);
+    await send(container);
+    await chat.write({ type: "final", response: "Answer from the final frame", assistantMessageId: chat.body.clientMessageId + ":reply" });
+    await chat.fail();
+    assert.match(container.textContent, /Answer from the final frame/);
+    assert.doesNotMatch(container.textContent, /Connection lost while waiting for Praxis/);
+});
+
+test("a failed status with no reply keeps the original failure and saved-turn link", async t => {
+    const chat = installChat(t, href => href.includes("/turns/") ? Response.json({ state: "failed" }) : null);
+    const { container } = begin(t);
+    await send(container);
+    await chat.fail();
+    assert.ok(chat.reads.some(href => href.endsWith("/" + chat.body.clientMessageId)));
+    assert.match(container.textContent, /Connection lost while waiting for Praxis/);
+    assert.equal(container.querySelector('a[href="/chat/turns/' + chat.body.clientMessageId + '"]')?.textContent, "Check this saved turn");
+});

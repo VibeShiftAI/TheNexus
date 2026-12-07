@@ -37,3 +37,13 @@ test("optimistic id-less copies are not duplicated and unchanged lists return th
     const unchanged = mergeFetchedMessages(held, held.slice(0, 1));
     assert.equal(unchanged, held, "no additions → same array identity (no re-render)");
 });
+
+test("history recognizes a locally rendered reply with a different row ID for the same turn", () => {
+    const local = { id: "streamed", role: "assistant", content: "Done", metadata: { replyTo: "first" }, timestamp: new Date() };
+    const fetched = ["first", "second"].map(turn => ({
+        id: turn + ":reply", role: "assistant", content: "Done", timestamp: new Date(),
+    }));
+    const rows = mergeFetchedMessages([local], fetched);
+    assert.equal(rows.length, 2, "each turn's answer appears exactly once");
+    assert.ok(rows.some(row => row.id === "second:reply"));
+});

@@ -56,7 +56,14 @@ export async function readPraxisEventStream(
         buffer += decoder.decode(value, { stream: true });
         const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || '';
-        frames.forEach(handleFrame);
+        for (const frame of frames) {
+            handleFrame(frame);
+            if (finalEvent) {
+                // The final frame is sufficient even if the connection drops before EOF.
+                reader.releaseLock();
+                return finalEvent;
+            }
+        }
     }
 
     buffer += decoder.decode();

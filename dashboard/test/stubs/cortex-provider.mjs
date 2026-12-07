@@ -3,7 +3,8 @@
 // messages (streaming, resync inserts, pagination prepends) from outside
 // React. mergeFetchedMessages is re-exported from the REAL provider so its
 // behavior stays under test, not stubbed.
-import { useSyncExternalStore, useCallback } from "react";
+import { createChatSendNotices } from "../../src/lib/chat-send-notices.ts";
+import { useSyncExternalStore, useCallback, useState } from "react";
 
 export { mergeFetchedMessages } from "../../src/components/cortex-provider.tsx";
 
@@ -64,6 +65,7 @@ const asyncNoop = async () => {};
 const EMPTY_SET = new Set();
 
 export function useCortex() {
+    const [sendNotices] = useState(createChatSendNotices);
     const messages = useSyncExternalStore(subscribe, () => state.messages);
     const conversationId = useSyncExternalStore(subscribe, () => state.conversationId);
     const hasMoreMessages = useSyncExternalStore(subscribe, () => state.hasMoreMessages);
@@ -75,6 +77,7 @@ export function useCortex() {
         state.loadMoreCalls += 1;
     }, []);
     return {
+        sendNotices,
         messages,
         setMessages,
         beginChatSend(message) {

@@ -8,6 +8,8 @@ import { bindMediaSpeech, claimMediaSpeech } from "@/lib/speech-ownership";
 import { reportClientActivity } from "@/lib/active-client";
 import type { ChatAudioItem } from "@/lib/chat-audio";
 import { floatingControlRef } from "@/lib/floating-controls";
+import { chatTurnSteps } from "@/lib/chat-turn-steps";
+import { createChatSendNotices, replyTurnId } from "@/lib/chat-send-notices";
 import { reconcileReplyNotes } from "@/lib/chat-reply-notes";
 
 // ────────────────────────────────────────────────────────────
@@ -162,6 +164,7 @@ interface ConversationSnapshot {
 }
 
 interface CortexContextValue {
+    sendNotices: ReturnType<typeof createChatSendNotices>;
     beginChatSend: (message: Message, expectedConversation?: string) => SendConversation | Promise<SendConversation>;
     messages: Message[];
     setMessages: Dispatch<SetStateAction<Message[]>>;
@@ -209,26 +212,12 @@ function apiBase(): string {
 /** Thread id the retired LangGraph terminal left in browser storage. */
 const LEGACY_TERMINAL_THREAD_KEY = 'cortex_thread_id';
 
-function mapStoredMessage(m: any): Message {
-    const message: Message = {
-        id: m.id,
-        conversation_id: m.conversation_id,
-        role: m.role,
-        content: m.content,
-        timestamp: new Date(m.created_at),
-        voiceData: Array.isArray(m.voiceData) ? m.voiceData : undefined,
-        attachments: mapAttachments(m ?? {}),
-        metadata: m.metadata,
-    };
-    reconcileReplyNotes(message);
-    return message;
-}
-
 /**
  * Merge a freshly fetched tail of the active conversation into the local
  * message list — the reconnect/visibility catch-up. Messages we don't
  * already hold are merged in CHRONOLOGICAL position: dedup by server id when
- * present, then by exact (role, content) so optimistic local copies
+ * present or by linked turn for a reply, then by exact (role, content) for
+ * unlinked messages so optimistic local copies
  * (in-flight sends, streamed replies that never got an id) aren't
  * duplicated.
  *
@@ -245,9 +234,12 @@ export function mergeFetchedMessages(prev: Message[], fetched: Message[]): Messa
     if (prev.length === 0) return fetched;
     const ids = new Set(prev.map(m => m.id).filter(Boolean));
     const bodies = new Set(prev.map(m => `${m.role}\u0000${m.content}`));
-    const additions = fetched.filter(m =>
-        !(m.id && ids.has(m.id)) && !bodies.has(`${m.role}\u0000${m.content}`)
-    );
+    const repliedTurns = new Set(prev.map(replyTurnId).filter(Boolean));
+    const additions = fetched.filter(message => {
+        if (message.id && ids.has(message.id)) return false;
+        const turnId = replyTurnId(message);
+        return turnId ? !repliedTurns.has(turnId) : !bodies.has(`${message.role}\u0000${message.content}`);
+    });
     if (additions.length === 0) return prev;
     const at = (m: Message) =>
         m.timestamp instanceof Date && !Number.isNaN(m.timestamp.getTime())
@@ -261,6 +253,23 @@ export function mergeFetchedMessages(prev: Message[], fetched: Message[]): Messa
 // ────────────────────────────────────────────────────────────
 
 export function CortexProvider({ children }: { children: ReactNode }) {
+    const [sendNotices] = useState(createChatSendNotices);
+    const mapStoredMessage = useCallback((m: any): Message => {
+        const message: Message = {
+            id: m.id,
+            conversation_id: m.conversation_id,
+            role: m.role,
+            content: m.content,
+            timestamp: new Date(m.created_at),
+            voiceData: Array.isArray(m.voiceData) ? m.voiceData : undefined,
+            attachments: mapAttachments(m ?? {}),
+            metadata: m.metadata,
+        };
+        const turnId = replyTurnId(message);
+        if (turnId && sendNotices.delivered(turnId)) chatTurnSteps.fold(turnId, message.id);
+        reconcileReplyNotes(message);
+        return message;
+    }, [sendNotices]);
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversationId, setConversationId] = useState<string | null>(null);
     const [conversations, setConversations] = useState<ChatConversation[]>([]);
@@ -320,7 +329,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
         } catch (e) {
             console.warn('[CortexProvider] Resync failed:', e);
         }
-    }, [showConversation]);
+    }, [showConversation, mapStoredMessage]);
 
     // ── Fetch active conversation + history from server on mount ──
     useEffect(() => {
@@ -362,7 +371,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
         // terminal. Its pending-plan lookup (/api/terminal/state) has no server
         // any more, so drop the stale key instead of asking for it.
         localStorage.removeItem(LEGACY_TERMINAL_THREAD_KEY);
-    }, [showConversation]);
+    }, [showConversation, mapStoredMessage]);
 
     // ── Load conversation list ──
     const loadConversations = useCallback(async () => {
@@ -466,7 +475,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
             }
         }
         await loadConversations();
-    }, [loadConversations, showConversation]);
+    }, [loadConversations, showConversation, mapStoredMessage]);
 
     const startNewConversation = useCallback(() => openConversation(), [openConversation]);
 
@@ -511,7 +520,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
         } finally {
             setIsLoadingMore(false);
         }
-    }, [conversationId, hasMoreMessages, isLoadingMore, messages]);
+    }, [conversationId, hasMoreMessages, isLoadingMore, messages, mapStoredMessage]);
 
     // ── Persistent Socket.IO connection ──
     useEffect(() => {
@@ -670,7 +679,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
             socketRef.current = null;
             initialised.current = false;
         };
-    }, [resyncActiveConversation]);
+    }, [resyncActiveConversation, mapStoredMessage]);
 
     // ── Global chat audio engine ────────────────────────────────
     // A single detached HTMLAudioElement owned by the provider (root layout):
@@ -758,6 +767,7 @@ export function CortexProvider({ children }: { children: ReactNode }) {
 
     return (
         <CortexContext.Provider value={{
+            sendNotices,
             pendingConversationId: switchPreview?.id,
             messages: switchPreview?.outgoing ?? messages, setMessages, beginChatSend,
             conversationId: switchPreview === null ? conversationId : null, conversations,
