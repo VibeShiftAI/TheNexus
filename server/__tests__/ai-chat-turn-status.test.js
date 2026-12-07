@@ -114,3 +114,26 @@ test('an early client disconnect logs the turn once while its reply is still sav
         warning.mockRestore();
     }
 });
+
+test('closing the client stream after the final frame does not log an early disconnect', async () => {
+    global.fetch = jest.fn(async () => frames([{ type: 'final', response: 'Finished' }]));
+    const warning = jest.spyOn(console, 'warn');
+    const closed = new Promise(resolve => server.once('request', (_req, res) => res.once('close', resolve)));
+    try {
+        const response = await originalFetch(base, { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ message: 'hello', clientMessageId: 'finished-stream', stream: true }) });
+        const reader = response.body.getReader();
+        let received = '';
+        while (!received.includes('"type":"final"')) {
+            const { value, done } = await reader.read();
+            if (done) throw new Error('Final frame was not received');
+            received += new TextDecoder().decode(value);
+        }
+        await reader.cancel();
+        await closed;
+        expect(received).toContain('"response":"Finished"');
+        expect(warning.mock.calls.filter(([line]) => /Client connection closed before the final event/.test(line))).toHaveLength(0);
+    } finally {
+        warning.mockRestore();
+    }
+});

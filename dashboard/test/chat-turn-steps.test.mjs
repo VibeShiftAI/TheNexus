@@ -24,12 +24,12 @@ const rows =(root) => [...root.querySelectorAll("[data-step-status]")].map((row)
 /** A chat POST answered with a stream the test writes to; other reads go to `routes`. */
 function installChat(t, routes = () => null) {
     const original = globalThis.fetch;
-    const state = { controller: null, body: null, reads: [] };
+    const state = { controller: null, body: null, reads: [], cancelled: false };
     globalThis.fetch = async (url, init = {}) => {
         const href = String(url);
         if (href.startsWith("/api/ai/chat?")) {
             state.body = JSON.parse(init.body);
-            const stream = new ReadableStream({ start(controller) { state.controller = controller; } });
+            const stream = new ReadableStream({ start(controller) { state.controller = controller; }, cancel() { state.cancelled = true; } });
             return new Response(stream, { headers: { "Content-Type": "text/event-stream" } });
         }
         if (href.includes("/api/ai/chat/turns/")) state.reads.push(href);
@@ -40,7 +40,7 @@ function installChat(t, routes = () => null) {
         await act(async () => { state.controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`)); });
         await flush();
     };
-    state.close = async () => { await act(async () => { state.controller.close(); }); await flush(); };
+    state.close = async () => { await act(async () => { if (!state.cancelled) state.controller.close(); }); await flush(); };
     state.fail = async () => { await act(async () => { state.controller.error(new TypeError("network error")); }); await flush(); };
     return state;
 }

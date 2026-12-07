@@ -28,3 +28,25 @@ test('status-only disconnect never confirms completion', async () => {
         () => assert.fail('No model text was received'), s => statuses.push(s)), /before completion/);
     assert.equal(statuses.length, 1);
 });
+test('cancels an open response body after receiving the final frame', async () => {
+    let cancelled = false;
+    const body = new ReadableStream({
+        start(controller) { controller.enqueue(new TextEncoder().encode('data: {"type":"final","response":"Answer"}\n\n')); },
+        cancel() { cancelled = true; },
+    });
+    const final = await readPraxisEventStream(new Response(body), () => {});
+    assert.equal(final.response, 'Answer');
+    assert.equal(cancelled, true);
+    assert.equal(body.locked, false);
+});
+
+test('a failed cancellation cannot discard a delivered reply', async () => {
+    let cancelled = false;
+    const body = new ReadableStream({
+        start(controller) { controller.enqueue(new TextEncoder().encode('data: {"type":"final","response":"Answer"}\n\n')); },
+        cancel() { cancelled = true; throw new Error('connection dropped'); },
+    });
+    const final = await readPraxisEventStream(new Response(body), () => {});
+    assert.equal(final.response, 'Answer');
+    assert.equal(cancelled, true);
+});

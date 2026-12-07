@@ -59,7 +59,8 @@ export async function readPraxisEventStream(
         for (const frame of frames) {
             handleFrame(frame);
             if (finalEvent) {
-                // The final frame is sufficient even if the connection drops before EOF.
+                // Closing is best-effort and must not delay or discard the completed reply.
+                try { void reader.cancel().catch(() => {}); } catch { /* Already disconnected. */ }
                 reader.releaseLock();
                 return finalEvent;
             }
