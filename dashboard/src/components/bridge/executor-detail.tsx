@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { dispatchStateIsFresh, useDispatchState } from "@/hooks/use-dispatch-state";
 import { describeLocalActivity } from "@/lib/local-model";
 import Link from "next/link";
@@ -14,6 +14,9 @@ import { ArrowUpRight, Loader2, Send } from "lucide-react";
 import { taskActivityHref } from "@/lib/bridge-activity";
 import { HudModal, HudStat } from "@/components/bridge/hud";
 import { fmtGb, type DispatchStateResponse, type ExecutorRun } from "@/components/bridge/dispatch-station";
+import { useBoardState } from "@/hooks/use-board-state";
+import { MODEL_NOT_REPORTED, agentRunLookupFromBoard, describeAgentRun, type AgentRunLink, type AgentRunLookup } from "@/lib/agent-run";
+import { activeModelName } from "@/lib/active-model";
 
 export type ExecutorId = string;
 
@@ -53,6 +56,8 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
   const now = Date.now();
   const available = dispatchStateIsFresh(dispatch, now);
 
+  const { projects: boardProjects } = useBoardState();
+  const agentLookup = useMemo(() => agentRunLookupFromBoard(boardProjects), [boardProjects]);
   const runs = (state?.executors?.runs ?? []).filter((r) => r.executor === executor);
   const activeRuns = runs.filter((r) => r.status === "active");
   const recentRuns = runs.filter((r) => r.status !== "active").slice(0, 6);
@@ -86,7 +91,7 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
             ) : (
               <div className="space-y-2">
                 {activeRuns.map((r) => (
-                  <RunRow key={r.taskId} run={r} />
+                  <RunRow key={r.taskId} run={r} agentLookup={agentLookup} />
                 ))}
               </div>
             )}
@@ -99,7 +104,7 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
               </h4>
               <div className="space-y-2">
                 {recentRuns.map((r) => (
-                  <RunRow key={`${r.taskId}-${r.updatedAt}`} run={r} />
+                  <RunRow key={`${r.taskId}-${r.updatedAt}`} run={r} agentLookup={agentLookup} />
                 ))}
               </div>
             </section>
@@ -117,12 +122,19 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
   );
 }
 
-export function RunRow({ run }: { run: ExecutorRun }) {
+export function RunRow({ run, agentLookup }: { run: ExecutorRun; agentLookup?: AgentRunLookup }) {
+  // A system agent run is not a board task: it reads as the agent and the purpose its caller declared.
+  const agent = run.kind === "agent" ? describeAgentRun(run.agentRun, agentLookup) : null;
+  const heading = agent ? `${agent.agent}: ${agent.summary}` : run.title;
+  const model = agent ? activeModelName(run.servedModel ?? run.requestedModel ?? run.model) : undefined;
+  const subjectLink = (target: AgentRunLink) => target.href
+    ? <Link href={target.href} className="text-cyan-300 hover:text-white">{target.kind}: {target.label}</Link>
+    : <span className="text-slate-300">{target.kind}: {target.label}</span>;
   return (
     <div className={`rounded-md border px-2.5 py-2 ${RUN_TONE[run.status]}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-xs font-medium text-slate-200" title={run.title}>
-          {run.title}
+        <span className={`min-w-0 truncate text-xs font-medium ${agent && !agent.declared ? "italic text-amber-300" : "text-slate-200"}`} title={heading}>
+          {heading}
         </span>
         <span
           className={`shrink-0 text-[10px] font-semibold uppercase ${
@@ -138,6 +150,14 @@ export function RunRow({ run }: { run: ExecutorRun }) {
         <span>{runDuration(run)}</span>
         {run.workspace ? <span className="truncate font-mono">{run.workspace}</span> : null}
       </div>
+      {agent && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
+          {agent.subject && subjectLink(agent.subject)}
+          {agent.project && subjectLink(agent.project)}
+          <span className="text-slate-400">{model ? `model ${model}` : MODEL_NOT_REPORTED}</span>
+          {agent.trigger && <span className="text-slate-500">started because {agent.trigger}</span>}
+        </div>
+      )}
       <Link href={run.kind === "agent" ? "/ops" : taskActivityHref(run.kind === "qa" && !run.taskId.startsWith("qa--") ? `qa--${run.taskId}` : run.taskId)} className="mt-2 inline-flex items-center gap-1 text-[11px] text-cyan-300 hover:text-white">{run.kind === "qa" ? "Open QA verdict and evidence" : run.kind === "agent" ? "Open operations report" : "Open task and full report"}<ArrowUpRight size={12}/></Link>
       {run.summary ? <p className="mt-1 line-clamp-2 text-[11px] text-slate-400">{run.summary}</p> : null}
     </div>

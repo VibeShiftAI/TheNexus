@@ -27,6 +27,7 @@ import { useCouncilSessions } from "@/hooks/use-council-sessions";
 import { dispatchStateIsFresh, useDispatchState } from "@/hooks/use-dispatch-state";
 import { useSlotStages } from "@/hooks/use-slot-stages";
 import { deriveCliLane } from "@/lib/cli-lane";
+import { agentRunLookupFromBoard, agentRunSentence, describeAgentRun } from "@/lib/agent-run";
 import { describeLocalActivity, type LocalActivityQueue, type LocalStudioState } from "@/lib/local-model";
 import type {
   AttemptStallState,
@@ -64,6 +65,12 @@ export interface ExecutorRun {
   servedModel?: string;
   /** The task's slot for the day; rendered as `S<number>`, nothing when absent. */
   slotNumber?: number;
+  /**
+   * On a system agent run (kind "agent"): which agent it is and the purpose
+   * its caller declared (Praxis run record `agentRun`). Read with
+   * lib/agent-run.ts describeAgentRun.
+   */
+  agentRun?: unknown;
   taskId: string;
   executor: string;
   title: string;
@@ -222,6 +229,8 @@ export function DispatchStation() {
     }
     return count;
   }, [boardProjects]);
+  // Names for the ids an agent run's declared purpose carries (project, task).
+  const agentLookup = useMemo(() => agentRunLookupFromBoard(boardProjects), [boardProjects]);
 
   // Council chamber: poll the session store fast while a council sits,
   // lazily otherwise (mirrors the /council page cadence).
@@ -374,6 +383,7 @@ export function DispatchStation() {
             onInspect={setInspecting}
             slotOf={slotOf}
             now={now}
+            agentLookup={agentLookup}
           />
 
           {/* Status ticker: the one thing moving through the system right now */}
@@ -394,12 +404,19 @@ export function DispatchStation() {
               </Link>
             ) : activeRun ? (
               <>
-                <span className="min-w-0 flex-1 truncate text-slate-400" title={activeRun.title}>
-                  <span className="text-cyan-400">
-                    {LANES.find((l) => l.id === activeRun.executor)?.label ?? activeRun.executor}
-                  </span>{" "}
-                  {activeRun.title}
-                </span>
+                {(() => {
+                  // An agent run has no task title worth reading; it says which agent it is and what its caller declared it is doing.
+                  const agent = activeRun.kind === "agent" ? describeAgentRun(activeRun.agentRun, agentLookup) : null;
+                  const what = agent ? `${agent.agent}: ${agent.summary}` : activeRun.title;
+                  return (
+                    <span className="min-w-0 flex-1 truncate text-slate-400" title={agent ? agentRunSentence(agent) : activeRun.title}>
+                      <span className="text-cyan-400">
+                        {LANES.find((l) => l.id === activeRun.executor)?.label ?? activeRun.executor}
+                      </span>{" "}
+                      {what}
+                    </span>
+                  );
+                })()}
                 <span className="max-w-[48%] truncate tabular-nums text-slate-500">
                   {activeRun.kind === "qa" ? "qa" : activeRun.kind === "agent" ? "agent" : "exec"} · {activeRun.phase}
                 </span>

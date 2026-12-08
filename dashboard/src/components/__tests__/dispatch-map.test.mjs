@@ -376,3 +376,62 @@ test('the local model is a logo node at the foot of the provider column, on its 
     assert.equal(container.querySelector('path[data-wire="local"]').classList.contains('module-flow'), false);
   });
 });
+
+// Task a17b5209 (2026-12-07): a system agent run read "unknown". It now reads as
+// the agent, what its caller declared it is doing, the subject linked to its page,
+// the model and the time it started; a run whose caller declared nothing says so.
+test('a system agent run reads as its agent, its declared purpose with the subject linked, its model and its start time; an undeclared one says so, never "unknown"', async () => {
+  const startedAt = ago(125_000);
+  const clock = new Date(Date.parse(startedAt)).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  await mounted({now: NOW, agentLookup: {projectName: id => id === 'proj-bowery' ? 'Bowery Princes' : undefined}, view: laneView([
+    {taskId: 'agent-document-decisions-1765131900000', executor: 'codex', title: 'Agent: document-decisions', kind: 'agent', startedAt, model: 'gpt-5.5',
+      agentRun: {agent: 'document-decisions', purpose: {
+        summary: "Carry out Robert's answers to the decisions in a document he reviewed",
+        subject: {kind: 'document', id: 'doc-41', title: 'Bowery Princes site design', projectId: 'proj-bowery'},
+        trigger: 'Robert finished his review and answered the open decisions'}}},
+    {taskId: 'agent-morning-routine-1765131900001', executor: 'codex', title: 'Agent: morning-routine', kind: 'agent', startedAt: ago(60_000),
+      agentRun: {agent: 'morning-routine', purpose: null}},
+    {taskId: 'agent-system-1765131900002', executor: 'codex', title: 'Agent: system', kind: 'agent', startedAt: ago(30_000)},
+  ])}, async container => {
+    const pod = container.querySelector('[data-provider="codex"]');
+    const items = [...pod.querySelectorAll('.dispatch-runs > li')];
+    assert.equal(items.length, 3, 'every agent run keeps its own node');
+    const [declared, undeclared, bare] = items;
+
+    // Declared: the agent's name heads the node, the model is the one recorded, and the purpose line follows.
+    const node = declared.querySelector('.dispatch-run');
+    assert.equal(node.dataset.role, 'agent');
+    assert.equal(node.firstElementChild.className, 'dispatch-run-standin dispatch-run-agent');
+    assert.equal(node.firstElementChild.textContent, 'document-decisions');
+    assert.equal(node.querySelector('.dispatch-run-model').textContent, 'gpt-5.5');
+    assert.match(node.getAttribute('aria-label'), /^document-decisions agent: Carry out Robert's answers to the decisions in a document he reviewed; Document: Bowery Princes site design; project Bowery Princes; started because Robert finished his review/);
+    assert.match(node.getAttribute('aria-label'), new RegExp(`started ${clock}`));
+    const line = declared.querySelector('.dispatch-run-purpose');
+    assert.equal(line.dataset.declared, 'true');
+    assert.equal(line.querySelector('.dispatch-run-summary').textContent, "Carry out Robert's answers to the decisions in a document he reviewed");
+    assert.equal(line.querySelector('.dispatch-run-summary').getAttribute('title'), 'Started because Robert finished his review and answered the open decisions');
+    const subject = line.querySelector('a.dispatch-run-subject');
+    assert.equal(subject.getAttribute('href'), '/documents/doc-41');
+    assert.equal(subject.textContent, 'Document: Bowery Princes site design');
+    const project = line.querySelector('a.dispatch-run-project');
+    assert.equal(project.getAttribute('href'), '/project/proj-bowery');
+    assert.equal(project.textContent, 'Project: Bowery Princes');
+    assert.equal(line.querySelector('.dispatch-run-since').textContent, `since ${clock}`);
+    // The link sits beside the node's button, never inside it.
+    assert.equal(node.querySelector('a'), null);
+
+    // Undeclared: the agent is named, the purpose says it was not declared; no model on the record says that in words.
+    for (const [item, agent] of [[undeclared, 'morning-routine'], [bare, 'System agent']]) {
+      const n = item.querySelector('.dispatch-run');
+      assert.equal(n.firstElementChild.textContent, agent);
+      const l = item.querySelector('.dispatch-run-purpose');
+      assert.equal(l.dataset.declared, 'false');
+      assert.equal(l.querySelector('.dispatch-run-summary').textContent, 'Purpose not declared');
+      assert.equal(l.querySelector('a'), null);
+      assert.equal(n.querySelector('.dispatch-run-model').textContent, 'model not reported');
+      assert.doesNotMatch(item.textContent, /unknown/i);
+      assert.doesNotMatch(n.getAttribute('aria-label'), /unknown/i);
+      assert.doesNotMatch(n.getAttribute('title'), /unknown/i);
+    }
+  });
+});

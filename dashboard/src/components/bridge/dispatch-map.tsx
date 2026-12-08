@@ -17,6 +17,7 @@ import { providerLogo } from "@/lib/provider-logos";
 import { ProviderLogo } from "./provider-logo";
 import { SlotStageTag } from "./slot-stage-tag";
 import { slotBadge, type SlotBadge, type SlotLookup } from "@/lib/slot-stage";
+import { MODEL_NOT_REPORTED, agentRunSentence, describeAgentRun, startedClock, type AgentRunLink, type AgentRunLookup, type AgentRunView } from "@/lib/agent-run";
 
 /**
  * Providers with a fixed place in the reading order. `mark` is the glyph a
@@ -77,6 +78,12 @@ export interface DispatchMapProps {
   slotOf?: SlotLookup;
   /** Clock for the council seats' elapsed time; the run clocks arrive already derived on `view`. */
   now?: number;
+  /**
+   * Board names for the ids an agent run's purpose declares (a project's name,
+   * a task's title), when the purpose itself carries none. Without it the
+   * panel shows the declared ids.
+   */
+  agentLookup?: AgentRunLookup;
 }
 
 interface Point { x: number; y: number }
@@ -128,7 +135,7 @@ function entrySlot(slotOf: SlotLookup | undefined, taskId: string | null, tag: s
  * and the local model last in that column; council above. Work arrives at the hub from the Tactical board
  * on its left and goes on rightwards to an executor.
  */
-export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), slotOf, now = Date.now() }: DispatchMapProps) {
+export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), slotOf, now = Date.now(), agentLookup }: DispatchMapProps) {
   const [capacityOpen, setCapacityOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -294,7 +301,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
             </button>
             {arbiter && onSetArbiter && (n.id === "codex" || n.id === "claude-code") && <button type="button" className="dispatch-arbiter" data-selected={pin || next} aria-pressed={pin} aria-label={pin ? `Release ${n.label} arbiter pin` : `Pin ${n.label} as council arbiter`} title={pin ? "Pinned verdict writer · click for auto rotation" : next ? "Next verdict writer · click to pin" : "Pin as verdict writer"} onClick={() => onSetArbiter(seatId)}><Gavel size={11} /></button>}
             {n.runs.length > 0 && <ul className="dispatch-runs" aria-label={`${n.label} runs`}>
-              {n.runs.map(run => <li key={run.key}><RunNode run={run} provider={n.label} slot={entrySlot(slotOf, run.taskId, run.slot, run.phase === "dispatching" ? "preparing" : run.role === "reviewing" ? "review" : "working")} onOpen={() => onInspect(n.id)} /></li>)}
+              {n.runs.map(run => <li key={run.key}><RunNode run={run} provider={n.label} slot={entrySlot(slotOf, run.taskId, run.slot, run.phase === "dispatching" ? "preparing" : run.role === "reviewing" ? "review" : "working")} agentLookup={agentLookup} onOpen={() => onInspect(n.id)} /></li>)}
             </ul>}
           </div>;
         })}
@@ -347,26 +354,56 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
  * drawn (the slot identifies the work); it stays in the hover title, the
  * aria-label and the drill-down. A run without a slot leads with its role word
  * instead, so the node never opens on an empty head and the role is not said twice.
+ * A system agent run leads with its agent's name instead, and its declared
+ * purpose follows the node on a line of its own (AgentRunPurposeLine).
  */
-function RunNode({ run, provider, slot, onOpen }: { run: OpsRunNode; provider: string; slot: SlotBadge | null; onOpen: () => void }) {
+function RunNode({ run, provider, slot, agentLookup, onOpen }: { run: OpsRunNode; provider: string; slot: SlotBadge | null; agentLookup?: AgentRunLookup; onOpen: () => void }) {
   const elapsed = formatDuration(run.elapsedMs);
   const role = ROLE_LABEL[run.role];
-  const provenance = modelProvenance(run);
+  // An agent run is not a board task: it says which agent it is and what it is doing in place of a task
+  // title it does not have, read from the purpose its caller declared on the run record alone.
+  const agent = run.role === "agent" ? describeAgentRun(run.agentRun, agentLookup) : null;
+  const since = agent ? startedClock(run.startedAt) : null;
+  const what = agent ? agentRunSentence(agent) : run.title;
+  // An agent run whose record names no model says so in words rather than "unknown".
+  const unreported = agent != null && !run.model;
+  const provenance = unreported ? "Model not reported: Praxis recorded none for this agent run" : modelProvenance(run);
   const spoken = [
     slot ? `Slot ${slot.number}` : null,
-    run.title,
+    what,
     `${role} on ${provider}`,
-    run.model ? `model ${run.model}${run.effort ? `, effort ${run.effort}` : ""}` : "model unknown",
+    run.model ? `model ${run.model}${run.effort ? `, effort ${run.effort}` : ""}` : unreported ? MODEL_NOT_REPORTED : "model unknown",
     elapsed ? `running ${elapsed}` : "just dispatched",
+    agent && since ? `started ${since}` : null,
     slot ? `stage: ${slot.label}` : null,
   ].filter(Boolean).join("; ");
-  return <button type="button" className="dispatch-run" data-run={run.key} data-role={run.role} style={colorStyle(ROLE_COLOR[run.role])} onClick={onOpen} aria-label={`${spoken}. Open ${provider} runs`} title={[run.title, provenance, ...(slot ? [slot.spoken] : [])].join("\n")}>
-    {slot ? <SlotStageTag badge={slot} /> : <span className="dispatch-run-standin dispatch-run-role">{role}</span>}
-    <span className="dispatch-run-model" data-known={run.model != null}>{run.model ?? UNKNOWN_MODEL}</span>
+  const started = agent ? [since ? `Started ${since}` : "Start time not reported"] : [];
+  const node = <button type="button" className="dispatch-run" data-run={run.key} data-role={run.role} style={colorStyle(ROLE_COLOR[run.role])} onClick={onOpen} aria-label={`${spoken}. Open ${provider} runs`} title={[what, provenance, ...started, ...(slot ? [slot.spoken] : [])].join("\n")}>
+    {slot ? <SlotStageTag badge={slot} /> : agent ? <span className="dispatch-run-standin dispatch-run-agent">{agent.agent}</span> : <span className="dispatch-run-standin dispatch-run-role">{role}</span>}
+    <span className="dispatch-run-model" data-known={run.model != null}>{run.model ?? (unreported ? MODEL_NOT_REPORTED : UNKNOWN_MODEL)}</span>
     {run.effort && <span className="dispatch-run-effort">{run.effort}</span>}
     {slot && <span className="dispatch-run-role">{role}</span>}
     {/* The live phase Praxis reports for the run (testing, writing, ...). A council seat has none of its own. */}
     {run.phase && run.role !== "council" && run.phase !== role && <span className="dispatch-run-phase">{run.phase}</span>}
     <span className="dispatch-run-elapsed" title={elapsed ? undefined : "Just dispatched: Praxis has not listed a start time yet"}>{elapsed ?? "new"}</span>
   </button>;
+  return agent ? <>{node}<AgentRunPurposeLine view={agent} since={since} /></> : node;
+}
+
+/**
+ * What an agent run is doing, under its node: the purpose its caller declared
+ * (or that it declared none), the subject and its project linked to their
+ * pages, and the clock time the run started. It sits outside the node's
+ * button because a link cannot sit inside a button.
+ */
+function AgentRunPurposeLine({ view, since }: { view: AgentRunView; since: string | null }) {
+  const link = (target: AgentRunLink, className: string) => target.href
+    ? <Link href={target.href} className={className} title={`Open ${target.kind.toLowerCase()}: ${target.label}`}>{target.kind}: {target.label}</Link>
+    : <span className={className}>{target.kind}: {target.label}</span>;
+  return <div className="dispatch-run-purpose" data-declared={view.declared}>
+    <span className="dispatch-run-summary" title={view.trigger ? `Started because ${view.trigger}` : undefined}>{view.summary}</span>
+    {view.subject && link(view.subject, "dispatch-run-subject")}
+    {view.project && link(view.project, "dispatch-run-project")}
+    <span className="dispatch-run-since">{since ? `since ${since}` : "start time not reported"}</span>
+  </div>;
 }

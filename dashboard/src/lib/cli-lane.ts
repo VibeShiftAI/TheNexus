@@ -48,6 +48,12 @@ export interface CliLaneRun {
   servedModel?: string;
   /** The task's slot for the day, when the run carries one. */
   slotNumber?: number;
+  /**
+   * On a system agent run: the agent and the purpose its caller declared
+   * (Praxis run record `agentRun`), passed through as sent. Read with
+   * lib/agent-run.ts describeAgentRun.
+   */
+  agentRun?: unknown;
 }
 
 /** One executor's row in the lane block. */
@@ -135,6 +141,7 @@ export interface CliLaneSource {
       requestedEffort?: string;
       servedModel?: string;
       slotNumber?: number;
+      agentRun?: unknown;
     }[];
     cliQueue?: CliQueueEntry[];
     cliConcurrency?: CliConcurrencyState;
@@ -270,6 +277,7 @@ export function deriveCliLane(state: CliLaneSource | null | undefined, now = Dat
           requestedEffort: text(r.requestedEffort),
           servedModel: text(r.servedModel),
           slotNumber: slot(r.slotNumber) ?? undefined,
+          ...(r.agentRun !== undefined ? { agentRun: r.agentRun } : {}),
         })),
       slots: num(occupancy?.slots) ?? num(gateState?.slots?.[name]),
       free: num(occupancy?.free),

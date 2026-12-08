@@ -570,6 +570,15 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-run-role { color: var(--module-color); }
 .dispatch-run-phase { color: #94a3b8; }
 .dispatch-run-elapsed { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* An agent run leads with its agent's name (no slot, no task title), and under
+   the node says what it is doing: the declared purpose, its subject and project
+   as links, and the clock time it started. */
+.dispatch-run-agent { color: var(--module-color); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dispatch-run-purpose { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 2px 0 0 8px; font-size: 10px; line-height: 1.4; color: #cbd5e1; min-width: 0; }
+.dispatch-run-purpose[data-declared=false] .dispatch-run-summary { color: #fbbf24; font-style: italic; }
+.dispatch-run-subject, .dispatch-run-project { color: #67e8f9; min-width: 0; overflow-wrap: anywhere; }
+a.dispatch-run-subject:hover, a.dispatch-run-project:hover { color: #fff; text-decoration: underline; }
+.dispatch-run-since { color: #94a3b8; font-variant-numeric: tabular-nums; }
 /* Narrow station (a phone, or the 2-up row on a small desktop): the provider
    column stacks under the hub so a run node keeps the full width. Under 400px
    the provider column beside a 120px hub is narrower than 250px once the run

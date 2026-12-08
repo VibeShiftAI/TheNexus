@@ -42,6 +42,14 @@ export interface OpsRunNode {
   phase: string | null;
   /** ms since the run started; null when no start time was reported. */
   elapsedMs: number | null;
+  /**
+   * On an agent run (role "agent") only: the agent and the purpose its caller
+   * declared, as Praxis sent them (null when it sent none), and when the run
+   * started. Read with lib/agent-run.ts describeAgentRun; never derived from
+   * the title.
+   */
+  agentRun?: unknown;
+  startedAt?: string | null;
 }
 
 /** The word shown where the model would be when Praxis reported none. */
@@ -143,15 +151,17 @@ export function deriveProviderRuns(input: ProviderRunsInput): OpsRunNode[] {
     if (seen.has(run.taskId)) continue;
     seen.add(run.taskId);
     const stream = input.streamRuns.find((s) => s.taskId === run.taskId);
+    const role = runRole(run.kind, run.taskId);
     nodes.push({
       key: run.taskId,
-      role: runRole(run.kind, run.taskId),
+      role,
       title: run.title || run.taskId,
       taskId: run.taskId,
       slot: slotTag(run.slotNumber),
       ...resolveRunModel({ ...run, model: run.model ?? stream?.model }),
       phase: stream?.phase ?? run.phase ?? null,
       elapsedMs: run.runningMs,
+      ...(role === "agent" ? { agentRun: run.agentRun ?? null, startedAt: run.startedAt ?? null } : {}),
     });
   }
 
