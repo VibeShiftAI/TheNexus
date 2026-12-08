@@ -84,13 +84,6 @@ export const SUBJECT_KIND_LABEL: Record<AgentRunSubjectKind, string> = {
   wakeup: "Wake-up",
 };
 
-/**
- * Ids shown in place of a missing name are cut to their first 8 characters,
- * the short form the task board already shows for task ids
- * (app/task-board/page.tsx and components/compact-task-board.tsx, `id.slice(0, 8)`).
- */
-const SHORT_ID_LENGTH = 8;
-
 function text(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const flat = value.replace(/\s+/g, " ").trim();
@@ -200,7 +193,11 @@ export interface AgentRunView {
   trigger: string | null;
 }
 
-/** What the run is doing, from its declared record (raw `agentRun`) alone. */
+/**
+ * What the run is doing, from its declared record (raw `agentRun`) alone. A
+ * subject or project with no name to show is labelled by its whole declared id:
+ * a shortened id cannot be looked up and two runs could read alike.
+ */
 export function describeAgentRun(raw: unknown, lookup: AgentRunLookup = {}): AgentRunView {
   const record = parseAgentRun(raw);
   const purpose = record?.purpose ?? null;
@@ -208,13 +205,13 @@ export function describeAgentRun(raw: unknown, lookup: AgentRunLookup = {}): Age
   let subjectLink: AgentRunLink | null = null;
   if (subject) {
     const title = subject.title ?? (subject.kind === "task" && subject.id ? lookup.taskTitle?.(subject.id) : undefined);
-    const label = title ?? subject.id?.slice(0, SHORT_ID_LENGTH) ?? SUBJECT_KIND_LABEL[subject.kind];
+    const label = title ?? subject.id ?? SUBJECT_KIND_LABEL[subject.kind];
     subjectLink = { kind: SUBJECT_KIND_LABEL[subject.kind], label, href: subjectHref(subject) };
   }
   let projectLink: AgentRunLink | null = null;
   if (subject?.projectId || subject?.projectName) {
     const name = subject.projectName ?? (subject.projectId ? lookup.projectName?.(subject.projectId) : undefined);
-    const label = name ?? subject.projectId!.slice(0, SHORT_ID_LENGTH);
+    const label = name ?? subject.projectId!;
     projectLink = { kind: "Project", label, href: subject.projectId ? subjectHref({ kind: "project", id: subject.projectId }) : null };
   }
   return {

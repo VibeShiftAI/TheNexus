@@ -79,15 +79,21 @@ test("only the declared record is read: no subject is made up from a title or id
   assert.deepEqual(odd, { agent: "x", purpose: { summary: "y" } });
 });
 
-test("the board fills in a task's title and a project's name for the ids the caller declared; without them the short id stands in", () => {
+test("the board fills in a task's title and a project's name for the ids the caller declared; without them the whole id stands in", () => {
   const raw = { agent: "wakeup", purpose: { summary: "Dispatch this scheduled task", subject: { kind: "task", id: "0b6c41d2-aaaa-bbbb", projectId: "p-123456789" } } };
   const board = agentRunLookupFromBoard([{ id: "p-123456789", name: "Praxis", tasks: [{ id: "0b6c41d2-aaaa-bbbb", title: "Fix the dashboard gap" }] }]);
   const named = describeAgentRun(raw, board);
   assert.deepEqual(named.subject, { kind: "Task", label: "Fix the dashboard gap", href: taskActivityHref("0b6c41d2-aaaa-bbbb") });
   assert.deepEqual(named.project, { kind: "Project", label: "Praxis", href: "/project/p-123456789" });
+  // Without a name, the whole declared id stands in: never cut short.
   const bare = describeAgentRun(raw);
-  assert.equal(bare.subject?.label, "0b6c41d2");
-  assert.equal(bare.project?.label, "p-123456");
+  assert.equal(bare.subject?.label, "0b6c41d2-aaaa-bbbb");
+  assert.equal(bare.project?.label, "p-123456789");
+  const id = "8d41c0f2-3a5e-4b7d-9c21-6f0e2a9b7c13";
+  const projectId = "c11f3f92-0645-4746-a7d3-0b0722e5a2d3";
+  const long = describeAgentRun({ agent: "document-decisions", purpose: { summary: "s", subject: { kind: "document", id, projectId } } });
+  assert.deepEqual(long.subject, { kind: "Document", label: id, href: `/documents/${id}` });
+  assert.deepEqual(long.project, { kind: "Project", label: projectId, href: `/project/${projectId}` });
   // A declared title wins over the board's.
   const titled = describeAgentRun({ agent: "a", purpose: { summary: "s", subject: { kind: "task", id: "0b6c41d2-aaaa-bbbb", title: "Declared title" } } }, board);
   assert.equal(titled.subject?.label, "Declared title");

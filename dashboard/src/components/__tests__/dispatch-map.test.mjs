@@ -435,3 +435,24 @@ test('a system agent run reads as its agent, its declared purpose with the subje
     }
   });
 });
+
+// QA round 1 on task a17b5209: a subject or project with no name to show is
+// labelled by its whole declared id on the panel, never a shortened one.
+test('an agent run whose subject has no title shows the whole declared ids, linked', async () => {
+  const id = '8d41c0f2-3a5e-4b7d-9c21-6f0e2a9b7c13';
+  const projectId = 'c11f3f92-0645-4746-a7d3-0b0722e5a2d3';
+  await mounted({now: NOW, view: laneView([
+    {taskId: 'agent-document-decisions-1765131900003', executor: 'codex', title: 'Agent: document-decisions', kind: 'agent', startedAt: ago(40_000), model: 'gpt-5.5',
+      agentRun: {agent: 'document-decisions', purpose: {summary: "Carry out Robert's answers to the decisions in a document he reviewed", subject: {kind: 'document', id, projectId}}}},
+  ])}, container => {
+    const line = container.querySelector('[data-provider="codex"] .dispatch-run-purpose');
+    const subject = line.querySelector('a.dispatch-run-subject');
+    assert.equal(subject.textContent, `Document: ${id}`);
+    assert.equal(subject.getAttribute('href'), `/documents/${id}`);
+    const project = line.querySelector('a.dispatch-run-project');
+    assert.equal(project.textContent, `Project: ${projectId}`);
+    assert.equal(project.getAttribute('href'), `/project/${projectId}`);
+    const node = container.querySelector('[data-provider="codex"] .dispatch-run');
+    assert.match(node.getAttribute('aria-label'), new RegExp(`Document: ${id}; project ${projectId}; `));
+  });
+});
