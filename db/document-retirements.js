@@ -2,7 +2,8 @@
  * Retiring review documents on a named replacement or a verified event
  * (contract docs/contracts/document-review-deliverables.md §13).
  *
- * A chat ruling, a purpose change or cancellation of revision work cites
+ * A chat ruling, a purpose change, cancellation of revision work or Robert's
+ * own instruction (§13.10: his saved chat message naming the document) cites
  * the event on the same retirement record. Its citation survives reopening,
  * so replay cannot retire the document again. A new retirement and its
  * informational activity entry share a transaction.
@@ -76,9 +77,28 @@ const GROUND_CITATIONS = {
     revision_task_cancelled: 'replacement_id',
     no_review_ground: 'registration_id',
     review_resort: 'message_ref',
+    // Robert told Praxis to retire this document (task fadcf940, contract §13.10): his saved chat message names it.
+    operator_instruction: 'message_ref',
 };
 const NO_GROUND_CODES = new Set(['no_review_ground', 'invalid_review_ground']);
 const MESSAGE_REF = /^nexus:\/\/conversation\/[^/]+\/message\/[^/]+$/;
+/**
+ * How Robert's instruction names the document: exact identities only (§13.1's rule), never its title.
+ *   link       a review link, /documents/<id> or /api/documents/<id>
+ *   id         the whole document id
+ *   id_prefix  the start of the id, at least its first group, that no other document's id starts with
+ *   path       the registered path
+ */
+const INSTRUCTION_NAMING = new Set(['link', 'id', 'id_prefix', 'path']);
+/** Intended actions Robert's approval would allow (contract §15.1, `gated_action`). Retiring records no approval. */
+const PENDING_ACTIONS = new Set(['send', 'publish', 'implement']);
+/**
+ * What may still be attached to a document Robert tells Praxis to retire, and which of it he can confirm. Retiring
+ * moves a document out of the queue only by clearing `requires_review`; open replacement work keeps it In progress and
+ * an agent review waiting for his choices keeps it in Needs your review whatever that flag says (queuePosition), so
+ * those are settled first. The rest stays exactly as it is after the retirement, which is what he confirms.
+ */
+const CONFIRMABLE_ATTACHMENTS = new Set(['pending_action', 'outgoing_unsent', 'draft_comments', 'waiting_tasks']);
 const GROUND_TYPES = Object.keys(GROUND_CITATIONS);
 const GROUND_CITATION_SQL = `CASE trigger ${Object.entries(GROUND_CITATIONS)
     .map(([type, field]) => `WHEN '${type}' THEN json_extract(ground, '$.${field}')`).join(' ')} END`;
@@ -220,6 +240,17 @@ function citedGround(ground) {
         return (ground.previous_purpose === null || typeof ground.previous_purpose === 'string')
             && text(ground.purpose) && ground.purpose !== ground.previous_purpose;
     }
+    if (ground.type === 'operator_instruction') {
+        // His message, how it names the document, the reason given and the version he was told about. `confirmed`
+        // is his later reply after being told what was still attached: that message and each attachment it covers.
+        const confirmed = ground.confirmed;
+        return MESSAGE_REF.test(ground.message_ref) && text(ground.reason) && INSTRUCTION_NAMING.has(ground.named_by)
+            && text(ground.revision_id)
+            && (confirmed === null || confirmed === undefined || (MESSAGE_REF.test(confirmed.message_ref)
+                && confirmed.message_ref !== ground.message_ref && text(confirmed.asked_at)
+                && Array.isArray(confirmed.codes) && confirmed.codes.length > 0
+                && confirmed.codes.every(code => CONFIRMABLE_ATTACHMENTS.has(code))));
+    }
     return Array.isArray(ground.answers) && ground.answers.length > 0
         && ground.answers.every(answer => text(answer?.decision_id) && text(answer.answer) && text(answer.message_ref))
         && ground.answers.some(answer => answer.message_ref === ground.message_ref);
@@ -235,7 +266,55 @@ function retirementGroundReason(ground) {
             ? `Registered as reference: registration ${ground.registration_id} asked for your review, but the ground it named does not hold (${ground.rejected.map(entry => entry.reason).join('; ')}).`
             : `Registered as reference: registration ${ground.registration_id} asked for your review without naming anything waiting on it (a task, a decision, a send or publish, or your own request).`;
         case 'review_resort': return `Re-sorted to Reference under your ruling (${ground.message_ref}): nothing was waiting on it. ${ground.finding}`;
+        case 'operator_instruction': return `Moved to Reference on your instruction (${ground.message_ref}): ${ground.reason.trim().replace(/([^.!?])$/, '$1.')}`
+            + (ground.confirmed ? ` You confirmed it after being told what was still attached (${ground.confirmed.codes.join(', ')}; ${ground.confirmed.message_ref}).` : '')
+            + ' Nothing was approved or answered.';
     }
+}
+
+/** A stored time as milliseconds: ISO, or SQLite's `datetime('now')` form, which is UTC without a zone. */
+function timeOf(value) {
+    if (typeof value !== 'string' || !value) return NaN;
+    return Date.parse(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(value) ? `${value.replace(' ', 'T')}Z` : value);
+}
+
+/**
+ * Whether the text from `index` for `length` characters stands alone: no character joined to it before (`before`)
+ * or after (`after`) that would make it part of a longer token or path. A full stop followed by a space or the end
+ * of the message closes a sentence and is not part of it.
+ */
+function boundedAt(text, index, length, before, after) {
+    const prev = text[index - 1];
+    const next = text[index + length];
+    const endsSentence = next === '.' && (text[index + length + 1] === undefined || /\s/.test(text[index + length + 1]));
+    return !(prev !== undefined && before.test(prev)) && (endsSentence || !(next !== undefined && after.test(next)));
+}
+
+/**
+ * How Robert's message names `doc`, or null. Exact identities only: the review link, the whole id, the start of the
+ * id from its first group on when `uniquePrefix` says no other document's id starts with it, or the registered path.
+ * A title is never matched (§13.1: nothing is ever retired on title, project or age similarity).
+ */
+function instructionNaming(text, doc, uniquePrefix) {
+    const body = String(text || '');
+    const id = String(doc.id).toLowerCase();
+    for (const link of body.matchAll(/\/(?:api\/)?documents\/([\w-]+)/g)) {
+        if (link[1].toLowerCase() === id) return 'link';
+    }
+    const group = id.split('-')[0];
+    for (const token of body.matchAll(/[0-9a-f][0-9a-f-]*/gi)) {
+        if (!boundedAt(body, token.index, token[0].length, /[\w-]/, /[\w-]/)) continue;
+        const value = token[0].toLowerCase();
+        if (value === id) return 'id';
+        if (value.length >= group.length && value.startsWith(group) && id.startsWith(value) && uniquePrefix(value)) return 'id_prefix';
+    }
+    if (typeof doc.path === 'string' && doc.path) {
+        for (let at = body.indexOf(doc.path); at !== -1; at = body.indexOf(doc.path, at + 1)) {
+            // Before it, nothing of a longer path; after it, only a space, a closing bracket or quote, or punctuation.
+            if (boundedAt(body, at, doc.path.length, /[\w./~-]/, /[^\s)\]>"'`,;!?]/)) return 'path';
+        }
+    }
+    return null;
 }
 
 function createDocumentRetirementStore(db) {
@@ -464,6 +543,92 @@ function createDocumentRetirementStore(db) {
                 return recordRetirement(this, { target: doc, bucket: check.bucket, trigger: ground.type, ground });
             }).immediate();
         },
+        // ── Robert's instruction (§13.10, task fadcf940) ───────────────────────
+        /** Whether exactly one document's id starts with `prefix` (lower-case hexadecimal and hyphens). */
+        idPrefixIsUnique(prefix) {
+            if (typeof prefix !== 'string' || !/^[0-9a-f-]+$/.test(prefix)) return false;
+            return db.prepare('SELECT COUNT(*) AS n FROM review_documents WHERE substr(id, 1, ?) = ?').get(prefix.length, prefix).n === 1;
+        },
+        /** How Robert's saved message names `doc` ('link', 'id', 'id_prefix' or 'path'), or null when it does not. */
+        instructionNaming(text, doc) {
+            return instructionNaming(text, doc, prefix => this.idPrefixIsUnique(prefix));
+        },
+        /**
+         * What is still attached to `doc` when Robert tells Praxis to retire it: every §13.4 reason and an intended
+         * send, publish or implement (`pending_action`). Each says what retiring would leave of it (`after`) and
+         * whether he can confirm it (CONFIRMABLE_ATTACHMENTS). Not waiting: `waiting: false` with the reasons.
+         */
+        instructionAttachments(doc) {
+            const check = this.retirementCheck(doc);
+            if (check.outcome === 'not_waiting') return { waiting: false, bucket: check.bucket, reasons: check.reasons, attached: [] };
+            const attached = check.outcome === 'left_waiting' ? [...check.reasons] : [];
+            const action = doc.intended_action || 'none';
+            if (PENDING_ACTIONS.has(action)) {
+                attached.unshift(reason('pending_action', `Its intended action is ${action}, which your approval would allow`, { intended_action: action }));
+            }
+            const after = {
+                pending_action: 'Retiring records no approval, so it is not carried out.',
+                outgoing_unsent: 'Retiring cancels nothing: the message stays as it is.',
+                draft_comments: 'Your draft stays as it is.',
+                waiting_tasks: 'They keep waiting on it.',
+                replacement_in_progress: 'Retiring cannot take it out of In progress while that work is open.',
+                replacement_failed: 'Retiring cannot take it out of In progress until a recovery delivers.',
+                agent_review_waiting: 'It stays in Needs your review until you make those choices, whatever retiring does.',
+            };
+            return {
+                waiting: true, bucket: check.bucket,
+                attached: attached.map(item => ({ ...item, after: after[item.code] || null, confirmable: CONFIRMABLE_ATTACHMENTS.has(item.code) })),
+            };
+        },
+        /**
+         * Record that Robert is being asked about what is still attached (each item confirmable), so a later reply of
+         * his can confirm exactly that. An informational activity entry, like a retirement's; nothing else changes.
+         */
+        recordRetirementQuestion({ doc, message_ref, revision_id, attached }) {
+            const ts = now();
+            const codes = attached.map(item => item.code);
+            recordActivityEvent(db, {
+                event_type: 'document_retirement_asked', source: 'nexus:documents',
+                title: `Asked before moving “${doc.title}” to Reference: ${codes.map(code => code.replace(/_/g, ' ')).join(', ')} still attached`.replace(/\s+/g, ' '),
+                message: `${attached.map(item => `- ${item.message}. ${item.after || ''}`.trim()).join('\n')}\n\n[Review document](/documents/${encodeURIComponent(doc.id)})`,
+                task_id: doc.task_id || null, created_at: ts, requires_action: false,
+                metadata: { document_id: doc.id, message_ref, revision_id, codes },
+            });
+            return { message_ref, revision_id, codes, asked_at: ts };
+        },
+        /** The newest question recorded for this document and this instruction of his, or null. */
+        latestRetirementQuestion(documentId, messageRef) {
+            const row = db.prepare(`SELECT created_at, metadata FROM ag_events WHERE event_type = 'document_retirement_asked'
+                AND json_extract(metadata, '$.document_id') = ? AND json_extract(metadata, '$.message_ref') = ? ORDER BY id DESC LIMIT 1`)
+                .get(documentId, messageRef);
+            if (!row) return null;
+            const metadata = parseJson(row.metadata, {});
+            return {
+                message_ref: messageRef, revision_id: typeof metadata.revision_id === 'string' ? metadata.revision_id : null,
+                codes: Array.isArray(metadata.codes) ? metadata.codes : [], asked_at: row.created_at,
+            };
+        },
+        /**
+         * Retire `target` on Robert's instruction once the route has verified his message (and his confirmation).
+         * Every guard is re-read under the write lock: null when the document moved to another version, is no
+         * longer waiting, has something attached that is not confirmable or not confirmed, or this instruction
+         * already retired it once (his request-review put it back, and only a new instruction retires it again).
+         */
+        retireOnInstruction({ target, ground }) {
+            if (!target?.id || ground?.type !== 'operator_instruction' || !citedGround(ground)) return null;
+            return db.transaction(() => {
+                const doc = this.getDocument(target.id);
+                if (!doc || doc.current_revision_id !== ground.revision_id) return null;
+                const prior = db.prepare(`SELECT 1 FROM review_document_retirements WHERE document_id = ? AND trigger = 'operator_instruction'
+                    AND ground IS NOT NULL AND json_extract(ground, '$.message_ref') = ?`).get(doc.id, ground.message_ref);
+                if (prior) return null;
+                const state = this.instructionAttachments(doc);
+                if (!state.waiting) return null;
+                const confirmed = new Set(ground.confirmed?.codes || []);
+                if (state.attached.some(item => !item.confirmable || !confirmed.has(item.code))) return null;
+                return recordRetirement(this, { target: doc, bucket: state.bucket, trigger: 'operator_instruction', ground });
+            }).immediate();
+        },
         /**
          * Record that a retired document is back in the queue: Robert's request-review (`request_review`), or a
          * registration of new bytes for review (`registration`). The retirement record itself stays. Returns it, or
@@ -480,4 +645,4 @@ function createDocumentRetirementStore(db) {
     };
 }
 
-module.exports = { initializeDocumentRetirements, createDocumentRetirementStore, NAME_FIELDS, SUPERSESSION_OUTCOMES, retirementGroundReason };
+module.exports = { initializeDocumentRetirements, createDocumentRetirementStore, NAME_FIELDS, SUPERSESSION_OUTCOMES, retirementGroundReason, timeOf };

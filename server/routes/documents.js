@@ -126,7 +126,7 @@ const confirmation = require('../services/operator-confirmation');
 const grounds = require('../services/document-review-grounds');
 const archiveInstruction = require('../services/document-archive-instruction');
 const { LIST_STATUSES, REPLACEMENT_STATES, REPLACEMENT_OPEN_STATES, GROUND_FILTERS } = require('../../db/document-reviews');
-const { NAME_FIELDS, retirementGroundReason } = require('../../db/document-retirements');
+const { NAME_FIELDS, retirementGroundReason, timeOf } = require('../../db/document-retirements');
 
 const KINDS = new Set(['document', 'report', 'spec', 'plan', 'research', 'walkthrough', 'other', 'design', 'image', 'video', 'audio', 'prototype', 'pdf', 'data']);
 const LIMITS = { title: 300, body: 20000, summary: 20000, selection: 2000, metadataJson: 8000, clientId: 120, purpose: 500, key: 300, sourceId: 200, query: 200, selectionJson: 2048, editSummary: 2000 };
@@ -1973,11 +1973,117 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
         return messages.size === refs.size ? messages : null;
     }
 
+    // ── Robert's instruction (contract §13.10, task fadcf940) ──────────────
+    // Praxis relays it only from a signed operator turn, and Nexus reads the cited message itself: it must be a
+    // saved message of Robert's that names the document by an exact identity, sent after the version, his latest
+    // decision and his latest put-back. Whether his words ask for it is the relaying agent's reading (the reason it
+    // gives is recorded). Anything still attached is listed instead of retired over; a later reply of his can
+    // confirm what retiring would leave as it is.
+    const SAVED_MESSAGE_REF = /^nexus:\/\/conversation\/([^/]+)\/message\/([^/]+)$/;
+    const INSTRUCTION_FIELDS = new Set(['type', 'message_ref', 'reason', 'confirm']);
+    const CONFIRM_FIELDS = new Set(['message_ref', 'codes']);
+
+    /** The saved message a reference names, when it is Robert's own (role `user`) in that conversation; else null. */
+    async function readOperatorMessage(ref) {
+        const parts = typeof ref === 'string' ? SAVED_MESSAGE_REF.exec(ref) : null;
+        if (!parts) return null;
+        let conversation, id;
+        try { conversation = decodeURIComponent(parts[1]); id = decodeURIComponent(parts[2]); } catch { return null; }
+        const row = await db.getChatMessageById(id);
+        return row?.role === 'user' && row.conversation_id === conversation ? row : null;
+    }
+
+    function validInstruction(body) {
+        const { revision_id, content_hash, ground } = body || {};
+        const confirm = ground?.confirm;
+        return typeof revision_id === 'string' && revision_id !== '' && typeof content_hash === 'string' && content_hash !== ''
+            && isPlainObject(ground) && Object.keys(ground).every(key => INSTRUCTION_FIELDS.has(key))
+            && typeof ground.message_ref === 'string' && SAVED_MESSAGE_REF.test(ground.message_ref)
+            && typeof ground.reason === 'string' && ground.reason.trim() !== '' && ground.reason.length <= LIMITS.purpose
+            && (confirm === undefined || (isPlainObject(confirm) && Object.keys(confirm).every(key => CONFIRM_FIELDS.has(key))
+                && typeof confirm.message_ref === 'string' && SAVED_MESSAGE_REF.test(confirm.message_ref) && confirm.message_ref !== ground.message_ref
+                && Array.isArray(confirm.codes) && confirm.codes.length > 0 && confirm.codes.every(code => typeof code === 'string' && code !== '')));
+    }
+
+    async function retireOnInstruction(req, res, doc) {
+        if (!validInstruction(req.body)) {
+            return res.status(400).json({ code: 'invalid_retirement_ground', error: 'Supply the revision and its content hash, his saved message (nexus://conversation/<id>/message/<id>), '
+                + `the reason (at most ${LIMITS.purpose} characters) and, to confirm what is attached, his later message and the codes he confirmed` });
+        }
+        const { revision_id, content_hash, ground } = req.body;
+        const confirm = ground.confirm;
+        const instruction = await readOperatorMessage(ground.message_ref);
+        if (!instruction) throw conflict('unverified_instruction', 'The cited message is not a saved message of Robert’s in that conversation');
+        const confirmation = confirm ? await readOperatorMessage(confirm.message_ref) : null;
+        if (confirm && (!confirmation || confirmation.conversation_id !== instruction.conversation_id)) {
+            throw conflict('unverified_confirmation', 'The confirming message is not a saved message of Robert’s in the conversation of his instruction');
+        }
+        const namedBy = store().instructionNaming(instruction.content, doc);
+        if (!namedBy) {
+            throw conflict('instruction_does_not_name_document', 'His message names this document by none of its review link, its id, the start of its id or its path; a title is never enough');
+        }
+        const captured = await captureRevision(doc);
+        const outcome = store().transaction(() => {
+            const target = store().getDocument(doc.id);
+            const revision = captured.revision;
+            if (captured.fileState !== 'ok') throw conflict('file_unavailable', 'The document’s file is not available, so nothing can be recorded on it until it is restored');
+            if (target.current_revision_id !== revision_id || revision?.id !== revision_id || revision.content_hash !== content_hash) {
+                throw conflict('stale_revision', 'The cited revision is no longer current');
+            }
+            const retirements = store().listRetirements(doc.id);
+            const mine = retirements.find(rt => rt.trigger === 'operator_instruction' && rt.ground?.message_ref === ground.message_ref);
+            // The same request again (an HTTP retry) answers with the retirement it made.
+            if (mine && !mine.reopened_at) return { retired: mine };
+            if (mine) throw conflict('instruction_already_applied', 'This instruction retired the document once and Robert put it back; only a new instruction of his retires it again');
+            const sent = timeOf(instruction.created_at);
+            const latest = store().latestDecision(doc.id);
+            const since = [timeOf(revision.captured_at), latest ? timeOf(latest.created_at) : NaN, ...retirements.map(rt => timeOf(rt.reopened_at))]
+                .filter(Number.isFinite);
+            if (!Number.isFinite(sent) || since.some(at => sent < at)) {
+                throw conflict('stale_instruction', 'His message was sent before this version was captured, before his latest decision on the document or before he last put it back in his queue');
+            }
+            const state = store().instructionAttachments(target);
+            if (!state.waiting) throw conflict('review_not_waiting', `It is not waiting for his review: ${state.reasons.map(item => item.message).join('; ')}`);
+            const codes = state.attached.map(item => item.code);
+            let confirmed = null;
+            if (codes.length) {
+                const asked = confirm ? store().latestRetirementQuestion(doc.id, ground.message_ref) : null;
+                const askedCodes = new Set(asked?.codes || []);
+                const covered = Boolean(asked) && asked.revision_id === revision_id && timeOf(confirmation.created_at) > timeOf(asked.asked_at)
+                    && codes.every(code => askedCodes.has(code) && confirm.codes.includes(code));
+                if (!covered || state.attached.some(item => !item.confirmable)) {
+                    // He is asked about what is attached now; only what can be confirmed is recorded as asked.
+                    const askable = state.attached.every(item => item.confirmable);
+                    const question = askable ? store().recordRetirementQuestion({ doc: target, message_ref: ground.message_ref, revision_id, attached: state.attached }) : null;
+                    return { attached: state.attached, asked: question, named_by: namedBy };
+                }
+                confirmed = { message_ref: confirm.message_ref, codes, asked_at: asked.asked_at };
+            }
+            const retired = store().retireOnInstruction({ target, ground: {
+                type: 'operator_instruction', message_ref: ground.message_ref, reason: ground.reason.trim(), named_by: namedBy, revision_id, confirmed,
+            } });
+            if (!retired) throw conflict('review_left_open', 'The document changed while it was being retired; read it again');
+            return { retired };
+        });
+        if (outcome.attached) {
+            const settle = outcome.attached.filter(item => !item.confirmable);
+            return res.status(409).json({
+                code: 'retirement_attached',
+                error: settle.length
+                    ? `Not retired: ${settle.map(item => item.message).join('; ')}. That has to be settled first; ask Robert how.`
+                    : 'Not retired: it still has something attached. Tell Robert what each item is and what retiring would leave of it, and ask him; a reply of his confirming them may retire it.',
+                attached: outcome.attached, asked: outcome.asked, named_by: outcome.named_by,
+            });
+        }
+        return res.json({ retirement: retirementView(outcome.retired), review_status: 'reference' });
+    }
+
     router.post('/:id/retire', async (req, res) => {
         try {
             requireStakeholderAuthority(req, 'runtime');
             const doc = loadDocument(req, res);
             if (!doc) return;
+            if (req.body?.ground?.type === 'operator_instruction') return await retireOnInstruction(req, res, doc);
             const { revision_id, content_hash, ground } = req.body || {};
             if (typeof revision_id !== 'string' || typeof content_hash !== 'string' || ground?.type !== 'chat_ruling'
                 || typeof ground.message_ref !== 'string' || !Array.isArray(ground.answers)) {
