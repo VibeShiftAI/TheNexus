@@ -108,7 +108,10 @@ function createDocumentOutgoingStore(db) {
         },
         listMailDrafts(folder = 'drafts') {
             return db.transaction(() => {
-                const rows = db.prepare("SELECT document_id, status FROM review_document_outgoing WHERE status != 'sent' ORDER BY updated_at DESC, document_id").all();
+                // An archived record's message (only a cancelled one can be left; db/document-archives.js) leaves the Mail lists too.
+                const rows = db.prepare(`SELECT document_id, status FROM review_document_outgoing mail WHERE status != 'sent'
+                    AND NOT EXISTS (SELECT 1 FROM review_document_archives arc WHERE arc.document_id = mail.document_id AND arc.restored_at IS NULL)
+                    ORDER BY updated_at DESC, document_id`).all();
                 return {
                     counts: { drafts: rows.filter(row => row.status !== 'cancelled').length, cancelled: rows.filter(row => row.status === 'cancelled').length },
                     outgoing: rows.filter(row => folder === 'cancelled' ? row.status === 'cancelled' : row.status !== 'cancelled').map(row => getOutgoing(row.document_id)),

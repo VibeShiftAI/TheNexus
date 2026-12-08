@@ -42,6 +42,7 @@ const { ACTIVE_TASK_SQL, WAITING_TASKS_FROM_SQL } = require('./document-review-b
 const { initializeDocumentOutgoing, createDocumentOutgoingStore } = require('./document-outgoing');
 const { initializeDocumentRetirements, createDocumentRetirementStore } = require('./document-retirements');
 const { initializeDocumentRelocations, createDocumentRelocationStore, LOCATED_REVISION_ASSETS } = require('./document-relocations');
+const { initializeDocumentArchives, createDocumentArchiveStore } = require('./document-archives');
 const { hasOutstandingRequest } = require('../server/services/document-retirement-purpose');
 const { REVISION_KEY: DECISION_ITEMS_REVISION_KEY } = require('../server/services/document-decision-items');
 
@@ -590,7 +591,12 @@ function initializeDocumentReviews(db) {
     initializeDocumentRetirements(db);
     // Moving a registration to its landed file when the run that wrote it lands (task ec3e1d0c, contract §14). Additive table only.
     initializeDocumentRelocations(db);
+    // Archiving a document record, restorable, nothing deleted (task 472b1785, contract §16). Additive table only.
+    initializeDocumentArchives(db);
 }
+
+/** An archive in force on the document row `d` (db/document-archives.js): it leaves every list, count and the Reviews surface. */
+const ARCHIVED_SQL = 'EXISTS (SELECT 1 FROM review_document_archives arc WHERE arc.document_id = d.id AND arc.restored_at IS NULL)';
 
 const JSON_COLUMNS = new Set(['metadata', 'payload', 'receipt', 'declaration', 'provenance', 'blocking_task_ids', 'anchor', 'selection_json', 'manifest', 'superseded_review_ids', 'author', 'suggestion', 'decision_answers', 'review_ground']);
 /** JSON columns whose absence reads as null rather than an empty object. */
@@ -627,6 +633,8 @@ function documentQuery({ id, task_id, project_id, kind, q, include_mail } = {}, 
     const params = [];
     if (id) { where.push('d.id = ?'); params.push(id); }
     if (!id && !include_mail) where.push('NOT EXISTS (SELECT 1 FROM review_document_outgoing mail WHERE mail.document_id = d.id)');
+    // An archived record is left out of every list, total and count; read by id, it still opens (contract §16).
+    if (!id) where.push(`NOT ${ARCHIVED_SQL}`);
     if (task_id) {
         // A document belongs to a task it was first registered under, or to any task whose declared registration reused it.
         where.push('(d.task_id = ? OR d.id IN (SELECT r.document_id FROM review_document_registrations r WHERE r.task_id = ?) OR EXISTS (SELECT 1 FROM json_each(d.blocking_task_ids) WHERE value = ?))');
@@ -674,6 +682,7 @@ function createDocumentReviewStore(db) {
     const outgoing = createDocumentOutgoingStore(db);
     const retirements = createDocumentRetirementStore(db);
     const relocations = createDocumentRelocationStore(db);
+    const archives = createDocumentArchiveStore(db);
     const hasTasks = () => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tasks'").get());
     const queryDocuments = (filters) => (hasTasks()
         ? documentQuery(filters, `CASE WHEN (${REVIEW_STATUS_SQL}) IN ('needs_review', 'changes_requested')
@@ -697,6 +706,7 @@ function createDocumentReviewStore(db) {
         ...outgoing,
         ...retirements,
         ...relocations,
+        ...archives,
         transaction(fn) { return db.transaction(fn)(); },
 
         // ── Documents ────────────────────────────────────────────────────
