@@ -1814,7 +1814,12 @@ is live. It archived `a9135272-c9ed-406f-a748-2908a3708b89` in favour of
 `5966f3d9-b4a1-49cf-b76d-7c060884ae98` on Robert's
 `nexus://conversation/13040ee4-c94c-45d6-a842-86c97003087a/message/b073a7c6-0e88-4030-b040-477c97be8322`
 ("yes archive and push please", his note under the Praxis report that named
-both records).
+both records). It ran on the live `nexus.db` at 2026-12-08T14:00:09.734Z
+(archive `131bedd2-14ef-4c6e-bc19-e58340c640af`, authority `nexus_script`),
+after a `.backup` to
+`TheNexus/backups/nexus-2026-12-08-before-archive-a9135272-472b1785.db` and a
+dry run on a copy. It is the only archive row; the record's document,
+revision and registration rows were the same before and after.
 
 ### 16.6 Verification and activation
 
@@ -1827,6 +1832,11 @@ immutable row), each
 refusal reason, every instruction check including a swap of the two records,
 and the script. `dashboard/src/components/__tests__/document-archives.test.mjs`
 covers the banner, Restore and the standing record's notice.
+`dashboard/scripts/archive-browser-check.mjs` (with `archive-check-api.cjs`)
+drives the built dashboard against a `.backup` copy of the live database:
+the archived record's page on desktop and phone, the record that stands,
+Reviews before and after Restore, and the instruction's scope; its stills
+and report are in `docs/reviews/2026-12-08-archive-duplicate-record-evidence/`.
 
 Activation: the archive table is created additively at API startup (and by
 the script). The live :4000 hides an archived record, freezes it and serves
