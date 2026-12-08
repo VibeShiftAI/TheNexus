@@ -1682,3 +1682,142 @@ ignores `ground` (the page says so) and shows a moved document's retirement
 without its reason. A document the re-sort moved to Reference is out of the
 queue at once, on any code, and one Robert puts back before the restart is
 in the default view after it, as his own request.
+
+## 16. Archiving a document record (2026-12-08, task 472b1785)
+
+A registration that should have reused an existing record can leave a second
+record for the same file (the Bowery Princes module design, 2026-12-08: the
+fix task registered the file without its `module-design` key and got
+`a9135272`, beside the real record `5966f3d9`). Archiving takes such a record
+out of sight without losing anything, and only on Robert's word.
+
+### 16.1 What an archive is
+
+An archive is a row in `review_document_archives` (`db/document-archives.js`)
+kept beside the document, never a change to it. The document row, its
+revisions, reviews, comments, decisions, registrations and history stay
+exactly as they were, and nothing is deleted. While an archive is in force:
+
+- the record is left out of every document list, total and count, the task
+  and project filters, search and the Mail lists (`documentQuery` in
+  `db/document-reviews.js`, `listMailDrafts` in `db/document-outgoing.js`), so
+  it is gone from Reviews;
+- `GET /api/documents/:id` still opens it, with `archive` (the record that
+  stands in its place, when, on whose instruction) and the page says so with
+  a link to that record and a Restore button;
+- it is frozen: a read serves the stored revision without reading the file
+  (`file_state: "archived"`), records no new revision, touches no outgoing
+  message and settles nothing on or around it; a landing relocation leaves it
+  with reason `archived`;
+- every write to it answers `409 document_archived` naming the record that
+  stands and its deliverable key: registrations (plain, and declared ones that
+  resolve to it by key or path), reviews, comments, decisions, edits,
+  replacement work, outgoing messages and agent reviews. A decision consumer
+  check reads `reason: "archived"`.
+
+The record that stands lists the records archived in its favour
+(`archived_records`).
+
+### 16.2 When archiving is refused
+
+`POST /:id/archive` answers `409 archive_refused` with every reason
+(`reasons: [{ code, message, ... }]`) while anything is still going on with
+the record:
+
+| code | what holds it |
+| --- | --- |
+| `review_waiting` | it is waiting for Robert's review (Needs your review or Changes requested) |
+| `review_draft` | a review round on it is open (with the comment count) |
+| `review_undelivered` | a finished review of it has not reached Praxis |
+| `decision_pending` | an unanswered decision on its current version, or an agent review waiting for his choices |
+| `action_pending` | its intended action is send, publish or implement |
+| `tasks_waiting` | an active task is on its waiting-task list |
+| `outgoing_message` | an outgoing message not sent (draft, approved, delivering, uncertain) |
+| `replacement_work` | replacement work open or governing its current version, or names of what it replaces still pending |
+| `stands_for_archived` | an archived record names it as the record that stands |
+
+The record named to stand must exist, differ from the record and not be
+archived itself (`404 standing_not_found`, `400 standing_is_self`,
+`409 standing_archived`).
+
+### 16.3 The Praxis tool route and Robert's instruction
+
+```
+POST /api/documents/:id/archive
+Authorization: Bearer <NEXUS_STAKEHOLDER_RUNTIME_KEY>
+{ "standing_document_id": "<id>", "instruction": { "message_ref": "nexus://conversation/<id>/message/<id>", "quote": "<his words>" },
+  "reason": "<optional>", "task_id": "<optional>" }
+```
+
+Only the runtime credential (no credential, the operator credential or a
+bridge token: 403; an unconfigured key: 503). Nexus reads the cited message
+itself and holds the instruction only when
+(`server/services/document-archive-instruction.js`):
+
+1. the message exists in the cited conversation and is Robert's own (role user);
+2. the quote is in his own words, never only in the `> opening` line or
+   reference a reply-notes bundle copies from the Praxis message;
+3. the quote says archive, not negated earlier in its sentence, and is not a
+   question unless it is a request ("can you archive it?");
+4. Nexus can tell which Praxis message it answers from the saved text: the
+   reference above his note in a bundle, or else the conversational message
+   just before his;
+5. the record is named by its full id in a sentence of his note or of that
+   Praxis message about archiving or a duplicate, without the record that
+   stands in the same sentence (a sentence naming both does not say which to
+   archive: `names_both_records`), and the record that stands is named in one
+   of the two.
+
+Refusals are 403 with the failed check as the code (`message_not_found`,
+`message_other_conversation`, `not_robert`, `quote_not_found`,
+`quote_not_an_instruction`, `answered_message_not_found`, `record_not_named`,
+`names_both_records`, `standing_not_named`). The archive keeps the verified
+evidence (`instruction`: his message, the quote, the Praxis message answered
+and where each record was named). A success is `201`; the same request again
+while it is archived is `200` with `duplicate: true`; another instruction
+while it is archived is `409 already_archived`; an instruction that archived
+it once never archives it again after a restore (`409 instruction_used`).
+
+### 16.4 Restore
+
+`POST /api/documents/:id/restore` with no body takes Robert's own proof: his
+verified Access session, his local operator session or his operator
+credential. The local session needs no macOS confirmation dialog here
+(operator-confirmation.js asks for sends and decisions): a restore records
+nothing a consumer acts on and only puts the record back where it was. The
+runtime may restore with `{ instruction }` citing a message of his, newer than
+the archive, that says restore (or unarchive, bring back, put back) and names
+the record. The archive is marked restored, once (a trigger keeps the rest of
+the row immutable); the response says `restored_as_it_was` and lists any
+difference from the state the archive recorded (`changed_since_archive`).
+From then on the record is an ordinary record again: its next read captures
+the file as it is.
+
+Each archive and restore writes an Activity event (`document_archived`,
+`document_restored`).
+
+### 16.5 The archive of a9135272
+
+`scripts/archive-document.js` runs the same verification and guards straight
+against a database file (preview read-only by default, `--execute` to write;
+authority `nexus_script`), for a record that must be archived before the API
+is live. It archived `a9135272-c9ed-406f-a748-2908a3708b89` in favour of
+`5966f3d9-b4a1-49cf-b76d-7c060884ae98` on Robert's
+`nexus://conversation/13040ee4-c94c-45d6-a842-86c97003087a/message/b073a7c6-0e88-4030-b040-477c97be8322`
+("yes archive and push please", his note under the Praxis report that named
+both records).
+
+### 16.6 Verification and activation
+
+`server/__tests__/document-archives.test.js` covers the archive (lists,
+counts, filters, Mail; the page, the stored revision and history; the frozen
+record and every refused write), the restore (as it was, by Robert and by a
+later instruction; the replay and reuse rules; the immutable row), each
+refusal reason, every instruction check including a swap of the two records,
+and the script. `dashboard/src/components/__tests__/document-archives.test.mjs`
+covers the banner, Restore and the standing record's notice.
+
+Activation: the archive table is created additively at API startup (and by
+the script). The live :4000 hides an archived record, freezes it and serves
+the archive route only after the Nexus API restarts on the new code; until
+then the archive row is recorded but the old code ignores it.
