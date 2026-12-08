@@ -77,7 +77,7 @@ export function EvidenceDrawer({ data, assets, loadStates, open, onClose }: {
                             <dt className="text-slate-500">Captured</dt><dd>{when(data.revision?.captured_at)}{data.revision?.source === "nexus_edit" ? ` · edited in Nexus by ${data.revision.edited_by ?? "operator"}` : ""}</dd>
                             <dt className="text-slate-500">Path</dt><dd className="break-all font-mono text-[11px]">{data.document.path}</dd>
                             <dt className="text-slate-500">Size</dt><dd>{bytes(data.revision?.byte_length)}{data.revision?.line_count ? ` · ${data.revision.line_count} lines` : ""}</dd>
-                            <dt className="text-slate-500">File</dt><dd>{data.file_state === "ok" ? "available on disk" : <span className="text-amber-200">{data.file_error || data.file_state}</span>}</dd>
+                            <dt className="text-slate-500">File</dt><dd>{data.file_state === "ok" ? "available on disk" : data.file_state === "archived" ? "not read while the record is archived" : <span className="text-amber-200">{data.file_error || data.file_state}</span>}</dd>
                         </dl>
                         <div className="mt-2 flex flex-wrap gap-2">
                             <a href={rawDocumentUrl(data.document.id, { revision: data.revision?.id, download: true })} className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-1 hover:border-cyan-500/60"><Download size={12} /> Download this revision</a>

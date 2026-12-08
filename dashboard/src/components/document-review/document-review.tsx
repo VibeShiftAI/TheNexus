@@ -105,6 +105,7 @@ import { DocumentChoices, StaleAnswersNotice } from "./document-choices";
 import { choicesView, unsendableDraftAnswers } from "@/lib/document-choices";
 import { OutgoingCard } from "./outgoing-card";
 import { NamedAsReplacedNotice, ReplacesPanel, RetirementBanner } from "./retirement-panel";
+import { ArchiveBanner, ArchivedRecordsNotice } from "./archive-panel";
 import { DocumentStatusBadge } from "./deliverable-row";
 import { HumanBriefBlock } from "@/components/human-brief";
 import { briefFromMetadata } from "@/lib/human-brief";
@@ -1455,7 +1456,8 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
 
     const reviewPanel = (
         <div className="space-y-3" data-review-panel="">
-            {data && <DecisionCard data={data} viewedRevision={shownRevision} viewingCurrent={!showingEarlier} onRefresh={load} directions={directions} compact />}
+            {/* An archived record takes no decision until it is restored (contract §16). */}
+            {data && !data.archive && <DecisionCard data={data} viewedRevision={shownRevision} viewingCurrent={!showingEarlier} onRefresh={load} directions={directions} compact />}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100"><MessageSquare size={15} className="text-cyan-300" /> {superseded || (documentChanged && !isDraft) ? "Previous review" : "Your review"}</h2>
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] ${roundBadge.tone}`} data-review-round={roundBadge.key}>{roundBadge.text}</span>
@@ -1495,7 +1497,9 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
             )}
             {!reviewable && (
                 <p className="text-[11px] text-slate-400" data-review-closed={data?.reviewable?.reason ?? ""}>
-                    {data?.reviewable?.reason === "replacement_in_progress"
+                    {data?.reviewable?.reason === "archived"
+                        ? "This record is archived, so no review can start on it. Restore it (at the top of the page) to review it again."
+                        : data?.reviewable?.reason === "replacement_in_progress"
                         ? "No review can start on this version while a new version is being produced. Review reopens on the new version when it is ready. If the work fails or is cancelled before registering new bytes, it reopens on this one only when no failed result governs the current version; if an earlier failed or cancelled attempt registered this version, or the work registered bytes first, review waits for an explicit recovery."
                         : data?.reviewable?.reason === "replacement_failed"
                             ? "No review can start on this version: its bytes were registered by a revision attempt that failed or was cancelled and were never declared ready. Review reopens on the new version an explicit recovery delivers."
@@ -1542,7 +1546,7 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
                 </button>
             )}
             {finishPanel}
-            {data && <ReviewRequirements key={data.document.id} document={data.document} onRefresh={load} />}
+            {data && !data.archive && <ReviewRequirements key={data.document.id} document={data.document} onRefresh={load} />}
         </div>
     );
 
@@ -1797,10 +1801,15 @@ export function DocumentReviewPage({ documentId, timings }: DocumentReviewPagePr
                     )}
                     {/* Retiring replaced documents (contract §13): what replaced this one, what this one replaced, and who
                         named this one but left it waiting, with every reason. A manual close shows in the same form. */}
+                    {/* Archiving (contract §16): an archived record says so, names the record that stands and offers Restore;
+                        the record that stands names the records archived in its favour. */}
+                    {data?.archive && <ArchiveBanner archive={data.archive} documentId={data.document.id} onRestored={() => load()} />}
+                    {data?.archived_records && <ArchivedRecordsNotice records={data.archived_records} />}
                     {data?.retirement && <RetirementBanner retirement={data.retirement} />}
                     {data?.named_as_replaced && <NamedAsReplacedNotice items={data.named_as_replaced} />}
                     {data?.replaces && <ReplacesPanel replaces={data.replaces} />}
-                    {data && data.file_state !== "ok" && (
+                    {/* An archived record shows its stored revision without reading the file; that is not a missing file. */}
+                    {data && data.file_state !== "ok" && !data.archive && (
                         <div role="status" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-100">
                             The file on disk is currently unavailable ({data.file_error || data.file_state}). Showing the last captured revision{VISUAL_NOTE(mediaType)}.
                         </div>

@@ -48,7 +48,7 @@ export interface ListReplacement { id: string; state: ReplacementState; task_id:
  * ready (closed until an explicit recovery delivers a new version); no revision;
  * or a visual revision whose required asset is missing (contract §12.4, 12.5).
  */
-export type ReviewabilityReason = 'replacement_in_progress' | 'replacement_failed' | 'no_revision' | 'revision_not_ready';
+export type ReviewabilityReason = 'replacement_in_progress' | 'replacement_failed' | 'no_revision' | 'revision_not_ready' | 'archived';
 /** Whether the document takes review actions right now (a new review, a decision, an edit); separate from `review_status`. */
 export interface Reviewability { ok: boolean; reason: ReviewabilityReason | null; replacement_id: string | null }
 export type IntendedAction = 'none' | 'implement' | 'send' | 'publish';
@@ -404,7 +404,39 @@ export interface DocumentResponse {
     /** What is waiting on it (contract §15); absent on an API that predates review grounds. */
     review_grounds?: DocumentReviewGround[];
     ground_in_force?: boolean;
+    /**
+     * Archiving (contract §16). Absent on an API that predates it. `archive` is the archive in force (null when the
+     * record is not archived); `archive_history` every archive of it, newest first; `archived_records` the records
+     * archived with this one standing in their place.
+     */
+    archive?: DocumentArchive | null;
+    archive_history?: DocumentArchive[];
+    archived_records?: (DocumentArchiveRef & { archive_id: string; archived_at: string })[];
     links: { review_url: string; raw_url: string; review_path?: string };
+}
+
+/** A record an archive names: its title, review page, deliverable key and whether it is itself archived now. */
+export interface DocumentArchiveRef extends DocumentRetirementRef {
+    deliverable_key: string | null;
+    archived: boolean;
+}
+
+/** An archive of a document record (contract §16): kept beside it, never a change to it; nothing is deleted. */
+export interface DocumentArchive {
+    id: string;
+    document_id: string;
+    in_force: boolean;
+    standing: DocumentArchiveRef;
+    /** Robert's cited instruction as Nexus verified it: his saved message, the quoted words, and the Praxis message they answer. */
+    instruction: { message_ref: string; quote: string; answers?: { message_ref: string; via: string } } & Record<string, unknown>;
+    reason: string | null;
+    task_id: string | null;
+    archived_by: string;
+    authority: string;
+    archived_at: string;
+    restored_at: string | null;
+    restored_by: string | null;
+    message: string;
 }
 
 /** How a registration names a document it replaces: exact identities only, never a title, project or age. */
@@ -628,6 +660,14 @@ const BASE = '/api/documents';
 
 export function getReviewTaskOptions(): Promise<{ tasks: DocumentBlockingTask[] }> {
     return request(`${BASE}/review-task-options`, { cache: 'no-store' });
+}
+
+/** Restore an archived record (contract §16) with Robert's own operator proof; it comes back to the lists as it was. */
+export function restoreDocument(documentId: string): Promise<{
+    archive: DocumentArchive; restored_as_it_was: boolean; changed_since_archive: { field: string; archived: unknown; now: unknown }[];
+    document: DocumentRecord; review_status: DocumentReviewStatus;
+}> {
+    return request(`${BASE}/${encodeURIComponent(documentId)}/restore`, { method: 'POST', body: JSON.stringify({}) });
 }
 
 export function requestDocumentReview(documentId: string, blockingTaskIds: string[]): Promise<{
