@@ -1,0 +1,256 @@
+{
+  "other_api_paths": [
+    {
+      "method": "GET",
+      "path": "/api/praxis/dispatch-state",
+      "at": "2026-12-08T14:09:56.058Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-activity",
+      "at": "2026-12-08T14:09:56.058Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/hitl/pending",
+      "at": "2026-12-08T14:09:56.058Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream/snapshot",
+      "at": "2026-12-08T14:09:56.059Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/voice/outcomes",
+      "at": "2026-12-08T14:09:56.059Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/voice-status",
+      "at": "2026-12-08T14:09:56.064Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/board-state",
+      "at": "2026-12-08T14:09:56.065Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream",
+      "at": "2026-12-08T14:09:56.065Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/dispatch-state",
+      "at": "2026-12-08T14:09:57.245Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-activity",
+      "at": "2026-12-08T14:09:57.246Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/hitl/pending",
+      "at": "2026-12-08T14:09:57.246Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream/snapshot",
+      "at": "2026-12-08T14:09:57.246Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/voice/outcomes",
+      "at": "2026-12-08T14:09:57.246Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/voice-status",
+      "at": "2026-12-08T14:09:57.247Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/board-state",
+      "at": "2026-12-08T14:09:57.249Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream",
+      "at": "2026-12-08T14:09:57.249Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/dispatch-state",
+      "at": "2026-12-08T14:09:57.626Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-activity",
+      "at": "2026-12-08T14:09:57.627Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/hitl/pending",
+      "at": "2026-12-08T14:09:57.627Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream/snapshot",
+      "at": "2026-12-08T14:09:57.627Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/voice/outcomes",
+      "at": "2026-12-08T14:09:57.634Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects",
+      "at": "2026-12-08T14:09:57.634Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/voice-status",
+      "at": "2026-12-08T14:09:57.634Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/board-state",
+      "at": "2026-12-08T14:09:57.634Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream",
+      "at": "2026-12-08T14:09:57.635Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/dispatch-state",
+      "at": "2026-12-08T14:09:58.114Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-activity",
+      "at": "2026-12-08T14:09:58.114Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/hitl/pending",
+      "at": "2026-12-08T14:09:58.114Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream/snapshot",
+      "at": "2026-12-08T14:09:58.114Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/voice/outcomes",
+      "at": "2026-12-08T14:09:58.114Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/voice-status",
+      "at": "2026-12-08T14:09:58.116Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/board-state",
+      "at": "2026-12-08T14:09:58.117Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream",
+      "at": "2026-12-08T14:09:58.117Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/dispatch-state",
+      "at": "2026-12-08T14:09:58.635Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-activity",
+      "at": "2026-12-08T14:09:58.635Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/hitl/pending",
+      "at": "2026-12-08T14:09:58.635Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream/snapshot",
+      "at": "2026-12-08T14:09:58.635Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/voice/outcomes",
+      "at": "2026-12-08T14:09:58.643Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects",
+      "at": "2026-12-08T14:09:58.643Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/voice-status",
+      "at": "2026-12-08T14:09:58.643Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/board-state",
+      "at": "2026-12-08T14:09:58.643Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/praxis/stream",
+      "at": "2026-12-08T14:09:58.643Z"
+    }
+  ],
+  "live_cockpit_refused": [
+    {
+      "step": "03-archived-page",
+      "url": "http://localhost:4000/socket.io/"
+    },
+    {
+      "step": "03-archived-page",
+      "url": "http://localhost:4000/api/chat/active"
+    },
+    {
+      "step": "04-standing-page",
+      "url": "http://localhost:4000/socket.io/"
+    },
+    {
+      "step": "04-standing-page",
+      "url": "http://localhost:4000/api/chat/active"
+    },
+    {
+      "step": "05-reviews-archived",
+      "url": "http://localhost:4000/socket.io/"
+    },
+    {
+      "step": "05-reviews-archived",
+      "url": "http://localhost:4000/api/chat/active"
+    },
+    {
+      "step": "06-restore",
+      "url": "http://localhost:4000/socket.io/"
+    },
+    {
+      "step": "06-restore",
+      "url": "http://localhost:4000/api/chat/active"
+    },
+    {
+      "step": "07-reviews-restored",
+      "url": "http://localhost:4000/socket.io/"
+    },
+    {
+      "step": "07-reviews-restored",
+      "url": "http://localhost:4000/api/chat/active"
+    }
+  ]
+}

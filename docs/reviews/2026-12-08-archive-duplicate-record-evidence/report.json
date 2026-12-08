@@ -1,0 +1,177 @@
+{
+  "checked_at": "2026-12-08T14:09:59.141Z",
+  "base": "http://127.0.0.1:3299",
+  "api": "http://127.0.0.1:4299",
+  "archived": "a9135272-c9ed-406f-a748-2908a3708b89",
+  "standing": "5966f3d9-b4a1-49cf-b76d-7c060884ae98",
+  "message_ref": "nexus://conversation/13040ee4-c94c-45d6-a842-86c97003087a/message/b073a7c6-0e88-4030-b040-477c97be8322",
+  "passes": [
+    "01-api-archived: GET a9135272 reports the archive in force with 5966f3d9 standing",
+    "01-api-archived: the archive keeps Robert's cited instruction",
+    "01-api-archived: the record is frozen: file not read, not reviewable",
+    "01-api-archived: its stored revision b452ec7e is the one the archive recorded",
+    "01-api-archived: history kept: 1 revision(s), 1 registration(s)",
+    "01-api-archived: the full list (480 documents, every page read) leaves it out and keeps the record that stands",
+    "01-api-archived: a search for its title finds only the record that stands (1 result(s))",
+    "01-api-archived: the record that stands is not archived and lists the archived record",
+    "02-api-instruction-scope: archiving the record that stands with his instruction is refused: 403 record_not_named",
+    "02-api-instruction-scope: archiving another record (d8047e0b) with it is refused: 403 record_not_named",
+    "02-api-instruction-scope: neither was archived",
+    "03-archived-page: the banner says it is archived and nothing was deleted",
+    "03-archived-page: the record that stands is a link to its page",
+    "03-archived-page: the banner quotes Robert's instruction",
+    "03-archived-page: the review panel says no review can start on it",
+    "03-archived-page: no Move to review queue action",
+    "03-archived-page: still 03-archived-desktop.png captured with styles applied",
+    "03-archived-page: still 03-archived-desktop.png has no connection banner over the page",
+    "03-archived-page: phone: the banner and link fit the 390px width ({\"banner\":[16,374],\"link\":[51,265],\"overflow\":0})",
+    "03-archived-page: phone: the link to the record that stands is on screen and topmost at its centre ({\"top\":52,\"bottom\":83,\"topmost\":true})",
+    "03-archived-page: phone: Restore is on screen and topmost at its centre ({\"top\":13,\"bottom\":57,\"topmost\":true})",
+    "03-archived-page: phone: no connection banner covers the page",
+    "03-archived-page: still 03-archived-phone.png captured with styles applied",
+    "03-archived-page: still 03-archived-phone.png has no connection banner over the page",
+    "04-standing-page: it links the archived record",
+    "04-standing-page: it carries no archive banner",
+    "04-standing-page: still 04-standing-desktop.png captured with styles applied",
+    "04-standing-page: still 04-standing-desktop.png has no connection banner over the page",
+    "05-reviews-archived: Reviews does not list the archived record",
+    "05-reviews-archived: still 05-reviews-while-archived.png captured with styles applied",
+    "05-reviews-archived: still 05-reviews-while-archived.png has no connection banner over the page",
+    "06-restore: Restore is the topmost element at its centre and was clicked",
+    "06-restore: the restore response says it is back as it was",
+    "06-restore: restored on the operator proof (operator_credential)",
+    "06-restore: the record is no longer archived; its archive history shows the restore",
+    "06-restore: the document row and its current revision are exactly as before",
+    "06-restore: still 06-restored-desktop.png captured with styles applied",
+    "06-restore: still 06-restored-desktop.png has no connection banner over the page",
+    "07-reviews-restored: Reviews lists the restored record again beside the record that stands",
+    "07-reviews-restored: the API list includes it again",
+    "07-reviews-restored: still 07-reviews-after-restore.png captured with styles applied",
+    "07-reviews-restored: still 07-reviews-after-restore.png has no connection banner over the page",
+    "08-instruction-used: the same instruction does not archive it again after the restore: 409 instruction_used",
+    "09-isolation: no uncaught page exceptions",
+    "09-isolation: the browser's only write was the restore (1)"
+  ],
+  "failures": [],
+  "waits": [
+    {
+      "step": "boot",
+      "label": "the check API",
+      "ms": 181
+    },
+    {
+      "step": "boot",
+      "label": "next start",
+      "ms": 281
+    },
+    {
+      "step": "boot",
+      "label": "Chrome",
+      "ms": 174
+    },
+    {
+      "step": "03-archived-page",
+      "label": "/documents/a9135272-c9ed-406f-a748-2908a3708b89 loaded",
+      "ms": 55
+    },
+    {
+      "step": "03-archived-page",
+      "label": "the archive banner",
+      "ms": 82
+    },
+    {
+      "step": "03-archived-page",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    },
+    {
+      "step": "03-archived-page",
+      "label": "a 390px viewport",
+      "ms": 7
+    },
+    {
+      "step": "03-archived-page",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    },
+    {
+      "step": "03-archived-page",
+      "label": "a 1440px viewport",
+      "ms": 0
+    },
+    {
+      "step": "04-standing-page",
+      "label": "/documents/5966f3d9-b4a1-49cf-b76d-7c060884ae98 loaded",
+      "ms": 0
+    },
+    {
+      "step": "04-standing-page",
+      "label": "the archived-records notice",
+      "ms": 62
+    },
+    {
+      "step": "04-standing-page",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    },
+    {
+      "step": "05-reviews-archived",
+      "label": "/documents?status=all&q=Bowery%20Princes%3A%20module%20design%20(core%2C%20modules%20and%20Clay's%20configuration) loaded",
+      "ms": 0
+    },
+    {
+      "step": "05-reviews-archived",
+      "label": "the record that stands in Reviews",
+      "ms": 119
+    },
+    {
+      "step": "05-reviews-archived",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    },
+    {
+      "step": "06-restore",
+      "label": "/documents/a9135272-c9ed-406f-a748-2908a3708b89 loaded",
+      "ms": 8
+    },
+    {
+      "step": "06-restore",
+      "label": "the Restore button",
+      "ms": 92
+    },
+    {
+      "step": "06-restore",
+      "label": "the page without the banner",
+      "ms": 165
+    },
+    {
+      "step": "06-restore",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    },
+    {
+      "step": "07-reviews-restored",
+      "label": "/documents?status=all&q=Bowery%20Princes%3A%20module%20design%20(core%2C%20modules%20and%20Clay's%20configuration) loaded",
+      "ms": 3
+    },
+    {
+      "step": "07-reviews-restored",
+      "label": "both records in Reviews",
+      "ms": 83
+    },
+    {
+      "step": "07-reviews-restored",
+      "label": "every stylesheet applied before the still",
+      "ms": 0
+    }
+  ],
+  "browser_writes": [
+    {
+      "step": "06-restore",
+      "method": "POST",
+      "path": "/api/documents/a9135272-c9ed-406f-a748-2908a3708b89/restore"
+    }
+  ],
+  "live_cockpit_refused": 10,
+  "exceptions": []
+}
