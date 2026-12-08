@@ -138,7 +138,8 @@ function entry(doc, extra) {
  *
  *   relocated          moved by this call (with `apply: false`: would be moved)
  *   already_relocated  moved out of `fromRoot` by an earlier call and still at the path it was moved to
- *   left               not moved, each with `reason` (and both byte hashes when there is a landed file to hash)
+ *   left               not moved, each with `reason` (and both byte hashes when there is a landed file to hash); an
+ *                      archived record is left with reason `archived` (contract §16)
  *
  * Idempotent by document: a document moved once is no longer inside
  * `fromRoot`, so a repeat (a retried landing, a restart between the merge and
@@ -162,6 +163,13 @@ async function relocateDocuments({ db, store, fromRoot, toRoot, source, taskId =
         for (const doc of store.listDocumentsInsideRoot(spelling)) {
             if (seen.has(doc.id)) continue;
             seen.add(doc.id);
+            // An archived record changes in nothing until it is restored, so a restore brings it back as it was (contract §16).
+            const archive = store.findOpenArchive ? store.findOpenArchive(doc.id) : null;
+            if (archive) {
+                left.push(entry(doc, { from_path: doc.path, to_path: null, revision_id: doc.current_revision_id ?? null, registered_hash: null, landed_hash: null,
+                    reason: 'archived', detail: `archived ${archive.archived_at}; ${archive.standing_document_id} stands in its place` }));
+                continue;
+            }
             const revision = doc.current_revision_id ? store.getRevision(doc.current_revision_id) : null;
             const plan = planDocumentRelocation({ store, doc, revision, fromRoot: spelling, toRoot: toReal, roots });
             const base = { from_path: doc.path, to_path: plan.toPath, revision_id: doc.current_revision_id ?? null, registered_hash: plan.registeredHash, landed_hash: plan.landedHash };

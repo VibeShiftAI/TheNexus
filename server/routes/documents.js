@@ -47,6 +47,19 @@
  *   GET    /api/documents/:id/replacements                 the document's replacement history and its open item
  *   GET    /api/documents/:id/replacements/:replacementId  one item and whether its result is the current ready revision
  *   PATCH  /api/documents/:id/replacements/:replacementId  report dispatch/QA/result progress; `ready` is verified, never trusted
+ *   POST   /api/documents/:id/archive                      { standing_document_id, instruction: { message_ref, quote }, reason?, task_id? }:
+ *                                                          the Praxis runtime archives a record on Robert's cited, verified
+ *                                                          instruction, naming the record that stands in its place
+ *   POST   /api/documents/:id/restore                      Robert's operator proof, or the runtime with { instruction }: undo it
+ *
+ * Archiving (task 472b1785, contract §16): an archived record keeps every row
+ * it has (revisions, reviews, comments, decisions, history) and nothing is
+ * deleted. It leaves every list, count and the Reviews surface; GET /:id still
+ * opens it with `archive` naming the record that stands in its place; it is
+ * frozen (no capture, no settling) and every write to it, registrations
+ * included, answers 409 document_archived until it is restored. Archiving is
+ * refused, every reason listed, while a review, a decision, an action, an
+ * outgoing message or replacement work is still going on with it.
  *
  * Versions (task 6b46dcc8, contract §12): a document has one current revision;
  * only the latest ready revision takes new reviews, decisions and edits. While
@@ -111,6 +124,7 @@ const { hasOutstandingRequest, mentionsWithdrawal, purposeWithdrawsReview } = re
 const { requireStakeholderAuthority } = require('../services/stakeholder-authority');
 const confirmation = require('../services/operator-confirmation');
 const grounds = require('../services/document-review-grounds');
+const archiveInstruction = require('../services/document-archive-instruction');
 const { LIST_STATUSES, REPLACEMENT_STATES, REPLACEMENT_OPEN_STATES, GROUND_FILTERS } = require('../../db/document-reviews');
 const { NAME_FIELDS, retirementGroundReason } = require('../../db/document-retirements');
 
@@ -373,6 +387,27 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
         next();
     });
 
+    // An archived record takes no write until it is restored (contract §16): every write to it, its outgoing message,
+    // its reviews and its agent reviews answers 409 document_archived and names the record that stands in its place.
+    // Reads still open it. Only /:id/archive and /:id/restore pass, and they answer for themselves.
+    const COLLECTION_ROUTES = new Set(['relocations', 'mail-drafts', 'counts', 'review-task-options']);
+    router.use((req, res, next) => {
+        if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+        const segments = req.path.split('/').filter(Boolean);
+        if (segments.length < 2 || COLLECTION_ROUTES.has(segments[0])) return next();
+        let documentId;
+        try {
+            if (segments[0] === 'reviews') documentId = store().getReview(decodeURIComponent(segments[1]))?.document_id;
+            else if (!(segments.length === 2 && ['archive', 'restore'].includes(segments[1]))) documentId = decodeURIComponent(segments[0]);
+        } catch {
+            return next();
+        }
+        const archive = documentId ? store().findOpenArchive(documentId) : null;
+        if (!archive) return next();
+        const refusal = archivedRefusal(archive);
+        return res.status(409).json({ error: refusal.message, code: refusal.code, ...refusal.details });
+    });
+
     router.use(createAgentReviewsRouter({ db, authorizeDecision, recordRevision, reviewability, reconcileReplacement, proposalCompletion }));
 
     // ── Shared helpers ────────────────────────────────────────────────────
@@ -456,6 +491,9 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
      * asset is not ready. `revision` is the current revision.
      */
     function reviewability(doc, revision) {
+        // An archived record takes no review action until it is restored (contract §16).
+        const archive = store().findOpenArchive(doc.id);
+        if (archive) return { ok: false, reason: 'archived', replacement: null, archive: { id: archive.id, archived_at: archive.archived_at, standing: archiveRecordRef(archive.standing_document_id) } };
         const open = store().findOpenReplacement(doc.id);
         if (open) return { ok: false, reason: 'replacement_in_progress', replacement: replacementView(open) };
         if (!revision) return { ok: false, reason: 'no_revision', replacement: null };
@@ -469,6 +507,13 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
     }
 
     function notReviewable(res, gate) {
+        if (gate.reason === 'archived') {
+            const standing = gate.archive.standing;
+            return res.status(409).json({
+                error: `This document record is archived (${gate.archive.archived_at}); “${standing.title || standing.document_id}” stands in its place. It takes no review actions until it is restored. Nothing was recorded`,
+                code: 'archived', archive: gate.archive,
+            });
+        }
         const message = gate.reason === 'replacement_in_progress'
             ? `Replacement work on this document is in progress (${gate.replacement.state}${gate.replacement.task_id ? `, task ${gate.replacement.task_id}` : ''}); this version is not reviewable until the new version is ready. If the work fails or is cancelled before registering a new revision, this version reopens only when no failed result governs the current version; if an earlier failed or cancelled attempt registered this version, or the work registered a revision first, review waits for an explicit recovery attempt (recovers_replacement_id). Nothing was recorded`
             : gate.reason === 'replacement_failed'
@@ -913,6 +958,9 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
     /** Re-check the boundary, read the file and record a new revision when the content changed. */
     async function captureRevision(doc) {
         const stored = doc.current_revision_id ? store().getRevision(doc.current_revision_id) : null;
+        // An archived record is frozen (contract §16): reading it neither records the file's bytes as a new revision nor
+        // touches its outgoing message, so a restore brings it back as it was. Its stored revision is what it shows.
+        if (store().findOpenArchive(doc.id)) return { revision: stored, fileState: 'archived', fileError: null };
         const roots = await listProjectRoots(db);
         const resolved = resolveDocumentPath(doc.path, roots);
         const unavailable = (code, error) => {
@@ -1154,6 +1202,47 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
 
     function conflict(code, error) {
         return Object.assign(new Error(error), { status: 409, code });
+    }
+
+    // ── Archiving a document record (task 472b1785, contract §16) ─────────
+    /** A record an archive names: where it opens, its deliverable key and whether it is itself archived now. */
+    function archiveRecordRef(id) {
+        return { ...documentRef(id), deliverable_key: store().getDocument(id)?.deliverable_key ?? null, archived: Boolean(store().findOpenArchive(id)) };
+    }
+
+    /** The public shape of an archive record, in force or restored. */
+    function archiveView(archive) {
+        if (!archive) return null;
+        const standing = archiveRecordRef(archive.standing_document_id);
+        return {
+            id: archive.id, document_id: archive.document_id, in_force: !archive.restored_at,
+            standing,
+            instruction: archive.instruction, reason: archive.reason || null, task_id: archive.task_id || null,
+            archived_by: archive.archived_by, authority: archive.authority, archived_at: archive.archived_at,
+            previous: archive.previous,
+            restored_at: archive.restored_at || null, restored_by: archive.restored_by || null,
+            restored_authority: archive.restored_authority || null, restore_instruction: archive.restore_instruction || null,
+            message: archive.restored_at
+                ? `Archived ${archive.archived_at} and restored ${archive.restored_at}`
+                : `This record is archived: “${standing.title || standing.document_id}” stands in its place. Nothing was deleted; its revisions, reviews and history are kept, and it can be restored`,
+        };
+    }
+
+    /** The refusal a write to an archived record gets: 409 document_archived, naming the record that stands. */
+    function archivedRefusal(archive) {
+        const standing = archiveRecordRef(archive.standing_document_id);
+        const key = standing.deliverable_key ? `, deliverable key ${standing.deliverable_key}` : '';
+        return Object.assign(new Error(`This document record is archived (${archive.archived_at}); “${standing.title || standing.document_id}” (${standing.document_id}${key}) stands in its place. Nothing was recorded. Use the record that stands, or restore this one first`), {
+            status: 409, code: 'document_archived',
+            details: { archive: { id: archive.id, document_id: archive.document_id, archived_at: archive.archived_at, standing } },
+        });
+    }
+
+    /** What changed on the record between its archive and now: empty when the restore brought it back exactly as it was. */
+    function changedSinceArchive(doc, previous) {
+        const now = store().archiveSnapshot(doc);
+        return Object.keys(previous || {}).filter(key => JSON.stringify(previous[key]) !== JSON.stringify(now[key]))
+            .map(key => ({ field: key, archived: previous[key], now: now[key] }));
     }
 
     /**
@@ -1425,6 +1514,9 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
                     throw conflict('identity_conflict', 'This file is already registered for this task under a different deliverable key');
                 }
             }
+            // A registration never writes to an archived record (contract §16); the refusal names the record that stands.
+            const archived = doc ? store().findOpenArchive(doc.id) : null;
+            if (archived) throw archivedRefusal(archived);
             // Where the document stood before this registration changed it (contract §15: a revision of a document already
             // waiting under a recorded ground keeps it waiting).
             const before = doc ? priorGroundState(doc.id) : null;
@@ -1570,7 +1662,7 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
         try {
             written = writeDeclared(v, resolved, read, req.user.id, operatorMessages);
         } catch (err) {
-            if (err.status === 409) return res.status(409).json({ error: err.message, code: err.code });
+            if (err.status === 409) return res.status(409).json({ error: err.message, code: err.code, ...(err.details || {}) });
             if (/UNIQUE/i.test(err.message || '')) return res.status(409).json({ error: 'A concurrent registration claimed this identity; retry', code: 'registration_conflict' });
             throw err;
         }
@@ -1632,6 +1724,9 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
 
             const registered = store().transaction(() => {
                 const existing = store().findDocumentByPath(resolved.canonicalPath, taskId);
+                // A registration never writes to an archived record (contract §16); the refusal names the record that stands.
+                const archived = existing ? store().findOpenArchive(existing.id) : null;
+                if (archived) throw archivedRefusal(archived);
                 const refusal = decisionItemsChangeRefusal(existing, metadata, existing ? revisionHash(existing, read) : null);
                 if (refusal) throw refusal;
                 let doc;
@@ -1669,7 +1764,7 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
                 review_path: fmt.reviewPathFor(doc.id), created, replaces: named.rows.map(supersessionView), replaces_error: named.error,
             });
         } catch (err) {
-            if (err.status === 409) return res.status(409).json({ error: err.message, code: err.code });
+            if (err.status === 409) return res.status(409).json({ error: err.message, code: err.code, ...(err.details || {}) });
             console.error('[Documents] register failed:', err);
             return res.status(500).json({ error: 'Failed to register document' });
         }
@@ -1791,8 +1886,12 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             const doc = loadDocument(req, res);
             if (!doc) return;
             const captured = await captureRevision(doc);
-            await reconcileReplacement(doc);
-            settlePendingAround(doc.id);
+            // An archived record is frozen (contract §16): reading it settles nothing on it or around it.
+            const archive = store().findOpenArchive(doc.id);
+            if (!archive) {
+                await reconcileReplacement(doc);
+                settlePendingAround(doc.id);
+            }
             const fresh = store().getDocument(doc.id);
             const retirements = retirementsForReader(fresh);
             const review = store().findLatestReview(doc.id, req.user.id);
@@ -1832,10 +1931,15 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
                 retirement_history: retirements.history,
                 replaces: replacesForReader(fresh),
                 named_as_replaced: namedAsReplacedForReader(fresh),
+                // Archiving (task 472b1785, contract §16): the archive in force (the record that stands in its place, on whose
+                // instruction), every archive of this record newest first, and the records archived with this one standing.
+                archive: archiveView(archive),
+                archive_history: store().listArchives(doc.id).map(archiveView),
+                archived_records: store().listArchivesStandingOn(doc.id).map(a => ({ ...archiveRecordRef(a.document_id), archive_id: a.id, archived_at: a.archived_at })),
                 version: { current_revision_id: fresh.current_revision_id, current_version: captured.revision ? store().revisionVersion(captured.revision.id) : null, revision_count: store().listRevisionMeta(doc.id).length, capture_count: store().listRevisionMeta(doc.id).length, draft_count: store().draftHistory(doc.id).drafts.length },
                 // Who this read is for: the browser binds its unsaved review text to this reviewer (task 1390fc34).
                 viewer: { id: req.user.id },
-                links: { review_url: fmt.reviewUrlFor(fresh.id), review_path: fmt.reviewPathFor(fresh.id), raw_url: `/api/documents/${fresh.id}/raw`, retire_path: `/api/documents/${fresh.id}/retire` },
+                links: { review_url: fmt.reviewUrlFor(fresh.id), review_path: fmt.reviewPathFor(fresh.id), raw_url: `/api/documents/${fresh.id}/raw`, retire_path: `/api/documents/${fresh.id}/retire`, archive_path: `/api/documents/${fresh.id}/archive`, restore_path: `/api/documents/${fresh.id}/restore` },
             });
         } catch (err) {
             console.error('[Documents] read failed:', err);
@@ -1900,6 +2004,125 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             if (err.status) return res.status(err.status).json({ error: err.message, code: err.code || 'runtime_required' });
             console.error('[Documents] retirement failed:', err);
             return res.status(500).json({ error: 'Could not record the retirement' });
+        }
+    });
+
+    // ── Archiving a document record (task 472b1785, contract §16) ─────────
+    // The Praxis tool route: the runtime credential, and only on Robert's instruction cited by his saved chat message,
+    // which Nexus reads and verifies itself (server/services/document-archive-instruction.js). The record, its
+    // revisions, reviews, comments and history stay stored; it leaves every list and the Reviews surface; its page
+    // still opens and names the record that stands in its place. Refused, every reason listed, while a review, a
+    // decision, an action, an outgoing message or replacement work is still going on with it (db/document-archives.js).
+    const ARCHIVE_FIELDS = new Set(['standing_document_id', 'instruction', 'reason', 'task_id']);
+    /** Ids are held to the 120-character limit registration puts on task and project ids. */
+    const ID_LIMIT = LIMITS.clientId;
+
+    function archiveFailure(res, err) {
+        return res.status(err.status).json({
+            error: err.message, code: err.code,
+            ...(err.reasons ? { reasons: err.reasons } : {}),
+            ...(err.archive ? { archive: archiveView(err.archive) } : {}),
+            ...(err.details || {}),
+        });
+    }
+
+    router.post('/:id/archive', async (req, res) => {
+        try {
+            requireStakeholderAuthority(req, 'runtime');
+        } catch (err) {
+            return res.status(err.status || 403).json({ error: err.message, code: err.status === 503 ? 'runtime_credential_unconfigured' : 'runtime_required' });
+        }
+        try {
+            const doc = loadDocument(req, res);
+            if (!doc) return;
+            const body = req.body;
+            if (!isPlainObject(body)) return res.status(400).json({ error: 'Send { standing_document_id, instruction: { message_ref, quote }, reason?, task_id? }', code: 'invalid_archive' });
+            const extra = Object.keys(body).filter(key => !ARCHIVE_FIELDS.has(key));
+            if (extra.length) return res.status(400).json({ error: `Unknown field(s): ${extra.join(', ')}`, code: 'invalid_archive' });
+            const standingId = text(body.standing_document_id, ID_LIMIT);
+            if (!standingId) return res.status(400).json({ error: 'standing_document_id must name the record that stands in this one’s place', code: 'invalid_archive' });
+            const instruction = archiveInstruction.parseInstruction(body.instruction, { quoteLimit: LIMITS.selection });
+            if (!instruction.ok) return res.status(400).json({ error: instruction.error, code: 'invalid_instruction' });
+            const reason = body.reason === undefined || body.reason === null ? null : text(body.reason, LIMITS.purpose);
+            if (body.reason != null && !reason) return res.status(400).json({ error: `reason must be 1-${LIMITS.purpose} characters`, code: 'invalid_archive' });
+            const taskId = body.task_id === undefined || body.task_id === null ? null : text(body.task_id, ID_LIMIT);
+            if (body.task_id != null && !taskId) return res.status(400).json({ error: 'task_id must be a short string', code: 'invalid_archive' });
+            if (taskId && typeof db.getTask === 'function' && !(await db.getTask(taskId))) return res.status(404).json({ error: `Task not found: ${taskId}`, code: 'task_not_found' });
+            if (standingId === doc.id) return res.status(400).json({ error: 'A record cannot stand in its own place', code: 'standing_is_self' });
+            if (!store().getDocument(standingId)) return res.status(404).json({ error: `No document has the id ${standingId}, so it cannot stand in this record’s place`, code: 'standing_not_found' });
+            const verified = await archiveInstruction.verifyInstruction({
+                reader: archiveInstruction.facadeReader(db), instruction: instruction.value, action: 'archive', documentId: doc.id, standingId,
+            });
+            if (!verified.ok) return res.status(verified.status).json({ error: verified.error, code: verified.code });
+            const { archive, duplicate } = store().archiveDocument({
+                targetId: doc.id, standingId, instruction: verified.evidence, reason, taskId, actorId: req.user.id, authority: 'runtime_credential',
+            });
+            if (!duplicate) console.log(`[Documents] archived ${doc.id} (standing: ${standingId}) on ${archive.message_ref}`);
+            return res.status(duplicate ? 200 : 201).json({
+                archive: archiveView(archive), duplicate,
+                document: { id: doc.id, title: doc.title, review_path: fmt.reviewPathFor(doc.id) },
+            });
+        } catch (err) {
+            if (err.status) return archiveFailure(res, err);
+            console.error('[Documents] archive failed:', err);
+            return res.status(500).json({ error: 'Could not archive the record; nothing was recorded' });
+        }
+    });
+
+    // Restore an archived record: Robert himself from its page (his verified operator session or operator credential),
+    // or the Praxis runtime on his instruction cited by his saved chat message, newer than the archive. The archive is
+    // recorded as restored; the record, untouched while archived, is back in the lists as it was.
+    router.post('/:id/restore', async (req, res) => {
+        try {
+            const doc = loadDocument(req, res);
+            if (!doc) return;
+            const body = req.body === undefined ? {} : req.body;
+            if (!isPlainObject(body) || Object.keys(body).some(key => key !== 'instruction')) {
+                return res.status(400).json({ error: 'Send nothing, or { instruction: { message_ref, quote } } from the Praxis runtime', code: 'invalid_restore' });
+            }
+            const open = store().findOpenArchive(doc.id);
+            let actor;
+            let evidence = null;
+            if (body.instruction !== undefined) {
+                try {
+                    requireStakeholderAuthority(req, 'runtime');
+                } catch (err) {
+                    return res.status(err.status || 403).json({ error: err.message, code: err.status === 503 ? 'runtime_credential_unconfigured' : 'runtime_required' });
+                }
+                const instruction = archiveInstruction.parseInstruction(body.instruction, { quoteLimit: LIMITS.selection });
+                if (!instruction.ok) return res.status(400).json({ error: instruction.error, code: 'invalid_instruction' });
+                if (!open) return res.status(409).json({ error: 'This record is not archived', code: 'not_archived' });
+                const verified = await archiveInstruction.verifyInstruction({
+                    reader: archiveInstruction.facadeReader(db), instruction: instruction.value, action: 'restore', documentId: doc.id, archivedAt: open.archived_at,
+                });
+                if (!verified.ok) return res.status(verified.status).json({ error: verified.error, code: verified.code });
+                actor = { id: req.user.id, authority: 'runtime_credential' };
+                evidence = verified.evidence;
+            } else {
+                if (req.get('sec-fetch-site') === 'cross-site') return res.status(403).json({ error: 'Same-origin requests only', code: 'cross_site' });
+                const auth = await authorizeDecision(req);
+                if (!auth.ok) return res.status(auth.status).json({ error: auth.error, code: auth.code, ...(auth.reason ? { reason: auth.reason } : {}) });
+                // Robert's own proof only; the document executor credential records his approvals and nothing else.
+                if (!['operator_credential', 'access_user', 'access_device'].includes(auth.actor.authority)) {
+                    return res.status(403).json({ error: 'Restoring a record needs Robert’s verified operator session or operator credential', code: 'operator_required' });
+                }
+                if (!open) return res.status(409).json({ error: 'This record is not archived', code: 'not_archived' });
+                actor = auth.actor;
+            }
+            const restored = store().restoreDocument(doc.id, { actorId: actor.id, authority: actor.authority, instruction: evidence });
+            if (!restored) return res.status(409).json({ error: 'This record is not archived', code: 'not_archived' });
+            console.log(`[Documents] restored ${doc.id} from archive ${restored.id} (${actor.authority})`);
+            const fresh = store().getDocument(doc.id);
+            const changed = changedSinceArchive(fresh, restored.previous);
+            return res.json({
+                archive: archiveView(restored),
+                restored_as_it_was: changed.length === 0, changed_since_archive: changed,
+                document: fresh, review_status: store().getReviewStatus(doc.id),
+            });
+        } catch (err) {
+            if (err.status) return archiveFailure(res, err);
+            console.error('[Documents] restore failed:', err);
+            return res.status(500).json({ error: 'Could not restore the record; nothing was recorded' });
         }
     });
 
@@ -2439,6 +2662,7 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             let reason = null;
             if (!fresh.requires_review) reason = 'review_not_required';
             else if (latest.id !== decision.id) reason = 'superseded';
+            else if (captured.fileState === 'archived') reason = 'archived';
             else if (captured.fileState !== 'ok') reason = 'file_unavailable';
             else if (captured.revision?.id !== decision.revision_id) reason = 'document_changed';
             return res.json({
