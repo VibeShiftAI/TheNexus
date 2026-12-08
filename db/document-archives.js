@@ -218,6 +218,11 @@ function createDocumentArchiveStore(db) {
             if (this.hasPendingSupersessions(doc.id)) {
                 reasons.push(reason('replacement_work', 'It names documents it replaces that it has not retired yet; they would wait on it forever'));
             }
+            const replacing = [...new Set(this.listSupersessionsTargeting(doc.id).filter(name => name.outcome === 'pending').map(name => name.document_id))];
+            if (replacing.length) {
+                reasons.push(reason('replacement_work', `${replacing.length === 1 ? 'A replacing document names' : `${replacing.length} replacing documents name`} it as the record ${replacing.length === 1 ? 'it replaces' : 'they replace'} and ${replacing.length === 1 ? 'has' : 'have'} not retired it yet (${replacing.join(', ')}); let that settle first`,
+                    { replacing_document_ids: replacing }));
+            }
             // An archive never points at an archived record.
             const standingFor = this.listArchivesStandingOn(doc.id);
             if (standingFor.length) {
@@ -278,12 +283,18 @@ function createDocumentArchiveStore(db) {
         /**
          * Restore the archived record: the archive is recorded as restored and the document, untouched while it was
          * archived, is back in the lists as it was. Returns the restored archive, or null when none was in force.
+         * `expectedArchiveId` is the archive the caller checked (its instruction was verified against that archive's
+         * time): when a different archive is in force by the time the write lock is held, nothing is restored.
          */
-        restoreDocument(documentId, { actorId, authority, instruction = null }) {
+        restoreDocument(documentId, { actorId, authority, instruction = null, expectedArchiveId = null }) {
             if (!ARCHIVE_AUTHORITIES.includes(authority)) throw new Error(`unknown archive authority ${authority}`);
             return db.transaction(() => {
                 const open = this.findOpenArchive(documentId);
                 if (!open) return null;
+                if (expectedArchiveId && open.id !== expectedArchiveId) {
+                    throw refusal(409, 'archive_changed', `The record was restored and archived again (${open.archived_at}) while this request was checked; nothing was restored. Load it again and restore the archive now in force`,
+                        { archive: open });
+                }
                 const ts = now();
                 db.prepare('UPDATE review_document_archives SET restored_at = ?, restored_by = ?, restored_authority = ?, restore_instruction = ?, updated_at = ? WHERE id = ?')
                     .run(ts, actorId || 'unknown', authority, instruction ? JSON.stringify(instruction) : null, ts, open.id);

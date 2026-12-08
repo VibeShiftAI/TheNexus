@@ -533,6 +533,8 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
      * reviewability. Returns the (possibly updated) open or just-closed item.
      */
     async function reconcileReplacement(doc) {
+        // An archived record is frozen (contract §16): no read reconciles anything on it.
+        if (store().findOpenArchive(doc.id)) return null;
         const open = store().findOpenReplacement(doc.id);
         if (!open) return null;
         const task = open.task_id && typeof db.getTask === 'function' ? await db.getTask(open.task_id) : null;
@@ -624,7 +626,8 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
         if (row.named_by === 'deliverable_key') { const found = store().findDocumentByKey(row.named_value); return found ? [found] : []; }
         const matches = new Map();
         for (const candidate of new Set([row.named_value, registrationIdentityPath(row.named_value)].filter(Boolean))) {
-            for (const found of store().findDocumentsByPath(candidate)) matches.set(found.id, found);
+            // An archived record is out of sight (contract §16): it never makes a path name ambiguous.
+            for (const found of store().findDocumentsByPath(candidate)) if (!store().findOpenArchive(found.id)) matches.set(found.id, found);
         }
         return [...matches.values()];
     }
@@ -656,7 +659,8 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             ? `it is not ready to view yet (${gate.readiness.required_ok}/${gate.readiness.required_total} required assets servable)`
             : gate.reason === 'no_revision' ? 'it has no readable revision yet'
                 : gate.reason === 'replacement_in_progress' ? 'replacement work on it is in progress, so its current version is not reviewable'
-                    : 'its current version was registered by replacement work that failed or was cancelled, so it is not reviewable';
+                    : gate.reason === 'archived' ? 'it is archived'
+                        : 'its current version was registered by replacement work that failed or was cancelled, so it is not reviewable';
         return { ok: false, reason: { code: 'replacement_not_ready', message: `The replacing document is waiting for review but ${why}. ${keep}`, gate: gate.reason } };
     }
 
@@ -753,6 +757,8 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
 
     /** Before a document is read: apply its own pending names and those of documents that name it. */
     function settlePendingAround(docId) {
+        // An archived record is frozen (contract §16): reading it settles nothing on it or around it.
+        if (store().findOpenArchive(docId)) return;
         const ids = new Set(store().hasPendingSupersessions(docId) ? [docId] : []);
         for (const row of store().listSupersessionsTargeting(docId)) if (row.outcome === 'pending') ids.add(row.document_id);
         settlePendingOf(ids);
@@ -1886,12 +1892,10 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
             const doc = loadDocument(req, res);
             if (!doc) return;
             const captured = await captureRevision(doc);
-            // An archived record is frozen (contract §16): reading it settles nothing on it or around it.
+            // Both do nothing on an archived record (contract §16): reading it settles nothing on it or around it.
+            await reconcileReplacement(doc);
+            settlePendingAround(doc.id);
             const archive = store().findOpenArchive(doc.id);
-            if (!archive) {
-                await reconcileReplacement(doc);
-                settlePendingAround(doc.id);
-            }
             const fresh = store().getDocument(doc.id);
             const retirements = retirementsForReader(fresh);
             const review = store().findLatestReview(doc.id, req.user.id);
@@ -2109,7 +2113,8 @@ function createDocumentsRouter({ db, delivery, authorizeDecision = createDocumen
                 if (!open) return res.status(409).json({ error: 'This record is not archived', code: 'not_archived' });
                 actor = auth.actor;
             }
-            const restored = store().restoreDocument(doc.id, { actorId: actor.id, authority: actor.authority, instruction: evidence });
+            // The archive checked above, before the awaits: a different one in force by now is refused (archive_changed).
+            const restored = store().restoreDocument(doc.id, { actorId: actor.id, authority: actor.authority, instruction: evidence, expectedArchiveId: open.id });
             if (!restored) return res.status(409).json({ error: 'This record is not archived', code: 'not_archived' });
             console.log(`[Documents] restored ${doc.id} from archive ${restored.id} (${actor.authority})`);
             const fresh = store().getDocument(doc.id);

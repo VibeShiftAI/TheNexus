@@ -159,6 +159,10 @@ function namesId(text, id) {
  * Whether the quote, found in `body`, asks for `action`: the action word is inside the quoted words, no negation
  * comes before it in its sentence, and the sentence is not a question (unless it asks "can you ...").
  * Returns null when it does, or the reason it does not.
+ *
+ * Unlike sentences(), a line break does not end a sentence here: "No\narchive it" and "archive it\nor is that
+ * wrong?" are read as one sentence each and refused. That only ever refuses more, never accepts more, which is the
+ * side to err on for an action taken on Robert's word.
  */
 function quoteAsks(body, quote, action) {
     const text = collapse(body);
@@ -208,6 +212,8 @@ async function verifyInstruction({ reader, instruction, action, documentId, stan
     if (row.role !== 'user') return deny(403, 'not_robert', `Message ${instruction.message_id} is not Robert’s own message (its role is ${row.role})`);
     const heldAt = timeOf(row.created_at);
     if (Number.isNaN(heldAt)) return deny(403, 'message_undated', `Message ${instruction.message_id} has no recorded time`);
+    // Strictly later. Chat messages saved as SQLite 'YYYY-MM-DD HH:MM:SS' carry whole seconds, so a restore message sent
+    // within the same second as the archive is refused (fails closed); he can send it again.
     if (action === 'restore' && archivedAt && !(heldAt > timeOf(archivedAt))) {
         return deny(403, 'instruction_before_archive', `Message ${instruction.message_id} was sent before the record was archived (${archivedAt}), so it cannot ask to undo that archive`);
     }

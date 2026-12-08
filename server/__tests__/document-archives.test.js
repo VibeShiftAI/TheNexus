@@ -82,13 +82,14 @@ function writeFile(name, content) {
 }
 
 /** A declared registration of `target`; without `key` it is identified by its path, as the duplicate was. */
-function register(target, { key, task_id = FIRST_TASK, requires_review = false, intended_action = 'none', blocking_task_ids, review_ground } = {}) {
+function register(target, { key, task_id = FIRST_TASK, requires_review = false, intended_action = 'none', blocking_task_ids, review_ground, replaces } = {}) {
     return api('POST', '/api/documents', {
         path: target, title: 'Module design', project_id: PROJECT_ID, task_id, kind: 'design',
         deliverable: {
             purpose: 'The module design the build follows', requires_review, intended_action,
             ...(key ? { key } : {}), ...(blocking_task_ids ? { blocking_task_ids } : {}), ...(review_ground ? { review_ground } : {}),
         },
+        ...(replaces ? { replaces } : {}),
     });
 }
 
@@ -293,6 +294,67 @@ describe('archiving the duplicate record (criterion 1)', () => {
         expect((await archive(dup.document.id, body)).status).toBe(201);
         expect((await cancelled()).counts).toMatchObject({ cancelled: 0 });
     });
+
+    test('an archived record never makes a path name ambiguous, and a name that reaches it retires nothing', async () => {
+        const { real, dup } = await realAndDuplicate();
+        // Before the archive the shared path is two records, so a later deliverable naming the path is ambiguous.
+        const before = await register(writeFile('module-design-v2.md', V2), { key: 'module-design-v2', task_id: FIX_TASK, replaces: [{ path: file }] });
+        expect(before.status).toBe(201);
+        expect(before.json.replaces).toEqual([expect.objectContaining({ outcome: 'ambiguous' })]);
+        const { body } = await instructed(dup.document.id, real.document.id);
+        expect((await archive(dup.document.id, body)).status).toBe(201);
+
+        // After it, the path names only the record that stands; a name by the archived record's own id reaches it but
+        // reports it archived and retires nothing.
+        const after = await register(writeFile('module-design-v3.md', V2), { key: 'module-design-v3', task_id: FIX_TASK, replaces: [{ path: file }, { document_id: dup.document.id }] });
+        expect(after.status).toBe(201);
+        const [byPath, byId] = after.json.replaces;
+        expect(byPath).toMatchObject({ named_as: { path: file }, outcome: 'not_waiting', target: { document_id: real.document.id }, candidates: [] });
+        expect(byPath.reasons.map(r => r.code)).toEqual(['reference']);
+        expect(byId).toMatchObject({ named_as: { document_id: dup.document.id }, outcome: 'not_waiting', target: { document_id: dup.document.id } });
+        expect(byId.reasons).toEqual([expect.objectContaining({ code: 'archived', standing_document_id: real.document.id, message: expect.stringMatching(/^It is archived/) })]);
+        expect(store().listRetirements(dup.document.id)).toEqual([]);
+        expect(store().findOpenArchive(dup.document.id)).toMatchObject({ standing_document_id: real.document.id });
+    });
+
+    test('reading an archived record settles nothing on it or around it: its page, readiness and replacement reads', async () => {
+        const { real, dup } = await realAndDuplicate();
+        const { body } = await instructed(dup.document.id, real.document.id);
+        expect((await archive(dup.document.id, body)).status).toBe(201);
+        // State the routes cannot reach any more (they refuse every write to an archived record), written to the store
+        // directly: replacement work whose task was cancelled, and another document's name still pending on it.
+        const CANCELLED_TASK = '66666666-6666-4666-8666-66666666666d';
+        await db.createTask({ id: CANCELLED_TASK, project_id: PROJECT_ID, name: 'Rewrite the module design', status: 'cancelled' });
+        const work = store().insertReplacement({ document_id: dup.document.id, base_revision_id: dup.revision.id, client_request_id: 'synthetic-req-frozen', task_id: CANCELLED_TASK, state: 'accepted', accepted_by: 'local_user' });
+        const successor = await register(writeFile('module-design-v2.md', V2), { key: 'module-design-v2', task_id: FIX_TASK, replaces: [{ document_id: dup.document.id }] });
+        expect(successor.status).toBe(201);
+        const [name] = successor.json.replaces;
+        const raw = rawDb();
+        try { raw.prepare("UPDATE review_document_supersessions SET outcome = 'pending', reasons = '[]' WHERE id = ?").run(name.id); } finally { raw.close(); }
+        const snapshot = () => ({
+            replacement: rows('SELECT * FROM review_document_replacements WHERE id = ?', work.id),
+            name: rows('SELECT * FROM review_document_supersessions WHERE id = ?', name.id),
+            retirements: rows('SELECT * FROM review_document_retirements WHERE document_id = ?', dup.document.id),
+            revisions: rows('SELECT id FROM review_document_revisions WHERE document_id = ?', dup.document.id),
+        });
+        const frozen = snapshot();
+        expect(frozen.replacement[0].state).toBe('accepted');
+        expect(frozen.name[0].outcome).toBe('pending');
+
+        expect((await api('GET', `/api/documents/${dup.document.id}`)).status).toBe(200);
+        expect((await api('GET', `/api/documents/${dup.document.id}/readiness?revision=${dup.revision.id}`)).status).toBe(200);
+        expect((await api('GET', `/api/documents/${dup.document.id}/replacements`)).status).toBe(200);
+        expect((await api('GET', `/api/documents/${dup.document.id}/replacements/${work.id}`)).status).toBe(200);
+        expect(snapshot()).toEqual(frozen);
+
+        // A list read applies every pending name, as it always does: the name reaches the archived record, reports it
+        // archived and retires nothing.
+        await listIds();
+        expect(rows('SELECT outcome, reasons FROM review_document_supersessions WHERE id = ?', name.id).map(r => [r.outcome, JSON.parse(r.reasons).map(x => x.code)]))
+            .toEqual([['not_waiting', ['archived']]]);
+        expect(snapshot().retirements).toEqual([]);
+        expect(snapshot().replacement).toEqual(frozen.replacement);
+    });
 });
 
 describe('restoring it (criterion 2)', () => {
@@ -348,6 +410,33 @@ describe('restoring it (criterion 2)', () => {
             archive: { restored_authority: 'runtime_credential', restore_instruction: { action: 'restore', message_ref: later.ref, answers: { via: 'previous_message', message_ref: later.praxisRef }, record_named_in: 'answered_message' } },
         });
         expect(await restore(dup.document.id)).toMatchObject({ status: 409, json: { code: 'not_archived' } });
+    });
+
+    test('a restore checked against one archive restores nothing if another is in force by the time it writes', async () => {
+        const { real, dup } = await realAndDuplicate();
+        const { body } = await instructed(dup.document.id, real.document.id);
+        const first = await archive(dup.document.id, body);
+        expect(first.status).toBe(201);
+        const later = await conversation({ praxis: `Should I restore [the archived record](/documents/${dup.document.id})?`, plain: 'yes, restore it please' });
+        // While the route reads his restore instruction, the record is restored from its page and archived again on a
+        // newer instruction; his message is older than that second archive, so it must not undo it.
+        const readMessage = db.getChatMessageById.bind(db);
+        let second = null;
+        jest.spyOn(db, 'getChatMessageById').mockImplementation(async id => {
+            if (!second) {
+                store().restoreDocument(dup.document.id, { actorId: 'local_user', authority: 'operator_credential' });
+                second = store().archiveDocument({
+                    targetId: dup.document.id, standingId: real.document.id, actorId: 'synthetic-runtime', authority: 'runtime_credential',
+                    instruction: { message_ref: 'nexus://conversation/synthetic/message/newer', quote: 'archive it again' },
+                }).archive;
+            }
+            return readMessage(id);
+        });
+        const refused = await restore(dup.document.id, { instruction: { message_ref: later.ref, quote: 'yes, restore it please' } }, runtime);
+        expect(refused).toMatchObject({ status: 409, json: { code: 'archive_changed', archive: { id: second.id, in_force: true } } });
+        expect(second.id).not.toBe(first.json.archive.id);
+        expect(store().findOpenArchive(dup.document.id).id).toBe(second.id);
+        expect(rows("SELECT * FROM ag_events WHERE event_type = 'document_restored'")).toHaveLength(1);
     });
 
     test('the same instruction replays without a second archive, and never archives it again after a restore', async () => {
@@ -489,6 +578,19 @@ describe('archiving is refused, with the reason, while something is still going 
         store().updateReplacement(work.id, { state: 'failed', result_revision_id: dup.revision.id });
         const failed = await expectRefused(dup.document.id, real.document.id, ['replacement_work']);
         expect(failed.json.reasons[0].message).toMatch(/failed .* waits for a recovery/);
+    });
+
+    test('replacement work: another document names it as the record it replaces and has not retired it yet', async () => {
+        const ask = await robertAsks(db, 'Show me the module design when it is ready.');
+        const { real, dup } = await realAndDuplicate({ requires_review: true, review_ground: ask });
+        // A reference document (not waiting for review itself) names the duplicate: the name waits, pending, until it is.
+        const successor = await register(writeFile('module-design-v2.md', V2), { key: 'module-design-v2', task_id: FIX_TASK, replaces: [{ document_id: dup.document.id }] });
+        expect(successor.status).toBe(201);
+        expect(successor.json.replaces).toEqual([expect.objectContaining({ outcome: 'pending', target: expect.objectContaining({ document_id: dup.document.id }) })]);
+        const refused = await expectRefused(dup.document.id, real.document.id, ['review_waiting', 'replacement_work']);
+        const pending = refused.json.reasons.find(r => r.code === 'replacement_work');
+        expect(pending).toMatchObject({ replacing_document_ids: [successor.json.document.id] });
+        expect(pending.message).toMatch(/^A replacing document names it as the record it replaces and has not retired it yet/);
     });
 
     test('every reason is listed when several apply', async () => {

@@ -356,6 +356,12 @@ function createDocumentRetirementStore(db) {
         queuePosition(doc) {
             const row = this.getDocumentListRow(doc.id);
             const bucket = row.replacement_id ? 'in_progress' : row.agent_review_ready ? 'needs_review' : row.review_status;
+            // An archived record is never in the queue (contract §16; findOpenArchive comes from the archive store spread beside this one).
+            const archive = this.findOpenArchive(doc.id);
+            if (archive) {
+                return { waiting: false, bucket, row, reasons: [reason('archived', `It is archived (${archive.archived_at}); ${archive.standing_document_id} stands in its place`,
+                    { archive_id: archive.id, standing_document_id: archive.standing_document_id })] };
+            }
             if (WAITING_BUCKETS.has(bucket) && (row.requires_review || row.agent_review_ready)) return { waiting: true, bucket, row };
             const open = this.findOpenRetirement(doc.id);
             const reasons = open
