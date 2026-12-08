@@ -1308,6 +1308,84 @@ The guards in §13 apply to every ground. The activity entry is informational.
 No decision, execution, chat announcement or inbox card follows from retirement.
 An explicit reopening survives replay of the same evidence.
 
+### 13.10 Robert's instruction (2026-12-08, task fadcf940)
+
+A fourth ground, `operator_instruction`: Robert tells Praxis, in his own chat
+turn, to move a waiting document to Reference. The ground is his instruction
+and nothing else: never a title, an age, a project, a similarity score or a
+model's guess that a document is moot. Retiring is not approving.
+
+- Praxis relays it with its runtime credential to the same
+  `POST /api/documents/:id/retire`:
+  `{revision_id, content_hash, ground: {type: "operator_instruction", message_ref, reason}}`.
+  Praxis's `document_retire` tool (`src/tools/document-retire-tools.ts`)
+  sends it only inside a signed operator turn (origin `operator`, a verified
+  operator message and its saved message reference) and cites that turn's
+  message; an email turn, a system turn and any other call are refused before
+  Nexus is asked. `reason` is why the document is retired, as he said it or as
+  the relaying agent states his instruction (at most `LIMITS.purpose`, 500
+  characters), and is recorded as given.
+- Nexus reads the cited message itself. It must be a saved message of role
+  `user` in the conversation the reference names (409
+  `unverified_instruction`), and it must name the document by an exact
+  identity: its review link (`/documents/<id>`), its whole id, the start of its
+  id (from its first group on) that no other document's id starts with, or its
+  registered path (409 `instruction_does_not_name_document`). A title is never
+  matched. Whether his words ask for retirement is the relaying agent's
+  reading; the reason it gives is what the record keeps.
+- The cited revision must be current with that content hash (409
+  `stale_revision`) and its file available (409 `file_unavailable`). His
+  message must have been sent after that version was captured, after his
+  latest decision on the document and after he last put it back in his queue
+  (409 `stale_instruction`). The document must be waiting for his review (409
+  `review_not_waiting`).
+- Anything still attached is listed instead of retired over: 409
+  `retirement_attached` with `attached`, each item `{ code, message, after,
+  confirmable }`, where `after` says what retiring would leave of it. He can
+  confirm an intended action of send, publish or implement (`pending_action`:
+  retiring records no approval, so it is not carried out), an unsent outgoing
+  message (`outgoing_unsent`: nothing is cancelled), unsubmitted draft review
+  work (`draft_comments`: the draft stays) and active tasks waiting on it
+  (`waiting_tasks`: they keep waiting). Open or failed replacement work
+  (`replacement_in_progress`, `replacement_failed`) and an agent review waiting
+  for his choices (`agent_review_waiting`) keep the document out of Reference
+  whatever retiring does, so they are settled first. When every item is
+  confirmable, Nexus records that he is being asked (an informational
+  `document_retirement_asked` activity entry with the codes) and answers
+  `asked: { message_ref, revision_id, codes, asked_at }`.
+- A later message of his in the same conversation, saved after that question,
+  confirms it: Praxis sends the same request with
+  `ground.confirm: { message_ref, codes }` (the codes he confirmed; 409
+  `unverified_confirmation` for a message that is not his in that
+  conversation). Nexus retires only when the question was asked for this
+  revision and the confirmation covers every item still attached; otherwise it
+  lists them and asks again.
+- Retiring records the ground (`message_ref`, `reason`, `named_by`,
+  `revision_id`, and `confirmed` with his confirming message, the codes and
+  when he was asked), clears the review requirement and records one
+  informational `document_retired` activity entry, as §13.3 and §13.9 do. It
+  records no approval, decision or answer; unanswered decision items stay
+  unanswered, and nothing is sent or cancelled. The same request again answers
+  with the retirement it made. His request-review (§13.5) puts the document
+  back; that instruction never retires it again (409
+  `instruction_already_applied`) and an older message cannot
+  (`stale_instruction`): only a new instruction of his does.
+
+`server/__tests__/document-operator-instruction-store.test.js` covers the
+naming rule, the attachments and what retiring leaves of each, the recorded
+question, the ground's shape, the store's re-checks under the write lock and the
+rebuild of a retirement table from before this ground;
+`server/__tests__/document-operator-instruction-retirement.test.js` covers the
+route over HTTP (his message read by Nexus, each refusal with its code, the
+question and a confirming reply, the retirement record with no decision or
+answer, request-review putting it back and the same instruction refused after
+that). Praxis's `tests/document_retire_tool.test.ts` covers the tool's
+refusals outside a signed operator turn and what it relays. Activation: at API
+startup a retirement table from before this ground is rebuilt to accept it, its
+rows kept, so the live :4000 accepts the ground only after the Nexus API
+restarts on this code; until then it answers 400 `invalid_retirement_ground`,
+which the tool relays as a refusal.
+
 ## 14. Moving a registration when the run that wrote it lands (2026-11-24, task ec3e1d0c)
 
 A Praxis run writes in its own Git worktree
@@ -1438,6 +1516,20 @@ the landing. For a worktree kept for its documents, Praxis asks again at later
 landings after a 404 or a `400 unsupported_relocation` (either side updating
 clears them), and hands the worktree to a person after a
 `400 invalid_relocation` (the same request would be refused again).
+
+Since task fadcf940 (2026-12-08) Praxis also carries into the landed checkout
+the file of each document left as `landed_file_missing` whose path no commit
+holds (a file the repository ignores, which git deletes with the worktree
+without a word), when that file holds the revision's exact bytes, and asks
+again, so this route moves it by the same rule. A worktree that any
+registration still points into is not removed: it stays marked for a later
+landing to settle while one could still carry and move the document, and
+otherwise stays for a person with each document and its reason. Before closing
+a worktree its task left unused, Praxis asks with `to_root: null` and keeps the
+worktree when anything is registered inside it or the route cannot answer. A
+one-time `repair` run that day restored the files of documents registered in
+worktrees already removed, from their stored revisions, and moved each by this
+route (Praxis `scripts/restore-vanished-run-documents.mts`).
 
 ### 14.5 Verification and activation
 
