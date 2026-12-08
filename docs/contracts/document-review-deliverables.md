@@ -1707,8 +1707,12 @@ exactly as they were, and nothing is deleted. While an archive is in force:
   a link to that record and a Restore button;
 - it is frozen: a read serves the stored revision without reading the file
   (`file_state: "archived"`), records no new revision, touches no outgoing
-  message and settles nothing on or around it; a landing relocation leaves it
-  with reason `archived`;
+  message and settles nothing on or around it (its page, readiness and
+  replacement reads reconcile no replacement work and apply no pending
+  names); a landing relocation leaves it with reason `archived`;
+- it is out of the queue for §13 names: a path name never counts it, so it
+  never makes a path ambiguous, and a name that reaches it by id or key
+  reports `not_waiting` with reason `archived` and retires nothing;
 - every write to it answers `409 document_archived` naming the record that
   stands and its deliverable key: registrations (plain, and declared ones that
   resolve to it by key or path), reviews, comments, decisions, edits,
@@ -1733,7 +1737,7 @@ the record:
 | `action_pending` | its intended action is send, publish or implement |
 | `tasks_waiting` | an active task is on its waiting-task list |
 | `outgoing_message` | an outgoing message not sent (draft, approved, delivering, uncertain) |
-| `replacement_work` | replacement work open or governing its current version, or names of what it replaces still pending |
+| `replacement_work` | replacement work open or governing its current version, names of what it replaces still pending, or another document's name for it still pending (with `replacing_document_ids`) |
 | `stands_for_archived` | an archived record names it as the record that stands |
 
 The record named to stand must exist, differ from the record and not be
@@ -1787,7 +1791,12 @@ credential. The local session needs no macOS confirmation dialog here
 nothing a consumer acts on and only puts the record back where it was. The
 runtime may restore with `{ instruction }` citing a message of his, newer than
 the archive, that says restore (or unarchive, bring back, put back) and names
-the record. The archive is marked restored, once (a trigger keeps the rest of
+the record. That message must be strictly later than the archive: chat
+messages are stored to the second, so one sent in the same second is refused
+(`instruction_before_archive`) and he can send it again. If the record is
+restored and archived again while a restore request is being checked, the
+request restores nothing (`409 archive_changed`, with the archive now in
+force). The archive is marked restored, once (a trigger keeps the rest of
 the row immutable); the response says `restored_as_it_was` and lists any
 difference from the state the archive recorded (`changed_since_archive`).
 From then on the record is an ordinary record again: its next read captures
@@ -1811,8 +1820,10 @@ both records).
 
 `server/__tests__/document-archives.test.js` covers the archive (lists,
 counts, filters, Mail; the page, the stored revision and history; the frozen
-record and every refused write), the restore (as it was, by Robert and by a
-later instruction; the replay and reuse rules; the immutable row), each
+record, its reads that settle nothing, the §13 names that skip it, and every
+refused write), the restore (as it was, by Robert and by a later instruction;
+a restore that loses a race to a new archive; the replay and reuse rules; the
+immutable row), each
 refusal reason, every instruction check including a swap of the two records,
 and the script. `dashboard/src/components/__tests__/document-archives.test.mjs`
 covers the banner, Restore and the standing record's notice.
