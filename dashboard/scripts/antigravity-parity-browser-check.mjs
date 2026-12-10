@@ -36,12 +36,16 @@
  * the still is taken: three tries, then a reload and settle, then a failure.
  * Every still is a real window (1440x900 at 1x, 390x844 at 2x with touch) with
  * its subject scrolled into view, and the subject's rect must lie inside it.
+ * A subject centred under the sticky page header is moved down to clear it,
+ * and the still fails if the header still paints over the subject's top edge
+ * (or over the row header a still must show with its subject).
  *
  * Per viewport, after the stack state is reset through the API:
  *   A1 Model Control, Praxis Agent Backend: Antigravity as primary (no
  *      fallback, "None"), then Codex primary with Antigravity as fallback;
  *      each saved and kept across a reload.
  *   A2 Antigravity Default Model: agy display names only; one saved and kept.
+ *      Every Model Control card icon keeps its 22 px size beside its text.
  *   A3 Call-site Roles: morning.rank on cli:antigravity/gemini-4-neon at high;
  *      with both selects showing, nothing sticks out of the row and the role
  *      name is drawn whole.
@@ -59,11 +63,13 @@
  *   A7 Stale Antigravity model list: the Antigravity Default Model section,
  *      the Call-site Roles card, the ladder and the Council Models section
  *      each show exactly one stale Antigravity note (scoped per card) with
- *      the reason and the refresh command; with a fresh list none shows.
+ *      the reason and the refresh command, which wraps only at a space or
+ *      after a slash; with a fresh list none shows.
  *   B  Task screen: dispatch bar on Antigravity with an agy model (saved as
  *      the task default, dispatched with the operator flag through the real
  *      proof middleware and relay), run history row and its no-follow-up
- *      note, QA review row, reload keeps the bar's choice.
+ *      note (the still shows the row header that names the run with it), QA
+ *      review row, reload keeps the bar's choice.
  *   C  Inbox morning plan: a slot moved to Antigravity with an agy model,
  *      approved; the resolve payload carries both overrides.
  *   D  Chat: settings modal switches the chat executor to Antigravity and
@@ -519,22 +525,44 @@ const fakeEntries = async (since) => (await call(fixture.praxis, "GET", `/__log?
 const report = { task: "f7c2a738", check: "Antigravity offered wherever Claude Code and Codex are", startedAt: new Date().toISOString(), steps: [], stills: [] };
 const styleLog = { retaken: [], reloaded: [], unstyled: [] };
 let currentVp = null;
+/** The page's sticky or fixed header, if it has one; a still keeps its subject out from under it. */
+const STICKY_HEADER = `([...document.querySelectorAll("header")].find((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position)))`;
+/**
+ * Page-side function: whether the sticky header paints over the top edge of `node`. The topmost element at the
+ * middle of that edge (at the window's top when the edge is above it) belongs to the header and not to `node`.
+ */
+const COVERED_BY_HEADER = `((node) => { const h = ${STICKY_HEADER}; if (!h || !node) return false; const r = node.getBoundingClientRect();
+  const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1); const y = Math.max(r.top, 0) + 2;
+  if (y >= innerHeight) return false; const hit = document.elementFromPoint(x, y); return !!hit && h.contains(hit) && !node.contains(hit); })`;
 /**
  * A still of the real window with `targetExpr` scrolled into view. The stylesheet must apply before and stay the
  * same while it is taken (three tries, then a reload and settle, `restore` to rebuild the state, three more tries).
- * The subject's rect must lie inside the window.
+ * The subject's rect must lie inside the window. A subject whose top edge sits under the sticky page header after
+ * centring is moved down to just below it, and the still fails if the header still covers it. `opts.top` names an
+ * element above the subject the still must show too (`opts.topLabel` says what it is, such as the header of the
+ * subject's row); it is placed just below the sticky header when centring leaves it covered or above the window.
  */
-async function still(vp, stepId, name, targetExpr, restore = null) {
+async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
   const file = `${stepId}-${vp.name}-${name}.png`;
+  const topExpr = opts.top ? `(${opts.top})` : "null";
   for (let round = 1; round <= 2; round += 1) {
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const ready = await stylesApplied();
       const before = await evalJs("window.__qa ? window.__qa.css() : null");
-      const present = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return false; el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }); return true; })()`);
+      const present = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return false;
+        el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+        const first = ${topExpr} ?? el; const h = ${STICKY_HEADER};
+        if (${COVERED_BY_HEADER}(first) || first.getBoundingClientRect().top < 0) {
+          window.scrollBy({ top: first.getBoundingClientRect().top - (h ? Math.max(0, h.getBoundingClientRect().bottom) : 0) - 12, behavior: "instant" });
+        }
+        return true; })()`);
       if (!present) { check(false, `${vp.name} ${stepId}: the subject of ${file} is on the page`); return null; }
       await painted();
       const box = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return null; const r = el.getBoundingClientRect();
-        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight }; })()`);
+        const first = ${topExpr}; const h = ${STICKY_HEADER}; const covered = ${COVERED_BY_HEADER};
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight,
+          headerBottom: h ? Math.max(0, h.getBoundingClientRect().bottom) : 0, covered: covered(el),
+          shownTop: first ? first.getBoundingClientRect().top : null, shownCovered: first ? covered(first) : false }; })()`);
       const shot = await send("Page.captureScreenshot", { format: "png" });
       const after = await evalJs("window.__qa ? window.__qa.css() : null");
       if (ready && before?.applied && after?.applied && before.key === after.key && box && shot.result?.data) {
@@ -543,7 +571,11 @@ async function still(vp, stepId, name, targetExpr, restore = null) {
         const inside = box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1 && box.right <= box.vw + 1 && box.bottom <= box.vh + 1;
         check(inside, `${vp.name} ${stepId}: ${name} lies inside the ${box.vw}x${box.vh} window in ${file}`,
           `rect left ${box.left.toFixed(1)} top ${box.top.toFixed(1)} right ${box.right.toFixed(1)} bottom ${box.bottom.toFixed(1)}`);
-        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside });
+        const shownOk = !opts.top || (box.shownTop != null && box.shownTop >= -1 && !box.shownCovered);
+        const uncovered = !box.covered && shownOk;
+        check(uncovered, `${vp.name} ${stepId}: the sticky page header leaves ${name}${opts.top ? ` and ${opts.topLabel}` : ""} uncovered in ${file}`,
+          `header bottom ${box.headerBottom.toFixed(1)}, subject top ${box.top.toFixed(1)}${opts.top ? `, ${opts.topLabel} top ${box.shownTop == null ? "missing" : box.shownTop.toFixed(1)}` : ""}`);
+        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered });
         return file;
       }
       console.log(`  ${file}: the stylesheet was not applied or changed while the still was taken (round ${round}, try ${attempt}); taking it again`);
@@ -785,6 +817,14 @@ async function main() {
       check(claude.some((o) => o.value === "claude-opus-5-5"), L("A2: the Claude Code default picker still offers claude-opus-5-5"), `${claude.length} options`);
       check(codex.some((o) => o.value === "gpt-6.2-sol"), L("A2: the Codex default picker still offers gpt-6.2-sol"), `${codex.length} options`);
       need(await until(`!${AGY_DEFAULT}.disabled && ${AGY_DEFAULT}.value === ${q(MEDIUM)}`), L("A2: the picker shows the saved model"));
+      // Each card's icon sits in a flex row beside its text; a long text squeezed it to a dot until it was kept from shrinking.
+      const iconCards = ["Praxis Chat Backend", "Praxis Agent Backend", "Claude Code Default Model", "Codex Default Model", "Antigravity Default Model", "Per-Model Thinking Level", "Global Local Only"];
+      const icons = await evalJs(`${JSON.stringify(iconCards)}.map((title) => {
+        const head = [...document.querySelectorAll(".text-base.font-semibold")].find((d) => d.textContent.trim() === title);
+        const r = head?.closest(".flex.items-center")?.querySelector("svg")?.getBoundingClientRect();
+        return { title, width: r ? Math.round(r.width * 10) / 10 : null, height: r ? Math.round(r.height * 10) / 10 : null }; })`);
+      out.cardIcons = icons;
+      check(Array.isArray(icons) && icons.every((i) => i.width === 22 && i.height === 22), L("A2: every Model Control card icon keeps its 22 px size"), JSON.stringify(icons));
       await still(vp, "A2", "antigravity-default-model", AGY_SECTION);
       await reload();
       check(await until(`${AGY_DEFAULT}?.value === ${q(MEDIUM)}`), L("A2: after a reload the Antigravity default is kept"), JSON.stringify(await selectState(AGY_DEFAULT)));
@@ -959,6 +999,19 @@ async function main() {
         out[label] = read;
         check(read.all === 1 && read.agy === 1, L(`A7: the ${label} shows exactly one note, the stale Antigravity one`), `${read.agy} stale Antigravity of ${read.all} note(s)`);
         check(read.role === "note" && !!read.text?.includes(fixture.staleReason) && !!read.text?.includes(REFRESH_COMMAND), L(`A7: the ${label} note gives the reason and the refresh command`), read.text);
+        // Where the command breaks onto a new line: the text just before each break must end in a space or a slash.
+        const wraps = await evalJs(`(() => { const code = (${AGY_STALE_IN(scope)})[0]?.querySelector("code"); if (!code) return null;
+          let text = ""; const tops = []; const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.data.length; i += 1) {
+            const range = document.createRange(); range.setStart(n, i); range.setEnd(n, i + 1); const box = range.getClientRects()[0];
+            tops.push(box ? Math.round(box.top) : null); text += n.data[i]; }
+          const breaks = []; let last = null;
+          for (let g = 0; g < text.length; g += 1) { const t = tops[g]; if (t == null) continue;
+            if (last != null && t > last + 2) breaks.push({ before: text.slice(Math.max(0, g - 10), g), after: text.slice(g, g + 10) }); last = t; }
+          return { text, lines: breaks.length + 1, breaks }; })()`);
+        out[`${label} command lines`] = wraps;
+        check(!!wraps && wraps.text === REFRESH_COMMAND && wraps.breaks.every((b) => b.before.endsWith(" ") || b.before.endsWith("/")),
+          L(`A7: the ${label} refresh command wraps only at a space or after a slash`), JSON.stringify(wraps && { lines: wraps.lines, breaks: wraps.breaks }));
       }
       for (const [label, scope] of Object.entries(others)) check((await count(scope)) === 0, L(`A7: with only the Antigravity list stale, the ${label} shows no note`));
       const firstNote = (scope) => `(${AGY_STALE_IN(scope)})[0]`;
@@ -1020,7 +1073,8 @@ async function main() {
       const noFollowUp = await text(`${ROW}.querySelector("[data-follow-up-unavailable]")`);
       out.noFollowUp = noFollowUp;
       check(/Antigravity/.test(noFollowUp) && /dispatch the task again/.test(noFollowUp), L("B: the note names Antigravity and the step that works"), noFollowUp);
-      await still(vp, "B", "run-history-antigravity", `${ROW}?.querySelector("[data-follow-up-unavailable]")`, openRow);
+      await still(vp, "B", "run-history-antigravity", `${ROW}?.querySelector("[data-follow-up-unavailable]")`, openRow,
+        { top: `${ROW}?.querySelector('[role="button"]')`, topLabel: "the run row's header" });
       const QA = `document.querySelector("section#qa-reviews article")`;
       need(await until(`!!${QA}`), L("B: the QA review panel lists the review"));
       const qa = await evalJs(`(() => { const b = ${QA}.querySelector("button"); return { cli: b.querySelector("span.font-semibold")?.textContent.trim(), spans: [...b.querySelectorAll("span")].map((s) => s.textContent.trim()) }; })()`);
@@ -1150,7 +1204,6 @@ async function main() {
       check(!!mid && mid.width > 0 && mid.left >= -1 && mid.top >= -1 && mid.right <= mid.vw + 1 && mid.bottom <= mid.vh + 1,
         L("D: the header dialog opened mid-window lies inside the window"), JSON.stringify(mid));
       // The still opens it again from the best place a person can press it: the trigger just under the sticky page header.
-      const STICKY_HEADER = `([...document.querySelectorAll("header")].find((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position)))`;
       const openDialogBelowHeader = async () => {
         if (await evalJs(`!!${DIALOG}`)) {
           need((await clickInPlace(TRIGGER)) === "clicked", L("D: the header dialog closes"));
