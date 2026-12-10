@@ -143,22 +143,24 @@ export function ModelRoleManager({ compact = false }: { compact?: boolean }) {
                             ? r.resolvedLabel
                             : r.resolvedProvider ? `${r.resolvedProvider}/${r.resolvedModel}` : "(unresolved)";
                         return (
-                            <div key={r.role} className="flex items-center justify-between gap-2 rounded border border-slate-800 bg-slate-950/40 px-2 py-1.5">
-                                <div className="min-w-0 flex-1">
+                            // Wraps rather than squeezing: when the name's 10rem and the selects do not fit on
+                            // one line (a phone), the selects drop below the name instead of drawing it 0px wide.
+                            <div key={r.role} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded border border-slate-800 bg-slate-950/40 px-2 py-1.5" data-role-row={r.role}>
+                                <div className="min-w-0 flex-[1_1_10rem]" data-role-name>
                                     <div className="truncate text-xs font-medium text-slate-200">{r.role}</div>
                                     <div className="truncate text-[11px] text-slate-500" data-role-resolved>
                                         → {resolved}
                                         {r.description ? ` · ${r.description}` : ""}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-1">
+                                <div className="ml-auto flex min-w-0 max-w-full items-center gap-1" data-role-controls>
                                     {savingRole === r.role && <Loader2 size={11} className="animate-spin text-slate-500" />}
                                     <select
                                         aria-label={`${r.role} model`}
                                         value={offered ? base : r.assignment}
                                         disabled={savingRole === r.role}
                                         onChange={e => changeAssignment(r.role, withThinking(r.assignment, e.target.value))}
-                                        className="max-w-[44%] rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white outline-none focus:border-cyan-500 disabled:opacity-50"
+                                        className="min-w-0 max-w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white outline-none focus:border-cyan-500 disabled:opacity-50 sm:max-w-[16rem]"
                                     >
                                         {!offered && (
                                             <option value={r.assignment}>{r.assignment}</option>

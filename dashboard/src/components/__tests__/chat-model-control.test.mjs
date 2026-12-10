@@ -543,3 +543,47 @@ test("the settings thinking note says where agy's level lives when Antigravity f
         teardown(claude, view);
     }
 });
+
+test("the header popover stays inside the window: off the left edge on a phone, narrower than its width allows, and following a resize", async () => {
+    const api = setup();
+    const header = mount(createElement(ChatModelControl));
+    const before = { width: window.innerWidth, height: window.innerHeight };
+    const setWindow = (width, height) => {
+        window.innerWidth = width;
+        window.innerHeight = height;
+    };
+    try {
+        await settle();
+        const trigger = header.container.querySelector('button[aria-haspopup="dialog"]');
+        // The trigger as the browser check measured it on a 390x844 phone: its right edge at 174px.
+        let box = { left: 28, right: 174, top: 92, bottom: 116, width: 146, height: 24, x: 28, y: 92 };
+        trigger.getBoundingClientRect = () => box;
+
+        setWindow(390, 844);
+        const phone = openPicker(header.container);
+        assert.equal(phone.style.left, "8px", "held 8px inside the left edge, where aligning to the trigger alone put it at -74px");
+        assert.equal(phone.style.width, "248px");
+        assert.equal(phone.style.top, "122px");
+        assert.equal(phone.style.maxHeight, `${844 - 122 - 8}px`, "no taller than the room below the trigger; the list scrolls inside");
+        assert.equal(phone.style.right, "", "placed by its left edge only");
+        click(trigger);
+        assert.equal(popover(), null, "the trigger closes it again");
+
+        // A window narrower than the panel: the panel narrows to keep 8px on each side.
+        setWindow(240, 600);
+        const narrow = openPicker(header.container);
+        assert.equal(narrow.style.left, "8px");
+        assert.equal(narrow.style.width, "224px");
+
+        // Resized while open (a phone turned on its side): the panel follows the trigger.
+        box = { ...box, left: 600, right: 788, x: 600 };
+        setWindow(1440, 900);
+        act(() => { window.dispatchEvent(new window.Event("resize")); });
+        assert.equal(popover().style.left, `${788 - 248}px`, "right-aligned to the trigger where the window has room");
+        assert.equal(popover().style.width, "248px");
+        assert.equal(popover().style.maxHeight, `${900 - 122 - 8}px`);
+    } finally {
+        setWindow(before.width, before.height);
+        teardown(api, header);
+    }
+});

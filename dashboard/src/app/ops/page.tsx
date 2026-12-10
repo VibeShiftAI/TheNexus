@@ -339,9 +339,13 @@ export default function OpsConsolePage() {
               data-ops-stale={stale ? "true" : undefined}
             >
               {runRows.map((r) => (
+                // Wraps on a narrow screen: the chips and the model come first and the title, which
+                // asks for 8rem (a flex basis, so the phone-wide `.flex > *` min-width reset cannot
+                // undo it), moves to the next line instead of pushing the status off the row.
                 <div
                   key={r.taskId}
-                  className="flex items-center gap-3 rounded border border-slate-800/60 bg-slate-950/40 px-3 py-2"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-slate-800/60 bg-slate-950/40 px-3 py-2"
+                  data-ops-run-row=""
                 >
                   <span className={`w-24 shrink-0 rounded border px-1.5 py-0.5 text-center text-[10px] uppercase ${executorChip(r.executor)}`}>
                     {r.executor}
@@ -355,7 +359,7 @@ export default function OpsConsolePage() {
                       {r.kind}
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate text-xs text-slate-300" title={r.summary ?? r.title}>
+                  <span className="min-w-0 flex-[1_1_8rem] truncate text-xs text-slate-300" title={r.summary ?? r.title}>
                     {r.title}
                   </span>
                   {r.workspace && (
