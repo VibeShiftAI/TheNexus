@@ -72,11 +72,10 @@ function findRegistryModel(value, executors = EXECUTORS) {
             if (alias) return { executor, model: alias };
         }
         if (executor === 'antigravity') {
-            const byDisplay = models.find((m) => Object.values(m.displayByEffort || {}).includes(text));
-            if (byDisplay) return { executor, model: byDisplay };
-            const tier = text.match(/-(low|medium|high)$/i);
-            const base = tier && models.find((m) => m.id === text.slice(0, -tier[0].length));
-            if (base) return { executor, model: base };
+            const variant = models.find(m => m.label === text ||
+                Object.entries(m.displayByEffort || {}).some(([effort, display]) =>
+                    display === text || `${m.id}-${effort}` === text));
+            if (variant) return { executor, model: variant };
         }
     }
     return null;

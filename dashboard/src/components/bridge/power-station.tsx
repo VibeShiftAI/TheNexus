@@ -15,7 +15,7 @@ import Link from "next/link";
 import { Zap, ArrowUpRight, WifiOff, Cloud } from "lucide-react";
 import { HudPanel, HudModal, HudStat } from "@/components/bridge/hud";
 import { getLocalOnlyMode, setLocalOnlyMode } from "@/lib/model-control";
-import { fmtTokens, type TokenDay } from "@/lib/token-usage";
+import { antigravityDetail, fmtTokens, type TokenDay } from "@/lib/token-usage";
 import { useTokenUsage } from "@/hooks/use-token-usage";
 
 import { useBridgeActivity } from "./activity-provider";
@@ -49,9 +49,10 @@ function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: nu
   }`;
 }
 
-const TOKEN_SOURCES: { key: keyof TokenDay & ("claudeCode" | "codex" | "local" | "cloud"); label: string; color: string }[] = [
+const TOKEN_SOURCES: { key: keyof TokenDay & ("claudeCode" | "codex" | "antigravity" | "local" | "cloud"); label: string; color: string }[] = [
   { key: "claudeCode", label: "claude code", color: "#22d3ee" },
   { key: "codex", label: "codex", color: "#a78bfa" },
+  { key: "antigravity", label: "antigravity", color: "#fb923c" },
   { key: "local", label: "local llm", color: "#34d399" },
   { key: "cloud", label: "cloud api", color: "#60a5fa" },
 ];
@@ -71,7 +72,7 @@ function TokenGauge({ today, record, activeColors = [] }: { today: TokenDay; rec
   const segs: { color: string; from: number; to: number }[] = [];
   let acc = 0;
   for (const src of TOKEN_SOURCES) {
-    const v = today[src.key];
+    const v = today[src.key] ?? 0;
     if (v <= 0) continue;
     const from = START + SWEEP * (acc / scale);
     acc += v;
@@ -129,7 +130,7 @@ export function PowerStation() {
     if (!usage) return;
     const prev = previousUsage.current;
     if (prev && prev.date === usage.today.date) {
-      const sources = TOKEN_SOURCES.filter(src => usage.today[src.key] > prev[src.key]).map(src => src.key);
+      const sources = TOKEN_SOURCES.filter(src => (usage.today[src.key] ?? 0) > (prev[src.key] ?? 0)).map(src => src.key);
       if (sources.length) setTokenPulse({at: Date.now(), sources});
     }
     previousUsage.current = usage.today;
@@ -210,28 +211,14 @@ export function PowerStation() {
         <div className="min-w-0 flex-1">
           <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
             {TOKEN_SOURCES.map((src) => (
-              <Link href="/llm-activity" key={src.key} title={`Inspect ${src.label} usage`} className={`relative flex min-w-0 items-center gap-1.5 rounded hover:bg-slate-800/70 ${activeSources.includes(src.key) ? "module-new" : ""}`}>
+              <Link href="/llm-activity" key={src.key} title={src.key === "antigravity" ? antigravityDetail(usage?.antigravity) : `Inspect ${src.label} usage`} className={`relative flex min-w-0 items-center gap-1.5 rounded hover:bg-slate-800/70 ${activeSources.includes(src.key) ? "module-new" : ""}`}>
                 <span className={`h-2 w-2 shrink-0 rounded-full ${activeSources.includes(src.key) ? "module-breathe shadow-[0_0_10px_currentColor]" : ""}`} style={{ backgroundColor: src.color, color: src.color }} />
                 <span className="min-w-0 flex-1 truncate text-[10px] text-slate-400">{src.label}</span>
                 <span className="shrink-0 text-[11px] font-semibold tabular-nums text-slate-200">
-                  {usage ? fmtTokens(usage.today[src.key]) : "—"}
+                  {src.key === "antigravity" && usage?.antigravity?.estimated ? `~${fmtTokens(usage.antigravity.today)}` : fmtTokens(usage?.today[src.key])}
                 </span>
               </Link>
             ))}
-            <div
-              className="flex min-w-0 items-center gap-1.5"
-              title={
-                usage?.antigravity
-                  ? "Antigravity emits no token telemetry — estimated from dispatch text volume (~chars/4); excluded from the reactor total"
-                  : "Antigravity exposes no token telemetry — dispatches tracked, tokens unknown"
-              }
-            >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-slate-700" />
-              <span className="min-w-0 flex-1 truncate text-[10px] text-slate-500">antigravity</span>
-              <span className="shrink-0 text-[11px] tabular-nums text-slate-500">
-                {usage?.antigravity ? `~${fmtTokens(usage.antigravity.today)}` : "—"}
-              </span>
-            </div>
           </div>
           {usage && (
             <div className="mt-1.5 border-t border-slate-800/60 pt-1 text-[10px] text-slate-500">

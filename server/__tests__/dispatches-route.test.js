@@ -190,6 +190,20 @@ describe('dispatches route', () => {
         expect(row.tokens_estimated).toBe(1);
     });
 
+    test('exact readings from replay replace a text estimate and its source flag together', async () => {
+        const base = `${handle.baseUrl}/api/dispatches`;
+        const opened = await requestJson(base, {
+            method: 'POST', body: JSON.stringify({ task_id: 'late', executor: 'antigravity', prompt: 'test' }),
+        });
+        for (const reading of [{}, { tokens: 3152, model: 'gemini-4-hydrogen-low' }, {}]) {
+            await requestJson(`${base}/${opened.body.id}`, {
+                method: 'PATCH', body: JSON.stringify({ outcome: 'success', ...reading }),
+            });
+        }
+        const result = await requestJson(`${base}?task_id=late`);
+        expect(result.body.dispatches[0]).toMatchObject({ tokens: 3152, tokens_estimated: 0, model: 'gemini-4-hydrogen-low' });
+    });
+
     test('close-open closes only the latest running row for the task/executor', async () => {
         // Two attempts: the first already closed, the second still running.
         const first = await requestJson(`${handle.baseUrl}/api/dispatches`, {

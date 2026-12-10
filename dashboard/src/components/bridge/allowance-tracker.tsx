@@ -62,8 +62,10 @@ type Measured = { label: string; figure: string };
 function measuredToday(id: ProviderAllowance["id"], usage: TokenUsage | null): Measured | null {
   if (!usage) return null;
   if (id === "antigravity") {
-    // The agy CLI emits no token signal; the only figure is an estimate from text volume, and is labelled as one.
-    return usage.antigravity ? { label: "Estimated today", figure: `~${fmtTokens(usage.antigravity.today)}` } : null;
+    const reading = usage.antigravity;
+    if (!reading) return null;
+    if (reading.estimated) return { label: "Estimated today", figure: `~${fmtTokens(reading.today)}` };
+    return { label: "Measured today", figure: `${fmtTokens(reading.today)}${reading.missingTurns ? ` (${reading.missingTurns} without readings)` : ""}` };
   }
   return { label: "Tokens today", figure: fmtTokens(id === "claude" ? usage.today.claudeCode : usage.today.codex) };
 }
