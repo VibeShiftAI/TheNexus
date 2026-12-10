@@ -40,7 +40,9 @@ import {
     nominalText,
     releaseModelHold,
     shortModel,
+    thinkingWords,
     untilLabel,
+    whatPositionsRunNow,
     LADDER_CLI,
     STATE_LABEL,
     STATE_STYLE,
@@ -119,11 +121,11 @@ function DispatchLadder({ rungs, describedBy }: { rungs: LadderRung[]; described
                                     <circle cx={62} cy={y + 6} r={3} fill={cli.hex} />
                                     <text x={71} y={y + 10} fill="#e2e8f0" fontSize={10.5}>
                                         {/* agy runs Claude models too, so its rung says so in words, not by colour alone. */}
-                                        {agy && <tspan fill="#fdba74">agy </tspan>}
+                                        {agy && <tspan fill={cli.hex}>agy </tspan>}
                                         {shortModel(rung.model)}
                                     </text>
                                     <text x={232} y={y + 10} fill="#64748b" fontSize={9} textAnchor="end">
-                                        {rung.thinkingLevel}
+                                        {thinkingWords(rung.thinkingLevel).label}
                                     </text>
                                 </>
                             ) : (
@@ -135,8 +137,8 @@ function DispatchLadder({ rungs, describedBy }: { rungs: LadderRung[]; described
                             {/* What the ladder nominally says, when it is not what runs. */}
                             {rung.substituted ? (
                                 <text x={NOMINAL_X} y={y + 10} fill="#64748b" fontSize={10}>
-                                    {/* A position with an Antigravity model loses every model it names; strike them all. */}
-                                    <tspan textDecoration="line-through">{namesAgy ? nominalText(rung) : shortModel(rung.nominal.claude)}</tspan>
+                                    {/* Pressure moved the position off every model it names; strike them all, as the description does. */}
+                                    <tspan textDecoration="line-through">{nominalText(rung)}</tspan>
                                     <tspan fill="#fbbf24" dx={6}>
                                         substituted
                                     </tspan>
@@ -159,21 +161,23 @@ function DispatchLadder({ rungs, describedBy }: { rungs: LadderRung[]; described
  * holds can stop it, and they lift differently: the agy executor circuit
  * (Release closes it) and a quota group Antigravity reports used up, which
  * lifts only when Antigravity reports it back; Praxis rereads that report on a
- * timer, so the card says when, not "Release".
+ * timer, so the card says when, not "Release". Each hold also says what the
+ * positions it stops run meanwhile, read from their rungs.
  */
 function AntigravityCard({
     status,
+    rungs,
     onRelease,
     releasing,
 }: {
     status: AntigravityStatus;
+    rungs: LadderRung[];
     onRelease: (target: string, label: string) => void;
     releasing: string | null;
 }) {
     const busy = releasing === status.releaseTarget;
     const until = untilLabel(status.suspendedUntil);
-    const positions = [...new Set(status.models.flatMap((m) => m.tiers))].sort((a, b) => a - b);
-    const where = positions.length ? `position ${positions.join("/")}` : "its positions";
+    const running = whatPositionsRunNow(status.models.flatMap((m) => m.tiers), rungs);
 
     return (
         <div className="rounded border border-slate-800 bg-slate-950/70 px-3 py-2" data-antigravity-status>
@@ -193,7 +197,7 @@ function AntigravityCard({
                         <ShieldAlert size={12} className="mt-0.5 shrink-0" />
                         <span>
                             {status.reason ?? "The agy executor is suspended"}
-                            {until ? `; lifts ${until}` : ""}. Until then {where} runs its fallback.
+                            {until ? `; lifts ${until}` : ""}.{running ? ` Right now ${running}.` : ""}
                         </span>
                     </div>
                     <button
@@ -212,6 +216,7 @@ function AntigravityCard({
                 {status.models.map((m) => {
                     const back = untilLabel(m.resumesAt);
                     const at = m.tiers.length ? `position ${m.tiers.join("/")}` : "no position";
+                    const modelRuns = whatPositionsRunNow(m.tiers, rungs);
                     return (
                         <li key={m.model} className="text-[11px]" data-antigravity-model={m.model}>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -233,8 +238,8 @@ function AntigravityCard({
                                 <div className="mt-0.5 text-amber-200/80">
                                     {m.reason ?? "Antigravity reports this model's quota used up"}.{" "}
                                     {back ? `Antigravity reports it back ${back}.` : "Antigravity gave no time it comes back."}{" "}
-                                    Praxis rereads Antigravity&apos;s quota every {status.quotaRereadSeconds} seconds and
-                                    sends {at}&apos;s work to its fallback until then; Release cannot lift a provider&apos;s quota.
+                                    {modelRuns ? `Right now ${modelRuns}. ` : ""}Praxis rereads Antigravity&apos;s quota every{" "}
+                                    {status.quotaRereadSeconds} seconds; Release cannot lift a provider&apos;s quota.
                                 </div>
                             )}
                         </li>
@@ -502,7 +507,7 @@ export function ModelStatusPanel() {
                                 </div>
                             ))}
                             {board.antigravity && (
-                                <AntigravityCard status={board.antigravity} onRelease={handleRelease} releasing={releasing} />
+                                <AntigravityCard status={board.antigravity} rungs={rungs} onRelease={handleRelease} releasing={releasing} />
                             )}
                         </div>
                     </div>

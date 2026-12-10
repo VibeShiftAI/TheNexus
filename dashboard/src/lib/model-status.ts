@@ -159,15 +159,27 @@ export function ladderFromBoard(board: ModelStatusBoard): LadderRung[] {
 }
 
 /**
- * How the ladder graphic names and colours each CLI. Orange is Antigravity's
- * colour elsewhere on the dashboard (the bridge power station's #fb923c, the
- * usage panel's orange Antigravity heading).
+ * How the ladder graphic names and colours each CLI. Antigravity is fuchsia
+ * #e879f9, its colour on the LLM Activity page (app/llm-activity/page.tsx and
+ * its widget) and on the ops core canvas (bridge/core-canvas.tsx), where
+ * orange #fb923c means Claude Code.
  */
 export const LADDER_CLI: Record<LadderExecutor, { name: string; colour: string; hex: string; fill: string }> = {
     "claude-code": { name: "Claude Code", colour: "cyan", hex: "#22d3ee", fill: "rgba(34,211,238,0.10)" },
     codex: { name: "Codex", colour: "violet", hex: "#a78bfa", fill: "rgba(167,139,250,0.10)" },
-    antigravity: { name: "Antigravity", colour: "orange", hex: "#fb923c", fill: "rgba(251,146,60,0.10)" },
+    antigravity: { name: "Antigravity", colour: "fuchsia", hex: "#e879f9", fill: "rgba(232,121,249,0.10)" },
 };
+
+/**
+ * A rung's thinking level in words: `label` for the graphic, `phrase` for a
+ * sentence. Praxis sends "default" when the model takes no thinking level (an
+ * Antigravity model that carries its own level, so agy lists no effort for
+ * it); that is not a level to print, so it reads "no level".
+ */
+export function thinkingWords(level: string): { label: string; phrase: string } {
+    if (level === "default") return { label: "no level", phrase: "with no thinking level" };
+    return { label: level, phrase: `at ${level} thinking` };
+}
 
 /**
  * What the ladder names at a position, in fixed CLI order (Claude Code,
@@ -194,10 +206,41 @@ export function ladderDescription(rungs: LadderRung[]): string {
     return rungs.map((rung) => {
         if (!rung.dispatchable) return `Position ${rung.tier} cannot dispatch: every model it names is blocked.`;
         const cli = LADDER_CLI[rung.executor]?.name ?? rung.executor;
-        const thinking = rung.thinkingLevel === "default" ? "with no thinking level" : `at ${rung.thinkingLevel} thinking`;
+        const thinking = thinkingWords(rung.thinkingLevel).phrase;
         const displaced = rung.substituted ? ` The ladder names ${nominalText(rung)}; pressure displaced it.` : "";
         return `Position ${rung.tier} runs ${rung.model} on ${cli} ${thinking}.${displaced}`;
     }).join(" ");
+}
+
+/**
+ * What the listed positions run right now, in words, for the Antigravity card
+ * while agy cannot take their work; null when no position is listed. Each
+ * rung already carries the hold (the router reads the same suspension and
+ * quota holds as the card): a position whose first choice is the agy model
+ * shows its fallback, or cannot dispatch when that is blocked too, and a
+ * position where agy is only the fallback shows its first choice. Neither the
+ * rung nor the card says which slot is the first choice, so the words name
+ * what runs, not which slot it is. A position with no rung, or whose rung
+ * still runs on Antigravity (the card and the ladder read a moment apart),
+ * gets only what holds for every one of them: it runs nothing on Antigravity.
+ */
+export function whatPositionsRunNow(tiers: number[], rungs: LadderRung[]): string | null {
+    const listed = [...new Set(tiers)].sort((a, b) => a - b);
+    if (!listed.length) return null;
+    // Positions with the same outcome share one clause: "position 4/5 cannot dispatch".
+    const outcomes = new Map<string, number[]>();
+    for (const tier of listed) {
+        const rung = rungs.find((r) => r.tier === tier);
+        const outcome = !rung || (rung.dispatchable && rung.executor === "antigravity")
+            ? "runs nothing on Antigravity"
+            : !rung.dispatchable
+                ? "cannot dispatch"
+                : `runs ${rung.model} on ${LADDER_CLI[rung.executor]?.name ?? rung.executor}`;
+        outcomes.set(outcome, [...(outcomes.get(outcome) ?? []), tier]);
+    }
+    const clauses = [...outcomes].map(([outcome, at]) => `position ${at.join("/")} ${outcome}`);
+    const last = clauses[clauses.length - 1];
+    return clauses.length > 1 ? `${clauses.slice(0, -1).join(", ")} and ${last}` : last;
 }
 
 /**

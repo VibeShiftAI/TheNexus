@@ -1,15 +1,18 @@
 // Model Status shows Antigravity once a ladder position names one of its
 // models (Praxis since 2026-12-10): the rung says "agy" in words and in its
-// own colour (agy runs Claude models too), the ladder's description names the
-// CLI per position, and an Antigravity card carries the agy circuit with its
-// Release, each model's provider quota hold with when it lifts, and a quota
-// reading that is missing.
+// own colour, fuchsia as on the LLM Activity page (agy runs Claude models too),
+// the ladder's description names the CLI per position, and an Antigravity card
+// carries the agy circuit with its Release, each model's provider quota hold
+// with when it lifts, what each position it stops runs meanwhile (read from the
+// rungs), and a quota reading that is missing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ModelStatusPanel } from '../model-status-panel.tsx';
-import { heldModelCount, ladderDescription, nominalText, shortModel } from '../../lib/model-status.ts';
+import {
+    heldModelCount, ladderDescription, nominalText, shortModel, thinkingWords, whatPositionsRunNow, LADDER_CLI,
+} from '../../lib/model-status.ts';
 
 const row = (model, family, tiers, extra = {}) => ({
     model, family, executor: family === 'claude' ? 'claude-code' : 'codex', tiers, state: 'ready', reason: null,
@@ -43,6 +46,13 @@ const AGY_LADDER = [
     // Position 5: Claude Opus through agy, Automatic behind it.
     rung(5, 'antigravity', 'claude-opus-5-5', 'high', { claude: null, codex: null, antigravity: 'claude-opus-5-5' }),
 ];
+// The router applies an agy hold to the rungs it sends. Position 4 while Gemini 4
+// Neon cannot run: on its fallback. Position 5 while agy is suspended: Automatic
+// found no fallback, so it cannot dispatch.
+const P4_ON_FALLBACK = rung(4, 'codex', 'gpt-6-astra', 'high', { claude: null, codex: 'gpt-6-astra', antigravity: 'gemini-4-neon' });
+const P5_BLOCKED = rung(5, 'antigravity', 'claude-opus-5-5', 'high', { claude: null, codex: null, antigravity: 'claude-opus-5-5' }, { dispatchable: false });
+// Position 3 naming Gemini 4 Neon only as its fallback, behind Claude Code's Opus.
+const P3_AGY_FALLBACK = rung(3, 'claude-code', 'claude-opus-5-5', 'high', { claude: 'claude-opus-5-5', codex: null, antigravity: 'gemini-4-neon' });
 const BOARD = {
     generatedAt: '2026-12-10T14:00:00.000Z',
     models: [row('claude-opus-5-5', 'claude', [3], { isScorer: true }), row('claude-sonnet-5-5', 'claude', [2]), row('claude-haiku-5-5', 'claude', [1])],
@@ -69,7 +79,7 @@ async function render(t, board, onPost) {
     };
 }
 
-test('an Antigravity rung says agy in words and in orange; the nominal column names only the models the position names', async (t) => {
+test('an Antigravity rung says agy in words and in fuchsia; the nominal column names only the models the position names', async (t) => {
     const view = await render(t, BOARD);
     try {
         const texts = view.svgText();
@@ -82,10 +92,13 @@ test('an Antigravity rung says agy in words and in orange; the nominal column na
 
         const dots = [...view.node.querySelectorAll('svg[role="img"] circle[r="3"]')].map((c) => c.getAttribute('fill'));
         // Rungs render top-down: positions 5 and 4 run agy, 3 to 1 Claude Code.
-        assert.deepEqual(dots, ['#fb923c', '#fb923c', '#22d3ee', '#22d3ee', '#22d3ee']);
+        assert.deepEqual(dots, ['#e879f9', '#e879f9', '#22d3ee', '#22d3ee', '#22d3ee']);
+        // The word "agy" takes the same fuchsia as its dot.
+        const agyWords = [...view.node.querySelectorAll('svg[role="img"] tspan')].filter((s) => s.textContent === 'agy ');
+        assert.deepEqual(agyWords.map((s) => s.getAttribute('fill')), ['#e879f9', '#e879f9']);
 
         const legend = view.node.querySelector('[data-ladder-legend]').textContent;
-        assert.match(legend, /cyan Claude Code, violet Codex, orange Antigravity/);
+        assert.match(legend, /cyan Claude Code, violet Codex, fuchsia Antigravity/);
         assert.match(legend, /agy runs Claude models too/);
     } finally {
         await view.unmount();
@@ -125,6 +138,8 @@ test('the Antigravity card names each model\'s positions and quota, and a held q
     const board = {
         ...BOARD,
         anySuspended: true,
+        // Gemini 4 Neon's hold has moved position 4 to its fallback; position 5 still runs on agy.
+        ladder: [...TWO_CLI_LADDER, P4_ON_FALLBACK, AGY_LADDER[4]],
         antigravity: agyStatus([
             agyModel('gemini-4-neon', 'Gemini 4 Neon', [4], { quotaHeld: true, reason, resumesAt: '2026-12-12T00:00:00.000Z' }),
             agyModel('claude-opus-5-5', 'Claude Opus 5.5', [5], { quotaNote: 'Last quota check unavailable' }),
@@ -144,10 +159,11 @@ test('the Antigravity card names each model\'s positions and quota, and a held q
         assert.ok(neon.includes(reason));
         assert.match(neon, /Antigravity reports it back .*2026/);
         assert.match(neon, /every 30 seconds/);
-        assert.match(neon, /sends position 4's work to its fallback until then/);
+        assert.match(neon, /Right now position 4 runs gpt-6-astra on Codex\./);
         assert.match(neon, /Release cannot lift a provider's quota/);
 
         const opus = card.querySelector('[data-antigravity-model="claude-opus-5-5"]').textContent;
+        assert.equal(/Right now/.test(opus), false, 'a model with quota left says nothing about what runs instead');
         assert.match(opus, /quota not fully read/);
         assert.match(opus, /Last quota check unavailable\. Runs are still admitted\./);
         assert.match(opus, /agy usage --json/);
@@ -164,6 +180,7 @@ test('a suspended agy executor offers Release, which posts the antigravity targe
     const board = {
         ...BOARD,
         anySuspended: true,
+        ladder: [...TWO_CLI_LADDER, P4_ON_FALLBACK, P5_BLOCKED],
         antigravity: agyStatus(BOARD.antigravity.models, {
             available: false, reason: 'Antigravity sign-in expired', suspendedUntil: '2026-12-10T15:00:00.000Z',
         }),
@@ -177,7 +194,7 @@ test('a suspended agy executor offers Release, which posts the antigravity targe
     try {
         const card = view.node.querySelector('[data-antigravity-status]');
         assert.match(card.textContent, /suspended/);
-        assert.match(card.textContent, /Antigravity sign-in expired; lifts .*\. Until then position 4\/5 runs its fallback\./);
+        assert.match(card.textContent, /Antigravity sign-in expired; lifts .*\. Right now position 4 runs gpt-6-astra on Codex and position 5 cannot dispatch\./);
         assert.match(view.node.textContent, /2 held/, 'a suspended agy executor holds both of its models');
 
         const release = card.querySelector('button');
@@ -211,7 +228,96 @@ test('a displaced or blocked Antigravity position says what it lost in words', a
     }
 });
 
+test('while agy is suspended the card says what each of its positions runs: the fallback where agy came first, the first choice where agy is only the fallback, or that it cannot dispatch', async (t) => {
+    const board = {
+        ...BOARD,
+        anySuspended: true,
+        ladder: [...TWO_CLI_LADDER.slice(0, 2), P3_AGY_FALLBACK, P4_ON_FALLBACK, P5_BLOCKED],
+        antigravity: agyStatus(
+            [agyModel('gemini-4-neon', 'Gemini 4 Neon', [3, 4]), agyModel('claude-opus-5-5', 'Claude Opus 5.5', [5])],
+            { available: false, reason: 'Antigravity sign-in expired', suspendedUntil: '2026-12-10T15:00:00.000Z' },
+        ),
+    };
+    const view = await render(t, board);
+    try {
+        const card = view.node.querySelector('[data-antigravity-status]').textContent;
+        assert.match(card, /Right now position 3 runs claude-opus-5-5 on Claude Code, position 4 runs gpt-6-astra on Codex and position 5 cannot dispatch\./);
+        assert.equal(/fallback/.test(card), false, 'the card claims no fallback; the rung says what runs');
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('a held agy model that one position names as its fallback leaves that position on its first choice, and the card says so', async (t) => {
+    const board = {
+        ...BOARD,
+        anySuspended: true,
+        ladder: [...TWO_CLI_LADDER.slice(0, 2), P3_AGY_FALLBACK, P4_ON_FALLBACK, AGY_LADDER[4]],
+        antigravity: agyStatus([
+            agyModel('gemini-4-neon', 'Gemini 4 Neon', [3, 4], { quotaHeld: true, reason: 'Gemini weekly window exhausted' }),
+            agyModel('claude-opus-5-5', 'Claude Opus 5.5', [5]),
+        ]),
+    };
+    const view = await render(t, board);
+    try {
+        const neon = view.node.querySelector('[data-antigravity-model="gemini-4-neon"]').textContent;
+        assert.match(neon, /Right now position 3 runs claude-opus-5-5 on Claude Code and position 4 runs gpt-6-astra on Codex\./);
+        assert.equal(/fallback/.test(neon), false, neon);
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('a displaced two-CLI position strikes every model it names, the same text the description names', async (t) => {
+    // Opus 5.5 cooling: the Claude family's stand-in runs, and the Codex slot does not.
+    const ladder = [rung(3, 'claude-code', 'claude-opus-5', 'high', { claude: 'claude-opus-5-5', codex: 'gpt-6-astra' }, { substituted: true })];
+    const { antigravity: _omit, ...older } = BOARD;
+    const view = await render(t, { ...older, ladder });
+    try {
+        const struck = view.node.querySelector('svg[role="img"] tspan[text-decoration="line-through"]');
+        assert.equal(struck.textContent, 'opus-5-5 / 6-astra');
+        const description = document.getElementById(view.node.querySelector('svg[role="img"]').getAttribute('aria-describedby')).textContent;
+        assert.match(description, /Position 3 runs claude-opus-5 on Claude Code at high thinking\. The ladder names opus-5-5 \/ 6-astra; pressure displaced it\./);
+        assert.ok(description.includes(`The ladder names ${struck.textContent};`), 'the struck text is what the description says the ladder names');
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('an Antigravity model that carries its own level reads "no level" on its rung, as the description words it', async (t) => {
+    const ladder = [rung(4, 'antigravity', 'gemini-4-neon-xhigh', 'default', { claude: null, codex: 'gpt-6-astra', antigravity: 'gemini-4-neon-xhigh' })];
+    const view = await render(t, { ...BOARD, ladder, antigravity: agyStatus([agyModel('gemini-4-neon-xhigh', 'Gemini 4 Neon (xhigh)', [4])]) });
+    try {
+        const texts = view.svgText();
+        assert.ok(texts.includes('no level'), texts.join(' | '));
+        assert.equal(texts.includes('default'), false, 'the wire value "default" is not shown as a level');
+        const description = document.getElementById(view.node.querySelector('svg[role="img"]').getAttribute('aria-describedby')).textContent;
+        assert.match(description, /Position 4 runs gemini-4-neon-xhigh on Antigravity with no thinking level\./);
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('what a listed position runs comes from its rung, and only what holds for every position when there is none to read', () => {
+    const ladder = [P3_AGY_FALLBACK, P4_ON_FALLBACK, P5_BLOCKED];
+    assert.equal(
+        whatPositionsRunNow([5, 3, 4], ladder),
+        'position 3 runs claude-opus-5-5 on Claude Code, position 4 runs gpt-6-astra on Codex and position 5 cannot dispatch',
+    );
+    assert.equal(whatPositionsRunNow([4], ladder), 'position 4 runs gpt-6-astra on Codex');
+    assert.equal(whatPositionsRunNow([4, 4], ladder), 'position 4 runs gpt-6-astra on Codex');
+    assert.equal(whatPositionsRunNow([], ladder), null);
+    // Positions with the same outcome share one clause.
+    assert.equal(whatPositionsRunNow([4, 5], [{ ...P4_ON_FALLBACK, dispatchable: false }, P5_BLOCKED]), 'position 4/5 cannot dispatch');
+    // No rung, or a rung still on Antigravity (read a moment apart from the hold).
+    assert.equal(whatPositionsRunNow([2], ladder), 'position 2 runs nothing on Antigravity');
+    assert.equal(whatPositionsRunNow([4], [AGY_LADDER[3]]), 'position 4 runs nothing on Antigravity');
+});
+
 test('the helpers name a model with no thinking level and count agy holds', () => {
+    assert.deepEqual(thinkingWords('default'), { label: 'no level', phrase: 'with no thinking level' });
+    assert.deepEqual(thinkingWords('xhigh'), { label: 'xhigh', phrase: 'at xhigh thinking' });
+    assert.deepEqual(LADDER_CLI.antigravity, { name: 'Antigravity', colour: 'fuchsia', hex: '#e879f9', fill: 'rgba(232,121,249,0.10)' });
     assert.equal(shortModel('gemini-pro-orchestrator-argon'), 'pro-orchestrator-argon');
     assert.equal(nominalText(rung(3, 'codex', 'gpt-6-astra', 'high', { claude: 'claude-opus-5-5', codex: null })), 'opus-5-5 / none');
     assert.equal(
