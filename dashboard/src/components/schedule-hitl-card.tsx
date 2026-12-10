@@ -24,7 +24,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { SkillCandidateRow, type SkillCandidateMeta, type CandidateState } from "./skill-candidate-row";
-import { ModelCatalogNote } from "./model-catalog-note";
+import { ModelCatalogNotes } from "./model-catalog-note";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -784,10 +784,13 @@ export function ScheduleHitlCard({
       </div>
 
       {/* One note per worker the slate uses whose model list is stale or
-          missing: what is wrong and the next step (fresh lists show nothing). */}
-      {[...new Set(schedule.slots.map((s) => executors[s.nexusTaskId] ?? s.executor))].map((exec) => (
-        <ModelCatalogNote key={exec} status={modelOptionsFor(exec).catalog} className="mb-2" />
-      ))}
+          missing: what is wrong and the next step (fresh lists show nothing).
+          A missing registry is the same problem for every worker, so it is
+          said once, naming each. */}
+      <ModelCatalogNotes
+        statuses={[...new Set(schedule.slots.map((s) => executors[s.nexusTaskId] ?? s.executor))].map((exec) => modelOptionsFor(exec).catalog)}
+        className="mb-2"
+      />
 
       {error ? (
         <div className="mb-2 flex items-center gap-1 text-[length:var(--hitl-fs-11,0.6875rem)] text-rose-300">

@@ -1,6 +1,7 @@
 // The day approval card says when a worker's model list is stale or missing
-// (one ModelCatalogNote per worker the slate uses, with Praxis's reason and
-// the next step), and the Monday QA spot-audit names the author and reviewer
+// (one note per worker the slate uses, with Praxis's reason and the next step;
+// a missing registry is said once, naming each worker), and the Monday QA
+// spot-audit names the author and reviewer
 // CLIs, or says which one was not recorded, instead of a bare "?".
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,18 +67,17 @@ test('a stale Antigravity list is named once under the slate with Praxis\'s reas
     assert.doesNotMatch(container.textContent, /No model list/, 'a stale list still offers its models');
 });
 
-test('with no registry the card says why once per worker the slate uses, each slot\'s model menu points at the note, and a worker change moves the note', async (t) => {
+test('with no registry the card says why once, naming each worker the slate uses, each slot\'s model menu points at the note, and a worker change updates the note', async (t) => {
     const reason = 'no model registry file at /Volumes/Projects/Praxis/data/model-registry.json (Praxis has not written one yet)';
     stubFetch(t, () => Response.json({ error: reason }, { status: 404 }));
     const container = await mount(t, createElement(ScheduleHitlCard, { request: dayRequest, resolving: false, onResolve: async () => {} }));
 
     let shown = notes(container);
-    assert.deepEqual(shown.map((n) => [n.dataset.executor, n.dataset.modelCatalog]), [['antigravity', 'missing'], ['claude-code', 'missing']]);
+    assert.deepEqual(shown.map((n) => [n.dataset.executor, n.dataset.modelCatalog]), [['antigravity claude-code', 'missing']], 'the same reason and step are said once');
     assert.equal(
         shown[0].textContent,
-        `Antigravity model list is missing: ${reason}. Praxis builds the model registry when it starts and at its daily Executor CLI and model check (5:15 AM ET); to build it now, run ${REFRESH} on the Mac running Praxis.`,
+        `Antigravity and Claude Code model lists are missing: ${reason}. Praxis builds the model registry when it starts and at its daily Executor CLI and model check (5:15 AM ET); to build it now, run ${REFRESH} on the Mac running Praxis.`,
     );
-    assert.match(shown[1].textContent, /^Claude Code model list is missing: no model registry file at /);
 
     const pointers = [...container.querySelectorAll('option[value="__model-list-missing"]')];
     assert.equal(pointers.length, 3, 'every slot model menu says the list is missing');
@@ -92,8 +92,20 @@ test('with no registry the card says why once per worker the slate uses, each sl
         workerSelect.dispatchEvent(new window.Event('change', { bubbles: true }));
     });
     shown = notes(container);
-    assert.deepEqual(shown.map((n) => n.dataset.executor), ['antigravity', 'codex']);
-    assert.match(shown[1].textContent, /^Codex model list is missing: no model registry file at /);
+    assert.deepEqual(shown.map((n) => n.dataset.executor), ['antigravity codex']);
+    assert.match(shown[0].textContent, /^Antigravity and Codex model lists are missing: no model registry file at /);
+});
+
+test('different problems keep one note per worker the slate uses', async (t) => {
+    const { 'claude-code': _claude, ...withoutClaude } = MODEL_REGISTRY.executors;
+    const mixed = {
+        ...MODEL_REGISTRY,
+        executors: { ...withoutClaude, antigravity: { ...MODEL_REGISTRY.executors.antigravity, stale: '`agy models` failed: timed out', fetchedAt: '2026-12-08T10:15:00.000Z' } },
+    };
+    stubFetch(t, () => Response.json(mixed));
+    const container = await mount(t, createElement(ScheduleHitlCard, { request: dayRequest, resolving: false, onResolve: async () => {} }));
+    assert.deepEqual(notes(container).map((n) => [n.dataset.executor, n.dataset.modelCatalog]), [['antigravity', 'stale'], ['claude-code', 'missing']]);
+    assert.match(notes(container)[1].textContent, /^Claude Code model list is missing: the model registry Praxis wrote has no Claude Code entry\. /);
 });
 
 test('the QA spot-audit names the author and reviewer CLIs, and says "not recorded" instead of "?" when Praxis has none', async (t) => {
