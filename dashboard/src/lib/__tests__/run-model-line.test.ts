@@ -51,7 +51,7 @@ test("nothing recorded reads unknown: no default model, no default level, nothin
     const clause: Record<string, string> = {
         "claude-code": "Claude Code has not reported its model yet",
         codex: "Codex does not report the model it runs",
-        antigravity: "Antigravity does not report the model it runs",
+        antigravity: "Antigravity has not reported its model yet",
         none: "no CLI has reported a model for this run",
     };
     for (const executor of ["claude-code", "codex", "antigravity", null]) {
@@ -73,11 +73,19 @@ test("an id the registry does not list is shown as recorded, and no registry at 
 test("Antigravity: the model is unknown; the requested level is part of the display name Praxis passed, and the registry maps it back", () => {
     const line = runModelLine({ executor: "antigravity", requestedModel: "Gemini 4 Argon (High)" }, registry);
     assert.deepEqual([line.model, line.modelSource, line.requestedModel, line.requestedEffort], [null, "unknown", "Gemini 4 Argon", "High"]);
-    assert.match(line.description, /^Model unknown: Antigravity does not report the model it runs\. Praxis asked for Gemini 4 Argon at dispatch/);
+    assert.match(line.description, /^Model unknown: Antigravity has not reported its model yet\. Praxis asked for Gemini 4 Argon at dispatch/);
     assert.match(line.description, /Praxis asked for High at dispatch \(part of the model name it passed\)\.$/);
     // A display name the registry does not know stays as recorded, with no level read into it.
     const unknown = runModelLine({ executor: "antigravity", requestedModel: "Gemini 9 (Turbo)" }, registry);
     assert.deepEqual([unknown.requestedModel, unknown.requestedEffort], ["Gemini 9 (Turbo)", null]);
+});
+
+test("an Antigravity init ID names the served variant when the request used its display label", () => {
+    const line = runModelLine({ executor: "antigravity", servedModel: "gemini-4-argon-low", requestedModel: "Gemini 4 Argon (Low)" }, registry);
+    assert.deepEqual([line.model, line.modelSource, line.servedEffort, line.requestedModel], ["Gemini 4 Argon", "reported", "Low", null]);
+    assert.match(line.description, /The reported model has Low effort\./);
+    const changed = runModelLine({ executor: "antigravity", servedModel: "gemini-4-argon-low", requestedModel: "Gemini 4 Argon (High)" }, registry);
+    assert.match(changed.description, /reported model has Low effort\. Praxis requested High\./);
 });
 
 test("thinking labels are the chat picker's, and an unlisted level is shown as recorded", () => {

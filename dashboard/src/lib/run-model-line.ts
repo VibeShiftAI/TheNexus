@@ -6,12 +6,10 @@
  * The values a card leads with are the ones the run is actually using, and they
  * come only from what the CLI itself reported:
  *   model      `servedModel`, the model the CLI named in its own stream. Only
- *              Claude Code names one (its stream-json `init` event and its main
- *              assistant messages; Praxis executors/claude-stream.ts). Codex's
- *              JSON stream and agy name none. Without it the model is unknown.
- *   thinking   no CLI reports the level it runs at (Claude Code's `init` event
- *              says only whether per-turn effort is on), so the level a run is
- *              using is always unknown.
+ *              Claude Code and Antigravity name the model in stream-json.
+ *              Without that observation the model is unknown.
+ *   thinking   the Antigravity model ID identifies its catalog effort tier.
+ *              Other executors supply their requested level only.
  *
  * What Praxis asked the CLI for at dispatch is shown beside those, marked as
  * requested, whenever it adds something: the actual value is unknown, or the
@@ -42,6 +40,8 @@ export interface RunModelFields {
 }
 
 export interface RunModelLine {
+    /** Effort tier attached to a model that the CLI confirmed. */
+    servedEffort?: string;
     /** The model the run is using, as its CLI reported it, by display name. Null when unknown. */
     model: string | null;
     modelSource: RunModelSource;
@@ -53,7 +53,7 @@ export interface RunModelLine {
     requestedModel: string | null;
     /**
      * The thinking level Praxis asked for at dispatch, by label, or null when
-     * none was recorded. The level the run is using is always unknown.
+     * none was recorded.
      */
     requestedEffort: string | null;
     /** Where each value came from, in one or two sentences, for the hover title and assistive tech. */
@@ -78,7 +78,7 @@ function registryExecutors(executor: string | null): RegistryExecutor[] {
 function antigravityDisplay(registry: AvailableModels | null | undefined, name: string): { model: RegistryModel; effort: string } | null {
     for (const model of registry?.executors?.antigravity?.models ?? []) {
         for (const [effort, display] of Object.entries(model.displayByEffort ?? {})) {
-            if (display === name) return { model, effort };
+            if (display === name || `${model.id}-${effort}` === name) return { model, effort };
         }
     }
     return null;
@@ -104,8 +104,8 @@ export function thinkingLabel(effort: string): string {
 
 /** Why the CLI's own report is missing, as a clause. */
 function unreportedClause(executor: string | null): string {
-    if (executor === "claude-code") return "Claude Code has not reported its model yet";
-    if (executor === "codex" || executor === "antigravity") return `${cliName(executor)} does not report the model it runs`;
+    if (executor === "claude-code" || executor === "antigravity") return `${cliName(executor)} has not reported its model yet`;
+    if (executor === "codex") return "Codex does not report the model it runs";
     return "no CLI has reported a model for this run";
 }
 
@@ -114,6 +114,7 @@ export function runModelLine(run: RunModelFields | null | undefined, registry: A
     const served = text(run?.servedModel);
     // Praxis's `model` is the served model once there is one, so it stands for the request only before that.
     const requestedId = text(run?.requestedModel) ?? (served ? null : text(run?.model));
+    const servedVariant = served && executor === "antigravity" ? antigravityDisplay(registry, served) : null;
     const model = served ? registryDisplayName(registry, served, executor) : null;
     const requestedName = requestedId ? registryDisplayName(registry, requestedId, executor) : null;
     const requestedModel = requestedName && requestedName !== model ? requestedName : null;
@@ -132,11 +133,14 @@ export function runModelLine(run: RunModelFields | null | undefined, registry: A
     const modelSentence = model
         ? `Model ${model}, as ${cliName(executor)} itself reported it${requestedModel ? `; Praxis asked for ${requestedModel} at dispatch` : ""}.`
         : `Model unknown: ${unreportedClause(executor)}${requestedModel ? `. Praxis asked for ${requestedModel} at dispatch, which does not confirm what runs.` : ", and Praxis recorded no request for this run."}`;
-    const effortSentence = requestedEffort
+    const effortSentence = servedVariant
+        ? `The reported model has ${thinkingLabel(servedVariant.effort)} effort.${requestedEffort && effortId !== servedVariant.effort ? ` Praxis requested ${requestedEffort}.` : ""}`
+        : requestedEffort
         ? `Thinking level unknown: no CLI reports the level it runs at. Praxis asked for ${requestedEffort} at dispatch${effortFromName ? " (part of the model name it passed)" : ""}.`
         : "Thinking level unknown: none was recorded for this run, and a launch without one runs at the CLI's own default, which the CLI does not report.";
     return {
         model,
+        ...(servedVariant && { servedEffort: thinkingLabel(servedVariant.effort) }),
         modelSource: model ? "reported" : "unknown",
         requestedModel,
         requestedEffort,

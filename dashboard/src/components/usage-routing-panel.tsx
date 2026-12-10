@@ -223,6 +223,9 @@ export function UsageRoutingPanel() {
                         <FamilyCard name="Codex (OpenAI)" accent="text-sky-300" family={state.families.codex} now={now} />
                         <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
                             <span className="text-sm font-semibold text-orange-300">Antigravity</span>
+                            {!!state.families.antigravity?.rateLimits.length && state.families.antigravity.meterNote && (
+                                <p className="mt-2 text-xs text-amber-400">{state.families.antigravity.meterNote}</p>
+                            )}
                             {state.families.antigravity?.rateLimits.length ? (
                                 <QuotaWindows windows={state.families.antigravity.rateLimits} now={now} />
                             ) : (
