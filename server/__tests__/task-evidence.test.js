@@ -345,6 +345,34 @@ describe('honesty edges (pure builder)', () => {
         expect(dated.pieces[0]).toMatchObject({ status: 'incomplete', metadataMissing: ['log reference'] });
     });
 
+    test('the reviewer model comes from the reviewer run the record binds to, and each log names its run model', () => {
+        const agyRuns = [{ ...runs[0], executor: 'antigravity', model: 'Gemini 4 Argon (High)' }];
+        const codexReview = [{ ...qaRuns[0], model: 'gpt-6-astra' }];
+        const d = buildEvidenceDossier({ task, runs: agyRuns, qaRuns: codexReview, spine: { available: true, record } });
+        expect(d.pieces[3]).toMatchObject({ reviewer: 'codex', reviewerModel: 'gpt-6-astra' });
+        expect(d.pieces[3].log).toMatchObject({ dispatchId: 'q1', executor: 'codex', model: 'gpt-6-astra' });
+        // The builder's log reference carries its executor and the display name that holds agy's level.
+        expect(d.pieces[1].log).toMatchObject({ dispatchId: 'r1', executor: 'antigravity', model: 'Gemini 4 Argon (High)' });
+
+        // A run without a model says so as null, never as another run's model.
+        const bare = buildEvidenceDossier({ task, runs, qaRuns, spine: { available: true, record } });
+        expect(bare.pieces[3].reviewerModel).toBeNull();
+        expect(bare.pieces[3].log.model).toBeNull();
+
+        // A reviewer run from another CLI than the record names says nothing about the named reviewer's model.
+        const otherCli = [{ ...qaRuns[0], executor: 'claude-code', model: 'claude-opus-5-5' }];
+        const mismatch = buildEvidenceDossier({ task, runs, qaRuns: otherCli, spine: { available: true, record } });
+        expect(mismatch.pieces[3]).toMatchObject({ reviewer: 'codex', reviewerModel: null });
+    });
+
+    test('the fallback QA verdict names the reviewer run\'s CLI and model', () => {
+        const agyReview = [{ ...qaRuns[0], executor: 'antigravity', model: 'Claude Opus 5.5 (High)', output: 'PRAXIS_QA_VERDICT: fail' }];
+        const d = buildEvidenceDossier({ task, runs, qaRuns: agyReview, spine: { available: true, record: null } });
+        expect(d.pieces[3]).toMatchObject({ status: 'failed', reviewer: 'antigravity', reviewerModel: 'Claude Opus 5.5 (High)' });
+        const pass = buildEvidenceDossier({ task, runs, qaRuns: [{ ...agyReview[0], output: 'PRAXIS_QA_VERDICT: pass' }], spine: { available: true, record: null } });
+        expect(pass.pieces[3]).toMatchObject({ verdict: 'pass', reviewer: 'antigravity', reviewerModel: 'Claude Opus 5.5 (High)' });
+    });
+
     test('gate and verdict line parsers', () => {
         expect(splitGateDetail('verify=npm test; a; b; code-review=clean; ok')).toEqual({ verify: 'npm test; a; b', code_review: 'clean; ok' });
         expect(splitGateDetail('')).toEqual({ verify: null, code_review: null });

@@ -37,6 +37,12 @@ import {
   type EvidenceLogTail,
   type EvidencePiece,
 } from "@/lib/task-evidence";
+import { executorLabel } from "@/lib/cli-lane";
+
+/** A run's model as its record holds it (server/services/task-evidence.js); null or absent means the record has none. */
+function modelText(model: string | null | undefined): string {
+  return model ? `model ${model}` : "model not recorded";
+}
 
 function formatWhen(iso: string | null): string {
   if (!iso) return "no timestamp";
@@ -132,7 +138,7 @@ function PieceRow({ piece }: { piece: EvidencePiece }) {
           {piece.detail && <p className="whitespace-pre-wrap text-slate-300">{piece.detail}</p>}
           <p className="text-[11px] text-slate-500">
             {sourceLabel ? `Source: ${sourceLabel}` : "No source record"}
-            {piece.reviewer ? ` · reviewer ${piece.reviewer}` : ""}
+            {piece.reviewer ? ` · reviewer ${executorLabel(piece.reviewer)} (${modelText(piece.reviewerModel)})` : ""}
             {piece.ref?.seq != null ? ` · run-events seq ${piece.ref.seq}` : ""}
           </p>
           {piece.key === "walkthrough" && present && (
@@ -144,6 +150,7 @@ function PieceRow({ piece }: { piece: EvidencePiece }) {
             <div className="space-y-1">
               <p className="truncate text-[10px] text-slate-500" title={piece.log.path ?? undefined}>
                 Log: {piece.log.executor ?? "run"} dispatch {piece.log.dispatchId.slice(0, 8)}
+                {` · ${modelText(piece.log.model)}`}
                 {piece.log.path ? ` · ${piece.log.path}` : " · no log path recorded"}
               </p>
               {piece.log.href && <LogTail href={piece.log.href} />}

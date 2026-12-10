@@ -27,6 +27,7 @@
  */
 
 import { CHAT_THINKING_LABELS, findRegistryModel, REGISTRY_EXECUTORS, type AvailableModels, type ChatThinkingLevel, type RegistryExecutor, type RegistryModel } from "./model-control";
+import { MODEL_NOT_REPORTED } from "./agent-run";
 
 /** Where the model a card leads with came from: the CLI's own report, or nowhere. */
 export type RunModelSource = "reported" | "unknown";
@@ -37,6 +38,12 @@ export interface RunModelFields {
     requestedModel?: string | null;
     requestedEffort?: string | null;
     model?: string | null;
+    /**
+     * Run status when the caller has it (Ops runs carry "active", "completed"
+     * or "failed"). A finished run will report nothing more, so its sentences
+     * say what it did not report instead of "not yet". Live cards omit it.
+     */
+    status?: string | null;
 }
 
 export interface RunModelLine {
@@ -103,15 +110,40 @@ export function thinkingLabel(effort: string): string {
 }
 
 /** Why the CLI's own report is missing, as a clause. */
-function unreportedClause(executor: string | null): string {
-    if (executor === "claude-code" || executor === "antigravity") return `${cliName(executor)} has not reported its model yet`;
+function unreportedClause(executor: string | null, finished: boolean): string {
+    if (executor === "claude-code" || executor === "antigravity") {
+        return finished ? `${cliName(executor)} did not report its model for this run` : `${cliName(executor)} has not reported its model yet`;
+    }
     if (executor === "codex") return "Codex does not report the model it runs";
     return "no CLI has reported a model for this run";
+}
+
+/**
+ * Why an Antigravity run's level is unknown and what changes that. agy puts
+ * the level in the model name it reports ("Gemini 4 Argon (High)", or the
+ * init id "gemini-4-argon-high"), so the level is known exactly when that
+ * name matches a registry variant; each sentence says which part is missing.
+ */
+function antigravityLevelUnknown(served: string | null, registry: AvailableModels | null | undefined, finished: boolean): string {
+    if (!served && finished) return "Thinking level unknown: Antigravity puts the level in the model name it reports, and it reported no name for this run.";
+    if (!served) return "Thinking level unknown: Antigravity puts the level in the model name it reports, and it has not reported one yet. The level shows here once it does.";
+    const models = registry?.executors?.antigravity?.models ?? [];
+    if (!models.length) {
+        return `Thinking level unknown: Antigravity reported ${served}, but there is no Antigravity model list to read its level from. Any model picker says why the list is missing and how to read it again.`;
+    }
+    const named = models.find(model => model.id === served || model.label === served);
+    // agy lists some models with no levels to pick ("Gemini 4 Neon (XHigh)", the
+    // orchestrators): the reported name is all there is to know about their level.
+    if (named && !named.efforts?.length) return `Thinking level: Antigravity reported ${served}, which agy lists without separate levels, so there is no level to read apart from the model name.`;
+    if (named) return `Thinking level unknown: Antigravity reported ${served}, a name without a level, so this run's level was not recorded.`;
+    // The daily check's schedule, "15 5 * * *" in America/New_York (Praxis src/maintenance/executor-discovery.ts).
+    return `Thinking level unknown: Antigravity reported ${served}, which the model list does not include, so its level cannot be read. Praxis reads the list again at its daily Executor CLI and model check (5:15 AM ET).`;
 }
 
 export function runModelLine(run: RunModelFields | null | undefined, registry: AvailableModels | null | undefined): RunModelLine {
     const executor = text(run?.executor);
     const served = text(run?.servedModel);
+    const finished = run?.status === "completed" || run?.status === "failed";
     // Praxis's `model` is the served model once there is one, so it stands for the request only before that.
     const requestedId = text(run?.requestedModel) ?? (served ? null : text(run?.model));
     const servedVariant = served && executor === "antigravity" ? antigravityDisplay(registry, served) : null;
@@ -132,11 +164,16 @@ export function runModelLine(run: RunModelFields | null | undefined, registry: A
 
     const modelSentence = model
         ? `Model ${model}, as ${cliName(executor)} itself reported it${requestedModel ? `; Praxis asked for ${requestedModel} at dispatch` : ""}.`
-        : `Model unknown: ${unreportedClause(executor)}${requestedModel ? `. Praxis asked for ${requestedModel} at dispatch, which does not confirm what runs.` : ", and Praxis recorded no request for this run."}`;
+        : `Model unknown: ${unreportedClause(executor, finished)}${requestedModel ? `. Praxis asked for ${requestedModel} at dispatch, which does not confirm what runs.` : ", and Praxis recorded no request for this run."}`;
+    const askedFor = requestedEffort
+        ? `Praxis asked for ${requestedEffort} at dispatch${effortFromName ? " (part of the model name it passed)" : ""}.`
+        : null;
     const effortSentence = servedVariant
         ? `The reported model has ${thinkingLabel(servedVariant.effort)} effort.${requestedEffort && effortId !== servedVariant.effort ? ` Praxis requested ${requestedEffort}.` : ""}`
-        : requestedEffort
-        ? `Thinking level unknown: no CLI reports the level it runs at. Praxis asked for ${requestedEffort} at dispatch${effortFromName ? " (part of the model name it passed)" : ""}.`
+        : executor === "antigravity"
+        ? `${antigravityLevelUnknown(served, registry, finished)} ${askedFor ?? "Praxis recorded no level for this run."}`
+        : askedFor
+        ? `Thinking level unknown: no CLI reports the level it runs at. ${askedFor}`
         : "Thinking level unknown: none was recorded for this run, and a launch without one runs at the CLI's own default, which the CLI does not report.";
     return {
         model,
@@ -146,4 +183,28 @@ export function runModelLine(run: RunModelFields | null | undefined, registry: A
         requestedEffort,
         description: `${modelSentence} ${effortSentence}`,
     };
+}
+
+/** A run's model as one short label for a list row, with runModelLine's sentences as its hover title. */
+export interface RunModelSummary {
+    /** The reported model; else the request, marked "requested"; else "model not reported". */
+    label: string;
+    title: string;
+}
+
+/**
+ * runModelLine for a list row (Ops runs, the executor drill-down). For
+ * Antigravity the label keeps the level in the name, as agy shows it
+ * ("Gemini 4 Argon (High)"), because the level is part of what agy runs.
+ */
+export function runModelSummary(run: RunModelFields | null | undefined, registry: AvailableModels | null | undefined): RunModelSummary {
+    const line = runModelLine(run, registry);
+    const agy = text(run?.executor) === "antigravity";
+    const withLevel = (name: string, level: string | null | undefined) => (agy && level ? `${name} (${level})` : name);
+    const label = line.model
+        ? withLevel(line.model, line.servedEffort)
+        : line.requestedModel
+        ? `${withLevel(line.requestedModel, line.requestedEffort)}, requested`
+        : MODEL_NOT_REPORTED;
+    return { label, title: line.description };
 }

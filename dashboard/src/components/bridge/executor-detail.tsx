@@ -17,6 +17,9 @@ import { fmtGb, type DispatchStateResponse, type ExecutorRun } from "@/component
 import { useBoardState } from "@/hooks/use-board-state";
 import { MODEL_NOT_REPORTED, agentRunLookupFromBoard, describeAgentRun, type AgentRunLink, type AgentRunLookup } from "@/lib/agent-run";
 import { activeModelName } from "@/lib/active-model";
+import { useAvailableModels } from "@/hooks/use-available-models";
+import { runModelSummary } from "@/lib/run-model-line";
+import type { AvailableModels } from "@/lib/model-control";
 
 export type ExecutorId = string;
 
@@ -58,6 +61,8 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
 
   const { projects: boardProjects } = useBoardState();
   const agentLookup = useMemo(() => agentRunLookupFromBoard(boardProjects), [boardProjects]);
+  // Display names (and agy's level inside them) for builder and QA run models.
+  const { registry } = useAvailableModels();
   const runs = (state?.executors?.runs ?? []).filter((r) => r.executor === executor);
   const activeRuns = runs.filter((r) => r.status === "active");
   const recentRuns = runs.filter((r) => r.status !== "active").slice(0, 6);
@@ -91,7 +96,7 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
             ) : (
               <div className="space-y-2">
                 {activeRuns.map((r) => (
-                  <RunRow key={r.taskId} run={r} agentLookup={agentLookup} />
+                  <RunRow key={r.taskId} run={r} agentLookup={agentLookup} registry={registry} />
                 ))}
               </div>
             )}
@@ -104,7 +109,7 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
               </h4>
               <div className="space-y-2">
                 {recentRuns.map((r) => (
-                  <RunRow key={`${r.taskId}-${r.updatedAt}`} run={r} agentLookup={agentLookup} />
+                  <RunRow key={`${r.taskId}-${r.updatedAt}`} run={r} agentLookup={agentLookup} registry={registry} />
                 ))}
               </div>
             </section>
@@ -122,11 +127,13 @@ export function ExecutorDetailModal({ executor, onClose }: { executor: ExecutorI
   );
 }
 
-export function RunRow({ run, agentLookup }: { run: ExecutorRun; agentLookup?: AgentRunLookup }) {
+export function RunRow({ run, agentLookup, registry = null }: { run: ExecutorRun; agentLookup?: AgentRunLookup; registry?: AvailableModels | null }) {
   // A system agent run is not a board task: it reads as the agent and the purpose its caller declared.
   const agent = run.kind === "agent" ? describeAgentRun(run.agentRun, agentLookup) : null;
   const heading = agent ? `${agent.agent}: ${agent.summary}` : run.title;
   const model = agent ? activeModelName(run.servedModel ?? run.requestedModel ?? run.model) : undefined;
+  // Builder and QA runs: the model the CLI reported, else the request marked as such, with where each came from.
+  const runModel = agent ? null : runModelSummary(run, registry);
   const subjectLink = (target: AgentRunLink) => target.href
     ? <Link href={target.href} className="text-cyan-300 hover:text-white">{target.kind}: {target.label}</Link>
     : <span className="text-slate-300">{target.kind}: {target.label}</span>;
@@ -146,6 +153,11 @@ export function RunRow({ run, agentLookup }: { run: ExecutorRun; agentLookup?: A
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-slate-500">
         <span className="uppercase">{run.kind}</span>
+        {runModel && (
+          <span className="text-slate-400" title={runModel.title} data-run-model="">
+            {runModel.label === MODEL_NOT_REPORTED ? runModel.label : `model ${runModel.label}`}
+          </span>
+        )}
         <span>started {fmtWhen(run.startedAt)}</span>
         <span>{runDuration(run)}</span>
         {run.workspace ? <span className="truncate font-mono">{run.workspace}</span> : null}
