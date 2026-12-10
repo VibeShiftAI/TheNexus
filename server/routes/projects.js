@@ -110,13 +110,15 @@ function deriveActivityAttribution(commit) {
 // When a dispatch row carries no explicit `model` (Codex/Antigravity writers
 // routinely omit it), fall back to a friendly label derived from the executor
 // that ran it — the executor IS the agent that performed the work, so "Codex"
-// or "Gemini" is honest attribution and far better than a blank "—". Returns
+// or "Antigravity" is honest attribution and far better than a blank dash. Returns
 // null for unknown executors so the UI still shows the neutral placeholder.
+// Antigravity (agy) runs Gemini and Claude models, so its label names the CLI,
+// not a model family; "gemini" stays for the hosted Gemini API lane.
 const EXECUTOR_MODEL_LABELS = {
     'claude-code': 'Claude',
     'claude': 'Claude',
     'codex': 'Codex',
-    'antigravity': 'Gemini',
+    'antigravity': 'Antigravity',
     'gemini': 'Gemini',
 };
 function executorModelLabel(executor) {
@@ -227,7 +229,7 @@ function correlateDispatch(commitDate, dispatches) {
  * `trailerModel` is the PRECISE model name off the commit's own Model:/
  * Co-Authored-By: trailer, and wins over the dispatch row for the same reason
  * the feed's own model chip prefers it. The executor-derived label ("Codex",
- * "Gemini") is deliberately NOT passed: it names which agent ran, not which
+ * "Antigravity") is deliberately NOT passed: it names which agent ran, not which
  * version of it, which is exactly what the field list excludes.
  *
  * @param {object|null} run  The matched task_dispatches row, or null.

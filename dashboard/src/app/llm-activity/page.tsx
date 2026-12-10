@@ -55,16 +55,21 @@ interface LogResponse {
   };
 }
 
+// The Antigravity CLI's colour, the one the ops canvas gives it
+// (components/bridge/core-canvas.tsx EXECUTOR_COLORS.antigravity). It used to
+// share google's blue, so an agy run read as the hosted Gemini API, a separate lane.
+const ANTIGRAVITY_COLOR = "#e879f9";
+
 const CALLER_COLORS: Record<string, string> = {
   "mcp.claude": "#d97757",
   "mcp.codex": "#22c55e",
-  "mcp.antigravity": "#3b82f6",
+  "mcp.antigravity": ANTIGRAVITY_COLOR,
   // Task-dispatch events (which executor a Nexus task was routed to). Colors
   // mirror each executor's brand so dispatches read consistently alongside
   // that executor's MCP calls.
   "dispatch.claude-code": "#d97757",
   "dispatch.codex": "#22c55e",
-  "dispatch.antigravity": "#3b82f6",
+  "dispatch.antigravity": ANTIGRAVITY_COLOR,
 };
 const PROVIDER_COLORS: Record<string, string> = {
   google: "#3b82f6",
@@ -75,7 +80,7 @@ const PROVIDER_COLORS: Record<string, string> = {
   openrouter: "#8b5cf6",
   local: "#14b8a6",
   // Executors, when they appear as the `provider` of a dispatch event.
-  antigravity: "#3b82f6",
+  antigravity: ANTIGRAVITY_COLOR,
   codex: "#22c55e",
   "claude-code": "#d97757",
 };
@@ -222,8 +227,10 @@ export default function LLMActivityPage() {
                     </span>
                   </td>
                   <td style={{ padding: "6px 8px" }}>
-                    <span style={{ color: colorFor(PROVIDER_COLORS, c.provider ?? "", i) }}>{c.provider ?? "—"}</span>
-                    <span style={{ color: "#64748b" }}> / {c.model ?? "—"}</span>
+                    {c.provider
+                      ? <span style={{ color: colorFor(PROVIDER_COLORS, c.provider, i) }}>{c.provider}</span>
+                      : <span style={{ color: "#94a3b8" }}>provider not recorded</span>}
+                    <span style={{ color: "#64748b" }}> / {c.model ?? "model not recorded"}</span>
                     {c.subject && <div style={{ color: '#94a3b8' }}>Activity: {c.subject}</div>}
                   </td>
                   <td style={{ padding: "6px 8px", color: "#94a3b8" }}>{c.tier ?? "—"}</td>
