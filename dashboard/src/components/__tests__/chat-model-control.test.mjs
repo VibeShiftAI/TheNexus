@@ -525,7 +525,7 @@ test("the settings thinking note says where agy's level lives when Antigravity f
         // The example is the fixture registry's first agy variant name, not a name kept in the component.
         assert.equal(note?.textContent.replace(/\s+/g, " ").trim() ?? null,
             "Antigravity: agy lists each level as its own model, so the level picks which one runs. Default runs the model at Medium, "
-            + "or the nearest lower level it lists. A model chosen with its level (for example “Gemini 4 Argon (Medium)”) offers only Default, "
+            + "or the nearest lower level it lists, or else its lowest level. A model chosen with its level (for example “Gemini 4 Argon (Medium)”) offers only Default, "
             + "because it already sets the level.");
         assert.doesNotMatch(settings.container.textContent, /Codex: reasoning effort/, "the Claude and Codex note is not shown for agy");
     } finally {

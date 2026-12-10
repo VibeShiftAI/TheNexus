@@ -208,7 +208,8 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                             // (fitEffort: else the nearest lower level, else the lowest it lists).
                             <p className="mt-1 text-xs text-slate-500" data-thinking-note="antigravity">
                                 Antigravity: agy lists each level as its own model, so the level picks which one
-                                runs. Default runs the model at Medium, or the nearest lower level it lists. A model
+                                runs. Default runs the model at Medium, or the nearest lower level it lists, or else its
+                                lowest level. A model
                                 chosen with its level{agyVariant ? <> (for example &ldquo;{agyVariant}&rdquo;)</> : null} offers
                                 only Default, because it already sets the level.
                             </p>
