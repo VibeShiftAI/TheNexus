@@ -151,6 +151,28 @@ test("a run's model summary keeps the CLI's name, marks a request as requested, 
     assert.match(none.title, /^Model unknown: Antigravity did not report its model for this run, and Praxis recorded no request for this run\./);
 });
 
+test("an Antigravity request's label adds only a level the registry confirms: never twice, never Default", () => {
+    // A display name the registry does not know already carries agy's level, so the stamped level is not added again.
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "Gemini 4 Argon (High)", requestedEffort: "high" }, null).label, "Gemini 4 Argon (High), requested");
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "Gemini 9 (Turbo)", requestedEffort: "high" }, registry).label, "Gemini 9 (Turbo), requested");
+
+    // A model agy lists without levels: a stamped "default" is not a level it runs.
+    const withFixed = structuredClone(MODEL_REGISTRY) as unknown as AvailableModels;
+    withFixed.executors!.antigravity!.models.push({ id: "gemini-4-argon-xhigh", label: "Gemini 4 Argon (XHigh)", efforts: [] } as never);
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "Gemini 4 Argon (XHigh)", requestedEffort: "default" }, withFixed).label, "Gemini 4 Argon (XHigh), requested");
+
+    // The level in a variant name is the one agy runs, so it wins over the stamped level, in the label and the description.
+    const named = { executor: "antigravity", requestedModel: "Gemini 4 Argon (High)", requestedEffort: "default" };
+    assert.equal(runModelSummary(named, registry).label, "Gemini 4 Argon (High), requested");
+    assert.equal(runModelLine(named, registry).requestedEffort, "High");
+    assert.match(runModelLine(named, registry).description, /Praxis asked for High at dispatch \(part of the model name it passed\)\.$/);
+
+    // A bare model id with a stamped level the model lists reads as that variant; a level it does not list adds nothing.
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "gemini-4-argon", requestedEffort: "high" }, registry).label, "Gemini 4 Argon (High), requested");
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "gemini-4-argon", requestedEffort: "default" }, registry).label, "Gemini 4 Argon, requested");
+    assert.equal(runModelSummary({ executor: "antigravity", requestedModel: "gemini-4-argon", requestedEffort: "xhigh" }, registry).label, "Gemini 4 Argon, requested");
+});
+
 test("thinking labels are the chat picker's, and an unlisted level is shown as recorded", () => {
     assert.equal(thinkingLabel("xhigh"), "X-High");
     assert.equal(thinkingLabel("ULTRA"), "Ultra");

@@ -140,26 +140,43 @@ function antigravityLevelUnknown(served: string | null, registry: AvailableModel
     return `Thinking level unknown: Antigravity reported ${served}, which the model list does not include, so its level cannot be read. Praxis reads the list again at its daily Executor CLI and model check (5:15 AM ET).`;
 }
 
+/** The model id Praxis asked for: `requestedModel`, else Praxis's `model`, which stands for the request only until a model is served. */
+function requestedIdOf(run: RunModelFields | null | undefined): string | null {
+    return text(run?.requestedModel) ?? (text(run?.servedModel) ? null : text(run?.model));
+}
+
+/**
+ * The level an Antigravity request runs at, as the registry confirms it. agy
+ * takes no effort flag: the level is part of the model name Praxis passed, so
+ * it is the level of the registry variant that name is, or a level Praxis
+ * stamped that the named model lists. Null otherwise: a name the registry does
+ * not know is shown as recorded (it may already carry a level), and a
+ * stamped "default" or an unlisted level is not one agy runs.
+ */
+function antigravityRequestedLevel(registry: AvailableModels | null | undefined, requestedId: string | null, stamped: string | null): string | null {
+    if (!requestedId) return null;
+    const variant = antigravityDisplay(registry, requestedId);
+    if (variant) return variant.effort;
+    const named = (registry?.executors?.antigravity?.models ?? []).find(model => model.id === requestedId || model.label === requestedId);
+    const level = stamped?.toLowerCase() ?? null;
+    return named && level && (named.efforts ?? []).includes(level) ? level : null;
+}
+
 export function runModelLine(run: RunModelFields | null | undefined, registry: AvailableModels | null | undefined): RunModelLine {
     const executor = text(run?.executor);
     const served = text(run?.servedModel);
     const finished = run?.status === "completed" || run?.status === "failed";
-    // Praxis's `model` is the served model once there is one, so it stands for the request only before that.
-    const requestedId = text(run?.requestedModel) ?? (served ? null : text(run?.model));
+    const requestedId = requestedIdOf(run);
     const servedVariant = served && executor === "antigravity" ? antigravityDisplay(registry, served) : null;
     const model = served ? registryDisplayName(registry, served, executor) : null;
     const requestedName = requestedId ? registryDisplayName(registry, requestedId, executor) : null;
     const requestedModel = requestedName && requestedName !== model ? requestedName : null;
 
-    let effortId = text(run?.requestedEffort);
-    let effortFromName = false;
-    if (!effortId && executor === "antigravity" && requestedId) {
-        const display = antigravityDisplay(registry, requestedId);
-        if (display) {
-            effortId = display.effort;
-            effortFromName = true;
-        }
-    }
+    // For Antigravity the level in the name Praxis passed is the one agy runs,
+    // so it comes ahead of the thinking level Praxis stamped for the run.
+    const requestedVariant = executor === "antigravity" && requestedId ? antigravityDisplay(registry, requestedId) : null;
+    const effortId = requestedVariant?.effort ?? text(run?.requestedEffort);
+    const effortFromName = Boolean(requestedVariant);
     const requestedEffort = effortId ? thinkingLabel(effortId) : null;
 
     const modelSentence = model
@@ -195,16 +212,19 @@ export interface RunModelSummary {
 /**
  * runModelLine for a list row (Ops runs, the executor drill-down). For
  * Antigravity the label keeps the level in the name, as agy shows it
- * ("Gemini 4 Argon (High)"), because the level is part of what agy runs.
+ * ("Gemini 4 Argon (High)"), because the level is part of what agy runs. The
+ * level added is only one the registry confirms (the reported or requested
+ * variant); a name the registry does not know is shown as recorded.
  */
 export function runModelSummary(run: RunModelFields | null | undefined, registry: AvailableModels | null | undefined): RunModelSummary {
     const line = runModelLine(run, registry);
     const agy = text(run?.executor) === "antigravity";
     const withLevel = (name: string, level: string | null | undefined) => (agy && level ? `${name} (${level})` : name);
+    const requestedLevel = agy ? antigravityRequestedLevel(registry, requestedIdOf(run), text(run?.requestedEffort)) : null;
     const label = line.model
         ? withLevel(line.model, line.servedEffort)
         : line.requestedModel
-        ? `${withLevel(line.requestedModel, line.requestedEffort)}, requested`
+        ? `${withLevel(line.requestedModel, requestedLevel && thinkingLabel(requestedLevel))}, requested`
         : MODEL_NOT_REPORTED;
     return { label, title: line.description };
 }
