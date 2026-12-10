@@ -9,6 +9,9 @@
  *   - local + cloud API: the Praxis cost ledger (sqlite3 CLI, read-only).
  *   - antigravity: measured steps from the Praxis token ledger. Legacy text
  *     estimates are labelled separately and excluded from daily totals.
+ *     `antigravity: null` means the ledger was read and nothing ran today; a
+ *     ledger that cannot be read (absent, or older than the measurement
+ *     table) with no estimate to stand in reports `signalMissing` instead.
  *
  * What changed (incident 2026-11-20, NexusDashboard DOWN): every poll used to
  * start its own full scan, re-reading each changed session log whole
@@ -34,7 +37,7 @@ import { execFile } from "child_process";
 import { createHash, type Hash } from "crypto";
 import { promisify } from "util";
 
-import type { TokenDay, TokenUsage } from "../../../lib/token-usage";
+import type { TokenDay, TokenSignalMissing, TokenUsage } from "../../../lib/token-usage";
 
 const execFileP = promisify(execFile);
 
@@ -98,6 +101,16 @@ interface AntigravityDay {
   tokens: number | null;
   measuredTurns: number;
   missingTurns: number;
+}
+
+/**
+ * Antigravity steps by day from the Praxis token ledger, or why the ledger
+ * holds no Antigravity signal at all. `missing` is null whenever the ledger
+ * was read, even with no step today: that is nothing run, not a missing signal.
+ */
+export interface AntigravityTurns {
+  days: Map<string, AntigravityDay>;
+  missing: TokenSignalMissing | null;
 }
 
 export interface LedgerTotals {
@@ -540,12 +553,23 @@ export async function scanLedger(days: number, db: string): Promise<LedgerTotals
 }
 
 /** Each durable CLI step has one identity. The CLI total excludes cache reads
- * and already includes thinking in output. Preserve zero and absent readings. */
-export async function scanAntigravityTurns(days: number, db: string): Promise<Map<string, AntigravityDay>> {
+ * and already includes thinking in output. Preserve zero and absent readings.
+ * A ledger that is absent, or older than the measurement table, is a missing
+ * signal (with the reason and the next step), never an empty day. */
+export async function scanAntigravityTurns(days: number, db: string): Promise<AntigravityTurns> {
   try {
     await fs.access(db);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return {
+        days: new Map(),
+        missing: {
+          reason: `no Praxis token ledger at ${db}`,
+          // Praxis's ledger path: PRAXIS_LLM_CALLS_DB, else ~/.praxis-mind/cost_ledger.sqlite (Praxis src/paths.ts llmCallsDb).
+          nextStep: "Praxis creates it with the first model call it records; if Praxis keeps its ledger elsewhere, start the dashboard with PRAXIS_LLM_CALLS_DB set to that file",
+        },
+      };
+    }
     throw error;
   }
   const sql = `WITH turns AS (
@@ -557,10 +581,19 @@ export async function scanAntigravityTurns(days: number, db: string): Promise<Ma
     // Match the existing timeout on token-ledger reads.
     const { stdout } = await execFileP("sqlite3", ["-json", "-readonly", db, sql], { timeout: 8000 });
     const rows: Array<AntigravityDay & { day: string }> = JSON.parse(stdout.trim() || "[]");
-    return new Map(rows.map(row => [row.day, row]));
+    return { days: new Map(rows.map(row => [row.day, row])), missing: null };
   } catch (error) {
-    // Older ledgers predate the token measurement table.
-    if (/no such table: token_measurements_v1/.test(String(error))) return new Map();
+    // Older ledgers predate the token measurement table. Praxis creates it when
+    // it opens its token store to record a run (Praxis src/llm/token-attribution.ts getDb).
+    if (/no such table: token_measurements_v1/.test(String(error))) {
+      return {
+        days: new Map(),
+        missing: {
+          reason: `the Praxis token ledger at ${db} has no token measurement table yet`,
+          nextStep: "Praxis adds it when it records its next CLI run",
+        },
+      };
+    }
     throw error;
   }
 }
@@ -582,7 +615,9 @@ export async function scanAntigravityEstimate(days: number): Promise<Map<string,
       perDay.set(r.day, (perDay.get(r.day) ?? 0) + r.tokens);
     }
   } catch {
-    /* board DB unavailable: antigravity estimate reports null */
+    /* Board DB unavailable: no legacy estimates. This is not the token
+       signal: the Praxis ledger is (scanAntigravityTurns), and "nothing ran
+       today" needs that ledger read, so this gap cannot pose as an idle day. */
   }
   return perDay;
 }
@@ -597,8 +632,9 @@ function assembleBody(
   codex: Map<string, number>,
   ledger: LedgerTotals,
   agyEstimate: Map<string, number>,
-  agyTurns: Map<string, AntigravityDay>,
+  agy: AntigravityTurns,
 ): TokenUsageBody {
+  const agyTurns = agy.days;
   const today = dayKey(now);
   const cutoffKey = dayKey(cutoff);
   const allDays = new Set<string>([
@@ -635,10 +671,14 @@ function assembleBody(
 
   const estimate = agyEstimate.get(today);
   const measured = agyTurns.get(today);
+  // null means the ledger was read and nothing ran today; an unreadable ledger
+  // with no estimate to stand in says why instead.
   const antigravity: TokenUsageBody["antigravity"] = measured ? {
     today: measured.tokens, estimated: false, measuredTurns: measured.measuredTurns, missingTurns: measured.missingTurns,
     ...(estimate !== undefined && { estimatedTokens: estimate }),
-  } : estimate !== undefined ? { today: estimate, estimated: true } : null;
+  } : estimate !== undefined ? { today: estimate, estimated: true }
+    : agy.missing ? { today: null, estimated: false, signalMissing: agy.missing }
+    : null;
   return {
     today: todayRow,
     record: { date: record.date, total: record.total },
@@ -656,7 +696,8 @@ export interface TokenUsageServiceOptions {
   claudeRoot: string;
   codexRoot: string;
   readLedger: (days: number) => Promise<LedgerTotals>;
-  readAntigravityTurns?: (days: number) => Promise<Map<string, AntigravityDay>>;
+  /** Omitted (tests of other sources): the ledger reads as holding no Antigravity step, with no missing signal. */
+  readAntigravityTurns?: (days: number) => Promise<AntigravityTurns>;
   readAntigravityEstimate: (days: number) => Promise<Map<string, number>>;
   now?: () => Date;
   ttlMs?: number;
@@ -732,7 +773,7 @@ export function createTokenUsageService(options: TokenUsageServiceOptions): Toke
       scanSource(CODEX_SOURCE, options.codexRoot, codexCache, cutoff.getTime(), now.getTime(), settings, counters),
       options.readLedger(WINDOW_DAYS),
       options.readAntigravityEstimate(WINDOW_DAYS),
-      options.readAntigravityTurns?.(WINDOW_DAYS) ?? Promise.resolve(new Map<string, AntigravityDay>()),
+      options.readAntigravityTurns?.(WINDOW_DAYS) ?? Promise.resolve<AntigravityTurns>({ days: new Map(), missing: null }),
     ]);
     for (const part of [claude, codex, ledger, agyEstimate, agyTurns]) if (part.status === "rejected") throw part.reason;
     return assembleBody(
@@ -742,7 +783,7 @@ export function createTokenUsageService(options: TokenUsageServiceOptions): Toke
       (codex as PromiseFulfilledResult<Map<string, number>>).value,
       (ledger as PromiseFulfilledResult<LedgerTotals>).value,
       (agyEstimate as PromiseFulfilledResult<Map<string, number>>).value,
-      (agyTurns as PromiseFulfilledResult<Map<string, AntigravityDay>>).value,
+      (agyTurns as PromiseFulfilledResult<AntigravityTurns>).value,
     );
   }
 

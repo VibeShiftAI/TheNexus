@@ -30,7 +30,7 @@ test('a routing decision shows its complexity, risk and position; an older one s
     try {
         await act(async () => root.render(React.createElement(UsageRoutingPanel)));
         const headers = [...node.querySelectorAll('thead th')].map((th) => th.textContent);
-        assert.deepEqual(headers, ['Time', 'Task', 'Cx', 'Risk', 'Pos', 'Model @ thinking', 'Applied']);
+        assert.deepEqual(headers, ['Time', 'Task', 'Cx', 'Risk', 'Pos', 'Executor', 'Model @ thinking', 'Applied']);
         const cells = (title) => [...[...node.querySelectorAll('tbody tr')].find((row) => row.textContent.includes(title)).querySelectorAll('td')].map((td) => td.textContent);
         assert.deepEqual(cells('Fix the billing label').slice(2, 5), ['1', '4*', '4']);
         assert.deepEqual(cells('Older decision').slice(2, 5), ['3', 'not scored', '']);

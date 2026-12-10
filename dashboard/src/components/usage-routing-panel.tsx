@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { untilLabel } from "@/lib/model-status";
+import { executorLabel } from "@/lib/cli-lane";
+import { formatWhen } from "@/lib/local-model";
 import { useLiveRefetch } from "@/components/live-board-state";
 import { Activity, Gauge, Loader2, RefreshCw, Route } from "lucide-react";
 import {
@@ -18,6 +20,65 @@ import {
     type UsageRateLimit,
     type UsageMonitorState,
 } from "@/lib/nexus";
+
+/** The Antigravity family: readings, how the last `agy usage --json` check went, and the nearest quota signal. */
+type AntigravityQuotaFamily = NonNullable<UsageMonitorState["families"]["antigravity"]>;
+
+// Praxis runs `agy usage --json` every 30 seconds (Praxis src/usage/usage-alerts.ts
+// startUsageAlerts, USAGE_SCAN_INTERVAL_MS = 30s), so a minute covers two checks.
+const AGY_RECHECK = "Praxis checks again every 30 seconds";
+const AGY_TERMINAL_STEP = "run agy usage --json in Terminal on the Mac running Praxis to see the CLI's own answer";
+// The sentence Praxis puts in meterNote when there is no current reading (Praxis
+// src/usage/usage-monitor.ts getUsageReport). The headline below says the same with its cause.
+const PRAXIS_NO_METER_SENTENCE = "No current provider percentage or used-and-limit figure. No early warning is available.";
+
+/** Why there is no Antigravity quota reading, and what happens next or what Robert can do. */
+function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { headline: string; next: string } {
+    if (!family) {
+        return {
+            headline: "Antigravity quota not reported: the usage state Praxis sent has no Antigravity section.",
+            next: "Praxis builds that section from agy usage --json; restart Praxis if it is running a build from before Antigravity quota support.",
+        };
+    }
+    const when = family.lastAttemptAt ? formatWhen(new Date(family.lastAttemptAt).toISOString()) : "";
+    const at = when ? ` (${when})` : "";
+    const signal = family.nearestSignal ? ` Until a figure arrives, the nearest quota signal is ${family.nearestSignal}.` : "";
+    switch (family.probeStatus) {
+        case "unavailable":
+            return {
+                headline: `Antigravity quota unavailable: the last agy usage --json check failed${at}.`,
+                next: `${AGY_RECHECK}; if this stays, ${AGY_TERMINAL_STEP}.${signal}`,
+            };
+        case "reported":
+            return {
+                headline: `Antigravity quota not measured: agy usage --json answered${at} without a current percentage or used-and-limit figure, so there is no early warning.`,
+                next: `${AGY_RECHECK}.${signal}`,
+            };
+        case "unobserved":
+            return {
+                headline: "Antigravity quota not read yet: Praxis has no agy usage --json result on record.",
+                next: `${AGY_RECHECK} while it runs; if nothing shows within a minute, ${AGY_TERMINAL_STEP}.${signal}`,
+            };
+        default:
+            return {
+                headline: "Antigravity quota unavailable: Praxis sent no reading and no check status.",
+                next: `To see whether the CLI reports a quota, ${AGY_TERMINAL_STEP}.${signal}`,
+            };
+    }
+}
+
+function AntigravityQuotaGap({ family }: { family: AntigravityQuotaFamily | undefined }) {
+    const { headline, next } = antigravityQuotaGap(family);
+    // Praxis's other notes (a quota refusal and its reset) stay visible.
+    const otherNotes = family?.meterNote?.replace(PRAXIS_NO_METER_SENTENCE, "").trim();
+    return (
+        <div data-quota-gap={family ? family.probeStatus ?? "no-status" : "no-section"} className="mt-2 space-y-1 text-xs">
+            <p className="text-slate-300">{headline}</p>
+            <p className="text-slate-400">{next}</p>
+            {otherNotes ? <p className="text-amber-400">{otherNotes}</p> : null}
+        </div>
+    );
+}
 
 function formatTokens(n: number): string {
     if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
@@ -229,7 +290,7 @@ export function UsageRoutingPanel() {
                             {state.families.antigravity?.rateLimits.length ? (
                                 <QuotaWindows windows={state.families.antigravity.rateLimits} now={now} />
                             ) : (
-                                <p className="mt-2 text-xs text-slate-400">{state.families.antigravity?.meterNote || "Account quota unavailable"}</p>
+                                <AntigravityQuotaGap family={state.families.antigravity} />
                             )}
                         </div>
                     </div>
@@ -253,6 +314,7 @@ export function UsageRoutingPanel() {
                                             <th className="px-2 py-1.5 font-medium">Cx</th>
                                             <th className="px-2 py-1.5 font-medium">Risk</th>
                                             <th className="px-2 py-1.5 font-medium">Pos</th>
+                                            <th className="px-2 py-1.5 font-medium">Executor</th>
                                             <th className="px-2 py-1.5 font-medium">Model @ thinking</th>
                                             <th className="px-2 py-1.5 font-medium">Applied</th>
                                         </tr>
@@ -279,8 +341,12 @@ export function UsageRoutingPanel() {
                                                     )}
                                                 </td>
                                                 <td className="px-2 py-1.5">{d.ladder_position ?? ""}</td>
+                                                {/* The CLI beside the model: an Antigravity display name ("Gemini 4 Neon (High)") does not say which CLI ran it. */}
+                                                <td className="whitespace-nowrap px-2 py-1.5" title={d.executor ?? undefined}>
+                                                    {executorLabel(d.executor) ?? <span className="text-slate-600">executor not recorded</span>}
+                                                </td>
                                                 <td className="whitespace-nowrap px-2 py-1.5">
-                                                    {d.model ?? "—"}
+                                                    {d.model ?? <span className="text-slate-600">model not recorded</span>}
                                                     {d.thinking_level ? <span className="text-slate-500"> @ {d.thinking_level}</span> : null}
                                                 </td>
                                                 <td className="px-2 py-1.5">{d.applied ? "✓" : "suggested"}</td>
