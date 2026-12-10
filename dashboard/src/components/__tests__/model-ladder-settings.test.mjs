@@ -227,3 +227,70 @@ test("the Automatic label: the model it runs, none with the reason in either CLI
     assert.equal(automaticOptionLabel(null, undefined, labels), "Automatic · none (the other CLI offers no model of this class)");
     assert.equal(automaticOptionLabel(undefined, undefined, labels), "Automatic");
 });
+
+// Since 2026-12-10 (task f7c2a738) every position also offers every model the
+// Antigravity CLI lists, saved as cli:antigravity/<agy id> because agy lists
+// Claude models under Claude Code's ids. Praxis names the CLI per model, so
+// the card groups them under Antigravity and keeps a fallback off its first
+// choice's CLI.
+const AGY = { "cli:antigravity/gemini-4-neon": "Gemini 4 Neon", "cli:antigravity/gemini-4-neon-xhigh": "Gemini 4 Neon (XHigh)", "cli:antigravity/claude-opus-5-5": "Claude Opus 5.5" };
+const AGY_MODELS = [...MODELS, ...Object.keys(AGY)];
+const AGY_VIEW = {
+    ...VIEW,
+    positions: [
+        ...VIEW.positions.slice(0, 3),
+        { position: 4, model: "cli:antigravity/gemini-4-neon", fallback: "gpt-6.2-astra", resolvedFallback: "gpt-6.2-astra", thinkingLevel: "high", starting: false },
+        { position: 5, model: "cli:antigravity/gemini-4-neon-xhigh", fallback: "auto", resolvedFallback: "claude-opus-5-5", thinkingLevel: "default", starting: false },
+    ],
+    models: AGY_MODELS,
+    modelsByPosition: { 1: AGY_MODELS, 2: AGY_MODELS, 3: AGY_MODELS, 4: AGY_MODELS, 5: AGY_MODELS },
+    labels: { ...VIEW.labels, ...AGY },
+    providers: { ...VIEW.providers, ...Object.fromEntries(Object.keys(AGY).map((m) => [m, "Antigravity"])) },
+    classes: { ...VIEW.classes, ...Object.fromEntries(Object.keys(AGY).map((m) => [m, "flagship"])) },
+    automaticFallbacks: { ...VIEW.automaticFallbacks, ...Object.fromEntries(Object.keys(AGY).map((m) => [m, "claude-opus-5-5"])) },
+};
+
+test("Antigravity's models are offered under their own CLI, as a first choice and as a fallback behind Claude Code or Codex", async () => {
+    const view = await mount(AGY_VIEW);
+    try {
+        const agyGroup = ["Antigravity", ["Gemini 4 Neon · flagship", "Gemini 4 Neon (XHigh) · flagship", "Claude Opus 5.5 · flagship"]];
+        assert.deepEqual(groupsOf(view.select(`${position(1)}: first choice`)).map(([g]) => g), ["Claude Code", "Codex", "Antigravity"]);
+        assert.deepEqual(groupsOf(view.select(`${position(1)}: first choice`))[2], agyGroup);
+        assert.equal(view.select(`${position(4)}: first choice`).value, "cli:antigravity/gemini-4-neon");
+        // Behind a Claude Code first choice the fallback offers Codex and Antigravity; behind an Antigravity one, Claude Code and Codex.
+        assert.deepEqual(groupsOf(view.select(`${position(1)}: fallback`)).map(([g]) => g), ["Codex", "Antigravity"]);
+        const four = view.select(`${position(4)}: fallback`);
+        assert.equal(four.closest("label").textContent.startsWith("If Antigravity can't take it"), true);
+        assert.deepEqual(groupsOf(four).map(([g]) => g), ["Claude Code", "Codex"]);
+        assert.equal(four.value, "gpt-6.2-astra");
+        assert.equal(view.select(`${position(5)}: fallback`).querySelector('option[value="auto"]').textContent, "Automatic · Opus 5.5");
+        assert.match(view.group(position(4)).textContent, /Thinks at high/);
+        // An agy variant that carries its effort takes no thinking level, and the card says so instead of "Thinks at default".
+        assert.match(view.group(position(5)).textContent, /Takes no thinking level: its CLI lists none for this model/);
+        assert.doesNotMatch(view.host.textContent, /Thinks at default/);
+        assert.match(view.host.textContent, /Every model the Antigravity CLI lists is offered too/);
+        assert.match(view.host.textContent, /Behind an Antigravity first choice, Automatic looks on Claude Code, then Codex\./);
+    } finally { view.cleanup(); }
+});
+
+test("an Antigravity pick saves as its cli:antigravity value, and moving a first choice onto Antigravity resets its fallback", async () => {
+    const view = await mount(AGY_VIEW);
+    try {
+        await choose(view.select(`${position(3)}: first choice`), "cli:antigravity/claude-opus-5-5");
+        assert.equal(view.select(`${position(3)}: fallback`).value, "auto");
+        await choose(view.select(`${position(2)}: fallback`), "cli:antigravity/gemini-4-neon");
+        await clickSave(view);
+        assert.deepEqual(view.puts, [{
+            positions: {
+                1: { model: "claude-haiku-5-5", fallback: "auto" },
+                2: { model: "claude-sonnet-5-5", fallback: "cli:antigravity/gemini-4-neon" },
+                3: { model: "cli:antigravity/claude-opus-5-5", fallback: "auto" },
+                4: { model: "cli:antigravity/gemini-4-neon", fallback: "gpt-6.2-astra" },
+                5: { model: "cli:antigravity/gemini-4-neon-xhigh", fallback: "auto" },
+            },
+        }]);
+        // The saved ladder reloads with the picks in place.
+        assert.equal(view.select(`${position(3)}: first choice`).value, "cli:antigravity/claude-opus-5-5");
+        assert.equal(view.select(`${position(2)}: fallback`).value, "cli:antigravity/gemini-4-neon");
+    } finally { view.cleanup(); }
+});

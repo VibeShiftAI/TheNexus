@@ -6,13 +6,13 @@ import { useEffect, useState } from "react";
 interface PositionView {
     position: number;
     model: string;
-    /** "auto" or a model on the other CLI. */
+    /** "auto" or a model on another CLI than the first choice. */
     fallback: string;
-    /** The model the fallback runs, "auto" resolved; null when "auto" finds no model of the first choice's class on the other CLI. */
+    /** The model the fallback runs, "auto" resolved; null when "auto" finds no model of the first choice's class on the CLIs it looks on. */
     resolvedFallback: string | null;
     /** Why the position has no fallback, when resolvedFallback is null. */
     fallbackGap?: string;
-    /** The thinking level the position runs its first choice at. */
+    /** The thinking level the position runs its first choice at; "default" when that model takes none (an Antigravity variant that carries its effort). */
     thinkingLevel: string;
     /** No saved pick: the position runs its starting assignment. */
     starting: boolean;
@@ -26,7 +26,7 @@ interface LadderView {
     providers?: Record<string, string>;
     /** flagship, mid or light per model. */
     classes?: Record<string, string>;
-    /** What "auto" runs behind each first choice: the same class on the other CLI, or null when that CLI offers none. */
+    /** What "auto" runs behind each first choice: the same class on the other CLI (Claude Code, then Codex, behind an Antigravity pick), or null when none offers one. */
     automaticFallbacks?: Record<string, string | null>;
     /** Why "auto" runs nothing behind a first choice, per model whose automaticFallbacks entry is null. */
     automaticFallbackGaps?: Record<string, string>;
@@ -77,6 +77,15 @@ export function automaticOptionLabel(auto: string | null | undefined, gap: strin
     return 'Automatic';
 }
 
+/**
+ * What a position thinks at. "default" means the model takes no thinking
+ * level: Praxis sends none because its CLI lists no effort for it (an
+ * Antigravity "(XHigh)" variant or Orchestrator carries its effort in the model).
+ */
+export function thinkingText(level: string): string {
+    return level === 'default' ? 'Takes no thinking level: its CLI lists none for this model' : `Thinks at ${level}`;
+}
+
 export function ModelLadderSettings() {
     const [view, setView] = useState<LadderView | null>(null);
     const [choices, setChoices] = useState<Record<number, Choice>>({});
@@ -113,7 +122,7 @@ export function ModelLadderSettings() {
     }
     function chooseFirst(position: number, model: string) {
         const current = choices[position];
-        // A fallback must run on the other CLI, so moving the first choice across CLIs resets it.
+        // A fallback must run on another CLI than the first choice, so moving the first choice across CLIs resets it.
         const fallback = providers[model] !== providers[current.model] ? 'auto' : current.fallback;
         setChoices({ ...choices, [position]: { model, fallback } }); setSaved(false);
     }
@@ -124,8 +133,9 @@ export function ModelLadderSettings() {
     const olderPraxis = view !== null && positions.length === 0;
     return <section aria-label="Model ladder settings" className="rounded-xl border border-slate-800 bg-slate-950/50 p-5 space-y-4">
         <div><h2 className="text-lg font-semibold text-white">Model ladder</h2>
-            <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on the other CLI, and if both are limited the work waits for a reset.</p>
-            <p className="mt-1 text-sm text-slate-400">Every position offers the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid class (Sonnet, GPT Terra), the light class (Haiku, GPT Luna) and any new line. Until you save a pick, positions 1 and 2 run the newest light and mid model. Automatic picks the same class on the other CLI, and when that CLI has none it picks nothing and the task waits: it never moves a task to another class. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p></div>
+            <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on another CLI, and if both are limited the work waits for a reset.</p>
+            <p className="mt-1 text-sm text-slate-400">Every position offers the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid class (Sonnet, GPT Terra), the light class (Haiku, GPT Luna) and any new line. Until you save a pick, positions 1 and 2 run the newest light and mid model. Automatic picks the same class on the other CLI, and when that CLI has none it picks nothing and the task waits: it never moves a task to another class. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p>
+            <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic looks on Claude Code, then Codex.</p></div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
         {!view && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
@@ -151,7 +161,7 @@ export function ModelLadderSettings() {
                         <ModelOptions models={options.filter(model => providers[model] && providers[model] !== firstCli)} providers={providers} labels={labels} classes={classes} />
                     </select></label>
                 {choice.fallback === 'auto' && auto === null && <p role="note" className="text-xs text-amber-200">No fallback: when {firstCli || 'the first choice'} can&apos;t take it, the task waits.</p>}
-                <div className="text-xs text-slate-500">{changed ? 'Thinking level set on save' : `Thinks at ${p.thinkingLevel}`}{!changed && p.starting ? ' · starting assignment' : ''}</div>
+                <div className="text-xs text-slate-500">{changed ? 'Thinking level set on save' : thinkingText(p.thinkingLevel)}{!changed && p.starting ? ' · starting assignment' : ''}</div>
             </div>;
         })}</div>
             <div className="flex items-center gap-3"><button disabled={saving} onClick={save} className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save ladder'}</button>
