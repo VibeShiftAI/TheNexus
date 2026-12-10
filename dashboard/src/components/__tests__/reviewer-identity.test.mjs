@@ -97,4 +97,24 @@ test("the evidence dossier names the reviewer CLI and model, and each log's run 
     } finally {
         await again.cleanup();
     }
+
+    // A Nexus API from before the model fields sends neither: the dossier claims nothing about the record.
+    const withoutModel = ({ model: _model, ...log }) => log;
+    const { reviewerModel: _reviewerModel, ...olderQa } = dossier.pieces[1];
+    dossier.pieces = [
+        { ...dossier.pieces[0], log: withoutModel(dossier.pieces[0].log) },
+        { ...olderQa, log: withoutModel(olderQa.log) },
+    ];
+    const older = await mount(createElement(EvidenceDossierPanel, { taskId: "t1" }), [["/api/task-evidence/t1", dossier]]);
+    try {
+        await act(async () => older.node.querySelector("#evidence-qa button").click());
+        await act(async () => older.node.querySelector("#evidence-verify button").click());
+        const qa = older.node.querySelector("#evidence-qa").textContent;
+        assert.match(qa, /reviewer Antigravity(?! \()/, "no model clause after the reviewer");
+        assert.doesNotMatch(qa, /model not recorded/);
+        assert.match(qa, /Log: codex dispatch q-review · \/logs\/qa--t1\.log/);
+        assert.match(older.node.querySelector("#evidence-verify").textContent, /Log: antigravity dispatch d-build- · \/logs\/t1\.log/);
+    } finally {
+        await older.cleanup();
+    }
 });

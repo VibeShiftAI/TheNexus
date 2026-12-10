@@ -39,8 +39,14 @@ import {
 } from "@/lib/task-evidence";
 import { executorLabel } from "@/lib/cli-lane";
 
-/** A run's model as its record holds it (server/services/task-evidence.js); null or absent means the record has none. */
-function modelText(model: string | null | undefined): string {
+/**
+ * A run's model as its record holds it (server/services/task-evidence.js):
+ * null means the record has none. Absent means the Nexus API did not send the
+ * field (one from before it), which says nothing about the record, so nothing
+ * is shown.
+ */
+function modelText(model: string | null | undefined): string | null {
+  if (model === undefined) return null;
   return model ? `model ${model}` : "model not recorded";
 }
 
@@ -94,6 +100,8 @@ function PieceRow({ piece }: { piece: EvidencePiece }) {
   const [open, setOpen] = useState(false);
   const present = piece.status === "present";
   const sourceLabel = evidenceSourceLabel(piece.source);
+  const reviewerModel = modelText(piece.reviewerModel);
+  const logModel = piece.log ? modelText(piece.log.model) : null;
   return (
     <li id={`evidence-${piece.key}`} className="rounded-md border border-slate-800 bg-slate-950/40">
       <button
@@ -138,7 +146,7 @@ function PieceRow({ piece }: { piece: EvidencePiece }) {
           {piece.detail && <p className="whitespace-pre-wrap text-slate-300">{piece.detail}</p>}
           <p className="text-[11px] text-slate-500">
             {sourceLabel ? `Source: ${sourceLabel}` : "No source record"}
-            {piece.reviewer ? ` · reviewer ${executorLabel(piece.reviewer)} (${modelText(piece.reviewerModel)})` : ""}
+            {piece.reviewer ? ` · reviewer ${executorLabel(piece.reviewer)}${reviewerModel ? ` (${reviewerModel})` : ""}` : ""}
             {piece.ref?.seq != null ? ` · run-events seq ${piece.ref.seq}` : ""}
           </p>
           {piece.key === "walkthrough" && present && (
@@ -150,7 +158,7 @@ function PieceRow({ piece }: { piece: EvidencePiece }) {
             <div className="space-y-1">
               <p className="truncate text-[10px] text-slate-500" title={piece.log.path ?? undefined}>
                 Log: {piece.log.executor ?? "run"} dispatch {piece.log.dispatchId.slice(0, 8)}
-                {` · ${modelText(piece.log.model)}`}
+                {logModel ? ` · ${logModel}` : ""}
                 {piece.log.path ? ` · ${piece.log.path}` : " · no log path recorded"}
               </p>
               {piece.log.href && <LogTail href={piece.log.href} />}
