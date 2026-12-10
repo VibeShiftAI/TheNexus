@@ -597,6 +597,40 @@ describe('model control route', () => {
         }
     });
 
+    test('serves a registry Praxis writes between the first read and the 404 reason', async () => {
+        const modelRegistry = require('../services/model-registry');
+        const createModelControlRouter = require('../routes/model-control');
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', createModelControlRouter({ db: {} }));
+        handle = await listen(app);
+        const url = `${handle.baseUrl}/api/model-control/available-models`;
+        useRegistry();
+
+        // The route's first read misses (the file was not there yet); by the time
+        // it asks why, the file reads, so there is no reason to give. It reads again
+        // and serves the registry instead of a 404 whose text is not a reason.
+        const late = jest.spyOn(modelRegistry, 'readModelRegistry').mockReturnValueOnce(null);
+        try {
+            const served = await requestJson(url);
+            expect(served.status).toBe(200);
+            expect(Object.keys(served.body.executors)).toEqual(['claude-code', 'codex', 'antigravity']);
+            expect(late).toHaveBeenCalledTimes(2);
+        } finally {
+            late.mockRestore();
+        }
+
+        // Both of the route's reads miss while the reason check reads the file (it
+        // changed twice mid-request): the 404 says to ask again rather than nothing.
+        const flapping = jest.spyOn(modelRegistry, 'readModelRegistry').mockReturnValue(null);
+        try {
+            const again = await requestJson(url);
+            expect(again).toEqual({ status: 404, body: { error: 'the model registry changed while the Nexus API read it; ask again' } });
+        } finally {
+            flapping.mockRestore();
+        }
+    });
+
     test('updates global and project role aliases', async () => {
         const db = {
             upsertModelAlias: jest.fn(async (record) => ({ alias: record.alias, ...record })),

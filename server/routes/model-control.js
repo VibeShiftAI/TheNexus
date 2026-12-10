@@ -497,11 +497,14 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
     // show the reason beside the next step.
     router.get('/available-models', (_req, res) => {
         const registry = modelRegistry.readModelRegistry();
-        if (!registry) {
-            const reason = modelRegistry.registryMissingReason() || modelRegistry.registrySource('codex');
-            return res.status(404).json({ error: reason });
-        }
-        res.json(registry);
+        if (registry) return res.json(registry);
+        const reason = modelRegistry.registryMissingReason();
+        if (reason) return res.status(404).json({ error: reason });
+        // No reason means the file became readable between the two reads
+        // (Praxis wrote it just then): serve it rather than a 404 without a reason.
+        const written = modelRegistry.readModelRegistry();
+        if (written) return res.json(written);
+        res.status(404).json({ error: 'the model registry changed while the Nexus API read it; ask again' });
     });
 
     router.get('/antigravity-models', async (_req, res) => {
