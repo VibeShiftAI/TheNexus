@@ -171,6 +171,7 @@ function createDispatchesRouter({ dbPath = DEFAULT_DB_PATH } = {}) {
                 session_id = COALESCE(@session_id, session_id),
                 model = COALESCE(@model, model),
                 tokens = COALESCE(@tokens, tokens),
+                tokens_estimated = CASE WHEN @tokens IS NULL THEN tokens_estimated ELSE 0 END,
                 completed_at = @completed_at,
                 updated_at = datetime('now')
             WHERE id = @id

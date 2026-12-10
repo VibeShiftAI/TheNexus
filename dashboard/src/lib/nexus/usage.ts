@@ -102,13 +102,14 @@ export interface UsageWindow {
 
 export interface UsageRateLimit {
     ts: number;
-    windowMinutes: number;
+    windowMinutes: number | null;
     usedPercent: number;
     resetsAt: number | null;
     planType?: string;
     /** Set when a provider reports more than one window of the same length. */
     windowId?: string;
     windowLabel?: string;
+    quotaState?: "available" | "exhausted";
     source?: string;
 }
 
@@ -163,7 +164,7 @@ export interface UsageMonitorState {
     families: {
         claude: UsageFamilyState & UsageMeterFields;
         codex: UsageFamilyState & UsageMeterFields;
-        /** Antigravity has provider meters only: no token accounting. */
+        /** Account allowance as reported by the signed-in CLI. */
         antigravity?: { rateLimits: UsageRateLimit[] } & UsageMeterFields;
     };
     recentDecisions: RoutingDecision[];

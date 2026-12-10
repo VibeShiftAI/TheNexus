@@ -562,3 +562,27 @@ test("a listed .jsonl entry that is not a readable file contributes nothing", as
   assert.equal(body.today.claudeCode, 101);
   assert.deepEqual(body, await h.oracle());
 });
+
+test("daily totals include the provider's measured Antigravity steps and keep estimates separate", async () => {
+  const h = await harness();
+  const { execFileSync } = await import("node:child_process");
+  const { scanAntigravityTurns } = await import("../token-usage-service.ts");
+  const db = path.join(h.root, "measurements.sqlite");
+  execFileSync("sqlite3", [db, `
+    CREATE TABLE token_measurements_v1(event_id TEXT PRIMARY KEY, created_at TEXT, payload_json TEXT);
+    INSERT INTO token_measurements_v1 VALUES
+      ('first', datetime('now'), '{"source":"cli:antigravity","reportedTotalTokens":25090,"thinkingTokens":58}'),
+      ('resumed', datetime('now'), '{"source":"cli:antigravity","reportedTotalTokens":3152,"cacheReadTokens":22979}'),
+      ('no-count', datetime('now'), '{"source":"cli:antigravity","reportedTotalTokens":null}'),
+      ('other', datetime('now'), '{"source":"cli:codex","reportedTotalTokens":99}');
+  `]);
+  const body = await createTokenUsageService(h.options({
+    readAntigravityTurns: days => scanAntigravityTurns(days, db),
+  })).getUsage();
+  assert.equal(body.today.antigravity, 28242);
+  assert.equal(body.today.total, 29242);
+  assert.equal(body.record.total, 29242);
+  assert.deepEqual(body.antigravity, {
+    today: 28242, estimated: false, measuredTurns: 2, missingTurns: 1, estimatedTokens: 333,
+  });
+});

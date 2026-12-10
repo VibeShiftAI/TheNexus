@@ -41,9 +41,10 @@ function ModelLine({ line }: { line: RunModelLine }) {
                 <span data-model-source={line.modelSource} className={line.model ? undefined : "text-slate-500"}>{line.model ?? "model unknown"}</span>
                 {line.requestedModel && <span data-requested="model" className="text-slate-500"> (requested {line.requestedModel})</span>}
                 <span className="text-slate-600"> · </span>
-                {/* No CLI reports the level it runs at, so the level a run is using is never known. */}
-                <span data-effort-source="unknown" className="text-slate-500">thinking unknown</span>
-                {line.requestedEffort && <span data-requested="effort" className="text-slate-500"> (requested {line.requestedEffort})</span>}
+                <span data-effort-source={line.servedEffort ? "reported" : "unknown"} className={line.servedEffort ? undefined : "text-slate-500"}>
+                    {line.servedEffort ? `${line.servedEffort} effort` : "thinking unknown"}
+                </span>
+                {line.requestedEffort && line.requestedEffort !== line.servedEffort && <span data-requested="effort" className="text-slate-500"> (requested {line.requestedEffort})</span>}
             </span>
             <span className="sr-only">{line.description}</span>
         </span>

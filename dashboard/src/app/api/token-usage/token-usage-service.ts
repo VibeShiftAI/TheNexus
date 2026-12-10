@@ -7,8 +7,8 @@
  *   - codex: ~/.codex/sessions/**\/*.jsonl, the last token_count event per
  *     session carries the cumulative usage ((input - cached) + output).
  *   - local + cloud API: the Praxis cost ledger (sqlite3 CLI, read-only).
- *   - antigravity: the char/4 estimate the Nexus server backfills into
- *     task_dispatches, reported in its own field and never in any total.
+ *   - antigravity: measured steps from the Praxis token ledger. Legacy text
+ *     estimates are labelled separately and excluded from daily totals.
  *
  * What changed (incident 2026-11-20, NexusDashboard DOWN): every poll used to
  * start its own full scan, re-reading each changed session log whole
@@ -33,6 +33,8 @@ import os from "os";
 import { execFile } from "child_process";
 import { createHash, type Hash } from "crypto";
 import { promisify } from "util";
+
+import type { TokenDay, TokenUsage } from "../../../lib/token-usage";
 
 const execFileP = promisify(execFile);
 
@@ -89,22 +91,13 @@ const DEFAULT_HOT_INDEX_MS = 60 * 60_000;
  */
 const YIELD_EVERY_FILES = 512;
 
-export interface DayRow {
-  date: string;
-  claudeCode: number;
-  codex: number;
-  local: number;
-  cloud: number;
-  total: number;
-}
+export type DayRow = TokenDay;
+export type TokenUsageBody = TokenUsage;
 
-export interface TokenUsageBody {
-  today: DayRow;
-  record: { date: string; total: number };
-  days: DayRow[];
-  antigravity: { today: number; estimated: true } | null;
-  windowDays: number;
-  computedAt: string;
+interface AntigravityDay {
+  tokens: number | null;
+  measuredTurns: number;
+  missingTurns: number;
 }
 
 export interface LedgerTotals {
@@ -546,10 +539,33 @@ export async function scanLedger(days: number, db: string): Promise<LedgerTotals
   return { local, cloud };
 }
 
-// Antigravity emits no real token telemetry, so its only number is the char/4
-// estimate the Nexus server backfills into task_dispatches on dispatch close
-// (tokens_estimated=1). Failure (DB missing / locked) yields an empty map, so
-// antigravity reports null and the UI shows its dash placeholder.
+/** Each durable CLI step has one identity. The CLI total excludes cache reads
+ * and already includes thinking in output. Preserve zero and absent readings. */
+export async function scanAntigravityTurns(days: number, db: string): Promise<Map<string, AntigravityDay>> {
+  try {
+    await fs.access(db);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+    throw error;
+  }
+  const sql = `WITH turns AS (
+    SELECT date(created_at, 'localtime') AS day, json_extract(payload_json, '$.reportedTotalTokens') AS n
+    FROM token_measurements_v1
+    WHERE created_at >= datetime('now', '-${days} days') AND json_extract(payload_json, '$.source') = 'cli:antigravity'
+  ) SELECT day, SUM(n) AS tokens, COUNT(n) AS measuredTurns, COUNT(*) - COUNT(n) AS missingTurns FROM turns GROUP BY day`;
+  try {
+    // Match the existing timeout on token-ledger reads.
+    const { stdout } = await execFileP("sqlite3", ["-json", "-readonly", db, sql], { timeout: 8000 });
+    const rows: Array<AntigravityDay & { day: string }> = JSON.parse(stdout.trim() || "[]");
+    return new Map(rows.map(row => [row.day, row]));
+  } catch (error) {
+    // Older ledgers predate the token measurement table.
+    if (/no such table: token_measurements_v1/.test(String(error))) return new Map();
+    throw error;
+  }
+}
+
+// Separately labelled text-volume estimates from dispatches without an exact reading.
 export async function scanAntigravityEstimate(days: number): Promise<Map<string, number>> {
   const perDay = new Map<string, number>();
   const db = process.env.NEXUS_DB_PATH || path.resolve(process.cwd(), "..", "nexus.db");
@@ -581,6 +597,7 @@ function assembleBody(
   codex: Map<string, number>,
   ledger: LedgerTotals,
   agyEstimate: Map<string, number>,
+  agyTurns: Map<string, AntigravityDay>,
 ): TokenUsageBody {
   const today = dayKey(now);
   const cutoffKey = dayKey(cutoff);
@@ -590,6 +607,7 @@ function assembleBody(
     ...codex.keys(),
     ...ledger.local.keys(),
     ...ledger.cloud.keys(),
+    ...agyTurns.keys(),
   ]);
 
   const days: DayRow[] = [...allDays]
@@ -600,7 +618,9 @@ function assembleBody(
       const cdx = codex.get(date) ?? 0;
       const local = ledger.local.get(date) ?? 0;
       const cloud = ledger.cloud.get(date) ?? 0;
-      return { date, claudeCode, codex: cdx, local, cloud, total: claudeCode + cdx + local + cloud };
+      const measured = agyTurns.get(date)?.tokens;
+      return { date, claudeCode, codex: cdx, local, cloud, ...(measured != null && { antigravity: measured }),
+        total: claudeCode + cdx + local + cloud + (measured ?? 0) };
     });
 
   const todayRow = days.find((d) => d.date === today) ?? {
@@ -613,16 +633,17 @@ function assembleBody(
   };
   const record = days.reduce((best, d) => (d.total > best.total ? d : best), todayRow);
 
-  // Antigravity's char/4 estimate for today, in its own field so the UI can
-  // render "~N"; never folded into any DayRow.total. Null when there was no
-  // antigravity activity today (or the board DB was unreadable).
-  const agyToday = agyEstimate.get(today) ?? 0;
-
+  const estimate = agyEstimate.get(today);
+  const measured = agyTurns.get(today);
+  const antigravity: TokenUsageBody["antigravity"] = measured ? {
+    today: measured.tokens, estimated: false, measuredTurns: measured.measuredTurns, missingTurns: measured.missingTurns,
+    ...(estimate !== undefined && { estimatedTokens: estimate }),
+  } : estimate !== undefined ? { today: estimate, estimated: true } : null;
   return {
     today: todayRow,
     record: { date: record.date, total: record.total },
     days,
-    antigravity: agyToday > 0 ? { today: agyToday, estimated: true as const } : null,
+    antigravity,
     windowDays: WINDOW_DAYS,
     computedAt: now.toISOString(),
   };
@@ -635,6 +656,7 @@ export interface TokenUsageServiceOptions {
   claudeRoot: string;
   codexRoot: string;
   readLedger: (days: number) => Promise<LedgerTotals>;
+  readAntigravityTurns?: (days: number) => Promise<Map<string, AntigravityDay>>;
   readAntigravityEstimate: (days: number) => Promise<Map<string, number>>;
   now?: () => Date;
   ttlMs?: number;
@@ -705,13 +727,14 @@ export function createTokenUsageService(options: TokenUsageServiceOptions): Toke
     cutoff.setHours(0, 0, 0, 0);
     // allSettled, not all: a refresh must not settle (and let the next one
     // start) while one of its scans is still walking the shared file caches.
-    const [claude, codex, ledger, agyEstimate] = await Promise.allSettled([
+    const [claude, codex, ledger, agyEstimate, agyTurns] = await Promise.allSettled([
       scanSource(CLAUDE_SOURCE, options.claudeRoot, claudeCache, cutoff.getTime(), now.getTime(), settings, counters),
       scanSource(CODEX_SOURCE, options.codexRoot, codexCache, cutoff.getTime(), now.getTime(), settings, counters),
       options.readLedger(WINDOW_DAYS),
       options.readAntigravityEstimate(WINDOW_DAYS),
+      options.readAntigravityTurns?.(WINDOW_DAYS) ?? Promise.resolve(new Map<string, AntigravityDay>()),
     ]);
-    for (const part of [claude, codex, ledger, agyEstimate]) if (part.status === "rejected") throw part.reason;
+    for (const part of [claude, codex, ledger, agyEstimate, agyTurns]) if (part.status === "rejected") throw part.reason;
     return assembleBody(
       now,
       cutoff,
@@ -719,6 +742,7 @@ export function createTokenUsageService(options: TokenUsageServiceOptions): Toke
       (codex as PromiseFulfilledResult<Map<string, number>>).value,
       (ledger as PromiseFulfilledResult<LedgerTotals>).value,
       (agyEstimate as PromiseFulfilledResult<Map<string, number>>).value,
+      (agyTurns as PromiseFulfilledResult<Map<string, AntigravityDay>>).value,
     );
   }
 
@@ -790,18 +814,19 @@ export function createTokenUsageService(options: TokenUsageServiceOptions): Toke
 
 /** Production wiring: the CLI log roots and cost ledger under the OS home. */
 export function defaultTokenUsageOptions(home = os.homedir()): TokenUsageServiceOptions {
-  const ledgerDb = path.join(home, ".praxis-mind", "cost_ledger.sqlite");
+  const ledgerDb = process.env.PRAXIS_LLM_CALLS_DB || path.join(home, ".praxis-mind", "cost_ledger.sqlite");
   return {
     claudeRoot: path.join(home, ".claude", "projects"),
     codexRoot: path.join(home, ".codex", "sessions"),
     readLedger: (days) => scanLedger(days, ledgerDb),
     readAntigravityEstimate: scanAntigravityEstimate,
+    readAntigravityTurns: days => scanAntigravityTurns(days, ledgerDb),
   };
 }
 
 // Kept on globalThis so a dev-server re-evaluation of this module joins the
 // existing cache and in-flight refresh instead of starting a second scan.
-const SHARED_KEY = Symbol.for("thenexus.dashboard.token-usage-service.v2");
+const SHARED_KEY = Symbol.for("thenexus.dashboard.token-usage-service.v3");
 
 export function sharedTokenUsageService(): TokenUsageService {
   const slot = globalThis as unknown as Record<symbol, TokenUsageService | undefined>;

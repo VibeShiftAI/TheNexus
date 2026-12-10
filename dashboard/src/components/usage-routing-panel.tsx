@@ -15,6 +15,7 @@ import { Activity, Gauge, Loader2, RefreshCw, Route } from "lucide-react";
 import {
     getUsageMonitorState,
     type UsageFamilyState,
+    type UsageRateLimit,
     type UsageMonitorState,
 } from "@/lib/nexus";
 
@@ -29,6 +30,26 @@ function windowLabel(minutes: number): string {
     if (minutes >= 10080) return "weekly";
     if (minutes >= 240 && minutes <= 360) return "5h";
     return `${Math.round(minutes / 60)}h`;
+}
+
+function QuotaWindows({ windows, now }: { windows: UsageRateLimit[]; now: number }) {
+    return windows.map((rl) => (
+        <div key={rl.windowId ?? rl.windowMinutes} className="mt-2">
+            <div className="mb-1 flex justify-between text-xs text-slate-400">
+                <span>{rl.windowLabel ?? (rl.windowMinutes === null ? "Provider" : windowLabel(rl.windowMinutes))} quota ({rl.planType ?? "plan"})</span>
+                <span>
+                    {rl.quotaState === "exhausted" ? "Exhausted" : `${rl.usedPercent.toLocaleString(undefined, { maximumFractionDigits: 1 })}% used`}
+                    {rl.resetsAt ? ` · resets ${untilLabel(rl.resetsAt, now)}` : " · reset time unavailable"}
+                </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded bg-slate-800">
+                <div
+                    className={`h-full ${rl.usedPercent >= 85 ? "bg-red-500" : rl.usedPercent >= 60 ? "bg-amber-500" : "bg-emerald-500"}`}
+                    style={{ width: `${Math.min(100, rl.usedPercent)}%` }}
+                />
+            </div>
+        </div>
+    ));
 }
 
 /**
@@ -122,23 +143,7 @@ function FamilyCard({
                 </div>
             )}
 
-            {rateLimits.map((rl) => (
-                <div key={rl.windowMinutes} className="mt-2">
-                    <div className="mb-1 flex justify-between text-xs text-slate-400">
-                        <span>{windowLabel(rl.windowMinutes)} quota ({rl.planType ?? "plan"})</span>
-                        <span>
-                            {rl.usedPercent.toFixed(0)}%
-                            {rl.resetsAt ? ` · resets ${untilLabel(rl.resetsAt, now)}` : ""}
-                        </span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded bg-slate-800">
-                        <div
-                            className={`h-full ${rl.usedPercent >= 85 ? "bg-red-500" : rl.usedPercent >= 60 ? "bg-amber-500" : "bg-emerald-500"}`}
-                            style={{ width: `${Math.min(100, rl.usedPercent)}%` }}
-                        />
-                    </div>
-                </div>
-            ))}
+            <QuotaWindows windows={rateLimits} now={now} />
 
             {Object.keys(today.byModel).length > 0 && (
                 <div className="mt-3 space-y-1 text-xs">
@@ -216,6 +221,17 @@ export function UsageRoutingPanel() {
                     <div className="grid gap-4 md:grid-cols-2">
                         <FamilyCard name="Claude (Anthropic)" accent="text-orange-300" family={state.families.claude} now={now} />
                         <FamilyCard name="Codex (OpenAI)" accent="text-sky-300" family={state.families.codex} now={now} />
+                        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+                            <span className="text-sm font-semibold text-orange-300">Antigravity</span>
+                            {!!state.families.antigravity?.rateLimits.length && state.families.antigravity.meterNote && (
+                                <p className="mt-2 text-xs text-amber-400">{state.families.antigravity.meterNote}</p>
+                            )}
+                            {state.families.antigravity?.rateLimits.length ? (
+                                <QuotaWindows windows={state.families.antigravity.rateLimits} now={now} />
+                            ) : (
+                                <p className="mt-2 text-xs text-slate-400">{state.families.antigravity?.meterNote || "Account quota unavailable"}</p>
+                            )}
+                        </div>
                     </div>
 
                     <div className="mt-4">

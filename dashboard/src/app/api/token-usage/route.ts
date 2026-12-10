@@ -1,12 +1,8 @@
 /**
  * /api/token-usage: daily token throughput across every engine on the box.
  *
- * Praxis logs tokens=null for CLI dispatches (subscription seats aren't
- * token-billed), so the real numbers come from each CLI's own session logs
- * (claude-code, codex), the Praxis cost ledger (local + cloud API) and, for
- * antigravity, a char/4 estimate kept in its own field and out of every
- * DayRow.total. The accounting, caching and scan rules live in
- * ./token-usage-service.ts; this file is only the HTTP seam.
+ * Daily totals include provider-reported CLI throughput and local and cloud
+ * API usage. Antigravity dispatch estimates have a separate labelled field.
  *
  * Bridge widgets share a poll within each page. This route must stay cheap
  * under concurrency: all requests share one refresh, a stale body answers
