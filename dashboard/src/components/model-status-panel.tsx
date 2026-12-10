@@ -20,7 +20,7 @@
  * tops the plan back up there has to be one button that lifts all of them.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { useLiveRefetch } from "@/components/live-board-state";
 import {
     AlertTriangle,
@@ -34,12 +34,17 @@ import {
 } from "lucide-react";
 import {
     getModelStatusBoard,
+    heldModelCount,
+    ladderDescription,
     ladderFromBoard,
+    nominalText,
     releaseModelHold,
     shortModel,
     untilLabel,
+    LADDER_CLI,
     STATE_LABEL,
     STATE_STYLE,
+    type AntigravityStatus,
     type LadderRung,
     type ModelStatusBoard,
     type ModelStatusRow,
@@ -57,7 +62,7 @@ const POLL_MS = 30_000;
  * Amber means substituted, red means the position cannot dispatch at all. Red is
  * the only thing on the page that means "this class of work cannot go out".
  */
-function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
+function DispatchLadder({ rungs, describedBy }: { rungs: LadderRung[]; describedBy: string }) {
     if (!rungs.length) return null;
     const ROW_H = 36;
     const H = rungs.length * ROW_H + 26;
@@ -71,6 +76,7 @@ function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
                 style={{ maxWidth: 470, minWidth: 380 }}
                 role="img"
                 aria-label="Dispatch ladder: what each ladder position will actually run on right now"
+                aria-describedby={describedBy}
             >
                 <text x={0} y={12} fill="#64748b" fontSize={9} letterSpacing={1.2}>
                     POS
@@ -86,7 +92,10 @@ function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
                     const y = 26 + i * ROW_H;
                     const ok = rung.dispatchable;
                     const accent = !ok ? "#f87171" : rung.substituted ? "#fbbf24" : "#22d3ee";
-                    const anthropic = rung.executor === "claude-code";
+                    // Any CLI the board does not know keeps the old non-Claude violet.
+                    const cli = LADDER_CLI[rung.executor] ?? LADDER_CLI.codex;
+                    const agy = rung.executor === "antigravity";
+                    const namesAgy = rung.nominal.antigravity !== undefined;
                     return (
                         <g key={rung.tier}>
                             <rect x={0} y={y + 9} width={470} height={1} fill={ok ? "#1e293b" : "#7f1d1d"} />
@@ -103,12 +112,14 @@ function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
                                         width={190}
                                         height={20}
                                         rx={3}
-                                        fill={anthropic ? "rgba(34,211,238,0.10)" : "rgba(167,139,250,0.10)"}
+                                        fill={cli.fill}
                                         stroke={accent}
                                         strokeOpacity={0.45}
                                     />
-                                    <circle cx={62} cy={y + 6} r={3} fill={anthropic ? "#22d3ee" : "#a78bfa"} />
+                                    <circle cx={62} cy={y + 6} r={3} fill={cli.hex} />
                                     <text x={71} y={y + 10} fill="#e2e8f0" fontSize={10.5}>
+                                        {/* agy runs Claude models too, so its rung says so in words, not by colour alone. */}
+                                        {agy && <tspan fill="#fdba74">agy </tspan>}
                                         {shortModel(rung.model)}
                                     </text>
                                     <text x={232} y={y + 10} fill="#64748b" fontSize={9} textAnchor="end">
@@ -117,27 +128,119 @@ function DispatchLadder({ rungs }: { rungs: LadderRung[] }) {
                                 </>
                             ) : (
                                 <text x={52} y={y + 10} fill="#f87171" fontSize={10.5}>
-                                    cannot dispatch — both families blocked
+                                    {namesAgy ? "cannot dispatch: first choice and fallback blocked" : "cannot dispatch: both families blocked"}
                                 </text>
                             )}
 
                             {/* What the ladder nominally says, when it is not what runs. */}
                             {rung.substituted ? (
                                 <text x={NOMINAL_X} y={y + 10} fill="#64748b" fontSize={10}>
-                                    <tspan textDecoration="line-through">{shortModel(rung.nominal.claude)}</tspan>
+                                    {/* A position with an Antigravity model loses every model it names; strike them all. */}
+                                    <tspan textDecoration="line-through">{namesAgy ? nominalText(rung) : shortModel(rung.nominal.claude)}</tspan>
                                     <tspan fill="#fbbf24" dx={6}>
                                         substituted
                                     </tspan>
                                 </text>
                             ) : (
                                 <text x={NOMINAL_X} y={y + 10} fill="#334155" fontSize={10}>
-                                    {shortModel(rung.nominal.claude)} / {shortModel(rung.nominal.codex)}
+                                    {nominalText(rung)}
                                 </text>
                             )}
                         </g>
                     );
                 })}
             </svg>
+        </div>
+    );
+}
+
+/**
+ * Antigravity's card, shown while a ladder position names an agy model. Two
+ * holds can stop it, and they lift differently: the agy executor circuit
+ * (Release closes it) and a quota group Antigravity reports used up, which
+ * lifts only when Antigravity reports it back; Praxis rereads that report on a
+ * timer, so the card says when, not "Release".
+ */
+function AntigravityCard({
+    status,
+    onRelease,
+    releasing,
+}: {
+    status: AntigravityStatus;
+    onRelease: (target: string, label: string) => void;
+    releasing: string | null;
+}) {
+    const busy = releasing === status.releaseTarget;
+    const until = untilLabel(status.suspendedUntil);
+    const positions = [...new Set(status.models.flatMap((m) => m.tiers))].sort((a, b) => a - b);
+    const where = positions.length ? `position ${positions.join("/")}` : "its positions";
+
+    return (
+        <div className="rounded border border-slate-800 bg-slate-950/70 px-3 py-2" data-antigravity-status>
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-200">antigravity</span>
+                <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] ${
+                        status.available ? "bg-emerald-500/10 text-emerald-200" : "bg-red-500/10 text-red-200"
+                    }`}
+                >
+                    {status.available ? "available" : "suspended"}
+                </span>
+            </div>
+            {!status.available && (
+                <div className="mt-1.5 flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-1.5 text-[11px] text-red-200/80">
+                        <ShieldAlert size={12} className="mt-0.5 shrink-0" />
+                        <span>
+                            {status.reason ?? "The agy executor is suspended"}
+                            {until ? `; lifts ${until}` : ""}. Until then {where} runs its fallback.
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => onRelease(status.releaseTarget, "Antigravity")}
+                        disabled={busy}
+                        title="Closes the agy executor circuit and drops its chat and CLI-lane cooldowns"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                    >
+                        {busy ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />}
+                        Release
+                    </button>
+                </div>
+            )}
+            <ul className="mt-1.5 space-y-1.5">
+                {status.models.map((m) => {
+                    const back = untilLabel(m.resumesAt);
+                    const at = m.tiers.length ? `position ${m.tiers.join("/")}` : "no position";
+                    return (
+                        <li key={m.model} className="text-[11px]" data-antigravity-model={m.model}>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span className="text-slate-300">{m.label}</span>
+                                <span className="font-mono text-[10px] text-slate-500">{m.model}</span>
+                                <span className="rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-400">{at}</span>
+                                <span className={m.quotaHeld || m.quotaNote ? "text-amber-200" : "text-slate-500"}>
+                                    {m.quotaHeld ? "quota used up" : m.quotaNote ? "quota not fully read" : "quota available"}
+                                </span>
+                            </div>
+                            {!m.quotaHeld && m.quotaNote && (
+                                <div className="mt-0.5 text-amber-200/80">
+                                    {m.quotaNote}. Runs are still admitted. Praxis reads this quota with{" "}
+                                    <code className="font-mono text-[10px]">agy usage --json</code> every {status.quotaRereadSeconds} seconds; if
+                                    this stays, run that command in a terminal to see what it reports.
+                                </div>
+                            )}
+                            {m.quotaHeld && (
+                                <div className="mt-0.5 text-amber-200/80">
+                                    {m.reason ?? "Antigravity reports this model's quota used up"}.{" "}
+                                    {back ? `Antigravity reports it back ${back}.` : "Antigravity gave no time it comes back."}{" "}
+                                    Praxis rereads Antigravity&apos;s quota every {status.quotaRereadSeconds} seconds and
+                                    sends {at}&apos;s work to its fallback until then; Release cannot lift a provider&apos;s quota.
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
         </div>
     );
 }
@@ -257,9 +360,12 @@ export function ModelStatusPanel() {
         [load],
     );
 
-    const held = board ? board.models.filter((r) => r.state !== "ready") : [];
+    const heldCount = board ? heldModelCount(board) : 0;
     const rungs = board ? ladderFromBoard(board) : [];
     const blockedTiers = rungs.filter((r) => !r.dispatchable).map((r) => r.tier);
+    const ladderNoteId = useId();
+    // The legend names Antigravity only when a rung runs or names one of its models.
+    const agyOnLadder = rungs.some((r) => r.executor === "antigravity" || r.nominal.antigravity !== undefined);
 
     return (
         <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50">
@@ -277,7 +383,7 @@ export function ModelStatusPanel() {
                         >
                             {board.anySuspended ? <AlertTriangle size={11} /> : <CheckCircle2 size={11} />}
                             {board.anySuspended
-                                ? `${held.length} held`
+                                ? `${heldCount} held`
                                 : "All models available"}
                         </span>
                     )}
@@ -324,9 +430,21 @@ export function ModelStatusPanel() {
                                 </span>
                             )}
                         </div>
-                        <DispatchLadder rungs={rungs} />
+                        <DispatchLadder rungs={rungs} describedBy={ladderNoteId} />
+                        <p id={ladderNoteId} hidden>
+                            {ladderDescription(rungs)}
+                        </p>
                         <div className="mt-3 space-y-1 text-[11px] text-slate-600">
                             <div>Each rung names what that ladder position dispatches to right now; amber where pressure displaced the ladder&apos;s pick.</div>
+                            {rungs.length > 0 && (
+                                <div data-ladder-legend>
+                                    The dot names the CLI: {LADDER_CLI["claude-code"].colour} {LADDER_CLI["claude-code"].name},{" "}
+                                    {LADDER_CLI.codex.colour} {LADDER_CLI.codex.name}
+                                    {agyOnLadder
+                                        ? `, ${LADDER_CLI.antigravity.colour} ${LADDER_CLI.antigravity.name} (its models read "agy", since agy runs Claude models too).`
+                                        : "."}
+                                </div>
+                            )}
                             <div>
                                 Complexity and risk scorer: {board.scorer.model}
                                 {board.scorer.mode === "heuristic" && " (LLM scoring off — keyword heuristic)"}
@@ -383,6 +501,9 @@ export function ModelStatusPanel() {
                                     )}
                                 </div>
                             ))}
+                            {board.antigravity && (
+                                <AntigravityCard status={board.antigravity} onRelease={handleRelease} releasing={releasing} />
+                            )}
                         </div>
                     </div>
 

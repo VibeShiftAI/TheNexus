@@ -40,6 +40,45 @@ export interface FamilyStatusRow {
     releaseTarget: string;
 }
 
+/** One Antigravity model a ladder position names, with the quota hold the provider reports for it. */
+export interface AntigravityModelStatus {
+    /** The exact agy id, as the ladder stores it after `cli:antigravity/`. */
+    model: string;
+    /** The registry's display label for that id. */
+    label: string;
+    /** Positions that name this model, as first choice or fallback. */
+    tiers: number[];
+    /** True while Antigravity reports this model's quota group used up. */
+    quotaHeld: boolean;
+    reason: string | null;
+    /** When Antigravity says the quota comes back; null when it gave no time. */
+    resumesAt: string | null;
+    /**
+     * What the quota reading lacks while runs are still admitted (the
+     * `agy usage --json` read failed, or named no meter or reset for this
+     * model). Null when the reading is complete or the quota is held.
+     */
+    quotaNote?: string | null;
+}
+
+/**
+ * Antigravity on the board (Praxis since 2026-12-10). Present only while a
+ * ladder position names an Antigravity model. Antigravity is not a usage
+ * family: its holds are the agy executor's circuit, which Release closes, and
+ * the quota groups the provider reports per model, which lift only when the
+ * provider reports them reset.
+ */
+export interface AntigravityStatus {
+    executor: "antigravity";
+    available: boolean;
+    reason: string | null;
+    suspendedUntil: string | null;
+    releaseTarget: "antigravity";
+    /** How often Praxis rereads Antigravity's quota (its USAGE_SCAN_INTERVAL_MS, in seconds). */
+    quotaRereadSeconds: number;
+    models: AntigravityModelStatus[];
+}
+
 export interface ModelStatusBoard {
     generatedAt: string;
     models: ModelStatusRow[];
@@ -47,6 +86,8 @@ export interface ModelStatusBoard {
     ladder: LadderRung[];
     scorer: { model: string; mode: "cli" | "heuristic"; reachable: boolean };
     anySuspended: boolean;
+    /** Absent when no position names an Antigravity model, and from a Praxis older than 2026-12-10. */
+    antigravity?: AntigravityStatus;
 }
 
 export interface QuotaRestoreResult {
@@ -90,13 +131,24 @@ export async function releaseModelHold(target: string): Promise<QuotaRestoreResu
  * while Fable's credits are out, so a graphic drawn from model rows alone
  * would confidently show a model that cannot run.
  */
+export type LadderExecutor = "claude-code" | "codex" | "antigravity";
+
 export interface LadderRung {
     tier: number;
-    executor: "claude-code" | "codex";
+    /** "antigravity" when the position runs an Antigravity model Robert picked for it; `model` is then its agy id. */
+    executor: LadderExecutor;
     model: string;
+    /** "default" when the model takes no thinking level (an Antigravity model whose CLI lists no effort). */
     thinkingLevel: string;
-    /** A slot is null when the position has no model on that CLI: "auto" found none of the first choice's class there. */
-    nominal: { claude: string | null; codex: string | null };
+    /**
+     * A slot is null when the position has no model on that CLI: "auto" found
+     * none of the first choice's class there. `antigravity` (an agy id) is
+     * present only at a position whose first choice or fallback runs on
+     * Antigravity; there a null Claude Code or Codex slot means the position
+     * names no model on that CLI.
+     */
+    nominal: { claude: string | null; codex: string | null; antigravity?: string };
+    /** True when pressure moved the position off every model it names. */
     substituted: boolean;
     dispatchable: boolean;
 }
@@ -104,6 +156,60 @@ export interface LadderRung {
 /** Rungs most-capable-first, for top-down rendering. */
 export function ladderFromBoard(board: ModelStatusBoard): LadderRung[] {
     return [...(board.ladder ?? [])].sort((a, b) => b.tier - a.tier);
+}
+
+/**
+ * How the ladder graphic names and colours each CLI. Orange is Antigravity's
+ * colour elsewhere on the dashboard (the bridge power station's #fb923c, the
+ * usage panel's orange Antigravity heading).
+ */
+export const LADDER_CLI: Record<LadderExecutor, { name: string; colour: string; hex: string; fill: string }> = {
+    "claude-code": { name: "Claude Code", colour: "cyan", hex: "#22d3ee", fill: "rgba(34,211,238,0.10)" },
+    codex: { name: "Codex", colour: "violet", hex: "#a78bfa", fill: "rgba(167,139,250,0.10)" },
+    antigravity: { name: "Antigravity", colour: "orange", hex: "#fb923c", fill: "rgba(251,146,60,0.10)" },
+};
+
+/**
+ * What the ladder names at a position, in fixed CLI order (Claude Code,
+ * Codex, Antigravity). A two-CLI position names both slots, "none" for an
+ * empty one. A position with an Antigravity model names only the models it
+ * names, the agy one marked, because agy also runs Claude models.
+ */
+export function nominalText(rung: LadderRung): string {
+    const { claude, codex, antigravity } = rung.nominal;
+    if (antigravity === undefined) return `${shortModel(claude)} / ${shortModel(codex)}`;
+    return [
+        ...(claude !== null ? [shortModel(claude)] : []),
+        ...(codex !== null ? [shortModel(codex)] : []),
+        `agy ${shortModel(antigravity)}`,
+    ].join(" / ");
+}
+
+/**
+ * The whole graphic in words, for the ladder's accessible description: each
+ * position's CLI, model and thinking level, and what the ladder names when
+ * pressure displaced it.
+ */
+export function ladderDescription(rungs: LadderRung[]): string {
+    return rungs.map((rung) => {
+        if (!rung.dispatchable) return `Position ${rung.tier} cannot dispatch: every model it names is blocked.`;
+        const cli = LADDER_CLI[rung.executor]?.name ?? rung.executor;
+        const thinking = rung.thinkingLevel === "default" ? "with no thinking level" : `at ${rung.thinkingLevel} thinking`;
+        const displaced = rung.substituted ? ` The ladder names ${nominalText(rung)}; pressure displaced it.` : "";
+        return `Position ${rung.tier} runs ${rung.model} on ${cli} ${thinking}.${displaced}`;
+    }).join(" ");
+}
+
+/**
+ * Models the board counts as held: each non-ready Claude Code or Codex row,
+ * plus each Antigravity model whose quota is held, or every one while the agy
+ * executor is suspended.
+ */
+export function heldModelCount(board: ModelStatusBoard): number {
+    const rows = board.models.filter((r) => r.state !== "ready").length;
+    const agy = board.antigravity;
+    if (!agy) return rows;
+    return rows + (agy.available ? agy.models.filter((m) => m.quotaHeld).length : agy.models.length);
 }
 
 export const STATE_LABEL: Record<ModelAvailability, string> = {
@@ -163,5 +269,5 @@ function countdown(delta: number): string {
 export function shortModel(model: string | null): string {
     // An empty ladder slot: the position has no model of its class on that CLI.
     if (model === null) return "none";
-    return model.replace(/^claude-/, "").replace(/^gpt-/, "");
+    return model.replace(/^claude-/, "").replace(/^gpt-/, "").replace(/^gemini-/, "");
 }
