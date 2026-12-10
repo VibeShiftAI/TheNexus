@@ -318,6 +318,43 @@ test('the four named vendors draw their logo file; OpenRouter and an unknown wor
   });
 });
 
+// Praxis accepts an Antigravity verdict writer since 2026-12-10 and says so in
+// the arbiter state's seats; "auto" still alternates Claude Code and Codex.
+test('Antigravity gets an arbiter pin when Praxis lists its seat, and its title says auto alternates Claude Code and Codex', async () => {
+  const pinned = [];
+  const arbiter = {preference: 'cli:antigravity', next: 'cli:antigravity',
+    seats: ['cli:claude-code', 'cli:codex', 'cli:antigravity'], autoSeats: ['cli:claude-code', 'cli:codex']};
+  await mounted({arbiter, onSetArbiter: seat => pinned.push(seat)}, async container => {
+    const pin = container.querySelector('[data-provider="antigravity"] .dispatch-arbiter');
+    assert.ok(pin, 'the Antigravity lane has a pin');
+    assert.equal(pin.getAttribute('aria-pressed'), 'true');
+    assert.equal(pin.dataset.selected, 'true');
+    assert.equal(pin.getAttribute('aria-label'), 'Release Antigravity arbiter pin');
+    assert.equal(pin.getAttribute('title'), 'Pinned verdict writer · click for auto rotation, which alternates Claude Code and Codex');
+    await act(async () => pin.click());
+    assert.deepEqual(pinned, ['cli:antigravity']);
+    const codex = container.querySelector('[data-provider="codex"] .dispatch-arbiter');
+    assert.equal(codex.getAttribute('aria-pressed'), 'false');
+    assert.equal(codex.getAttribute('title'), 'Pin as verdict writer');
+  });
+  await mounted({arbiter: {...arbiter, preference: 'auto', next: 'cli:codex'}, onSetArbiter() {}}, async container => {
+    const pin = container.querySelector('[data-provider="antigravity"] .dispatch-arbiter');
+    assert.equal(pin.getAttribute('aria-pressed'), 'false');
+    assert.equal(pin.dataset.selected, 'false');
+    assert.equal(pin.getAttribute('aria-label'), 'Pin Antigravity as council arbiter');
+    assert.equal(pin.getAttribute('title'), 'Pin as verdict writer · auto rotation alternates Claude Code and Codex');
+    assert.equal(container.querySelector('[data-provider="codex"] .dispatch-arbiter').getAttribute('title'), 'Next verdict writer · click to pin');
+  });
+});
+
+test('an arbiter state without seats (a Praxis older than 2026-12-10) keeps the pins on Claude Code and Codex only', async () => {
+  await mounted({arbiter: {preference: 'auto', next: 'cli:claude-code'}, onSetArbiter() {}}, async container => {
+    assert.equal(container.querySelector('[data-provider="antigravity"] .dispatch-arbiter'), null);
+    assert.ok(container.querySelector('[data-provider="codex"] .dispatch-arbiter'));
+    assert.equal(container.querySelector('[data-provider="claude-code"] .dispatch-arbiter').getAttribute('title'), 'Next verdict writer · click to pin');
+  });
+});
+
 test('the local model is a logo node at the foot of the provider column, on its own spoke from the hub, with no arbiter pin and no pill row', async () => {
   const opened = [];
   const arbiter = {preference: 'auto', next: 'cli:codex', seats: ['cli:claude-code', 'cli:codex']};

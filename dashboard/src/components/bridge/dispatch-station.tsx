@@ -40,6 +40,7 @@ import {
   type CouncilBenchState,
   getCouncilArbiter,
   setCouncilArbiter,
+  inAutoArbiterRotation,
   isLiveSession,
   isAggregatorVoice,
   sessionKind,
@@ -274,8 +275,17 @@ export function DispatchStation() {
   const handleSetArbiter = useCallback(
     async (seat: ArbiterSeat) => {
       const target = arbiter?.preference === seat ? "auto" : seat;
+      // Un-pinning a seat outside auto's rotation (Antigravity) cannot keep it
+      // as the next writer, and only Praxis knows which rotation seat is due:
+      // that state waits for Praxis's answer.
       setArbiter((prev) =>
-        prev ? { ...prev, preference: target, next: target === "auto" ? prev.next : target } : prev,
+        !prev
+          ? prev
+          : target !== "auto"
+            ? { ...prev, preference: target, next: target }
+            : inAutoArbiterRotation(prev, prev.next)
+              ? { ...prev, preference: target }
+              : prev,
       );
       try {
         setArbiter(await setCouncilArbiter(target));

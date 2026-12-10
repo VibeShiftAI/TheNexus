@@ -342,13 +342,36 @@ export function tokenUsageForCouncilResponse(item: {
 
 // ── Council arbiter (bridge Ops control) ────────────────────────────────
 
-export type ArbiterSeat = "cli:claude-code" | "cli:codex";
+/**
+ * A CLI seat the council arbiter can pin as its verdict writer. Praxis added
+ * Antigravity on 2026-12-10 (its ARBITER_SEATS); "auto" still alternates
+ * Claude Code and Codex only (AUTO_ARBITER_SEATS), as automatic model choices
+ * never pick Antigravity.
+ */
+export type ArbiterSeat = "cli:claude-code" | "cli:codex" | "cli:antigravity";
 export type ArbiterPreference = ArbiterSeat | "auto";
+
+/** What a Praxis older than 2026-12-10 accepts as a pin, and what "auto" alternates between. */
+export const TWO_CLI_ARBITER_SEATS: readonly ArbiterSeat[] = ["cli:claude-code", "cli:codex"];
 
 export interface CouncilArbiterState {
     preference: ArbiterPreference;
     /** The seat that would write the verdict for a council convened now. */
     next: ArbiterSeat;
+    /** The seats Praxis accepts as a pin. An older Praxis omits it and accepts Claude Code and Codex only. */
+    seats?: ArbiterSeat[];
+    /** The seats "auto" alternates between. */
+    autoSeats?: ArbiterSeat[];
+}
+
+/** The seats a pin may name: what Praxis reports, or the two an older Praxis accepts. */
+export function pinnableArbiterSeats(state: CouncilArbiterState): readonly ArbiterSeat[] {
+    return state.seats ?? TWO_CLI_ARBITER_SEATS;
+}
+
+/** True when "auto" can hand `seat` the verdict, so un-pinning it does not keep it writing. */
+export function inAutoArbiterRotation(state: CouncilArbiterState, seat: ArbiterSeat): boolean {
+    return (state.autoSeats ?? TWO_CLI_ARBITER_SEATS).includes(seat);
 }
 
 export async function getCouncilArbiter(): Promise<CouncilArbiterState> {
