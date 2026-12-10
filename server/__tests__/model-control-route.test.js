@@ -355,6 +355,37 @@ describe('model control route', () => {
             .toMatchObject({ codexModel: 'gpt-5.5', thinkingLevel: 'low' });
     });
 
+    test('keeps the Antigravity CLI and the hosted Gemini API apart as agent backends', async () => {
+        // "antigravity" runs the agy CLI; "gemini" is Praxis's in-process Gemini API loop.
+        const settings = {};
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', require('../routes/model-control')({ db: {
+            getModelControlSetting: async key => settings[key],
+            setModelControlSetting: async (key, value) => { settings[key] = value; },
+        } }));
+        handle = await listen(app);
+        const url = handle.baseUrl + '/api/model-control/agent-backend';
+        const save = async (body) => {
+            const put = await requestJson(url, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+            });
+            expect(put).toEqual({ status: 200, body });
+            expect(await requestJson(url)).toEqual(put);
+            expect(settings.agent_backend).toEqual(body);
+        };
+        await save({ backend: 'antigravity', fallbacks: [] });
+        await save({ backend: 'gemini', fallbacks: ['antigravity', 'codex'] });
+        await save({ backend: 'antigravity', fallbacks: ['gemini'] });
+        await save({ backend: 'codex', fallbacks: ['antigravity', 'claude-code', 'gemini'] });
+        // Neither name stands in for the other, and a name of neither is refused.
+        const google = await requestJson(url, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backend: 'google' }),
+        });
+        expect(google.status).toBe(400);
+        expect(settings.agent_backend).toEqual({ backend: 'codex', fallbacks: ['antigravity', 'claude-code', 'gemini'] });
+    });
+
     test('reads and updates the chat config (backend + models + thinking level)', async () => {
         useRegistry();
         const settings = {};
