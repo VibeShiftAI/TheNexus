@@ -2,9 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Cpu, Loader2 } from "lucide-react";
+import { ModelCatalogNotes } from "@/components/model-catalog-note";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
 import {
     CHAT_THINKING_LABELS,
     CHAT_THINKING_LEVELS,
+    REGISTRY_EXECUTORS,
     getModelRoles,
     upsertModelRole,
     getModelControlState,
@@ -65,6 +68,9 @@ export function ModelRoleManager({ compact = false }: { compact?: boolean }) {
     const [savingRole, setSavingRole] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    // The Subscription CLIs group is built from the same registry
+    // (server/services/model-registry.js cliAssignmentOptions).
+    const available = useAvailableModels();
 
     const load = async () => {
         const [r, s] = await Promise.all([getModelRoles(), getModelControlState(null)]);
@@ -121,6 +127,7 @@ export function ModelRoleManager({ compact = false }: { compact?: boolean }) {
                 <h3 className="text-sm font-semibold text-slate-200">Call-site Roles</h3>
                 <span className="text-[11px] text-slate-500">— which model each Praxis function uses</span>
             </div>
+            <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} className="mb-2" />
             {loading ? (
                 <div className="flex items-center gap-2 text-xs text-slate-500"><Loader2 size={12} className="animate-spin" /> Loading…</div>
             ) : (

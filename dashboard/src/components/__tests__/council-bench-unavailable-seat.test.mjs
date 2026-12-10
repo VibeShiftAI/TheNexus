@@ -2,12 +2,15 @@
 // Gemini models included, and it refuses to save a bench naming any other
 // (bench-config.ts). A saved seat that left the catalog, such as an
 // Antigravity model agy stopped listing, is flagged on its chip and named in
-// words with what to do, before a save is refused.
+// words with what to do, before a save is refused. Praxis lists the CLI seats
+// from the model registry, so a stale or missing CLI list is said on the card.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CouncilBenchControls } from '../council-bench-controls.tsx';
+import { resetAvailableModels } from '../../hooks/use-available-models.ts';
+import { MODEL_REGISTRY } from '../../../test/fixtures/model-registry.mjs';
 
 const seat = (id, label, kind = 'cli') => ({ id, kind, label, ...(kind === 'cli' ? { model: id.split('/')[1] } : {}) });
 const NEON = seat('cli:antigravity/gemini-4-neon', 'Antigravity · Gemini 4 Neon');
@@ -18,13 +21,18 @@ const RETIRED = seat('cli:antigravity/gemini-4-argon', 'Antigravity · gemini-4-
 const BEST_FREE = seat('openrouter:best-free', 'Best free model (today: Example)', 'openrouter');
 const CATALOG = { cli: [ASTRA, OPUS, NEON], openrouter: [BEST_FREE] };
 
-async function render(t, benches) {
-    t.mock.method(globalThis, 'fetch', async () => Response.json({ benches, catalog: CATALOG, defaultPreset: benches[0].name }));
+// `registry` is what /api/model-control/available-models returns (the card's list notes read it).
+async function render(t, benches, { registry = MODEL_REGISTRY } = {}) {
+    resetAvailableModels();
+    t.mock.method(globalThis, 'fetch', async (url) => String(url) === '/api/model-control/available-models'
+        ? Response.json(registry)
+        : Response.json({ benches, catalog: CATALOG, defaultPreset: benches[0].name }));
     const node = document.createElement('div');
     document.body.append(node);
     const root = createRoot(node);
     await act(async () => root.render(React.createElement(CouncilBenchControls)));
-    return { node, async unmount() { await act(async () => root.unmount()); node.remove(); } };
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    return { node, async unmount() { await act(async () => root.unmount()); node.remove(); resetAvailableModels(); } };
 }
 
 test('an Antigravity seat agy no longer lists is flagged and named, with the save refusal and the fix', async (t) => {
@@ -67,6 +75,29 @@ test('an aggregator off the seat list is named too; a bench of listed seats show
         const warnings = [...view.node.querySelectorAll('[data-unavailable-seats]')];
         assert.equal(warnings.length, 1, 'only the bench with an unlisted seat warns');
         assert.match(warnings[0].textContent, /^Antigravity · gemini-4-argon is not on the council seat list/);
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('a stale Antigravity list is named on the council card with its next step; fresh lists add nothing', async (t) => {
+    const benches = [{ name: 'council-default', isDefault: true, references: [NEON, ASTRA], aggregator: OPUS }];
+    const fresh = await render(t, benches);
+    try {
+        assert.equal(fresh.node.querySelectorAll('[data-model-catalog]').length, 0);
+    } finally {
+        await fresh.unmount();
+    }
+
+    const agy = { ...MODEL_REGISTRY.executors.antigravity, stale: '`agy models` failed: timed out', fetchedAt: '2026-12-08T10:15:00.000Z' };
+    const view = await render(t, benches, { registry: { ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, antigravity: agy } } });
+    try {
+        const notes = [...view.node.querySelectorAll('[data-model-catalog]')];
+        assert.deepEqual(notes.map((n) => [n.getAttribute('data-model-catalog'), n.getAttribute('data-executor')]), [['stale', 'antigravity']]);
+        assert.ok(notes[0].textContent.startsWith('Antigravity model list is stale: `agy models` failed: timed out; last read '));
+        assert.ok(notes[0].textContent.endsWith('to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis.'));
+        // The seats stay as saved beside the note.
+        assert.ok([...view.node.querySelectorAll('span[title]')].some((s) => s.getAttribute('title') === NEON.id));
     } finally {
         await view.unmount();
     }

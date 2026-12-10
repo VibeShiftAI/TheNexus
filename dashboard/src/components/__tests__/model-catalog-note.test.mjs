@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
-import { ModelCatalogNote } from "../model-catalog-note.tsx";
+import { ModelCatalogNote, ModelCatalogNotes } from "../model-catalog-note.tsx";
 import { modelCatalogStatus } from "../../hooks/use-available-models.ts";
 import { formatWhen } from "../../lib/local-model.ts";
 import { MODEL_REGISTRY } from "../../../test/fixtures/model-registry.mjs";
@@ -169,4 +169,107 @@ test("a registry Praxis has not rewritten for more than a day reads as expired, 
     // The reason Praxis recorded for a stale entry is the more specific one, so it wins over age.
     const marked = { ...available, registry: { ...registry, executors: { ...registry.executors, antigravity: { ...registry.executors.antigravity, stale: "`agy models` failed: timed out" } } } };
     assert.equal(modelCatalogStatus(marked, "antigravity", later).reason, "`agy models` failed: timed out");
+});
+
+// ModelCatalogNotes: the pickers that offer every CLI's models at once
+// (Call-site roles, the model ladder, council seats).
+const CLIS = ["claude-code", "codex", "antigravity"];
+
+function mountNotes(available, now) {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const statuses = CLIS.map((cli) => modelCatalogStatus(available, cli, now));
+    act(() => root.render(createElement(ModelCatalogNotes, { statuses, className: "mb-2" })));
+    return {
+        host,
+        notes: () => [...host.querySelectorAll('[role="note"]')],
+        cleanup() {
+            act(() => root.unmount());
+            host.remove();
+        },
+    };
+}
+
+test("several CLIs' notes: fresh lists add nothing, and only the stale CLI is named", () => {
+    const fresh = mountNotes({ registry: MODEL_REGISTRY, loaded: true, missingReason: null, error: null });
+    try {
+        assert.equal(fresh.host.innerHTML, "");
+    } finally {
+        fresh.cleanup();
+    }
+
+    const available = { registry: withAgy({ stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" }), loaded: true, missingReason: null, error: null };
+    const view = mountNotes(available);
+    const single = mount(modelCatalogStatus(available, "antigravity"));
+    try {
+        const notes = view.notes();
+        assert.equal(notes.length, 1);
+        assert.equal(notes[0].getAttribute("data-executor"), "antigravity");
+        assert.equal(notes[0].outerHTML, single.note().outerHTML.replace(/\bmt-1\b/, "mb-2"), "the same note a single-CLI picker shows");
+    } finally {
+        view.cleanup();
+        single.cleanup();
+    }
+});
+
+test("a missing registry is one note naming every CLI, with the step to build it", () => {
+    const reason = "no model registry file at /Volumes/Projects/Praxis/data/model-registry.json (Praxis has not written one yet)";
+    const view = mountNotes({ registry: null, loaded: true, missingReason: reason, error: null });
+    try {
+        const notes = view.notes();
+        assert.equal(notes.length, 1, "the same reason and step are said once");
+        assert.equal(notes[0].getAttribute("data-model-catalog"), "missing");
+        assert.equal(notes[0].getAttribute("data-executor"), "claude-code codex antigravity");
+        assert.equal(
+            notes[0].textContent,
+            `Claude Code, Codex and Antigravity model lists are missing: ${reason}. Praxis builds the model registry when it starts and at its daily Executor CLI and model check (5:15 AM ET); to build it now, run ${REFRESH} on the Mac running Praxis.`,
+        );
+        assert.match(notes[0].className, /\bmb-2\b/);
+    } finally {
+        view.cleanup();
+    }
+});
+
+test("a registry the dashboard could not load is one note pointing at the Nexus API", () => {
+    const view = mountNotes({ registry: null, loaded: true, missingReason: null, error: "the Nexus API answered 502" });
+    try {
+        const notes = view.notes();
+        assert.equal(notes.length, 1);
+        assert.equal(
+            notes[0].textContent,
+            "Claude Code, Codex and Antigravity model lists are missing: the dashboard could not load it (the Nexus API answered 502). "
+                + "The dashboard asks again when a model picker next appears (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.",
+        );
+        assert.equal(notes[0].querySelector("code"), null);
+    } finally {
+        view.cleanup();
+    }
+});
+
+test("different problems keep one note per CLI, in the picker's order, each with its own last read", () => {
+    const { codex: _codex, ...withoutCodex } = MODEL_REGISTRY.executors;
+    const mixed = {
+        registry: { ...MODEL_REGISTRY, executors: { ...withoutCodex, antigravity: { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out" } } },
+        loaded: true,
+        missingReason: null,
+        error: null,
+    };
+    const view = mountNotes(mixed);
+    try {
+        assert.deepEqual(view.notes().map((n) => [n.getAttribute("data-executor"), n.getAttribute("data-model-catalog")]), [["codex", "missing"], ["antigravity", "stale"]]);
+    } finally {
+        view.cleanup();
+    }
+
+    // An expired registry makes every list stale, but each CLI keeps its own last read, so nothing is merged.
+    const written = "2026-12-08T10:15:00.000Z";
+    const expired = { registry: { ...MODEL_REGISTRY, generatedAt: written }, loaded: true, missingReason: null, error: null };
+    const old = mountNotes(expired, Date.parse(written) + 25 * 3_600_000);
+    try {
+        assert.deepEqual(old.notes().map((n) => n.getAttribute("data-executor")), CLIS);
+        assert.ok(old.notes().every((n) => n.getAttribute("data-model-catalog") === "stale"));
+    } finally {
+        old.cleanup();
+    }
 });

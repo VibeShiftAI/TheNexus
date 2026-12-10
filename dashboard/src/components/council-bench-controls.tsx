@@ -34,6 +34,9 @@ import {
     type CouncilBench,
     type CouncilBenchCatalog,
 } from "@/lib/council";
+import { ModelCatalogNotes } from "@/components/model-catalog-note";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { REGISTRY_EXECUTORS } from "@/lib/model-control";
 
 /** Draft state per bench, so edits can be reviewed before they are written. */
 interface Draft {
@@ -311,6 +314,8 @@ export function CouncilBenchControls() {
     const [saving, setSaving] = useState<string | null>(null);
     const [errors, setErrors] = useState<Record<string, string | null>>({});
     const [loadError, setLoadError] = useState<string | null>(null);
+    // Praxis lists the CLI seats from the same registry file (src/council/bench-config.ts cliSeatMenu).
+    const available = useAvailableModels();
 
     const adopt = useCallback((next: { benches: CouncilBench[]; catalog: CouncilBenchCatalog }) => {
         setBenches(next.benches);
@@ -386,6 +391,7 @@ export function CouncilBenchControls() {
                     Choose council contributors and the model that aggregates their responses.
                     Opus 5 is the minimum. A selected aggregator model takes precedence over the legacy arbiter rotation.
                 </p>
+                <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map((executor) => modelCatalogStatus(available, executor))} className="mt-2" />
             </div>
             <div className="grid gap-4 p-4 lg:grid-cols-2">
                 {benches.map((bench) => {

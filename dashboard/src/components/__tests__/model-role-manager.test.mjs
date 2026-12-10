@@ -12,6 +12,8 @@ import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 
 import { ModelRoleManager } from "../model-role-manager.tsx";
+import { resetAvailableModels } from "../../hooks/use-available-models.ts";
+import { MODEL_REGISTRY } from "../../../test/fixtures/model-registry.mjs";
 
 const option = (backend, cli, id, label, efforts) => id
     ? { value: `cli:${backend}/${id}`, label: `${label} (${cli})`, backend, efforts }
@@ -51,12 +53,18 @@ function resolvedRole(role, assignment) {
     };
 }
 
-async function mount(assignments) {
+// The card also reads the model registry (/api/model-control/available-models)
+// for its stale or missing list notes; `registry` is what that request returns.
+async function mount(assignments, { registry = MODEL_REGISTRY } = {}) {
     const original = globalThis.fetch;
     const saved = new Map(Object.entries(assignments));
     const puts = [];
+    resetAvailableModels();
     globalThis.fetch = async (url, init = {}) => {
         const path = String(url);
+        if (path === "/api/model-control/available-models") {
+            return { ok: true, status: 200, json: async () => registry };
+        }
         if (init.method === "PUT") {
             const role = decodeURIComponent(path.split("/roles/")[1]);
             const body = JSON.parse(init.body);
@@ -86,7 +94,7 @@ async function mount(assignments) {
         puts,
         select: (name) => host.querySelector(`select[aria-label="${name}"]`),
         resolved: () => [...host.querySelectorAll("[data-role-resolved]")].map((n) => n.textContent),
-        cleanup: () => { act(() => root.unmount()); host.remove(); globalThis.fetch = original; },
+        cleanup: () => { act(() => root.unmount()); host.remove(); globalThis.fetch = original; resetAvailableModels(); },
     };
 }
 
@@ -201,6 +209,34 @@ test("a saved assignment the picker does not offer stays visible as saved, with 
         assert.equal(view.select("ingestion.summary thinking level"), null);
         assert.equal(view.select("brain.chat model").value, "alias:local_default");
         assert.equal(view.select("brain.chat thinking level"), null);
+    } finally {
+        view.cleanup();
+    }
+});
+
+// The Subscription CLIs group comes from the model registry, so a stale or
+// missing CLI list is said on the card, with the next step.
+test("a stale Antigravity list is named on the roles card; fresh lists add nothing", async () => {
+    const fresh = await mount({ "ingestion.summary": "cli:antigravity/gemini-4-neon@high" });
+    try {
+        assert.equal(fresh.host.querySelectorAll("[data-model-catalog]").length, 0);
+    } finally {
+        fresh.cleanup();
+    }
+
+    const agy = { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" };
+    const view = await mount(
+        { "ingestion.summary": "cli:antigravity/gemini-4-neon@high" },
+        { registry: { ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, antigravity: agy } } },
+    );
+    try {
+        const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
+        assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["stale", "antigravity"]]);
+        assert.ok(notes[0].textContent.startsWith("Antigravity model list is stale: `agy models` failed: timed out; last read "));
+        assert.ok(notes[0].textContent.endsWith("to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."));
+        // The saved role still reopens as its model and level beside the note.
+        assert.equal(view.select("ingestion.summary model").value, "cli:antigravity/gemini-4-neon");
+        assert.equal(view.select("ingestion.summary thinking level").value, "high");
     } finally {
         view.cleanup();
     }

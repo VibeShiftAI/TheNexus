@@ -12,6 +12,8 @@ import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 
 import { ModelLadderSettings, automaticOptionLabel } from "../model-ladder-settings.tsx";
+import { resetAvailableModels } from "../../hooks/use-available-models.ts";
+import { MODEL_REGISTRY } from "../../../test/fixtures/model-registry.mjs";
 
 const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6-luna"];
 const VIEW = {
@@ -45,10 +47,18 @@ const VIEW = {
 
 const position = (n) => `Position ${n} · complexity ${n}`;
 
-async function mount(view) {
+// The card also reads the model registry (/api/model-control/available-models)
+// for its stale or missing list notes; `registry` is what that request returns.
+async function mount(view, { registry = MODEL_REGISTRY } = {}) {
     const original = globalThis.fetch;
     const puts = [];
-    globalThis.fetch = async (_url, init = {}) => {
+    resetAvailableModels();
+    globalThis.fetch = async (url, init = {}) => {
+        if (String(url) === "/api/model-control/available-models") {
+            return registry
+                ? { ok: true, status: 200, json: async () => registry }
+                : { ok: false, status: 404, json: async () => ({ error: "no model registry file yet" }) };
+        }
         if (init.method === "PUT") {
             const body = JSON.parse(init.body);
             puts.push(body);
@@ -67,7 +77,7 @@ async function mount(view) {
         puts,
         select: (name) => host.querySelector(`select[aria-label="${name}"]`),
         group: (name) => host.querySelector(`[role="group"][aria-label="${name}"]`),
-        cleanup: () => { act(() => root.unmount()); host.remove(); globalThis.fetch = original; },
+        cleanup: () => { act(() => root.unmount()); host.remove(); globalThis.fetch = original; resetAvailableModels(); },
     };
 }
 
@@ -292,5 +302,36 @@ test("an Antigravity pick saves as its cli:antigravity value, and moving a first
         // The saved ladder reloads with the picks in place.
         assert.equal(view.select(`${position(3)}: first choice`).value, "cli:antigravity/claude-opus-5-5");
         assert.equal(view.select(`${position(2)}: fallback`).value, "cli:antigravity/gemini-4-neon");
+    } finally { view.cleanup(); }
+});
+
+// Praxis builds each position's menu from the model registry it writes, so a
+// stale or missing list is said on the card, with the next step.
+const REFRESH = "curl -X POST http://127.0.0.1:54322/api/models/available/refresh";
+
+test("a stale Antigravity list is named on the ladder card with its next step; fresh lists add nothing", async () => {
+    const fresh = await mount(VIEW);
+    try {
+        assert.equal(fresh.host.querySelectorAll("[data-model-catalog]").length, 0);
+    } finally { fresh.cleanup(); }
+
+    const agy = { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" };
+    const view = await mount(VIEW, { registry: { ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, antigravity: agy } } });
+    try {
+        const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
+        assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["stale", "antigravity"]]);
+        assert.ok(notes[0].textContent.startsWith("Antigravity model list is stale: `agy models` failed: timed out; last read "));
+        assert.ok(notes[0].textContent.endsWith(`to read it now, run ${REFRESH} on the Mac running Praxis.`));
+        assert.ok(view.select(`${position(1)}: first choice`), "the positions stay editable beside the note");
+    } finally { view.cleanup(); }
+});
+
+test("with no registry the ladder card says so once for every CLI, with the step to build it", async () => {
+    const view = await mount(VIEW, { registry: null });
+    try {
+        const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
+        assert.equal(notes.length, 1);
+        assert.equal(notes[0].getAttribute("data-executor"), "claude-code codex antigravity");
+        assert.ok(notes[0].textContent.startsWith("Claude Code, Codex and Antigravity model lists are missing: no model registry file yet. Praxis builds the model registry when it starts"));
     } finally { view.cleanup(); }
 });

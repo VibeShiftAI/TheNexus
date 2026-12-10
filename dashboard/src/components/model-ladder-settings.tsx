@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ModelCatalogNotes } from "@/components/model-catalog-note";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { REGISTRY_EXECUTORS } from "@/lib/model-control";
 
 /** One ladder position as Praxis serves it: one per complexity level, 1 to 5. */
 interface PositionView {
@@ -92,6 +95,9 @@ export function ModelLadderSettings() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [saved, setSaved] = useState(false);
+    // Praxis builds each position's menu from the same registry file
+    // (src/routing/ladder-settings.ts, LADDER_EXECUTORS: Claude Code, Codex, Antigravity).
+    const available = useAvailableModels();
     function apply(body: LadderView) {
         setView(body);
         setChoices(Object.fromEntries((body.positions || []).map(p => [p.position, { model: p.model, fallback: p.fallback || 'auto' }])));
@@ -138,6 +144,7 @@ export function ModelLadderSettings() {
             <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic looks on Claude Code, then Codex.</p></div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
+        <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} />
         {!view && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
         {olderPraxis && <p role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">Praxis is running an older version without a position per complexity level, so the ladder can&apos;t be edited here until Praxis restarts. Routing keeps the ladder it has.</p>}
         {positions.length > 0 && <><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">{positions.map(p => {
