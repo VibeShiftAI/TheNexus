@@ -196,6 +196,25 @@ test("a change made in the settings modal repaints the header control", async ()
     }
 });
 
+test("the header selects Antigravity and saves the chosen CLI display model", async () => {
+    const api = setup();
+    const header = mount(createElement(ChatModelControl));
+    try {
+        await settle();
+        click(openPicker(header.container).querySelector('[data-backend="antigravity"]'));
+        assert.match(popover().textContent, /resumes its own history/);
+        click([...popover().querySelectorAll("button")].find(button => button.textContent.includes("Switch anyway")));
+        await settle();
+        const model = "Gemini 4 Argon (Low)";
+        click([...popover().querySelectorAll("[data-model]")].find(button => button.getAttribute("data-model") === model));
+        await settle();
+        assert.deepEqual(api.writes().map(write => write.body), [{ backend: "antigravity" }, { antigravityModel: model }]);
+        assert.equal(indicator(header.container).textContent, model);
+    } finally {
+        teardown(api, header);
+    }
+});
+
 test("a backend switch is confirmed first; a model switch inside the backend is not", async () => {
     const api = setup();
     const header = mount(createElement(ChatModelControl));

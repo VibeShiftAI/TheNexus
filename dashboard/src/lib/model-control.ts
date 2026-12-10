@@ -184,11 +184,12 @@ export async function getCredentialRouting(): Promise<CredentialRoutingState> {
     return response.json();
 }
 
-export type AgentBackend = "codex" | "claude-code" | "gemini";
-export const AGENT_BACKENDS: AgentBackend[] = ["codex", "claude-code", "gemini"];
+export type AgentBackend = "codex" | "claude-code" | "antigravity" | "gemini";
+export const AGENT_BACKENDS: AgentBackend[] = ["codex", "claude-code", "antigravity", "gemini"];
 export const AGENT_BACKEND_LABELS: Record<AgentBackend, string> = {
     codex: "Codex CLI (ChatGPT subscription)",
     "claude-code": "Claude Code CLI (Claude subscription)",
+    antigravity: "Antigravity CLI (signed-in account)",
     gemini: "Gemini API (per-token)",
 };
 
@@ -197,11 +198,12 @@ export interface AgentBackendConfig {
     fallbacks: AgentBackend[];
 }
 
-export type ChatBackend = "claude-code" | "codex" | "off";
-export const CHAT_BACKENDS: ChatBackend[] = ["claude-code", "codex", "off"];
+export type ChatBackend = "claude-code" | "codex" | "antigravity" | "off";
+export const CHAT_BACKENDS: ChatBackend[] = ["claude-code", "codex", "antigravity", "off"];
 export const CHAT_BACKEND_LABELS: Record<ChatBackend, string> = {
     "claude-code": "Claude session (Claude subscription)",
     codex: "Codex session (ChatGPT subscription)",
+    antigravity: "Antigravity session (signed-in account)",
     off: "Legacy routed LLM (per-token)",
 };
 
@@ -584,6 +586,7 @@ export interface ChatConfig {
     /** Chat-only model overrides; empty string = the executor's default-model chain. */
     claudeModel: string;
     codexModel: string;
+    antigravityModel?: string;
     thinkingLevel: ChatThinkingLevel;
     /**
      * Tiers the effective chat model supports, in ascending order and always

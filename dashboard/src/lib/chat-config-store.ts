@@ -18,7 +18,7 @@ import {
     getChatConfig,
     saveChatConfig,
     formatClaudeModelName,
-    registryModels,
+    registryPickerOptions,
     LEGACY_CHAT_THINKING_LEVELS,
     CHAT_BACKEND_LABELS,
     type AvailableModels,
@@ -40,7 +40,7 @@ export function chatModelSuggestions(
     registry: AvailableModels | null | undefined,
     backend: ChatCliBackend,
 ): string[] {
-    return registryModels(registry, backend, { currentOnly: true }).map((model) => model.id);
+    return registryPickerOptions(registry, backend).filter(model => !model.older).map(model => model.value);
 }
 
 /** Suggestions for the config's backend with the configured slug always present (first when unlisted). */
@@ -56,12 +56,14 @@ export function chatModelChoices(
 
 export const CHAT_MODEL_PLACEHOLDER: Record<ChatCliBackend, string> = {
     "claude-code": "Default (follows dispatch claude-default)",
+    antigravity: "Default (Antigravity CLI model)",
     codex: "Default (dispatch codex-default / CLI default)",
 };
 
 /** Compact backend names for the header popover, where the full label is too wide. */
 export const CHAT_BACKEND_SHORT_LABELS: Record<ChatBackend, string> = {
     "claude-code": "Claude",
+    antigravity: "Antigravity",
     codex: "Codex",
     off: "Routed",
 };
@@ -81,8 +83,15 @@ export const CHAT_CONFIG_APPLY_NOTICE =
 export const CHAT_BACKEND_SWITCH_WARNING =
     "Switching the chat executor starts a FRESH CLI session — this conversation's continuity is lost.";
 
+export function chatBackendSwitchWarning(backend: ChatBackend): string {
+    return backend === "antigravity"
+        ? "Antigravity resumes its own history for this conversation. Its first turn starts a new CLI session."
+        : CHAT_BACKEND_SWITCH_WARNING;
+}
+
 /** Which ChatConfig field holds the model override for a backend. */
-export function chatModelField(backend: ChatBackend): "claudeModel" | "codexModel" | null {
+export function chatModelField(backend: ChatBackend): "claudeModel" | "codexModel" | "antigravityModel" | null {
+    if (backend === "antigravity") return "antigravityModel";
     if (backend === "codex") return "codexModel";
     if (backend === "claude-code") return "claudeModel";
     return null;
@@ -91,7 +100,7 @@ export function chatModelField(backend: ChatBackend): "claudeModel" | "codexMode
 /** The model slug actually in force for the config's active backend ("" = executor default). */
 export function activeChatModel(config: ChatConfig): string {
     const field = chatModelField(config.backend);
-    return field ? config[field].trim() : "";
+    return field ? (config[field] ?? "").trim() : "";
 }
 
 /** Human name for a slug: claude-* through `formatClaudeModelName`, others verbatim. */

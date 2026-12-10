@@ -318,11 +318,10 @@ export default function ModelControlPage() {
         setSavingAgentBackend(true);
         setError(null);
         try {
-            // Chain: primary → chosen fallback → the rest; gemini is always
-            // the implicit last resort server-side.
-            const fallbacks = [
+            // Preserve the existing fallback order for the other primary backends.
+            const fallbacks = primary === "antigravity" ? [] : [
                 ...(fallback && fallback !== primary ? [fallback] : []),
-                ...AGENT_BACKENDS.filter(b => b !== primary && b !== fallback),
+                ...AGENT_BACKENDS.filter(b => b !== primary && b !== fallback && b !== "antigravity"),
             ];
             const saved = await setAgentBackend({ backend: primary, fallbacks });
             setState(prev => ({ ...prev, agentBackend: saved }));
@@ -671,7 +670,7 @@ export default function ModelControlPage() {
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Chat Backend</div>
                                 <div className="text-sm text-slate-500">
-                                    Your primary chat responder: a permanent CLI session with the full toolset (resumes across messages, compacts after 2h idle), or the legacy routed LLM. CLI failures fall back to the legacy loop automatically.
+                                    Choose a signed-in CLI that resumes your conversation across messages, or the legacy routed LLM. Antigravity reports sign-in, quota, and connection failures in chat.
                                 </div>
                             </div>
                         </div>
@@ -703,7 +702,7 @@ export default function ModelControlPage() {
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Agent Backend</div>
                                 <div className="text-sm text-slate-500">
-                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). Falls through automatically on usage limits; Gemini API is always the final fallback.
+                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). An Antigravity primary reports CLI failures directly. Other primaries follow the configured fallback chain.
                                 </div>
                             </div>
                         </div>
@@ -726,17 +725,17 @@ export default function ModelControlPage() {
                             </select>
                             <label className="text-xs text-slate-400">Fallback</label>
                             <select
-                                value={state.agentBackend?.fallbacks?.[0] || ""}
+                                value={state.agentBackend?.backend === "antigravity" ? "" : state.agentBackend?.fallbacks?.[0] || ""}
                                 onChange={(event) =>
                                     void updateAgentBackend(
                                         (state.agentBackend?.backend || "codex") as AgentBackend,
                                         event.target.value as AgentBackend | "",
                                     )
                                 }
-                                disabled={savingAgentBackend || loading}
+                                disabled={savingAgentBackend || loading || state.agentBackend?.backend === "antigravity"}
                                 className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 outline-none focus:border-cyan-500 disabled:opacity-50"
                             >
-                                <option value="">(straight to Gemini API)</option>
+                                <option value="">{state.agentBackend?.backend === "antigravity" ? "None" : "(straight to Gemini API)"}</option>
                                 {AGENT_BACKENDS.filter(b => b !== (state.agentBackend?.backend || "codex")).map(backend => (
                                     <option key={backend} value={backend}>{AGENT_BACKEND_LABELS[backend]}</option>
                                 ))}

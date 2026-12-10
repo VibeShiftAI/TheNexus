@@ -6,9 +6,10 @@ import { ChatBackend, CHAT_BACKENDS, CHAT_THINKING_LABELS } from "@/lib/model-co
 import { useChatConfig } from "@/hooks/use-chat-config";
 import { useAvailableModels } from "@/hooks/use-available-models";
 import {
-    CHAT_BACKEND_SWITCH_WARNING,
+    chatBackendSwitchWarning,
     CHAT_CONFIG_APPLY_NOTICE,
     CHAT_MODEL_PLACEHOLDER,
+    CHAT_BACKEND_SHORT_LABELS,
     chatBackendOptionLabel,
     chatModelChoices,
     chatModelField,
@@ -36,7 +37,7 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
     // Keep the free-text field in step with whatever the store holds — either
     // this section's own save, or one made from the header control.
     const activeField = config ? chatModelField(config.backend) : null;
-    const activeModel = config && activeField ? config[activeField] : "";
+    const activeModel = config && activeField ? config[activeField] ?? "" : "";
     useEffect(() => {
         setModelDraft(activeModel);
     }, [activeModel]);
@@ -66,7 +67,7 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
         // the first write is still in flight — without this guard that queues a
         // duplicate PUT of the same slug.
         if (!config || !activeField || saving) return;
-        const confirmed = config[activeField];
+        const confirmed = config[activeField] ?? "";
         const next = modelDraft.trim();
         if (next === confirmed) return;
         const saved = await apply({ [activeField]: next });
@@ -100,7 +101,7 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
             </div>
 
             {/* Executor picker */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
                 {CHAT_BACKENDS.map(backend => (
                     <button
                         key={backend}
@@ -123,7 +124,7 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                         <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                         <span>
                             Switch the chat executor to {chatBackendOptionLabel(pendingBackend, config)}?{" "}
-                            {CHAT_BACKEND_SWITCH_WARNING}
+                            {chatBackendSwitchWarning(pendingBackend)}
                         </span>
                     </p>
                     <div className="flex gap-2">
@@ -148,7 +149,7 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                     {/* Model override for the active backend */}
                     <div>
                         <label className="block text-sm font-medium text-slate-300 mb-2">
-                            {activeBackend === "codex" ? "Codex Model" : "Claude Model"}
+                            {CHAT_BACKEND_SHORT_LABELS[activeBackend]} Model
                         </label>
                         <input
                             type="text"

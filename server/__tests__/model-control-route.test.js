@@ -327,6 +327,30 @@ describe('model control route', () => {
         expect(bad.status).toBe(400);
     });
 
+    test('round-trips signed-in Antigravity selections and preserves the previous chat model', async () => {
+        useRegistry();
+        const settings = { chat_codex_model: { model: 'gpt-5.5' } };
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', require('../routes/model-control')({ db: {
+            getModelControlSetting: async key => settings[key],
+            setModelControlSetting: async (key, value) => { settings[key] = value; },
+        } }));
+        handle = await listen(app);
+        const check = async (route, body) => {
+            const url = handle.baseUrl + '/api/model-control/' + route;
+            const put = await requestJson(url, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+            });
+            expect(put).toMatchObject({ status: 200, body });
+            expect(await requestJson(url)).toEqual(put);
+        };
+        await check('chat-config', { backend: 'antigravity', antigravityModel: 'Gemini 4 Argon (High)' });
+        await check('agent-backend', { backend: 'antigravity', fallbacks: [] });
+        await check('chat-backend', { backend: 'codex' });
+        expect((await requestJson(handle.baseUrl + '/api/model-control/chat-config')).body.codexModel).toBe('gpt-5.5');
+    });
+
     test('reads and updates the chat config (backend + models + thinking level)', async () => {
         useRegistry();
         const settings = {};

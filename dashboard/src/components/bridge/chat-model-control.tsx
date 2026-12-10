@@ -24,7 +24,7 @@ import { useChatConfig } from "@/hooks/use-chat-config";
 import { useAvailableModels } from "@/hooks/use-available-models";
 import {
     CHAT_BACKEND_SHORT_LABELS,
-    CHAT_BACKEND_SWITCH_WARNING,
+    chatBackendSwitchWarning,
     CHAT_CONFIG_APPLY_NOTICE,
     activeChatModel,
     chatModelChoices,
@@ -128,7 +128,7 @@ export function ChatModelControl() {
         if (!config) return;
         const field = chatModelField(config.backend);
         // Same backend, same CLI session: no confirmation needed.
-        if (!field || config[field].trim() === slug) return;
+        if (!field || (config[field] ?? "").trim() === slug) return;
         void apply({ [field]: slug } as Partial<ChatConfig>);
     };
 
@@ -192,7 +192,7 @@ export function ChatModelControl() {
                                     <AlertTriangle size={12} className="mt-0.5 shrink-0" />
                                     <span>
                                         Switch to {CHAT_BACKEND_SHORT_LABELS[pendingBackend]}?{" "}
-                                        {CHAT_BACKEND_SWITCH_WARNING}
+                                        {chatBackendSwitchWarning(pendingBackend)}
                                     </span>
                                 </p>
                                 <div className="flex gap-1.5">
@@ -216,7 +216,7 @@ export function ChatModelControl() {
                             <div className="space-y-2">
                                 <div>
                                     <div className="mb-1 text-[9px] uppercase tracking-wide text-slate-500">Executor</div>
-                                    <div className="grid grid-cols-3 gap-1">
+                                    <div className="grid grid-cols-2 gap-1">
                                         {CHAT_BACKENDS.map((backend) => (
                                             <button
                                                 key={backend}

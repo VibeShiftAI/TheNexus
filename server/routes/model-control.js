@@ -98,7 +98,7 @@ function listAntigravityModels() {
  * "codex" = standing Codex session) or "off" = the legacy in-process
  * routed-LLM loop. Read by Praxis's /api/chat handler (cached 60s there).
  */
-const CHAT_BACKENDS = ['claude-code', 'codex', 'off'];
+const CHAT_BACKENDS = ['claude-code', 'codex', 'antigravity', 'off'];
 const CHAT_BACKEND_DEFAULT = 'claude-code';
 async function getChatBackend(db) {
     const setting = await db.getModelControlSetting('chat_backend');
@@ -135,7 +135,8 @@ async function getChatModel(db, key) {
  * override if set, otherwise the executor's default-model chain. This is what
  * the thinking tiers must be computed against, not the (often empty) override.
  */
-async function getEffectiveChatModel(db, backend, claudeModel, codexModel) {
+async function getEffectiveChatModel(db, backend, claudeModel, codexModel, antigravityModel) {
+    if (backend === 'antigravity') return antigravityModel || await getCliDefaultModel(db, 'antigravity_default_model');
     if (backend === 'codex') return codexModel || await getCliDefaultModel(db, 'codex_default_model');
     if (backend === 'claude-code') return claudeModel || await getClaudeDefaultModel(db);
     return '';
@@ -146,20 +147,24 @@ async function getChatConfig(db) {
     const backend = await getChatBackend(db);
     const claudeModel = await getChatModel(db, 'chat_claude_model');
     const codexModel = await getChatModel(db, 'chat_codex_model');
+    const antigravityModel = await getChatModel(db, 'chat_antigravity_model');
     const storedLevel = await getChatThinkingLevel(db);
 
-    const effectiveModel = await getEffectiveChatModel(db, backend, claudeModel, codexModel);
+    const effectiveModel = await getEffectiveChatModel(db, backend, claudeModel, codexModel, antigravityModel);
     // An EMPTY model means codex will pick its own default, which we can't
     // name — so we have no capability data for it. Fall back to the
     // conservative floor, NOT the full union: Praxis forwards this selection
     // verbatim, and codex's default could be a model that 400s on max/ultra.
     // Better to under-offer a tier than to kill the turn.
-    const thinkingTiers = thinkingTiersForModelId(effectiveModel) || CONSERVATIVE_THINKING_TIERS;
+    const thinkingTiers = backend === 'antigravity'
+        ? ['default', ...(modelRegistry.registryEfforts(effectiveModel, ['antigravity']) || [])]
+        : thinkingTiersForModelId(effectiveModel) || CONSERVATIVE_THINKING_TIERS;
 
     return {
         backend,
         claudeModel,
         codexModel,
+        ...(antigravityModel || backend === 'antigravity' ? { antigravityModel } : {}),
         // Clamp, don't 400: a level picked for one model (say "max" on Fable 5)
         // must not survive a switch to a model whose backend would reject it.
         // Codex forwards this straight to the OpenAI API, which 400s an
@@ -235,7 +240,7 @@ async function getThinkingLevels(db) {
  * Backend chain for Praxis's autonomous system-agent runs. Codex-first
  * (ChatGPT subscription), Claude Code next, Gemini API as the last resort.
  */
-const AGENT_BACKENDS = ['codex', 'claude-code', 'gemini'];
+const AGENT_BACKENDS = ['codex', 'claude-code', 'antigravity', 'gemini'];
 const AGENT_BACKEND_DEFAULT = { backend: 'codex', fallbacks: ['claude-code', 'gemini'] };
 async function getAgentBackendConfig(db) {
     const setting = await db.getModelControlSetting('agent_backend');
@@ -547,7 +552,7 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
             if ('thinkingLevel' in body && !CHAT_THINKING_LEVELS.includes(body.thinkingLevel)) {
                 return res.status(400).json({ error: `thinkingLevel must be one of: ${CHAT_THINKING_LEVELS.join(', ')}` });
             }
-            for (const field of ['claudeModel', 'codexModel']) {
+            for (const field of ['claudeModel', 'codexModel', 'antigravityModel']) {
                 if (field in body && typeof body[field] !== 'string') {
                     return res.status(400).json({ error: `${field} must be a string (empty = executor default)` });
                 }
@@ -556,6 +561,7 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
             if ('thinkingLevel' in body) await db.setModelControlSetting('chat_thinking_level', { level: body.thinkingLevel });
             if ('claudeModel' in body) await db.setModelControlSetting('chat_claude_model', { model: body.claudeModel.trim() });
             if ('codexModel' in body) await db.setModelControlSetting('chat_codex_model', { model: body.codexModel.trim() });
+            if ('antigravityModel' in body) await db.setModelControlSetting('chat_antigravity_model', { model: body.antigravityModel.trim() });
             notifyPraxisStateDoc('chat-config');
             res.json(await getChatConfig(db));
         } catch (error) {
