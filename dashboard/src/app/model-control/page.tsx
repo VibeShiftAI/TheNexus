@@ -270,6 +270,13 @@ export default function ModelControlPage() {
     const claudeOptions = useMemo(() => registryPickerOptions(registry, "claude-code"), [registry]);
     const codexOptions = useMemo(() => registryPickerOptions(registry, "codex"), [registry]);
     const antigravityOptions = useMemo(() => registryPickerOptions(registry, "antigravity"), [registry]);
+    // A variant name agy lists today ("Gemini 4 Neon (High)"), for the thinking
+    // section's example of where agy's effort lives; a hand-written example
+    // went stale once agy's model list moved on.
+    const agyVariantExample = useMemo(
+        () => antigravityOptions.find(option => !option.older && /\(.+\)$/.test(option.label))?.label ?? null,
+        [antigravityOptions],
+    );
     // Thinking rows: the current Claude and Codex models, plus any model that
     // already has a stored level, so a saved value can always be changed.
     const thinkingRows = useMemo(() => {
@@ -702,7 +709,7 @@ export default function ModelControlPage() {
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Agent Backend</div>
                                 <div className="text-sm text-slate-500">
-                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). An Antigravity primary reports CLI failures directly. Other primaries follow the configured fallback chain.
+                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). An Antigravity primary runs the Antigravity default model below and has no fallback: a failed agy run (sign-in, quota or connection) is reported as failed, so choose another primary when work must move on regardless. Other primaries follow the fallback here, then the Gemini API.
                                 </div>
                             </div>
                         </div>
@@ -816,7 +823,7 @@ export default function ModelControlPage() {
                             <div>
                                 <div className="text-base font-semibold text-white">Antigravity Default Model</div>
                                 <div className="text-sm text-slate-500">
-                                    Used for antigravity (agy) dispatches without a per-task or per-slot model override. Billed to the Google subscription.
+                                    Used for antigravity (agy) dispatches without a per-task or per-slot model override, for agent runs while Antigravity is the agent primary, and for Antigravity chat unless chat settings name a model. Billed to the Google subscription.
                                 </div>
                             </div>
                         </div>
@@ -846,9 +853,11 @@ export default function ModelControlPage() {
                         <div>
                             <div className="text-base font-semibold text-white">Per-Model Thinking Level</div>
                             <div className="text-sm text-slate-500">
-                                Default reasoning effort per model, applied by every Praxis executor flow (task dispatch, QA, corrections, chat)
-                                when the dispatch has no explicit level. Antigravity has no thinking-level knob — its effort is baked into the
-                                model display name (&ldquo;Gemini 3.1 Pro (High)&rdquo;), so it is not listed here.
+                                Default reasoning effort per model, applied by Claude Code and Codex flows (task dispatch, QA, corrections, chat)
+                                when the dispatch has no explicit level. Antigravity runs never read these, a Claude model run through agy
+                                included: agy takes its effort from the model variant it runs
+                                {agyVariantExample ? <> (for example &ldquo;{agyVariantExample}&rdquo;)</> : null}, chosen with the model in each
+                                Antigravity menu and set by the position on the ladder, so it is not listed here.
                             </div>
                         </div>
                     </div>
