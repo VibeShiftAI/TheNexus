@@ -867,7 +867,9 @@ export function defaultTokenUsageOptions(home = os.homedir()): TokenUsageService
 
 // Kept on globalThis so a dev-server re-evaluation of this module joins the
 // existing cache and in-flight refresh instead of starting a second scan.
-const SHARED_KEY = Symbol.for("thenexus.dashboard.token-usage-service.v3");
+// The version changes with the body's shape (v4: Antigravity's signalMissing),
+// so a reload after such a change starts a service that builds the new body.
+const SHARED_KEY = Symbol.for("thenexus.dashboard.token-usage-service.v4");
 
 export function sharedTokenUsageService(): TokenUsageService {
   const slot = globalThis as unknown as Record<symbol, TokenUsageService | undefined>;
