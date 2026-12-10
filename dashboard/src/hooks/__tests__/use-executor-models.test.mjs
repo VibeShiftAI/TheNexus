@@ -19,12 +19,13 @@ const OPTIONS_STATE = {
     antigravityDefault: "Gemini 4 Argon (High)",
 };
 
-async function render(registry) {
+async function render(registry, { registryStatus } = {}) {
     resetAvailableModels();
     const original = globalThis.fetch;
     globalThis.fetch = async (url) => {
         const path = String(url);
         if (path === "/api/model-control/available-models") {
+            if (registryStatus) return { ok: false, status: registryStatus, json: async () => ({}) };
             return registry
                 ? { ok: true, status: 200, json: async () => registry }
                 : { ok: false, status: 404, json: async () => ({ error: "no model registry yet" }) };
@@ -76,9 +77,55 @@ test("Claude, Codex and Antigravity options come from the model registry", async
         const agy = view.get().optionsFor("antigravity");
         assert.ok(agy.options.some((o) => o.id === "Gemini 4 Argon (High)"), "agy options are display names");
         assert.ok(agy.options.every((o) => o.provider === undefined), "agy spends the Google subscription, not a key");
+        // A fresh list carries a fresh catalog state, so the picker shows no note.
+        assert.deepEqual(agy.catalog, { kind: "fresh", executor: "antigravity", cli: "Antigravity" });
 
         // OpenRouter is outside the registry and still reads the discovered roster.
         assert.deepEqual(view.get().optionsFor("openrouter").options.map((o) => o.id), ["z-ai/glm-5.2:free"]);
+        assert.equal(view.get().optionsFor("openrouter").catalog, null, "OpenRouter has no registry list to describe");
+    } finally {
+        view.cleanup();
+    }
+});
+
+test("a stale Antigravity list keeps its models and carries Praxis's reason and last read", async () => {
+    const stale = {
+        ...MODEL_REGISTRY,
+        executors: {
+            ...MODEL_REGISTRY.executors,
+            antigravity: { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" },
+        },
+    };
+    const view = await render(stale);
+    try {
+        const agy = view.get().optionsFor("antigravity");
+        assert.ok(agy.options.some((o) => o.id === "Gemini 4 Argon (High)"), "the last list stays offered");
+        assert.equal(agy.listMissing, false);
+        assert.deepEqual(agy.catalog, {
+            kind: "stale",
+            executor: "antigravity",
+            cli: "Antigravity",
+            reason: "`agy models` failed: timed out",
+            fetchedAt: "2026-12-08T10:15:00.000Z",
+        });
+        assert.equal(view.get().optionsFor("codex").catalog.kind, "fresh", "only the stale CLI is flagged");
+    } finally {
+        view.cleanup();
+    }
+});
+
+test("a failed registry request says the dashboard could not load it", async () => {
+    const view = await render(null, { registryStatus: 500 });
+    try {
+        const agy = view.get().optionsFor("antigravity");
+        assert.equal(agy.listMissing, true);
+        assert.deepEqual(agy.catalog, {
+            kind: "missing",
+            executor: "antigravity",
+            cli: "Antigravity",
+            cause: "load-failed",
+            reason: "the dashboard could not load it (the Nexus API answered 500)",
+        });
     } finally {
         view.cleanup();
     }
@@ -94,6 +141,14 @@ test("a missing registry offers no invented list and says so", async () => {
         }
         assert.equal(view.get().optionsFor("claude-code").fallback, "claude-opus-5-5", "the saved default still shows");
         assert.equal(view.get().optionsFor("openrouter").listMissing, false);
+        // The server's 404 explanation reaches the picker as the missing reason.
+        assert.deepEqual(view.get().optionsFor("antigravity").catalog, {
+            kind: "missing",
+            executor: "antigravity",
+            cli: "Antigravity",
+            cause: "no-registry",
+            reason: "no model registry yet",
+        });
     } finally {
         view.cleanup();
     }

@@ -1,10 +1,13 @@
 // A model registry in the shape GET /api/model-control/available-models serves
 // (Praxis src/models/registry.ts writes it). Shared by the picker tests.
+// It stands for a registry Praxis has just written: pickers read one more than
+// a day old as expired (hooks/use-available-models.ts modelCatalogStatus), so
+// it is stamped when the suite loads. Tests of an old registry set their own.
 const EXTENDED = ["low", "medium", "high", "xhigh", "max"];
 
 export const MODEL_REGISTRY = {
     schemaVersion: 1,
-    generatedAt: "2026-10-30T12:00:00.000Z",
+    generatedAt: new Date().toISOString(),
     executors: {
         "claude-code": {
             executor: "claude-code",

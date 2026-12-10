@@ -21,7 +21,8 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, Check, ChevronDown, Cpu, Loader2 } from "lucide-react";
 
 import { useChatConfig } from "@/hooks/use-chat-config";
-import { useAvailableModels } from "@/hooks/use-available-models";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { ModelCatalogNote } from "@/components/model-catalog-note";
 import {
     CHAT_BACKEND_SHORT_LABELS,
     chatBackendSwitchWarning,
@@ -29,7 +30,6 @@ import {
     activeChatModel,
     chatModelChoices,
     chatModelField,
-    chatModelSuggestions,
     chatModelIndicatorLabel,
     chatThinkingTiers,
     formatChatModelName,
@@ -42,7 +42,8 @@ const OPTION_OFF = "border-slate-800 bg-slate-900/60 text-slate-400 hover:border
 
 export function ChatModelControl() {
     const { config, loading, saving, error, savedAt, apply, reload } = useChatConfig();
-    const { registry, loaded: registryLoaded } = useAvailableModels();
+    const available = useAvailableModels();
+    const { registry } = available;
     const [open, setOpen] = useState(false);
     const [pendingBackend, setPendingBackend] = useState<ChatBackend | null>(null);
     const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
@@ -238,9 +239,8 @@ export function ChatModelControl() {
                                 {config.backend !== "off" && (
                                     <div>
                                         <div className="mb-1 text-[9px] uppercase tracking-wide text-slate-500">Model</div>
-                                        {registryLoaded && !chatModelSuggestions(registry, config.backend).length && (
-                                            <p className="mb-1 text-[10px] text-slate-500">Model list not available yet</p>
-                                        )}
+                                        {/* A stale or missing model list says why and how to read it again (the popover's 10px type). */}
+                                        <ModelCatalogNote status={modelCatalogStatus(available, config.backend)} className="mb-1 text-[10px]!" />
                                         <div className="grid grid-cols-2 gap-1">
                                             {chatModelChoices(registry, config).map((slug) => (
                                                 <button

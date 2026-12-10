@@ -550,6 +550,53 @@ describe('model control route', () => {
         expect(missing.status).toBe(404);
     });
 
+    test('says why there is no model registry when available-models 404s', async () => {
+        const fs = require('fs');
+        const os = require('os');
+        const path = require('path');
+        const { resetModelRegistryCache } = require('../services/model-registry');
+        const createModelControlRouter = require('../routes/model-control');
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', createModelControlRouter({ db: {} }));
+        handle = await listen(app);
+        const url = `${handle.baseUrl}/api/model-control/available-models`;
+
+        // No file yet: the reason names the path Praxis writes.
+        const absent = process.env.PRAXIS_MODEL_REGISTRY_PATH;
+        const none = await requestJson(url);
+        expect(none).toEqual({ status: 404, body: { error: `no model registry file at ${absent} (Praxis has not written one yet)` } });
+
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-model-registry-unusable-'));
+        const previous = process.env.PRAXIS_MODEL_REGISTRY_PATH;
+        try {
+            // A half-written file: the reason says it could not be read, and why.
+            const truncated = path.join(dir, 'truncated.json');
+            fs.writeFileSync(truncated, '{"schemaVersion": 1, "executors": ');
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = truncated;
+            resetModelRegistryCache();
+            const broken = await requestJson(url);
+            expect(broken.status).toBe(404);
+            expect(broken.body.error).toContain(`the model registry file at ${truncated} could not be read (`);
+            expect(broken.body.error).toMatch(/could not be read \(.+\)$/);
+
+            // A file in another shape: the reason says which shape it expected.
+            const otherShape = path.join(dir, 'other-shape.json');
+            fs.writeFileSync(otherShape, JSON.stringify({ schemaVersion: 2, generatedAt: '2026-12-10T10:00:00.000Z' }));
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = otherShape;
+            resetModelRegistryCache();
+            const wrong = await requestJson(url);
+            expect(wrong).toEqual({
+                status: 404,
+                body: { error: `the model registry file at ${otherShape} is not a schemaVersion 1 registry with an executors list` },
+            });
+        } finally {
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = previous;
+            resetModelRegistryCache();
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
     test('updates global and project role aliases', async () => {
         const db = {
             upsertModelAlias: jest.fn(async (record) => ({ alias: record.alias, ...record })),

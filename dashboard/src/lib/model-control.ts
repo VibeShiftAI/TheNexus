@@ -439,6 +439,20 @@ export interface RegistryPickerOption {
  * "Claude Opus 5.5"; Antigravity values are agy display names, one per effort,
  * because agy pins display names, not ids.
  */
+/**
+ * A model agy lists today with its level in the name ("Gemini 4 Neon (High)"),
+ * for notes that say where agy's level lives; null without a registry. Taken
+ * from the registry because a hand-written example went stale once agy's
+ * model list moved on.
+ */
+export function agyVariantExample(registry: AvailableModels | null | undefined): string | null {
+    for (const model of registryModels(registry, "antigravity", { currentOnly: true })) {
+        const name = Object.values(model.displayByEffort || {})[0];
+        if (name) return name;
+    }
+    return null;
+}
+
 export function registryPickerOptions(
     registry: AvailableModels | null | undefined,
     executor: RegistryExecutor,

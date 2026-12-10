@@ -20,7 +20,7 @@ function registryPath() {
     return typeof fromEnv === 'string' && fromEnv.trim() ? fromEnv.trim() : DEFAULT_REGISTRY_PATH;
 }
 
-let cached = null; // { file, mtimeMs, registry }
+let cached = null; // { file, mtimeMs, registry, problem }
 
 /** The registry, re-read only when the file changes; null when Praxis has not written one. */
 function readModelRegistry() {
@@ -29,14 +29,35 @@ function readModelRegistry() {
     try { mtimeMs = fs.statSync(file).mtimeMs; } catch { return null; }
     if (cached && cached.file === file && cached.mtimeMs === mtimeMs) return cached.registry;
     let registry = null;
+    let problem = null;
     try {
         const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'));
         if (parsed && parsed.schemaVersion === 1 && parsed.executors) registry = parsed;
+        else problem = `the model registry file at ${file} is not a schemaVersion 1 registry with an executors list`;
     } catch (error) {
         console.warn('[ModelRegistry] unreadable registry file:', error.message);
+        problem = `the model registry file at ${file} could not be read (${error.message})`;
     }
-    cached = { file, mtimeMs, registry };
+    cached = { file, mtimeMs, registry, problem };
     return registry;
+}
+
+/**
+ * Why there is no usable registry, in words a model picker can show, or null
+ * when readModelRegistry() returns one. The /available-models 404 carries it
+ * so the dashboard can say what is missing rather than "not available yet".
+ */
+function registryMissingReason() {
+    const file = registryPath();
+    try {
+        fs.statSync(file);
+    } catch (error) {
+        if (error && error.code === 'ENOENT') return `no model registry file at ${file} (Praxis has not written one yet)`;
+        return `the model registry file at ${file} could not be opened (${(error && error.code) || 'unknown error'})`;
+    }
+    if (readModelRegistry()) return null;
+    if (cached && cached.file === file && cached.problem) return cached.problem;
+    return `the model registry file at ${file} could not be read`;
 }
 
 /** Listed models for one CLI, its current picker first; [] without a registry. */
@@ -147,5 +168,6 @@ module.exports = {
     antigravityDisplayNames,
     cliAssignmentOptions,
     registrySource,
+    registryMissingReason,
     resetModelRegistryCache,
 };

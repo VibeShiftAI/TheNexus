@@ -492,10 +492,15 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
     });
 
     // The whole registry: every model each executor CLI offers (Praxis
-    // src/models/registry.ts). The dashboard's model pickers read this.
+    // src/models/registry.ts). The dashboard's model pickers read this. A 404
+    // says why there is none (no file yet, unreadable file) so the pickers can
+    // show the reason beside the next step.
     router.get('/available-models', (_req, res) => {
         const registry = modelRegistry.readModelRegistry();
-        if (!registry) return res.status(404).json({ error: modelRegistry.registrySource('codex') });
+        if (!registry) {
+            const reason = modelRegistry.registryMissingReason() || modelRegistry.registrySource('codex');
+            return res.status(404).json({ error: reason });
+        }
         res.json(registry);
     });
 
