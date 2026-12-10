@@ -268,6 +268,8 @@ export function ChatModelControl() {
                                         {/* A stale or missing model list says why and how to read it again (the popover's 10px type).
                                             The buttons offer current models only, so a list of older ones counts as missing. */}
                                         <ModelCatalogNote status={modelCatalogStatus(available, config.backend, { currentOnly: true })} className="mb-1 text-[10px]!" />
+                                        {/* Names wrap rather than cut: agy names end in their level ("Gemini 4 Carbon (High)"),
+                                            so a cut name hides the one part that tells the buttons apart, and a phone has no hover title. */}
                                         <div className="grid grid-cols-2 gap-1">
                                             {chatModelChoices(registry, config).map((slug) => (
                                                 <button
@@ -278,7 +280,7 @@ export function ChatModelControl() {
                                                     onClick={() => pickModel(slug)}
                                                     disabled={saving}
                                                     title={slug}
-                                                    className={`${OPTION_BASE} truncate ${
+                                                    className={`${OPTION_BASE} break-words leading-tight ${
                                                         activeChatModel(config) === slug ? OPTION_ON : OPTION_OFF
                                                     }`}
                                                 >
