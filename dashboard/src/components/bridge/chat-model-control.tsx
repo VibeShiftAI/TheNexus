@@ -239,8 +239,9 @@ export function ChatModelControl() {
                                 {config.backend !== "off" && (
                                     <div>
                                         <div className="mb-1 text-[9px] uppercase tracking-wide text-slate-500">Model</div>
-                                        {/* A stale or missing model list says why and how to read it again (the popover's 10px type). */}
-                                        <ModelCatalogNote status={modelCatalogStatus(available, config.backend)} className="mb-1 text-[10px]!" />
+                                        {/* A stale or missing model list says why and how to read it again (the popover's 10px type).
+                                            The buttons offer current models only, so a list of older ones counts as missing. */}
+                                        <ModelCatalogNote status={modelCatalogStatus(available, config.backend, { currentOnly: true })} className="mb-1 text-[10px]!" />
                                         <div className="grid grid-cols-2 gap-1">
                                             {chatModelChoices(registry, config).map((slug) => (
                                                 <button

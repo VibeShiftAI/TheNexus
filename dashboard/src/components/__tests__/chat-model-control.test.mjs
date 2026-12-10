@@ -491,6 +491,31 @@ test("an Antigravity chat with a stale model list says why and when it was last 
     }
 });
 
+test("a chat CLI that lists only older models says so in both surfaces, since both offer current models", async () => {
+    const olderOnly = {
+        ...MODEL_REGISTRY,
+        executors: {
+            ...MODEL_REGISTRY.executors,
+            antigravity: { ...MODEL_REGISTRY.executors.antigravity, models: MODEL_REGISTRY.executors.antigravity.models.map((m) => ({ ...m, current: false })) },
+        },
+    };
+    const api = setup({ registry: olderOnly, config: { backend: "antigravity", antigravityModel: "Gemini 4 Argon (High)" } });
+    const header = mount(createElement(ChatModelControl));
+    const settings = mount(createElement(ChatSettingsSection, { reloadKey: true }));
+    try {
+        await settle();
+        const dialog = openPicker(header.container);
+        assert.deepEqual([...dialog.querySelectorAll("[data-model]")].map((b) => b.getAttribute("data-model")), ["Gemini 4 Argon (High)"], "only the saved value is offered");
+        for (const [where, root] of [["header", dialog], ["settings", settings.container]]) {
+            const note = root.querySelector("[data-model-catalog]");
+            assert.equal(note?.dataset.modelCatalog ?? null, "missing", where);
+            assert.ok(note.textContent.startsWith("Antigravity model list is missing: the model registry lists only older Antigravity models, and this picker offers current ones. "), where);
+        }
+    } finally {
+        teardown(api, header, settings);
+    }
+});
+
 test("the settings thinking note says where agy's level lives when Antigravity fronts the chat, with a variant agy lists today", async () => {
     const api = setup({ config: { backend: "antigravity", antigravityModel: "gemini-4-argon", thinkingTiers: ["default", "medium", "high", "low"] } });
     const settings = mount(createElement(ChatSettingsSection, { reloadKey: true }));

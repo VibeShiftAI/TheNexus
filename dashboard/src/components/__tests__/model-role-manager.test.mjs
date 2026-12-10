@@ -241,3 +241,20 @@ test("a stale Antigravity list is named on the roles card; fresh lists add nothi
         view.cleanup();
     }
 });
+
+// The card lists current models only (cliAssignmentOptions), so a CLI whose
+// list holds older models alone has nothing to offer and says so.
+test("a CLI that lists only older models is named on the roles card", async () => {
+    const olderOnly = { ...MODEL_REGISTRY.executors.codex, models: MODEL_REGISTRY.executors.codex.models.map((m) => ({ ...m, current: false })) };
+    const view = await mount(
+        { "ingestion.summary": "cli:antigravity/gemini-4-neon@high" },
+        { registry: { ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, codex: olderOnly } } },
+    );
+    try {
+        const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
+        assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["missing", "codex"]]);
+        assert.ok(notes[0].textContent.startsWith("Codex model list is missing: the model registry lists only older Codex models, and this picker offers current ones. "));
+    } finally {
+        view.cleanup();
+    }
+});

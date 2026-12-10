@@ -125,7 +125,7 @@ test("a failed request says the dashboard could not load the list and points at 
         assert.equal(
             view.note().textContent,
             "Antigravity model list is missing: the dashboard could not load it (the Nexus API answered 502). "
-                + "The dashboard asks again when a model picker next appears (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.",
+                + "The dashboard asks again when a model picker next appears or this window comes back into view (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.",
         );
         assert.equal(view.note().querySelector("code")?.textContent ?? null, null, "no Praxis command for a dashboard-side failure");
     } finally {
@@ -135,15 +135,20 @@ test("a failed request says the dashboard could not load the list and points at 
     assert.equal(modelCatalogStatus({ registry: MODEL_REGISTRY, loaded: true, missingReason: null, error: "the Nexus API answered 502" }, "antigravity").kind, "fresh");
 });
 
-test("a registry Praxis has not rewritten for more than a day reads as expired, with the next step", () => {
-    // Praxis rewrites the file at its daily check, and when it starts if the file is more than a day old.
+test("a registry no daily check has rewritten (more than 26 hours old) reads as expired, with the next step", () => {
+    // Praxis rewrites the file at its daily check (5:15 AM ET), and when it starts if the file is more
+    // than a day old. The check's writes are not exactly 24 hours apart: the day clocks fall back is
+    // 25 hours long, and the check waits up to 15 minutes for busy CLIs before it writes.
     const written = "2026-12-08T10:15:00.000Z";
     const registry = { ...MODEL_REGISTRY, generatedAt: written };
     const available = { registry, loaded: true, missingReason: null, error: null };
-    const day = 24 * 3_600_000;
-    assert.equal(modelCatalogStatus(available, "antigravity", Date.parse(written) + day).kind, "fresh", "a day old is still within Praxis's own limit");
+    const hour = 3_600_000;
+    const at = (ms) => Date.parse(written) + ms;
+    assert.equal(modelCatalogStatus(available, "antigravity", at(24 * hour + 13 * 60_000)).kind, "fresh", "the next check waited for a busy CLI");
+    assert.equal(modelCatalogStatus(available, "antigravity", at(25 * hour + 15 * 60_000)).kind, "fresh", "the day clocks fall back, plus the busy wait");
+    assert.equal(modelCatalogStatus(available, "antigravity", at(26 * hour)).kind, "fresh", "26 hours is the limit");
 
-    const later = Date.parse(written) + day + 60_000;
+    const later = at(26 * hour + 60_000);
     const status = modelCatalogStatus(available, "antigravity", later);
     assert.deepEqual(status, {
         kind: "stale",
@@ -169,6 +174,48 @@ test("a registry Praxis has not rewritten for more than a day reads as expired, 
     // The reason Praxis recorded for a stale entry is the more specific one, so it wins over age.
     const marked = { ...available, registry: { ...registry, executors: { ...registry.executors, antigravity: { ...registry.executors.antigravity, stale: "`agy models` failed: timed out" } } } };
     assert.equal(modelCatalogStatus(marked, "antigravity", later).reason, "`agy models` failed: timed out");
+});
+
+test("a registry's age is judged when it was read, so a page left open does not call this morning's file expired", () => {
+    const written = "2026-12-08T10:15:00.000Z";
+    const hour = 3_600_000;
+    const available = { registry: { ...MODEL_REGISTRY, generatedAt: written }, loaded: true, missingReason: null, error: null, readAt: Date.parse(written) + 2 * hour };
+    // No time given: the read time decides, whatever the clock says at render.
+    assert.equal(modelCatalogStatus(available, "antigravity").kind, "fresh");
+    assert.equal(modelCatalogStatus({ ...available, readAt: Date.parse(written) + 27 * hour }, "antigravity").kind, "stale", "a file already expired when read says so");
+    assert.equal(modelCatalogStatus(available, "antigravity", { now: Date.parse(written) + 27 * hour }).kind, "stale", "a time given wins");
+});
+
+test("a picker of current models says so when its CLI lists only older ones", () => {
+    const olderModels = MODEL_REGISTRY.executors.antigravity.models.map((m) => ({ ...m, current: false }));
+    const available = { registry: withAgy({ models: olderModels }), loaded: true, missingReason: null, error: null };
+    assert.equal(modelCatalogStatus(available, "antigravity").kind, "fresh", "pickers that offer older models still have a list");
+    const status = modelCatalogStatus(available, "antigravity", { currentOnly: true });
+    assert.deepEqual(status, {
+        kind: "missing",
+        executor: "antigravity",
+        cli: "Antigravity",
+        cause: "empty",
+        reason: "the model registry lists only older Antigravity models, and this picker offers current ones",
+    });
+    const view = mount(status);
+    try {
+        assert.equal(
+            view.note().textContent,
+            "Antigravity model list is missing: the model registry lists only older Antigravity models, and this picker offers current ones. "
+                + `Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run ${REFRESH} on the Mac running Praxis.`,
+        );
+    } finally {
+        view.cleanup();
+    }
+
+    const staleOlder = { ...available, registry: withAgy({ models: olderModels, stale: "`agy models` failed: timed out" }) };
+    assert.equal(
+        modelCatalogStatus(staleOlder, "antigravity", { currentOnly: true }).reason,
+        "the model registry lists only older Antigravity models, and this picker offers current ones (Praxis could not refresh it: `agy models` failed: timed out)",
+    );
+    const fresh = { registry: MODEL_REGISTRY, loaded: true, missingReason: null, error: null };
+    assert.equal(modelCatalogStatus(fresh, "antigravity", { currentOnly: true }).kind, "fresh", "a list with current models says nothing");
 });
 
 // ModelCatalogNotes: the pickers that offer every CLI's models at once
@@ -239,7 +286,7 @@ test("a registry the dashboard could not load is one note pointing at the Nexus 
         assert.equal(
             notes[0].textContent,
             "Claude Code, Codex and Antigravity model lists are missing: the dashboard could not load it (the Nexus API answered 502). "
-                + "The dashboard asks again when a model picker next appears (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.",
+                + "The dashboard asks again when a model picker next appears or this window comes back into view (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.",
         );
         assert.equal(notes[0].querySelector("code"), null);
     } finally {
@@ -265,7 +312,8 @@ test("different problems keep one note per CLI, in the picker's order, each with
     // An expired registry makes every list stale, but each CLI keeps its own last read, so nothing is merged.
     const written = "2026-12-08T10:15:00.000Z";
     const expired = { registry: { ...MODEL_REGISTRY, generatedAt: written }, loaded: true, missingReason: null, error: null };
-    const old = mountNotes(expired, Date.parse(written) + 25 * 3_600_000);
+    // 27 hours: past the 26-hour limit (25 hours is still on schedule on the day clocks fall back).
+    const old = mountNotes(expired, Date.parse(written) + 27 * 3_600_000);
     try {
         assert.deepEqual(old.notes().map((n) => n.getAttribute("data-executor")), CLIS);
         assert.ok(old.notes().every((n) => n.getAttribute("data-model-catalog") === "stale"));

@@ -29,7 +29,7 @@ const DAILY_CHECK = "its daily Executor CLI and model check (5:15 AM ET)";
 
 // The Nexus API's default port (server/server.js listens on PORT or 4000).
 const LOAD_FAILED_STEP =
-  "The dashboard asks again when a model picker next appears (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.";
+  "The dashboard asks again when a model picker next appears or this window comes back into view (reload the page to ask now); if it keeps failing, check that the Nexus API on port 4000 is running.";
 
 export interface ModelCatalogNoteProps {
   /** One CLI's list state; null, undefined or `fresh` renders nothing. */

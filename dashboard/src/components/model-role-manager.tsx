@@ -127,7 +127,8 @@ export function ModelRoleManager({ compact = false }: { compact?: boolean }) {
                 <h3 className="text-sm font-semibold text-slate-200">Call-site Roles</h3>
                 <span className="text-[11px] text-slate-500">— which model each Praxis function uses</span>
             </div>
-            <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} className="mb-2" />
+            {/* The CLI groups list current models only (cliAssignmentOptions), so a list of older ones counts as missing. */}
+            <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor, { currentOnly: true }))} className="mb-2" />
             {loading ? (
                 <div className="flex items-center gap-2 text-xs text-slate-500"><Loader2 size={12} className="animate-spin" /> Loading…</div>
             ) : (

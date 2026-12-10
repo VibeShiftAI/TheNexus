@@ -172,8 +172,9 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                             Chat-only override — leave empty to follow the dispatch default model. Any slug is
                             accepted here; the viewer header offers the common ones.
                         </p>
-                        {/* A stale or missing model list says why and how to read it again. */}
-                        <ModelCatalogNote status={modelCatalogStatus(available, activeBackend)} className="mt-1" />
+                        {/* A stale or missing model list says why and how to read it again. The
+                            suggestions are current models only, so a list of older ones counts as missing. */}
+                        <ModelCatalogNote status={modelCatalogStatus(available, activeBackend, { currentOnly: true })} className="mt-1" />
                     </div>
 
                     {/* Thinking level — tiers come from the server's per-model
