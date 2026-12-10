@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 
-import { ModelLadderSettings, automaticOptionLabel } from "../model-ladder-settings.tsx";
+import { ModelLadderSettings, automaticFallbackFor, automaticOptionLabel } from "../model-ladder-settings.tsx";
 import { resetAvailableModels } from "../../hooks/use-available-models.ts";
 import { MODEL_REGISTRY } from "../../../test/fixtures/model-registry.mjs";
 
@@ -242,8 +242,10 @@ test("the Automatic label: the model it runs, none with the reason in either CLI
 // Antigravity CLI lists, saved as cli:antigravity/<agy id> because agy lists
 // Claude models under Claude Code's ids. Praxis names the CLI per model, so
 // the card groups them under Antigravity and keeps a fallback off its first
-// choice's CLI.
-const AGY = { "cli:antigravity/gemini-4-neon": "Gemini 4 Neon", "cli:antigravity/gemini-4-neon-xhigh": "Gemini 4 Neon (XHigh)", "cli:antigravity/claude-opus-5-5": "Claude Opus 5.5" };
+// choice's CLI. AGY_VIEW is what a Praxis serves until it restarts on the
+// later 2026-12-10 change: "auto" behind each agy model is listed per model,
+// by the agy model's class, and no per-position map comes with it.
+const AGY ={ "cli:antigravity/gemini-4-neon": "Gemini 4 Neon", "cli:antigravity/gemini-4-neon-xhigh": "Gemini 4 Neon (XHigh)", "cli:antigravity/claude-opus-5-5": "Claude Opus 5.5" };
 const AGY_MODELS = [...MODELS, ...Object.keys(AGY)];
 const AGY_VIEW = {
     ...VIEW,
@@ -326,6 +328,51 @@ test("a first choice moved onto a third CLI keeps its chosen fallback; one moved
         assert.deepEqual(view.puts[0].positions[1], { model: "cli:antigravity/gemini-4-neon", fallback: "gpt-6-luna" });
         assert.deepEqual(view.puts[0].positions[4], { model: "gpt-6.2-sol", fallback: "auto" });
     } finally { view.cleanup(); }
+});
+
+// Later on 2026-12-10 Praxis made "auto" behind an Antigravity first choice the
+// position's starting assignment (Praxis src/routing/ladder-settings.ts
+// automaticLadderFallback): a Gemini id reads as a flagship, so "by class" put
+// Opus behind an agy pick at position 1. Praxis serves it per position as
+// antigravityAutomaticFallbacks and leaves agy models out of automaticFallbacks.
+const STARTING = { 1: "claude-haiku-5-5", 2: "claude-sonnet-5-5", 3: "claude-opus-5-5", 4: "claude-opus-5-5", 5: "gpt-6-astra" };
+const AGY_BY_POSITION_VIEW = {
+    ...AGY_VIEW,
+    // Praxis adds each starting model to the models it names, so gpt-6-astra (no longer on the menus) still has a label.
+    labels: { ...AGY_VIEW.labels, "gpt-6-astra": "GPT-6 Astra" },
+    providers: { ...AGY_VIEW.providers, "gpt-6-astra": "Codex" },
+    classes: { ...AGY_VIEW.classes, "gpt-6-astra": "flagship" },
+    automaticFallbacks: VIEW.automaticFallbacks,
+    antigravityAutomaticFallbacks: STARTING,
+};
+
+test("Automatic behind an Antigravity first choice names the position's starting assignment, read per position", async () => {
+    const view = await mount(AGY_BY_POSITION_VIEW);
+    try {
+        const autoText = (n) => view.select(`${position(n)}: fallback`).querySelector('option[value="auto"]').textContent;
+        assert.equal(autoText(5), "Automatic · GPT-6 Astra");
+        // Light at position 1 and mid at 2, where reading the agy model's class named a flagship.
+        await choose(view.select(`${position(1)}: first choice`), "cli:antigravity/gemini-4-neon");
+        await choose(view.select(`${position(2)}: first choice`), "cli:antigravity/gemini-4-neon");
+        assert.deepEqual([1, 2].map(autoText), ["Automatic · Haiku 5.5", "Automatic · Sonnet 5.5"]);
+        assert.doesNotMatch(view.group(position(1)).textContent, /No fallback/);
+        // Back on Claude Code, position 1's Automatic is the same class on Codex again.
+        await choose(view.select(`${position(1)}: first choice`), "claude-haiku-5-5");
+        assert.equal(autoText(1), "Automatic · GPT-6 Luna");
+        assert.match(view.host.textContent, /Behind an Antigravity first choice, Automatic runs the position's starting assignment, so the fallback keeps the position's class\./);
+        assert.doesNotMatch(view.host.textContent, /looks on Claude Code, then Codex/);
+    } finally { view.cleanup(); }
+});
+
+test("automaticFallbackFor: per position behind an Antigravity model, per model otherwise and from a Praxis without the map", () => {
+    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "cli:antigravity/gemini-4-neon"), "claude-haiku-5-5");
+    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 5, "cli:antigravity/gemini-4-neon"), "gpt-6-astra");
+    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "claude-haiku-5-5"), "gpt-6-luna");
+    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "gpt-6.2-astra"), "claude-opus-5-5");
+    // A Praxis from before the change: the per-model value, whatever the position.
+    assert.equal(automaticFallbackFor(AGY_VIEW, 1, "cli:antigravity/gemini-4-neon"), "claude-opus-5-5");
+    assert.equal(automaticFallbackFor({ ...AGY_VIEW, automaticFallbacks: {} }, 1, "cli:antigravity/gemini-4-neon"), undefined);
+    assert.equal(automaticFallbackFor(null, 1, "cli:antigravity/gemini-4-neon"), undefined);
 });
 
 // Praxis builds each position's menu from the model registry it writes, so a

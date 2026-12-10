@@ -39,6 +39,10 @@ const TWO_CLI_LADDER = [
     rung(2, 'claude-code', 'claude-sonnet-5-5', 'medium', { claude: 'claude-sonnet-5-5', codex: 'gpt-6.1-terra' }),
     rung(3, 'claude-code', 'claude-opus-5-5', 'high', { claude: 'claude-opus-5-5', codex: 'gpt-6-astra' }),
 ];
+// The agy rungs below have the empty Claude Code and Codex slots a Praxis from
+// before the later 2026-12-10 change served at an Antigravity position; since
+// then Praxis fills both from the position's one Claude Code or Codex model and
+// its "auto" (see the nominal-text test).
 const AGY_LADDER = [
     ...TWO_CLI_LADDER,
     // Position 4: Gemini 4 Neon first, gpt-6-astra as the named fallback.
@@ -320,6 +324,12 @@ test('the helpers name a model with no thinking level and count agy holds', () =
     assert.deepEqual(LADDER_CLI.antigravity, { name: 'Antigravity', colour: 'fuchsia', hex: '#e879f9', fill: 'rgba(232,121,249,0.10)' });
     assert.equal(shortModel('gemini-pro-orchestrator-argon'), 'pro-orchestrator-argon');
     assert.equal(nominalText(rung(3, 'codex', 'gpt-6-astra', 'high', { claude: 'claude-opus-5-5', codex: null })), 'opus-5-5 / none');
+    // An Antigravity position as Praxis fills it since 2026-12-10: both CLI slots and the agy model, marked.
+    assert.equal(nominalText(rung(4, 'antigravity', 'gemini-4-neon', 'xhigh', { claude: 'claude-opus-5-5', codex: 'gpt-6.2-astra', antigravity: 'gemini-4-neon' })),
+        'opus-5-5 / 6.2-astra / agy 4-neon');
+    // An empty slot there is left out, as an older Praxis's unnamed slot was.
+    assert.equal(nominalText(rung(1, 'antigravity', 'gemini-4-neon', 'medium', { claude: 'claude-haiku-5-5', codex: null, antigravity: 'gemini-4-neon' })),
+        'haiku-5-5 / agy 4-neon');
     assert.equal(
         ladderDescription([rung(4, 'antigravity', 'gemini-4-neon-xhigh', 'default', { claude: null, codex: null, antigravity: 'gemini-4-neon-xhigh' })]),
         'Position 4 runs gemini-4-neon-xhigh on Antigravity with no thinking level.',

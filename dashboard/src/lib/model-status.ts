@@ -144,8 +144,11 @@ export interface LadderRung {
      * A slot is null when the position has no model on that CLI: "auto" found
      * none of the first choice's class there. `antigravity` (an agy id) is
      * present only at a position whose first choice or fallback runs on
-     * Antigravity; there a null Claude Code or Codex slot means the position
-     * names no model on that CLI.
+     * Antigravity; there the Claude Code and Codex slots hold the position's
+     * one Claude Code or Codex model and that model's own "auto" on the other
+     * CLI (Praxis model-router.ts ladderForTier, since 2026-12-10), so a null
+     * slot again means "auto" found no model of the class. A Praxis from
+     * before that change left a slot the position did not name null.
      */
     nominal: { claude: string | null; codex: string | null; antigravity?: string };
     /** True when pressure moved the position off every model it names. */
@@ -184,8 +187,8 @@ export function thinkingWords(level: string): { label: string; phrase: string } 
 /**
  * What the ladder names at a position, in fixed CLI order (Claude Code,
  * Codex, Antigravity). A two-CLI position names both slots, "none" for an
- * empty one. A position with an Antigravity model names only the models it
- * names, the agy one marked, because agy also runs Claude models.
+ * empty one. A position with an Antigravity model names its filled slots and
+ * the agy model, marked, because agy also runs Claude models.
  */
 export function nominalText(rung: LadderRung): string {
     const { claude, codex, antigravity } = rung.nominal;

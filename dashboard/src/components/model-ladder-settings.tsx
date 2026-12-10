@@ -29,10 +29,16 @@ interface LadderView {
     providers?: Record<string, string>;
     /** flagship, mid or light per model. */
     classes?: Record<string, string>;
-    /** What "auto" runs behind each first choice: the same class on the other CLI (Claude Code, then Codex, behind an Antigravity pick), or null when none offers one. */
+    /**
+     * What "auto" runs behind each Claude Code and Codex first choice: the same class on the other CLI, or null when
+     * it offers none. A Praxis from before 2026-12-10 also lists Antigravity models here, by class (Claude Code, then
+     * Codex); since then it leaves them out, because "auto" behind one depends on the position.
+     */
     automaticFallbacks?: Record<string, string | null>;
     /** Why "auto" runs nothing behind a first choice, per model whose automaticFallbacks entry is null. */
     automaticFallbackGaps?: Record<string, string>;
+    /** What "auto" runs behind an Antigravity first choice, by position: the position's starting assignment (Praxis since 2026-12-10). */
+    antigravityAutomaticFallbacks?: Record<string, string>;
     /** Why the ladder differs from the saved file (an unreadable or older file). */
     notices?: string[];
     error?: string;
@@ -41,6 +47,8 @@ interface LadderView {
 interface Choice { model: string; fallback: string }
 
 const endpoint = '/api/praxis/models/ladder-settings';
+/** How the ladder saves an Antigravity model: `cli:antigravity/<agy id>` (Praxis src/routing/ladder-settings.ts, ANTIGRAVITY_LADDER_PREFIX). */
+const ANTIGRAVITY_LADDER_PREFIX = 'cli:antigravity/';
 const LEVEL_WORK: Record<number, string> = {
     1: 'Trivial tweaks',
     2: 'Well-specified single-file work',
@@ -78,6 +86,21 @@ export function automaticOptionLabel(auto: string | null | undefined, gap: strin
     if (auto) return `Automatic · ${labels[auto] || auto}`;
     if (auto === null) return `Automatic · none (${gap || 'the other CLI offers no model of this class'})`;
     return 'Automatic';
+}
+
+/**
+ * What "auto" runs behind `model` as the first choice at `position`. Behind an
+ * Antigravity model that is the position's starting assignment, which Praxis
+ * serves per position; a Praxis that serves no such map (one from before
+ * 2026-12-10, until it restarts) still names one model per first choice, by
+ * class. Undefined when Praxis did not say.
+ */
+export function automaticFallbackFor(view: Pick<LadderView, 'automaticFallbacks' | 'antigravityAutomaticFallbacks'> | null, position: number, model: string): string | null | undefined {
+    if (model.startsWith(ANTIGRAVITY_LADDER_PREFIX)) {
+        const byPosition = view?.antigravityAutomaticFallbacks?.[String(position)];
+        if (byPosition) return byPosition;
+    }
+    return view?.automaticFallbacks?.[model];
 }
 
 /**
@@ -139,11 +162,14 @@ export function ModelLadderSettings() {
     }
     // A Praxis from before 2026-12-03 serves no positions: nothing to edit until it restarts.
     const olderPraxis = view !== null && positions.length === 0;
+    // A Praxis from before 2026-12-10 runs "auto" behind an Antigravity first choice by the agy model's class, and
+    // serves no per-position map: the card says what that Praxis does until it restarts.
+    const agyAutoByClass = positions.length > 0 && !view?.antigravityAutomaticFallbacks;
     return <section aria-label="Model ladder settings" className="rounded-xl border border-slate-800 bg-slate-950/50 p-5 space-y-4">
         <div><h2 className="text-lg font-semibold text-white">Model ladder</h2>
             <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on another CLI, and if both are limited the work waits for a reset.</p>
             <p className="mt-1 text-sm text-slate-400">Every position offers the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid class (Sonnet, GPT Terra), the light class (Haiku, GPT Luna) and any new line. Until you save a pick, positions 1 and 2 run the newest light and mid model. Automatic picks the same class on the other CLI, and when that CLI has none it picks nothing and the task waits: it never moves a task to another class. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p>
-            <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic looks on Claude Code, then Codex.</p></div>
+            <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic {agyAutoByClass ? 'looks on Claude Code, then Codex' : <>runs the position&apos;s starting assignment, so the fallback keeps the position&apos;s class</>}.</p></div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
         <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} />
@@ -154,7 +180,7 @@ export function ModelLadderSettings() {
             const label = `Position ${p.position} · complexity ${p.position}`;
             const options = view?.modelsByPosition?.[String(p.position)] || view?.models || [];
             const firstCli = providers[choice.model] || '';
-            const auto = view?.automaticFallbacks?.[choice.model];
+            const auto = automaticFallbackFor(view, p.position, choice.model);
             const autoGap = view?.automaticFallbackGaps?.[choice.model];
             const changed = choice.model !== p.model;
             return <div key={p.position} role="group" aria-label={label} className="space-y-3 rounded-lg border border-slate-800 p-3">
