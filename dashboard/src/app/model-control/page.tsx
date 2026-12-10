@@ -667,7 +667,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-cyan-300" />
+                            <Bot size={22} className="shrink-0 text-cyan-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Chat Backend</div>
                                 <div className="text-sm text-slate-500">
@@ -699,7 +699,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex items-center gap-3">
-                            <Brain size={22} className="text-cyan-300" />
+                            <Brain size={22} className="shrink-0 text-cyan-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Agent Backend</div>
                                 <div className="text-sm text-slate-500">
@@ -753,7 +753,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-purple-300" />
+                            <Bot size={22} className="shrink-0 text-purple-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Claude Code Default Model</div>
                                 <div className="text-sm text-slate-500">
@@ -783,7 +783,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-emerald-300" />
+                            <Bot size={22} className="shrink-0 text-emerald-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Codex Default Model</div>
                                 <div className="text-sm text-slate-500">
@@ -814,7 +814,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-sky-300" />
+                            <Bot size={22} className="shrink-0 text-sky-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Antigravity Default Model</div>
                                 <div className="text-sm text-slate-500">
@@ -844,7 +844,7 @@ export default function ModelControlPage() {
                     (claude --effort / codex model_reasoning_effort). */}
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="mb-3 flex items-center gap-3">
-                        <Bot size={22} className="text-amber-300" />
+                        <Bot size={22} className="shrink-0 text-amber-300" />
                         <div>
                             <div className="text-base font-semibold text-white">Per-Model Thinking Level</div>
                             <div className="text-sm text-slate-500">
@@ -899,7 +899,7 @@ export default function ModelControlPage() {
                     <div className={`rounded-lg border p-4 ${state.localOnly?.enabled ? "border-amber-500/40 bg-amber-500/10" : "border-slate-800 bg-slate-950/50"}`}>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
-                                {state.localOnly?.enabled ? <WifiOff size={22} className="text-amber-300" /> : <CheckCircle2 size={22} className="text-emerald-300" />}
+                                {state.localOnly?.enabled ? <WifiOff size={22} className="shrink-0 text-amber-300" /> : <CheckCircle2 size={22} className="shrink-0 text-emerald-300" />}
                                 <div>
                                     <div className="text-base font-semibold text-white">Global Local Only</div>
                                     <div className="text-sm text-slate-500">{state.localOnly?.enabled ? (state.localOnly.reason || "manual_override") : "Cloud providers are eligible"}</div>

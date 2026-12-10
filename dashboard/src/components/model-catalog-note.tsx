@@ -17,11 +17,17 @@
  *   CLI's list now; it only answers loopback callers (src/routes/ops.ts).
  */
 
+import { Fragment } from "react";
 import { formatWhen } from "@/lib/local-model";
 import type { ModelCatalogStatus } from "@/hooks/use-available-models";
 
 // Praxis's HTTP server port (Praxis src/index.ts startWebhookServer(54322)).
 const REFRESH_COMMAND = "curl -X POST http://127.0.0.1:54322/api/models/available/refresh";
+
+// The command wraps at its spaces and after each path slash ("http://" stays
+// whole), so a phone-width note never splits a word such as "curl" or "http";
+// <wbr> adds no characters, so a copy of the command is unchanged.
+const REFRESH_COMMAND_PARTS = REFRESH_COMMAND.replace(/\/(?!\/)/g, "/\n").split("\n");
 
 // The daily check's schedule, "15 5 * * *" in America/New_York (Praxis
 // src/maintenance/executor-discovery.ts startExecutorDiscoveryCron).
@@ -70,7 +76,14 @@ function NoteLine({ status, executor, problem, className }: {
           {building
             ? `Praxis builds the model registry when it starts and at ${DAILY_CHECK}; to build it now, run `
             : `Praxis reads each CLI's list again at ${DAILY_CHECK}; to read it now, run `}
-          <code className="select-all break-all rounded bg-slate-900/80 px-1 py-px font-mono text-amber-100">{REFRESH_COMMAND}</code>
+          <code className="select-all break-words rounded bg-slate-900/80 px-1 py-px font-mono text-amber-100">
+            {REFRESH_COMMAND_PARTS.map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {part}
+              </Fragment>
+            ))}
+          </code>
           {" on the Mac running Praxis."}
         </>
       )}

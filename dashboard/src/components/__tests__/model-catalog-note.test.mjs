@@ -70,6 +70,24 @@ test("a stale Antigravity list names the CLI, Praxis's reason, the last read and
     }
 });
 
+test("the refresh command wraps only at its spaces and after a path slash, and copies unchanged", () => {
+    const status = modelCatalogStatus(
+        { registry: withAgy({ stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" }), loaded: true, missingReason: null, error: null },
+        "antigravity",
+    );
+    const view = mount(status);
+    try {
+        const code = view.note().querySelector("code");
+        // With break-all any character could end a line, so a phone-width note split "curl" and "http".
+        assert.doesNotMatch(code.className, /\bbreak-all\b/);
+        assert.match(code.className, /\bbreak-words\b/, "a part wider than the line still wraps rather than overflowing");
+        assert.equal(code.innerHTML, "curl -X POST http://<wbr>127.0.0.1:54322/<wbr>api/<wbr>models/<wbr>available/<wbr>refresh");
+        assert.equal(code.textContent, REFRESH, "the break points add no characters, so a copy of the command is unchanged");
+    } finally {
+        view.cleanup();
+    }
+});
+
 test("a stale list that was never read says so instead of inventing a time", () => {
     const status = modelCatalogStatus({ registry: withAgy({ stale: "the model list has no fetch time", fetchedAt: undefined }), loaded: true, missingReason: null, error: null }, "antigravity");
     const view = mount(status);
