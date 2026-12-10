@@ -149,14 +149,19 @@ function BenchCard({
 
     const addable = unseated.cli.length + unseated.openrouter.length > 0;
 
-    // Praxis's catalog holds exactly the seats it accepts, and it refuses to
-    // save a bench naming any other (bench-config.ts, assertSeatIsReachable on
-    // every seat). A saved seat that left the catalog, an Antigravity model agy
+    // Praxis's catalog holds the seats it accepts, and it refuses to save a
+    // bench naming any other (bench-config.ts, assertSeatIsReachable on every
+    // seat). A saved seat that left the catalog, an Antigravity model agy
     // stopped listing for one, is named here before a save is refused.
     const unavailable = useMemo(() => {
         const offered = new Set([...catalog.cli, ...catalog.openrouter].map((s) => s.id));
         return [...new Set([...draft.references, draft.aggregator])].filter((id) => id && !offered.has(id));
     }, [catalog, draft]);
+    // The aggregator writes the verdict, and Praxis takes only a subscription
+    // CLI seat there: the best-free seat may be a reference but never the
+    // aggregator (assertSeatIsReachable, role "Aggregator"). The menu offers
+    // CLI seats only; a saved best-free aggregator is named before a save is refused.
+    const freeAggregator = catalog.openrouter.some((s) => s.id === draft.aggregator);
 
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 space-y-4">
@@ -250,16 +255,28 @@ function BenchCard({
                     onChange={(e) => onChange({ ...draft, aggregator: e.target.value })}
                     className="w-full rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-2 text-xs text-slate-200 outline-none transition-colors focus:border-amber-500/70 md:max-w-sm"
                 >
-                    {[...catalog.cli, ...catalog.openrouter].map((s) => (
+                    {catalog.cli.map((s) => (
                         <option key={s.id} value={s.id}>
-                            {s.label} {s.kind === "openrouter" ? "(free)" : "(subscription)"}
+                            {s.label} (subscription)
                         </option>
                     ))}
                     {/* A configured aggregator outside the menu must not vanish on save. */}
-                    {![...catalog.cli, ...catalog.openrouter].some((s) => s.id === draft.aggregator) && (
-                        <option value={draft.aggregator}>{draft.aggregator}</option>
+                    {!catalog.cli.some((s) => s.id === draft.aggregator) && (
+                        <option value={draft.aggregator}>{describe(draft.aggregator).label}</option>
                     )}
                 </select>
+                {freeAggregator && (
+                    <div
+                        className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                        data-free-aggregator
+                    >
+                        <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                        <span>
+                            {describe(draft.aggregator).label} cannot write the verdict: Praxis takes only a subscription
+                            CLI seat as the aggregator, and refuses to save this bench until you pick one above.
+                        </span>
+                    </div>
+                )}
             </div>
 
             {unavailable.length > 0 && (

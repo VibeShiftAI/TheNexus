@@ -1,9 +1,11 @@
-// Praxis's bench catalog holds exactly the seats it accepts, Antigravity's
-// Gemini models included, and it refuses to save a bench naming any other
-// (bench-config.ts). A saved seat that left the catalog, such as an
-// Antigravity model agy stopped listing, is flagged on its chip and named in
-// words with what to do, before a save is refused. Praxis lists the CLI seats
-// from the model registry, so a stale or missing CLI list is said on the card.
+// Praxis's bench catalog holds the seats it accepts, Antigravity's Gemini
+// models included, and it refuses to save a bench naming any other
+// (bench-config.ts); the best-free seat may be a reference but never the
+// aggregator. A saved seat that left the catalog, such as an Antigravity model
+// agy stopped listing, is flagged on its chip and named in words with what to
+// do, before a save is refused, and so is a saved best-free aggregator. Praxis
+// lists the CLI seats from the model registry, so a stale or missing CLI list
+// is said on the card.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
@@ -75,6 +77,38 @@ test('an aggregator off the seat list is named too; a bench of listed seats show
         const warnings = [...view.node.querySelectorAll('[data-unavailable-seats]')];
         assert.equal(warnings.length, 1, 'only the bench with an unlisted seat warns');
         assert.match(warnings[0].textContent, /^Antigravity · gemini-4-argon is not on the council seat list/);
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('the aggregator menu offers subscription CLI seats only, and a saved best-free aggregator is named with the save refusal', async (t) => {
+    const view = await render(t, [{ name: 'council-default', isDefault: true, references: [NEON, ASTRA], aggregator: BEST_FREE }]);
+    try {
+        const aggregator = () => [...view.node.querySelectorAll('select')].find((s) => s.closest('div').textContent.includes('Aggregator'));
+        assert.deepEqual([...aggregator().querySelectorAll('option')].map((o) => [o.value, o.textContent]), [
+            [ASTRA.id, 'Codex · GPT-6 Astra (subscription)'],
+            [OPUS.id, 'Claude Code · Claude Opus 5.5 (subscription)'],
+            [NEON.id, 'Antigravity · Gemini 4 Neon (subscription)'],
+            [BEST_FREE.id, 'Best free model (today: Example)'],
+        ], 'the saved best-free aggregator stays visible after the CLI seats, so a save does not drop it unseen');
+        assert.equal(aggregator().value, BEST_FREE.id);
+        assert.equal(
+            view.node.querySelector('[data-free-aggregator]').textContent,
+            'Best free model (today: Example) cannot write the verdict: Praxis takes only a subscription CLI seat as the aggregator, and refuses to save this bench until you pick one above.',
+        );
+        assert.equal(view.node.querySelector('[data-unavailable-seats]'), null, 'it is on the seat list, as a reference');
+
+        // Picking a CLI seat clears the warning, and best-free is no longer offered there.
+        await act(async () => {
+            const select = aggregator();
+            Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'value').set.call(select, OPUS.id);
+            select.dispatchEvent(new window.Event('change', { bubbles: true }));
+        });
+        assert.equal(view.node.querySelector('[data-free-aggregator]'), null);
+        assert.ok(![...aggregator().querySelectorAll('option')].some((o) => o.value === BEST_FREE.id));
+        // The best-free seat is still offered as a reference.
+        assert.ok([...view.node.querySelectorAll('optgroup[label="OpenRouter (free)"] option')].some((o) => o.value === BEST_FREE.id));
     } finally {
         await view.unmount();
     }
