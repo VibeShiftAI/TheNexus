@@ -142,6 +142,15 @@ async function getEffectiveChatModel(db, backend, claudeModel, codexModel, antig
     return '';
 }
 
+// agy lists each tier as a model. A concrete variant already fixes its thinking level.
+function agyChatThinkingTiers(selected) {
+    const model = modelRegistry.findRegistryModel(selected, ['antigravity'])?.model;
+    const variants = model?.displayByEffort || {};
+    const concrete = Object.entries(variants).some(([tier, display]) =>
+        selected === display || selected === model.id + '-' + tier);
+    return concrete ? ['default'] : ['default', ...(model?.efforts || [])];
+}
+
 /** The whole chat-session config in one payload (Praxis fetches this per turn, cached 60s). */
 async function getChatConfig(db) {
     const backend = await getChatBackend(db);
@@ -157,7 +166,7 @@ async function getChatConfig(db) {
     // verbatim, and codex's default could be a model that 400s on max/ultra.
     // Better to under-offer a tier than to kill the turn.
     const thinkingTiers = backend === 'antigravity'
-        ? ['default', ...(modelRegistry.registryEfforts(effectiveModel, ['antigravity']) || [])]
+        ? agyChatThinkingTiers(effectiveModel)
         : thinkingTiersForModelId(effectiveModel) || CONSERVATIVE_THINKING_TIERS;
 
     return {
