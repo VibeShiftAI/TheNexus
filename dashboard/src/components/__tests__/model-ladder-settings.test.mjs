@@ -331,26 +331,24 @@ test("a first choice moved onto a third CLI keeps its chosen fallback; one moved
 });
 
 // Later on 2026-12-10 Praxis made "auto" behind an Antigravity first choice the
-// position's starting assignment (Praxis src/routing/ladder-settings.ts
-// automaticLadderFallback): a Gemini id reads as a flagship, so "by class" put
-// Opus behind an agy pick at position 1. Praxis serves it per position as
+// newest version of the model the position starts on (Praxis
+// src/routing/ladder-settings.ts automaticLadderFallback): a Gemini id reads as
+// a flagship, so "by class" put Opus behind an agy pick at position 1. Position
+// 5 starts on GPT-6 Astra, so behind an agy pick there it is the newest Astra
+// these menus list, GPT-6.2 Astra. Praxis serves it per position as
 // antigravityAutomaticFallbacks and leaves agy models out of automaticFallbacks.
-const STARTING = { 1: "claude-haiku-5-5", 2: "claude-sonnet-5-5", 3: "claude-opus-5-5", 4: "claude-opus-5-5", 5: "gpt-6-astra" };
+const BEHIND_AGY = { 1: "claude-haiku-5-5", 2: "claude-sonnet-5-5", 3: "claude-opus-5-5", 4: "claude-opus-5-5", 5: "gpt-6.2-astra" };
 const AGY_BY_POSITION_VIEW = {
     ...AGY_VIEW,
-    // Praxis adds each starting model to the models it names, so gpt-6-astra (no longer on the menus) still has a label.
-    labels: { ...AGY_VIEW.labels, "gpt-6-astra": "GPT-6 Astra" },
-    providers: { ...AGY_VIEW.providers, "gpt-6-astra": "Codex" },
-    classes: { ...AGY_VIEW.classes, "gpt-6-astra": "flagship" },
     automaticFallbacks: VIEW.automaticFallbacks,
-    antigravityAutomaticFallbacks: STARTING,
+    antigravityAutomaticFallbacks: BEHIND_AGY,
 };
 
-test("Automatic behind an Antigravity first choice names the position's starting assignment, read per position", async () => {
+test("Automatic behind an Antigravity first choice names the newest version of the model the position starts on, read per position", async () => {
     const view = await mount(AGY_BY_POSITION_VIEW);
     try {
         const autoText = (n) => view.select(`${position(n)}: fallback`).querySelector('option[value="auto"]').textContent;
-        assert.equal(autoText(5), "Automatic · GPT-6 Astra");
+        assert.equal(autoText(5), "Automatic · GPT-6.2 Astra");
         // Light at position 1 and mid at 2, where reading the agy model's class named a flagship.
         await choose(view.select(`${position(1)}: first choice`), "cli:antigravity/gemini-4-neon");
         await choose(view.select(`${position(2)}: first choice`), "cli:antigravity/gemini-4-neon");
@@ -359,14 +357,14 @@ test("Automatic behind an Antigravity first choice names the position's starting
         // Back on Claude Code, position 1's Automatic is the same class on Codex again.
         await choose(view.select(`${position(1)}: first choice`), "claude-haiku-5-5");
         assert.equal(autoText(1), "Automatic · GPT-6 Luna");
-        assert.match(view.host.textContent, /Behind an Antigravity first choice, Automatic runs the position's starting assignment, so the fallback keeps the position's class\./);
+        assert.match(view.host.textContent, /Behind an Antigravity first choice, Automatic runs the newest version of the model the position starts on, so the fallback keeps the position's class\./);
         assert.doesNotMatch(view.host.textContent, /looks on Claude Code, then Codex/);
     } finally { view.cleanup(); }
 });
 
 test("automaticFallbackFor: per position behind an Antigravity model, per model otherwise and from a Praxis without the map", () => {
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "cli:antigravity/gemini-4-neon"), "claude-haiku-5-5");
-    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 5, "cli:antigravity/gemini-4-neon"), "gpt-6-astra");
+    assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 5, "cli:antigravity/gemini-4-neon"), "gpt-6.2-astra");
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "claude-haiku-5-5"), "gpt-6-luna");
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "gpt-6.2-astra"), "claude-opus-5-5");
     // A Praxis from before the change: the per-model value, whatever the position.

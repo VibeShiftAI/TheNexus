@@ -37,7 +37,7 @@ interface LadderView {
     automaticFallbacks?: Record<string, string | null>;
     /** Why "auto" runs nothing behind a first choice, per model whose automaticFallbacks entry is null. */
     automaticFallbackGaps?: Record<string, string>;
-    /** What "auto" runs behind an Antigravity first choice, by position: the position's starting assignment (Praxis since 2026-12-10). */
+    /** What "auto" runs behind an Antigravity first choice, by position: the newest version of the model the position starts on (Praxis since 2026-12-10). */
     antigravityAutomaticFallbacks?: Record<string, string>;
     /** Why the ladder differs from the saved file (an unreadable or older file). */
     notices?: string[];
@@ -90,8 +90,8 @@ export function automaticOptionLabel(auto: string | null | undefined, gap: strin
 
 /**
  * What "auto" runs behind `model` as the first choice at `position`. Behind an
- * Antigravity model that is the position's starting assignment, which Praxis
- * serves per position; a Praxis that serves no such map (one from before
+ * Antigravity model that is the newest version of the model the position
+ * starts on, which Praxis serves per position; a Praxis that serves no such map (one from before
  * 2026-12-10, until it restarts) still names one model per first choice, by
  * class. Undefined when Praxis did not say.
  */
@@ -169,7 +169,7 @@ export function ModelLadderSettings() {
         <div><h2 className="text-lg font-semibold text-white">Model ladder</h2>
             <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on another CLI, and if both are limited the work waits for a reset.</p>
             <p className="mt-1 text-sm text-slate-400">Every position offers the newest version of every Claude Code and Codex model line, refreshed every morning: the flagships (Opus, GPT Sol, GPT Astra), the mid class (Sonnet, GPT Terra), the light class (Haiku, GPT Luna) and any new line. Until you save a pick, positions 1 and 2 run the newest light and mid model. Automatic picks the same class on the other CLI, and when that CLI has none it picks nothing and the task waits: it never moves a task to another class. Fable is never on the ladder: it runs only when you pick it for a task. Changes apply to new routing decisions immediately.</p>
-            <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic {agyAutoByClass ? 'looks on Claude Code, then Codex' : <>runs the position&apos;s starting assignment, so the fallback keeps the position&apos;s class</>}.</p></div>
+            <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic {agyAutoByClass ? 'looks on Claude Code, then Codex' : <>runs the newest version of the model the position starts on, so the fallback keeps the position&apos;s class</>}.</p></div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
         <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} />
