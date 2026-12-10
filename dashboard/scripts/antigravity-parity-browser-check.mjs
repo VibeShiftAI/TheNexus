@@ -50,7 +50,8 @@
  *      with both selects showing, nothing sticks out of the row and the role
  *      name is drawn whole.
  *   A4 Model ladder: position 4 first choice on Antigravity, with Automatic
- *      behind it naming the position's starting assignment (Opus 5.5), saved
+ *      behind it naming the newest version of the model the position starts
+ *      on (the newest Opus the registry copy lists, Opus 5.5 today), saved
  *      through the relay to the stand-in Praxis, kept, thinking level shown.
  *   A5 Council Models: an Antigravity seat added to the default bench and
  *      saved; the aggregator menu offers the Antigravity seat and only
@@ -714,10 +715,14 @@ async function main() {
   const MEDIUM = "Gemini 4 Neon (Medium)";
   const HIGH = "Gemini 4 Neon (High)";
   const OPUS_HIGH = "Claude Opus 5.5 (High)";
-  // "auto" behind an Antigravity first choice runs the position's starting assignment (Praxis
-  // src/routing/ladder-settings.ts automaticLadderFallback), Opus 5.5 at position 4, named by its registry label.
-  const opusLabel = (registry.executors?.["claude-code"]?.models || []).find((m) => m.id === "claude-opus-5-5")?.label || "claude-opus-5-5";
-  const AUTO_BEHIND_AGY_AT_4 = `Automatic · ${opusLabel}`;
+  // "auto" behind an Antigravity first choice runs the newest version of the model the position starts on (Praxis
+  // src/routing/ladder-settings.ts automaticLadderFallback and currentStartingModel). Position 4 starts on Opus 5.5,
+  // so it is the newest Opus the registry copy's Claude Code list names (Opus 5.5 today), shown by its registry label.
+  const opusVersion = (id) => (/^claude-opus-(\d+(?:-\d+)?)$/.exec(id)?.[1].split("-").map(Number)) ?? null;
+  const newerVersion = (x, y) => { for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0); return false; };
+  const newestOpus = (registry.executors?.["claude-code"]?.models || []).filter((m) => m.listed !== false && opusVersion(m.id))
+    .reduce((best, m) => (!best || newerVersion(opusVersion(m.id), opusVersion(best.id)) ? m : best), null);
+  const AUTO_BEHIND_AGY_AT_4 = `Automatic · ${newestOpus?.label || newestOpus?.id || "claude-opus-5-5"}`;
   const REFRESH_COMMAND = "curl -X POST http://127.0.0.1:54322/api/models/available/refresh";
   // The stand-in Praxis's best-free seat, and the rest of the dashboard's warning for a bench that aggregates with it.
   const BEST_FREE = fixture.bestFreeSeat;
@@ -875,7 +880,7 @@ async function main() {
       check(ladderOptions.some((o) => o.group === "Claude Code") && ladderOptions.some((o) => o.group === "Codex"), L("A4: Claude Code and Codex groups are still offered"));
       need((await setSelect(LADDER_FIRST(4), AGY_KEY))?.ok, L(`A4: position 4 takes ${AGY_KEY}`));
       check(await until(`${LADDER_FALLBACK(4)}?.value === "auto" && ${LADDER_FALLBACK(4)}.options[0]?.textContent.trim() === ${q(AUTO_BEHIND_AGY_AT_4)}`),
-        L(`A4: behind the Antigravity first choice the fallback stays Automatic, which runs the position's starting assignment (${AUTO_BEHIND_AGY_AT_4})`),
+        L(`A4: behind the Antigravity first choice the fallback stays Automatic, which runs the newest version of the model the position starts on (${AUTO_BEHIND_AGY_AT_4})`),
         JSON.stringify({ fallback: await selectState(LADDER_FALLBACK(4)), automatic: await text(`${LADDER_FALLBACK(4)}?.options[0]`) }));
       out.automaticFallbackLabel = await text(`${LADDER_FALLBACK(4)}?.options[0]`);
       const since = mark();

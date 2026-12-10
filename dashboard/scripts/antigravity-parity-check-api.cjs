@@ -238,14 +238,62 @@ function fitThinking(level, efforts) {
     const below = ranked.filter((e) => EFFORT_ORDER.indexOf(e) <= want);
     return below.length ? below[below.length - 1] : ranked[0];
 }
-/** "auto" behind a Claude Code or Codex first choice: the same class on the other CLI (GPT Astra for a flagship on Codex). */
-function automaticFallback(pool, entry) {
-    const of = (executor, cls) => pool.find((p) => p.executor === executor && p.cls === cls && (executor !== "codex" || cls !== "flagship" || /astra/.test(p.key)));
-    return of(entry.executor === "codex" ? "claude-code" : "codex", entry.cls)?.key ?? null;
+/** The line "auto" prefers on the CLI it runs on, by the first choice's class (Praxis src/routing/ladder-settings.ts AUTO_FALLBACK_LINE). */
+const AUTO_LINE = {
+    "claude-code": { flagship: "opus", mid: "sonnet", light: "haiku" },
+    codex: { flagship: "astra", mid: "terra", light: "luna" },
+};
+/** Each CLI's fixed model of each class, for a CLI with no list (Praxis src/routing/ladder-settings.ts STATIC_LINE_MODELS). */
+const STATIC_LINE = {
+    "claude-code": { flagship: "claude-opus-5-5", mid: "claude-sonnet-5-5", light: "claude-haiku-5-5" },
+    codex: { flagship: "gpt-6-astra", mid: "gpt-6.1-terra", light: "gpt-6-luna" },
+};
+const otherCli = (executor) => (executor === "codex" ? "claude-code" : "codex");
+/** A Claude or GPT id's line and version, as Praxis src/models/registry.ts modelLine reads them ("gpt-6.2-astra": astra, 6.2). */
+function lineAndVersion(id) {
+    const claude = /^claude-([a-z]+)-(\d+(?:-\d+)?)/.exec(id);
+    if (claude) return { line: claude[1], version: claude[2].split("-").map(Number) };
+    const gpt = /^gpt-(\d+(?:\.\d+)*)-([a-z]+)$/.exec(id);
+    return gpt ? { line: gpt[2], version: gpt[1].split(".").map(Number) } : null;
+}
+/** Compares two versions part by part ([6, 2] is newer than [6]). */
+function compareVersions(x, y) {
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+    }
+    return 0;
+}
+const newerFirst = (a, b) => compareVersions(lineAndVersion(b.key)?.version ?? [], lineAndVersion(a.key)?.version ?? []);
+/** The newest version of one line a CLI lists (Praxis newestInLadderLine). */
+function newestInLine(pool, executor, line) {
+    return pool.filter((p) => p.executor === executor && lineAndVersion(p.key)?.line === line).sort(newerFirst)[0]?.key;
+}
+/** The newest model of one class a CLI lists: its first line of that class in its own order, at that line's newest version (Praxis newestOfWeight). */
+function newestOfClass(pool, executor, cls) {
+    const first = pool.find((p) => p.executor === executor && p.cls === cls);
+    const line = first && lineAndVersion(first.key)?.line;
+    return line ? newestInLine(pool, executor, line) : first?.key;
 }
 /**
- * A ladder value's entry: the pool's, else the registry's model of that id on Claude Code or Codex (a starting
- * assignment can name an older version than the menus offer, as gpt-6-astra at position 5 does).
+ * "auto" behind a Claude Code or Codex first choice (Praxis src/routing/ladder-settings.ts automaticLadderFallback): a
+ * model of the same class on the other CLI, the class's usual line first (GPT Luna, Terra, Astra; Claude Haiku,
+ * Sonnet, Opus), then any line of that class there. A light or mid first choice never moves to another class: when
+ * the other CLI lists models but none of that class, null, and automaticFallbackGap says why. A flagship with no
+ * flagship to move to, or any class when the other CLI has no list, takes that CLI's fixed model of the class.
+ */
+function automaticFallback(pool, registry, entry) {
+    const to = otherCli(entry.executor);
+    const pick = newestInLine(pool, to, AUTO_LINE[to][entry.cls]) ?? newestOfClass(pool, to, entry.cls);
+    if (pick) return pick;
+    const listed = (registry.executors?.[to]?.models || []).some((m) => m.listed !== false);
+    return entry.cls === "flagship" || !listed ? STATIC_LINE[to][entry.cls] : null;
+}
+/** Why "auto" names no model behind a Claude Code or Codex first choice, in Model Control's words (Praxis automaticFallbackGap). */
+const automaticFallbackGap = (entry) => `${PROVIDER[otherCli(entry.executor)]} lists no ${entry.cls} model`;
+/**
+ * A ladder value's entry: the pool's, else the registry's model of that id on Claude Code or Codex. A model "auto"
+ * runs can be missing from the menus: a CLI's fixed model of a class, which "auto" names when no CLI lists one, or an
+ * older version a Claude model stands in with on the Model Status board.
  */
 function ladderEntry(pool, registry, key) {
     if (!key) return null;
@@ -258,38 +306,59 @@ function ladderEntry(pool, registry, key) {
     return null;
 }
 /**
- * Praxis src/routing/ladder-settings.ts startingLadderSettings: position 1 runs the newest light model and position 2
- * the newest mid one (Claude Code first, then Codex, then the next heavier class), positions 3 to 5 their fixed
- * flagships. "auto" behind an Antigravity first choice is this, per position (automaticLadderFallback), and Praxis
- * serves it as antigravityAutomaticFallbacks.
+ * What "auto" runs behind an Antigravity first choice at each position, which Praxis serves as
+ * antigravityAutomaticFallbacks (src/routing/ladder-settings.ts automaticLadderFallback and currentStartingModel): the
+ * newest version of the model the position starts on. Position 1 starts on the newest light model and position 2 on
+ * the newest mid one (Claude Code first, then Codex, then the next heavier class; startingLadderSettings). Positions 3
+ * to 5 start on fixed models, so here they read as the newest version of that model's line on its own CLI, else that
+ * CLI's newest flagship, else the other CLI's (its GPT Astra or Opus line first), and the fixed model only when
+ * neither CLI lists a flagship.
  */
 const STARTING_WEIGHT = { 1: "light", 2: "mid", 3: "flagship", 4: "flagship", 5: "flagship" };
 const STARTING_FLAGSHIPS = { 3: "claude-opus-5-5", 4: "claude-opus-5-5", 5: "gpt-6-astra" };
-const STARTING_FIXED = { light: "claude-haiku-5-5", mid: "claude-sonnet-5-5" };
-function startingAssignment(pool) {
+function automaticBehindAntigravity(pool) {
+    // Praxis classAndHeavier: a class and every heavier one, nearest first.
     const heavier = { light: ["light", "mid", "flagship"], mid: ["mid", "flagship"] };
-    const newest = (weight) => heavier[weight].flatMap((w) => ["claude-code", "codex"].map((ex) => pool.find((p) => p.executor === ex && p.cls === w)?.key)).find(Boolean);
-    return Object.fromEntries([1, 2, 3, 4, 5].map((n) => [String(n), STARTING_FLAGSHIPS[n] ?? newest(STARTING_WEIGHT[n]) ?? STARTING_FIXED[STARTING_WEIGHT[n]]]));
+    return Object.fromEntries([1, 2, 3, 4, 5].map((n) => {
+        const fixed = STARTING_FLAGSHIPS[n];
+        const weight = STARTING_WEIGHT[n];
+        if (!fixed) return [String(n), heavier[weight].flatMap((w) => ["claude-code", "codex"].map((ex) => newestOfClass(pool, ex, w))).find(Boolean) ?? STATIC_LINE["claude-code"][weight]];
+        const cli = fixed.startsWith("gpt-") ? "codex" : "claude-code";
+        const other = otherCli(cli);
+        return [String(n), newestInLine(pool, cli, lineAndVersion(fixed).line) ?? newestOfClass(pool, cli, "flagship") ?? newestInLine(pool, other, AUTO_LINE[other].flagship) ?? newestOfClass(pool, other, "flagship") ?? fixed];
+    }));
 }
 function ladderView() {
     const registry = currentRegistry();
     const pool = ladderPool(registry);
     const byKey = new Map(pool.map((p) => [p.key, p]));
-    const models = pool.map((p) => p.key);
+    const offered = pool.map((p) => p.key);
     // Antigravity models are left out: "auto" behind one depends on the position (Praxis src/routes/ops.ts).
-    const automaticFallbacks = Object.fromEntries(pool.filter((p) => p.executor !== "antigravity").map((p) => [p.key, automaticFallback(pool, p)]));
-    const behindAntigravity = startingAssignment(pool);
-    // Praxis names each starting model too, so one the menus no longer offer still has a label, CLI and class.
-    const named = [...pool, ...Object.values(behindAntigravity).filter((key) => !byKey.has(key)).map((key) => ladderEntry(pool, registry, key)).filter(Boolean)];
+    const cliEntries = pool.filter((p) => p.executor !== "antigravity");
+    const automaticFallbacks = Object.fromEntries(cliEntries.map((p) => [p.key, automaticFallback(pool, registry, p)]));
+    const automaticFallbackGaps = Object.fromEntries(cliEntries.filter((p) => automaticFallbacks[p.key] === null).map((p) => [p.key, automaticFallbackGap(p)]));
+    const behindAntigravity = automaticBehindAntigravity(pool);
+    // Praxis names each model "auto" can run too (src/routes/ops.ts), so one the menus do not offer still has a
+    // label, CLI and class.
+    const models = [...new Set([...offered, ...Object.values(automaticFallbacks).filter(Boolean), ...Object.values(behindAntigravity)])];
+    const named = models.map((key) => byKey.get(key) ?? ladderEntry(pool, registry, key)).filter(Boolean);
+    const notices = [];
     const positions = [1, 2, 3, 4, 5].map((n) => {
         const st = fake.ladder[n];
         const entry = byKey.get(st.model);
         const auto = entry?.executor === "antigravity" ? behindAntigravity[String(n)] : automaticFallbacks[st.model] ?? null;
+        const resolvedFallback = st.fallback === "auto" ? auto : st.fallback;
+        // Praxis src/routing/ladder-settings.ts resolveLadder: a position whose "auto" names no model says why.
+        const fallbackGap = resolvedFallback === null && entry && entry.executor !== "antigravity" ? automaticFallbackGap(entry) : null;
+        if (fallbackGap) {
+            notices.push(`Position ${n} has no automatic fallback: ${fallbackGap}, and "Automatic" never moves a ${entry.cls} pick to another class. When ${PROVIDER[entry.executor]} cannot take a position ${n} task, the task waits for it. Choose a fallback for position ${n} to change that.`);
+        }
         return {
             position: n,
             model: st.model,
             fallback: st.fallback,
-            resolvedFallback: st.fallback === "auto" ? auto : st.fallback,
+            resolvedFallback,
+            ...(fallbackGap ? { fallbackGap } : {}),
             thinkingLevel: fitThinking(POSITION_LEVEL[n], entry?.model.efforts),
             starting: st.starting,
         };
@@ -297,46 +366,84 @@ function ladderView() {
     return {
         positions,
         models,
-        modelsByPosition: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [String(n), models])),
+        modelsByPosition: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [String(n), offered])),
         labels: Object.fromEntries(named.map((p) => [p.key, p.model.label || p.model.id])),
         providers: Object.fromEntries(named.map((p) => [p.key, PROVIDER[p.executor]])),
         classes: Object.fromEntries(named.map((p) => [p.key, p.cls])),
         automaticFallbacks,
+        automaticFallbackGaps,
         antigravityAutomaticFallbacks: behindAntigravity,
-        notices: [],
+        notices,
     };
+}
+/** The complexity scorer's model (Praxis src/routing/model-router.ts DEFAULT_SCORER_MODEL). */
+const SCORER = "claude-opus-5-5";
+/** A Claude id with a version line and no date ("claude-sonnet-5", not "claude-haiku-4-5-20251001"). */
+const VERSIONED_CLAUDE = /^claude-[a-z]+-\d+(?:-\d+)?$/;
+/**
+ * A Claude ladder model's in-family stand-ins, newest first (Praxis src/routing/ladder-settings.ts ladderStandIns):
+ * the older listed versions of its own line from Claude 5 on (Sonnet 5 behind Sonnet 5.5), or every listed Opus from
+ * Claude 5 on behind another flagship; never Fable, never a dated id. Codex models have none.
+ */
+function claudeStandIns(registry, key) {
+    const own = /^claude-/.test(key) ? lineAndVersion(key) : null;
+    if (!own) return [];
+    const line = classOf(key) === "flagship" ? "opus" : own.line;
+    return (registry.executors?.["claude-code"]?.models || [])
+        .filter((m) => {
+            const l = VERSIONED_CLAUDE.test(m.id) ? lineAndVersion(m.id) : null;
+            return m.listed !== false && m.id !== key && l?.line === line && compareVersions(l.version, [5]) >= 0
+                && (own.line !== line || compareVersions(l.version, own.version) < 0);
+        })
+        .map((m) => ({ key: m.id })).sort(newerFirst).map((m) => m.key);
+}
+/** The newest listed Fable from 5.1 on, the board's pick-only row (Praxis newestDiscretionaryModels); Fable 5.1 when the registry lists none. */
+function newestFable(registry) {
+    const fables = (registry.executors?.["claude-code"]?.models || [])
+        .filter((m) => m.listed !== false && VERSIONED_CLAUDE.test(m.id) && lineAndVersion(m.id).line === "fable" && compareVersions(lineAndVersion(m.id).version, [5, 1]) >= 0);
+    return fables.map((m) => ({ key: m.id })).sort(newerFirst)[0]?.key ?? "claude-fable-5-1";
 }
 /** Praxis src/routes/ops.ts GET /api/models/status, built from the ladder (shape: dashboard lib/model-status.ts; fixture components/__tests__/model-status-antigravity.test.mjs). */
 function modelsStatus() {
     const view = ladderView();
     const registry = currentRegistry();
     const pool = ladderPool(registry);
-    const byKey = new Map(pool.map((p) => [p.key, p]));
     const bare = (key) => key.replace(/^cli:antigravity\//, "");
+    // A ladder value's CLI, read from its id as Praxis src/routing/ladder-settings.ts ladderExecutor reads it.
+    const executorOf = (key) => (key.startsWith("cli:antigravity/") ? "antigravity" : /^gpt-/.test(key) ? "codex" : "claude-code");
+    const slot = (key) => (executorOf(key) === "codex" ? "codex" : "claude");
     const ladder = view.positions.map((p) => {
-        const entry = byKey.get(p.model);
-        const fallback = ladderEntry(pool, registry, p.resolvedFallback);
         // Praxis src/routing/model-router.ts ladderForTier: at a position with an Antigravity model the Claude Code and
         // Codex slots come from its one Claude Code or Codex model and that model's own "auto" on the other CLI.
-        const hasAgy = [entry, fallback].some((e) => e?.executor === "antigravity");
-        const anchor = hasAgy ? [entry, fallback].find((e) => e && e.executor !== "antigravity") : null;
+        const values = [p.resolvedFallback, p.model].filter(Boolean);
+        const anchor = values.some((key) => executorOf(key) === "antigravity") ? values.find((key) => executorOf(key) !== "antigravity") : null;
         const nominal = { claude: null, codex: null };
-        for (const e of hasAgy ? [anchor && ladderEntry(pool, registry, automaticFallback(pool, anchor)), fallback, entry] : [fallback, entry]) {
-            if (!e) continue;
-            if (e.executor === "antigravity") nominal.antigravity = bare(e.key);
-            else nominal[e.executor === "codex" ? "codex" : "claude"] = e.key;
+        for (const key of anchor ? [automaticFallback(pool, registry, { executor: executorOf(anchor), cls: classOf(anchor) }), ...values] : values) {
+            if (!key) continue;
+            if (executorOf(key) === "antigravity") nominal.antigravity = bare(key);
+            else nominal[slot(key)] = key;
         }
         return {
-            tier: p.position, executor: entry?.executor ?? "claude-code", model: bare(p.model), thinkingLevel: p.thinkingLevel,
+            tier: p.position, executor: executorOf(p.model), model: bare(p.model), thinkingLevel: p.thinkingLevel,
             nominal, substituted: false, dispatchable: true,
         };
     });
     // Praxis model-router.ts ladderTiersForModel: the positions whose slots name the model, on its own CLI.
-    const tiersOf = (e) => ladder.filter((r) => (e.executor === "antigravity" ? r.nominal.antigravity === bare(e.key) : r.nominal[e.executor === "codex" ? "codex" : "claude"] === e.key)).map((r) => r.tier);
-    const row = (entry) => ({
-        model: entry.key, family: entry.executor === "claude-code" ? "claude" : "codex", executor: entry.executor, tiers: tiersOf(entry),
+    const tiersOf = (key) => ladder.filter((r) => (executorOf(key) === "antigravity" ? r.nominal.antigravity === bare(key) : r.nominal[slot(key)] === key)).map((r) => r.tier);
+    const row = (key) => ({
+        model: key, family: slot(key), executor: executorOf(key), tiers: tiersOf(key),
         state: "ready", reason: null, releasesAt: null, lastHitAt: null, releaseTarget: null, releaseIsFamilyWide: false,
-        isScorer: entry.key === "claude-opus-5-5", todayEvents: 0, todayTokens: 0,
+        isScorer: key === SCORER, todayEvents: 0, todayTokens: 0,
+    });
+    // Praxis src/usage/model-status.ts boardModels, Claude then Codex: the models the ladder's Claude Code and Codex
+    // slots name (src/routing/model-router.ts ladderModelsInUse), each Claude one followed by its in-family stand-ins,
+    // top tier first; then the newest Fable, a pick-only row with no tiers; then the scorer. Models that ran today
+    // come last there; this stand-in's usage records no runs (usageState), so it has none.
+    const inUse = [...new Set(ladder.flatMap((r) => [r.nominal.claude, r.nominal.codex].filter(Boolean).flatMap((key) => [key, ...claudeStandIns(registry, key)])))];
+    const topTier = (key) => Math.max(0, ...tiersOf(key));
+    const boardKeys = ["claude", "codex"].flatMap((name) => {
+        const ordered = inUse.filter((key) => slot(key) === name).map((key, i) => ({ key, i })).sort((a, b) => topTier(b.key) - topTier(a.key) || a.i - b.i).map(({ key }) => key);
+        return [...new Set([...ordered, ...[newestFable(registry), SCORER].filter((key) => slot(key) === name)])];
     });
     const family = (name) => ({
         family: name, executor: name === "claude" ? "claude-code" : "codex", available: true, reason: null, suspendedUntil: null,
@@ -345,15 +452,15 @@ function modelsStatus() {
     const agyOnLadder = pool.filter((p) => p.executor === "antigravity" && view.positions.some((pos) => pos.model === p.key || pos.fallback === p.key));
     return {
         generatedAt: new Date().toISOString(),
-        models: pool.filter((p) => p.executor !== "antigravity").map(row),
+        models: boardKeys.map(row),
         families: [family("claude"), family("codex")],
         ladder,
-        scorer: { model: "claude-opus-5-5", mode: "cli", reachable: true },
+        scorer: { model: SCORER, mode: "cli", reachable: true },
         anySuspended: false,
         ...(agyOnLadder.length ? {
             antigravity: {
                 executor: "antigravity", available: true, reason: null, suspendedUntil: null, releaseTarget: "antigravity", quotaRereadSeconds: 30,
-                models: agyOnLadder.map((p) => ({ model: bare(p.key), label: p.model.label || bare(p.key), tiers: tiersOf(p), quotaHeld: false, reason: null, resumesAt: null, quotaNote: null })),
+                models: agyOnLadder.map((p) => ({ model: bare(p.key), label: p.model.label || bare(p.key), tiers: tiersOf(p.key), quotaHeld: false, reason: null, resumesAt: null, quotaNote: null })),
             },
         } : {}),
     };
