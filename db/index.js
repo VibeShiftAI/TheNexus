@@ -2088,13 +2088,18 @@ async function getModelAliases(activeOnly = true) {
 async function upsertModelRole(roleRecord) {
     if (!db) throw new Error('Database connection required for model roles');
     try {
+        // A save that names no description keeps the role's own: the Model Control
+        // picker sends only the assignment. An update keeps when the row was made.
+        const existing = db.prepare('SELECT description, created_at FROM model_roles WHERE role = ?').get(roleRecord.role);
         const record = {
             role: roleRecord.role,
             assignment: roleRecord.assignment,
-            description: roleRecord.description || null,
+            description: roleRecord.description === undefined
+                ? (existing?.description ?? null)
+                : (roleRecord.description || null),
             is_active: roleRecord.is_active === undefined ? 1 : roleRecord.is_active,
             updated_at: now(),
-            created_at: roleRecord.created_at || now()
+            created_at: roleRecord.created_at || existing?.created_at || now()
         };
         const { sql, values } = buildInsert('model_roles', record, 'role');
         db.prepare(sql).run(...values);
