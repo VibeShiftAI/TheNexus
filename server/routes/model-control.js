@@ -504,7 +504,10 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
         // (Praxis wrote it just then): serve it rather than a 404 without a reason.
         const written = modelRegistry.readModelRegistry();
         if (written) return res.json(written);
-        res.status(404).json({ error: 'the model registry changed while the Nexus API read it; ask again' });
+        // Readable a moment ago and not now: Praxis is rewriting it. That is a
+        // passing failure, not a missing registry, so a 503 rather than a 404
+        // (whose reason the pickers file beside the step to build one).
+        res.status(503).json({ error: 'the model registry changed while the Nexus API read it; ask again' });
     });
 
     router.get('/antigravity-models', async (_req, res) => {

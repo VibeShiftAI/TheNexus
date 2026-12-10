@@ -86,15 +86,26 @@ function publish(next: AvailableModelsState) {
 
 type RegistryRead = { registry: AvailableModels; missingReason: null } | { registry: null; missingReason: string };
 
-/** One read of the registry. A 404 keeps the server's reason, so a picker can say what is missing. */
+/** The `error` text of a JSON error body, or null. */
+async function errorText(response: Response): Promise<string | null> {
+  const body = await response.json().catch(() => null);
+  return typeof body?.error === "string" && body.error.trim() ? body.error.trim() : null;
+}
+
+/**
+ * One read of the registry. A 404 keeps the server's reason, so a picker can say what is missing;
+ * any other failure (a 503 when Praxis rewrote the file mid-read) is a failed request, which keeps
+ * the list on screen and carries the server's words when it sent some.
+ */
 async function readRegistry(): Promise<RegistryRead> {
   const response = await fetch("/api/model-control/available-models", { credentials: "include", cache: "no-store" });
   if (response.status === 404) {
-    const body = await response.json().catch(() => null);
-    const reason = typeof body?.error === "string" && body.error.trim() ? body.error.trim() : "the Nexus API has no model registry to serve";
-    return { registry: null, missingReason: reason };
+    return { registry: null, missingReason: (await errorText(response)) ?? "the Nexus API has no model registry to serve" };
   }
-  if (!response.ok) throw new Error(`the Nexus API answered ${response.status}`);
+  if (!response.ok) {
+    const said = await errorText(response);
+    throw new Error(`the Nexus API answered ${response.status}${said ? `: ${said}` : ""}`);
+  }
   const data = await response.json();
   if (data?.schemaVersion === 1 && data.executors && typeof data.executors === "object") {
     return { registry: data as AvailableModels, missingReason: null };
@@ -258,8 +269,12 @@ export function modelCatalogStatus(
   return { kind: "fresh", executor, cli };
 }
 
-/** True when a registry just read would put a note under any picker, so it is not reused. */
+/**
+ * True when a registry just read would put a note under any picker, so it is not reused. Judged as
+ * the current-only pickers judge it: they are the strictest (they also note a list of older models
+ * alone), so a registry that is fresh for them is fresh for every picker.
+ */
 function needsAnotherRead(registry: AvailableModels, readAt: number): boolean {
   const read = { registry, loaded: true, missingReason: null, error: null };
-  return REGISTRY_EXECUTORS.some((executor) => modelCatalogStatus(read, executor, { now: readAt })?.kind !== "fresh");
+  return REGISTRY_EXECUTORS.some((executor) => modelCatalogStatus(read, executor, { now: readAt, currentOnly: true })?.kind !== "fresh");
 }

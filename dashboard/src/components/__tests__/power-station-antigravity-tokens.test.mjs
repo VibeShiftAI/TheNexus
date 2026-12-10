@@ -46,7 +46,7 @@ test('a missing Antigravity token signal stays Unknown, with the reason and next
   assert.equal(agy.getAttribute('title'), `Antigravity tokens not read: ${signalMissing.reason}. The count returns once Praxis writes its ledger again.`);
 });
 
-test('a measured Antigravity day shows its count, and an estimate is marked as one', async (t) => {
+test('a measured Antigravity day shows its count with no estimate mark', async (t) => {
   const measured = await mount(t, { antigravity: { today: 12_000, estimated: false, measuredTurns: 3, missingTurns: 0 }, todayAntigravity: 12_000 });
   assert.equal(value(measured.row('antigravity')), '12k');
 });

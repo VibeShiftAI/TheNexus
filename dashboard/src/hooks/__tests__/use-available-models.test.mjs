@@ -1,8 +1,9 @@
 // useAvailableModels: one shared read of the model registry for every picker.
 // A read that would put a note under a picker (missing, expired, a CLI list
-// Praxis could not refresh) is not reused, a failed request drops an earlier
-// 404 reason, and the window coming back into view reads again while a picker
-// is mounted. Drives the real hook against stubbed fetches.
+// Praxis could not refresh, a list of older models alone) is not reused, a
+// failed request drops an earlier 404 reason, and the window coming back into
+// view reads again while a picker is mounted. Drives the real hook against
+// stubbed fetches.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement, act } from "react";
@@ -18,6 +19,14 @@ const notFound = (error) => ({ ok: false, status: 404, json: async () => ({ erro
 const staleAgy = {
     ...MODEL_REGISTRY,
     executors: { ...MODEL_REGISTRY.executors, antigravity: { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: MODEL_REGISTRY.generatedAt } },
+};
+// Current when written, not stale, but every Antigravity model is an older one.
+const olderOnlyAgy = {
+    ...MODEL_REGISTRY,
+    executors: {
+        ...MODEL_REGISTRY.executors,
+        antigravity: { ...MODEL_REGISTRY.executors.antigravity, models: MODEL_REGISTRY.executors.antigravity.models.map((m) => ({ ...m, current: false })) },
+    },
 };
 
 /** Serve the registry route from `answer(n)` (n counts registry requests); returns the request count. */
@@ -155,6 +164,56 @@ test("a failed read keeps the last registry and when it was read, and the next l
         assert.equal(modelCatalogStatus(after, "antigravity").kind, "stale", "the list state still comes from the kept registry");
         await act(async () => { await loadAvailableModels(); });
         assert.equal(api.requests(), 3, "a failed read is never reused");
+    } finally {
+        view.unmount();
+        api.restore();
+    }
+});
+
+test("a 503 while Praxis rewrites the registry keeps the list on screen with the server's words, and with no list yet reads as a failed load, not a missing registry", async () => {
+    const changed = "the model registry changed while the Nexus API read it; ask again";
+    const rewriting = { ok: false, status: 503, json: async () => ({ error: changed }) };
+    const api = serve((n) => (n === 1 ? ok(staleAgy) : rewriting));
+    const view = await mountProbe();
+    try {
+        const first = view.get();
+        await act(async () => { await loadAvailableModels(); });
+        const after = view.get();
+        assert.equal(after.registry, first.registry, "the list on screen stays");
+        assert.equal(after.missingReason, null);
+        assert.equal(after.error, `the Nexus API answered 503: ${changed}`);
+    } finally {
+        view.unmount();
+        api.restore();
+    }
+
+    const empty = serve(() => rewriting);
+    const bare = await mountProbe();
+    try {
+        assert.deepEqual(modelCatalogStatus(bare.get(), "antigravity"), {
+            kind: "missing",
+            executor: "antigravity",
+            cli: "Antigravity",
+            cause: "load-failed",
+            reason: `the dashboard could not load it (the Nexus API answered 503: ${changed})`,
+        });
+    } finally {
+        bare.unmount();
+        empty.restore();
+    }
+});
+
+test("a CLI listing only older models is read again when the window comes back, so the current-only pickers' note clears once Praxis lists current ones", async () => {
+    const api = serve((n) => ok(n === 1 ? olderOnlyAgy : MODEL_REGISTRY));
+    const view = await mountProbe();
+    try {
+        assert.equal(modelCatalogStatus(view.get(), "antigravity").kind, "fresh", "a picker that offers older models has nothing to say");
+        assert.equal(modelCatalogStatus(view.get(), "antigravity", { currentOnly: true }).cause, "empty", "a current-only picker notes it");
+        await returnToWindow("focus");
+        assert.equal(api.requests(), 2, "that read was not reused");
+        assert.equal(modelCatalogStatus(view.get(), "antigravity", { currentOnly: true }).kind, "fresh", "the note clears with the new list");
+        await returnToWindow("focus");
+        assert.equal(api.requests(), 2, "a registry fresh for every picker is reused");
     } finally {
         view.unmount();
         api.restore();

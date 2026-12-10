@@ -621,11 +621,12 @@ describe('model control route', () => {
         }
 
         // Both of the route's reads miss while the reason check reads the file (it
-        // changed twice mid-request): the 404 says to ask again rather than nothing.
+        // changed twice mid-request): a 503 that says to ask again, not a 404, since
+        // the registry is there and a 404's reason reads as a missing one.
         const flapping = jest.spyOn(modelRegistry, 'readModelRegistry').mockReturnValue(null);
         try {
             const again = await requestJson(url);
-            expect(again).toEqual({ status: 404, body: { error: 'the model registry changed while the Nexus API read it; ask again' } });
+            expect(again).toEqual({ status: 503, body: { error: 'the model registry changed while the Nexus API read it; ask again' } });
         } finally {
             flapping.mockRestore();
         }
