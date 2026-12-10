@@ -283,11 +283,11 @@ test("Antigravity's models are offered under their own CLI, as a first choice an
     } finally { view.cleanup(); }
 });
 
-test("an Antigravity pick saves as its cli:antigravity value, and moving a first choice onto Antigravity resets its fallback", async () => {
+test("an Antigravity pick saves as its cli:antigravity value and reloads in place", async () => {
     const view = await mount(AGY_VIEW);
     try {
         await choose(view.select(`${position(3)}: first choice`), "cli:antigravity/claude-opus-5-5");
-        assert.equal(view.select(`${position(3)}: fallback`).value, "auto");
+        assert.equal(view.select(`${position(3)}: fallback`).value, "auto", "an Automatic fallback stays Automatic");
         await choose(view.select(`${position(2)}: fallback`), "cli:antigravity/gemini-4-neon");
         await clickSave(view);
         assert.deepEqual(view.puts, [{
@@ -302,6 +302,29 @@ test("an Antigravity pick saves as its cli:antigravity value, and moving a first
         // The saved ladder reloads with the picks in place.
         assert.equal(view.select(`${position(3)}: first choice`).value, "cli:antigravity/claude-opus-5-5");
         assert.equal(view.select(`${position(2)}: fallback`).value, "cli:antigravity/gemini-4-neon");
+    } finally { view.cleanup(); }
+});
+
+test("a first choice moved onto a third CLI keeps its chosen fallback; one moved onto the fallback's CLI resets it", async () => {
+    const view = await mount(AGY_VIEW);
+    try {
+        // Position 4 runs Antigravity first with a Codex fallback: Claude Code first leaves that fallback valid.
+        await choose(view.select(`${position(4)}: first choice`), "claude-opus-5-5");
+        const four = view.select(`${position(4)}: fallback`);
+        assert.equal(four.value, "gpt-6.2-astra");
+        assert.ok(four.closest("label").textContent.startsWith("If Claude Code can't take it"));
+        // Codex first would put the fallback on the same CLI, so it goes back to Automatic.
+        await choose(view.select(`${position(4)}: first choice`), "gpt-6.2-sol");
+        assert.equal(view.select(`${position(4)}: fallback`).value, "auto");
+
+        // Position 1: Claude Code first with a Codex fallback, then Antigravity first keeps the Codex fallback.
+        await choose(view.select(`${position(1)}: fallback`), "gpt-6-luna");
+        await choose(view.select(`${position(1)}: first choice`), "cli:antigravity/gemini-4-neon");
+        assert.equal(view.select(`${position(1)}: fallback`).value, "gpt-6-luna");
+
+        await clickSave(view);
+        assert.deepEqual(view.puts[0].positions[1], { model: "cli:antigravity/gemini-4-neon", fallback: "gpt-6-luna" });
+        assert.deepEqual(view.puts[0].positions[4], { model: "gpt-6.2-sol", fallback: "auto" });
     } finally { view.cleanup(); }
 });
 

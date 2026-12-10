@@ -128,8 +128,10 @@ export function ModelLadderSettings() {
     }
     function chooseFirst(position: number, model: string) {
         const current = choices[position];
-        // A fallback must run on another CLI than the first choice, so moving the first choice across CLIs resets it.
-        const fallback = providers[model] !== providers[current.model] ? 'auto' : current.fallback;
+        // A fallback must run on another CLI than the first choice: a first choice moved onto the
+        // fallback's CLI resets it to Automatic, and one moved onto a third CLI keeps it.
+        const clash = current.fallback !== 'auto' && Boolean(providers[model]) && providers[current.fallback] === providers[model];
+        const fallback = clash ? 'auto' : current.fallback;
         setChoices({ ...choices, [position]: { model, fallback } }); setSaved(false);
     }
     function chooseFallback(position: number, fallback: string) {
