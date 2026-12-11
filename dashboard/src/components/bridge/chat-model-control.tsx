@@ -21,7 +21,8 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, Check, ChevronDown, Cpu, Loader2 } from "lucide-react";
 
 import { useChatConfig } from "@/hooks/use-chat-config";
-import { useAvailableModels } from "@/hooks/use-available-models";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { ModelCatalogNote } from "@/components/model-catalog-note";
 import {
     CHAT_BACKEND_SHORT_LABELS,
     chatBackendSwitchWarning,
@@ -29,7 +30,6 @@ import {
     activeChatModel,
     chatModelChoices,
     chatModelField,
-    chatModelSuggestions,
     chatModelIndicatorLabel,
     chatThinkingTiers,
     formatChatModelName,
@@ -40,12 +40,37 @@ const OPTION_BASE = "rounded border px-1.5 py-1 text-[10px] transition-colors di
 const OPTION_ON = "border-cyan-500/50 bg-cyan-500/15 text-cyan-200";
 const OPTION_OFF = "border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-600 hover:text-slate-200";
 
+/** The popover's width, and the gap it keeps from each edge of the window. */
+const POPOVER_WIDTH = 248;
+const POPOVER_EDGE = 8;
+
+interface PopoverPlacement { top: number; left: number; width: number; maxHeight: number }
+
+/**
+ * Where the portalled popover sits: under the trigger and right-aligned to it,
+ * but inside the window on both sides, and no taller than the room below it
+ * (it scrolls instead). On a phone the trigger sits left of centre, so a panel
+ * aligned only to its right edge started 74px off the left of a 390px window,
+ * and the Antigravity list ran it past the bottom (browser check, 2026-12-10).
+ */
+function popoverPlacement(box: DOMRect, viewportWidth: number, viewportHeight: number): PopoverPlacement {
+    const top = box.bottom + 6;
+    if (!(viewportWidth > 0) || !(viewportHeight > 0)) {
+        return { top, left: box.right - POPOVER_WIDTH, width: POPOVER_WIDTH, maxHeight: POPOVER_WIDTH * 2 };
+    }
+    const width = Math.min(POPOVER_WIDTH, Math.max(0, viewportWidth - 2 * POPOVER_EDGE));
+    const left = Math.max(POPOVER_EDGE, Math.min(box.right - width, viewportWidth - POPOVER_EDGE - width));
+    // A floor keeps a few rows readable should the trigger ever sit near the bottom.
+    return { top, left, width, maxHeight: Math.max(160, viewportHeight - top - POPOVER_EDGE) };
+}
+
 export function ChatModelControl() {
     const { config, loading, saving, error, savedAt, apply, reload } = useChatConfig();
-    const { registry, loaded: registryLoaded } = useAvailableModels();
+    const available = useAvailableModels();
+    const { registry } = available;
     const [open, setOpen] = useState(false);
     const [pendingBackend, setPendingBackend] = useState<ChatBackend | null>(null);
-    const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
+    const [anchor, setAnchor] = useState<PopoverPlacement | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -57,18 +82,16 @@ export function ChatModelControl() {
     // The panel this lives in is `overflow-hidden`, so the popover is
     // portalled to the body and positioned against the trigger instead of
     // being clipped by the header.
+    const place = useCallback(() => {
+        const box = triggerRef.current?.getBoundingClientRect();
+        if (box) setAnchor(popoverPlacement(box, globalThis.window?.innerWidth ?? 0, globalThis.window?.innerHeight ?? 0));
+    }, []);
     const toggle = () => {
         if (open) {
             close();
             return;
         }
-        const box = triggerRef.current?.getBoundingClientRect();
-        if (box) {
-            setAnchor({
-                top: box.bottom + 6,
-                right: Math.max(8, (globalThis.window?.innerWidth ?? 0) - box.right),
-            });
-        }
+        place();
         // The trigger says "click to retry" when the config failed to load, so
         // honor that: without it the picker opens onto "unavailable" with no
         // way back short of a page reload. `loadChatConfig` de-dupes, so this
@@ -96,11 +119,14 @@ export function ChatModelControl() {
         };
         document.addEventListener("keydown", onKeyDown, true);
         document.addEventListener("mousedown", onPointerDown, true);
+        // A phone turned on its side, or a resized window, moves the trigger.
+        window.addEventListener("resize", place);
         return () => {
             document.removeEventListener("keydown", onKeyDown, true);
             document.removeEventListener("mousedown", onPointerDown, true);
+            window.removeEventListener("resize", place);
         };
-    }, [open, close]);
+    }, [open, close, place]);
 
     const label = chatModelIndicatorLabel(config);
     const backendLabel = config ? CHAT_BACKEND_SHORT_LABELS[config.backend] : "—";
@@ -164,8 +190,9 @@ export function ChatModelControl() {
                         ref={popoverRef}
                         role="dialog"
                         aria-label="Praxis chat model"
-                        style={{ top: anchor?.top ?? 64, right: anchor?.right ?? 16 }}
-                        className="fixed z-[80] w-[248px] rounded-lg border border-slate-700 bg-slate-950/95 p-2.5 shadow-2xl backdrop-blur-sm"
+                        style={anchor ?? { top: 64, right: 16, width: POPOVER_WIDTH }}
+                        className="fixed z-[80] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-2.5 shadow-2xl backdrop-blur-sm"
+                        data-chat-model-popover=""
                     >
                         <div className="mb-2 flex items-baseline justify-between gap-2">
                             <span className="text-[10px] font-semibold uppercase tracking-wide text-cyan-400">
@@ -238,9 +265,11 @@ export function ChatModelControl() {
                                 {config.backend !== "off" && (
                                     <div>
                                         <div className="mb-1 text-[9px] uppercase tracking-wide text-slate-500">Model</div>
-                                        {registryLoaded && !chatModelSuggestions(registry, config.backend).length && (
-                                            <p className="mb-1 text-[10px] text-slate-500">Model list not available yet</p>
-                                        )}
+                                        {/* A stale or missing model list says why and how to read it again (the popover's 10px type).
+                                            The buttons offer current models only, so a list of older ones counts as missing. */}
+                                        <ModelCatalogNote status={modelCatalogStatus(available, config.backend, { currentOnly: true })} className="mb-1 text-[10px]!" />
+                                        {/* Names wrap rather than cut: agy names end in their level ("Gemini 4 Carbon (High)"),
+                                            so a cut name hides the one part that tells the buttons apart, and a phone has no hover title. */}
                                         <div className="grid grid-cols-2 gap-1">
                                             {chatModelChoices(registry, config).map((slug) => (
                                                 <button
@@ -251,7 +280,7 @@ export function ChatModelControl() {
                                                     onClick={() => pickModel(slug)}
                                                     disabled={saving}
                                                     title={slug}
-                                                    className={`${OPTION_BASE} truncate ${
+                                                    className={`${OPTION_BASE} break-words leading-tight ${
                                                         activeChatModel(config) === slug ? OPTION_ON : OPTION_OFF
                                                     }`}
                                                 >

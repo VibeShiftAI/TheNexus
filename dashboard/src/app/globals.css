@@ -360,6 +360,9 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .allowance-stale { color: #fcd34d; }
 .allowance-measured { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid rgb(30 41 59 / 0.8); padding-top: 4px; }
 .allowance-measured strong { font-weight: 600; color: #e2e8f0; }
+/* No Antigravity count today: why, and what comes next (allowance-tracker.tsx measuredGap). A missing signal reads in the stale amber. */
+.allowance-measured-gap { border-top: 1px solid rgb(30 41 59 / 0.8); padding-top: 4px; }
+.allowance-measured-gap[data-measured-gap="missing"] { color: #fcd34d; }
 @media (prefers-reduced-motion: reduce) { .allowance-fill, .allowance-pin, .allowance-needle { transition: none; } }
 
 /* On a phone, put the stat tiles beside a smaller orb so the conversation starts

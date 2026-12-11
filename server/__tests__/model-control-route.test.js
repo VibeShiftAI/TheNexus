@@ -355,6 +355,37 @@ describe('model control route', () => {
             .toMatchObject({ codexModel: 'gpt-5.5', thinkingLevel: 'low' });
     });
 
+    test('keeps the Antigravity CLI and the hosted Gemini API apart as agent backends', async () => {
+        // "antigravity" runs the agy CLI; "gemini" is Praxis's in-process Gemini API loop.
+        const settings = {};
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', require('../routes/model-control')({ db: {
+            getModelControlSetting: async key => settings[key],
+            setModelControlSetting: async (key, value) => { settings[key] = value; },
+        } }));
+        handle = await listen(app);
+        const url = handle.baseUrl + '/api/model-control/agent-backend';
+        const save = async (body) => {
+            const put = await requestJson(url, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+            });
+            expect(put).toEqual({ status: 200, body });
+            expect(await requestJson(url)).toEqual(put);
+            expect(settings.agent_backend).toEqual(body);
+        };
+        await save({ backend: 'antigravity', fallbacks: [] });
+        await save({ backend: 'gemini', fallbacks: ['antigravity', 'codex'] });
+        await save({ backend: 'antigravity', fallbacks: ['gemini'] });
+        await save({ backend: 'codex', fallbacks: ['antigravity', 'claude-code', 'gemini'] });
+        // Neither name stands in for the other, and a name of neither is refused.
+        const google = await requestJson(url, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backend: 'google' }),
+        });
+        expect(google.status).toBe(400);
+        expect(settings.agent_backend).toEqual({ backend: 'codex', fallbacks: ['antigravity', 'claude-code', 'gemini'] });
+    });
+
     test('reads and updates the chat config (backend + models + thinking level)', async () => {
         useRegistry();
         const settings = {};
@@ -548,6 +579,88 @@ describe('model control route', () => {
         // Without a registry the route says so instead of serving a stale list.
         const missing = await requestJson(`${handle.baseUrl}/api/model-control/available-models`);
         expect(missing.status).toBe(404);
+    });
+
+    test('says why there is no model registry when available-models 404s', async () => {
+        const fs = require('fs');
+        const os = require('os');
+        const path = require('path');
+        const { resetModelRegistryCache } = require('../services/model-registry');
+        const createModelControlRouter = require('../routes/model-control');
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', createModelControlRouter({ db: {} }));
+        handle = await listen(app);
+        const url = `${handle.baseUrl}/api/model-control/available-models`;
+
+        // No file yet: the reason names the path Praxis writes.
+        const absent = process.env.PRAXIS_MODEL_REGISTRY_PATH;
+        const none = await requestJson(url);
+        expect(none).toEqual({ status: 404, body: { error: `no model registry file at ${absent} (Praxis has not written one yet)` } });
+
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-model-registry-unusable-'));
+        const previous = process.env.PRAXIS_MODEL_REGISTRY_PATH;
+        try {
+            // A half-written file: the reason says it could not be read, and why.
+            const truncated = path.join(dir, 'truncated.json');
+            fs.writeFileSync(truncated, '{"schemaVersion": 1, "executors": ');
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = truncated;
+            resetModelRegistryCache();
+            const broken = await requestJson(url);
+            expect(broken.status).toBe(404);
+            expect(broken.body.error).toContain(`the model registry file at ${truncated} could not be read (`);
+            expect(broken.body.error).toMatch(/could not be read \(.+\)$/);
+
+            // A file in another shape: the reason says which shape it expected.
+            const otherShape = path.join(dir, 'other-shape.json');
+            fs.writeFileSync(otherShape, JSON.stringify({ schemaVersion: 2, generatedAt: '2026-12-10T10:00:00.000Z' }));
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = otherShape;
+            resetModelRegistryCache();
+            const wrong = await requestJson(url);
+            expect(wrong).toEqual({
+                status: 404,
+                body: { error: `the model registry file at ${otherShape} is not a schemaVersion 1 registry with an executors list` },
+            });
+        } finally {
+            process.env.PRAXIS_MODEL_REGISTRY_PATH = previous;
+            resetModelRegistryCache();
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test('serves a registry Praxis writes between the first read and the 404 reason', async () => {
+        const modelRegistry = require('../services/model-registry');
+        const createModelControlRouter = require('../routes/model-control');
+        const app = express();
+        app.use(express.json());
+        app.use('/api/model-control', createModelControlRouter({ db: {} }));
+        handle = await listen(app);
+        const url = `${handle.baseUrl}/api/model-control/available-models`;
+        useRegistry();
+
+        // The route's first read misses (the file was not there yet); by the time
+        // it asks why, the file reads, so there is no reason to give. It reads again
+        // and serves the registry instead of a 404 whose text is not a reason.
+        const late = jest.spyOn(modelRegistry, 'readModelRegistry').mockReturnValueOnce(null);
+        try {
+            const served = await requestJson(url);
+            expect(served.status).toBe(200);
+            expect(Object.keys(served.body.executors)).toEqual(['claude-code', 'codex', 'antigravity']);
+            expect(late).toHaveBeenCalledTimes(2);
+        } finally {
+            late.mockRestore();
+        }
+
+        // Both of the route's reads miss while the reason check reads the file (it
+        // changed twice mid-request): a 503 that says to ask again, not a 404, since
+        // the registry is there and a 404's reason reads as a missing one.
+        const flapping = jest.spyOn(modelRegistry, 'readModelRegistry').mockReturnValue(null);
+        try {
+            const again = await requestJson(url);
+            expect(again).toEqual({ status: 503, body: { error: 'the model registry changed while the Nexus API read it; ask again' } });
+        } finally {
+            flapping.mockRestore();
+        }
     });
 
     test('updates global and project role aliases', async () => {

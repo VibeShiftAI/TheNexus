@@ -17,6 +17,8 @@ export interface EvidenceLogRef {
   dispatchId: string;
   taskId: string;
   executor: string | null;
+  /** The model the run's dispatch row records (an agy display name carries its level); null when none was recorded. */
+  model?: string | null;
   path: string | null;
   startedAt: string | null;
   completedAt: string | null;
@@ -40,6 +42,11 @@ export interface EvidencePiece {
   ref?: { source: string; seq: number | null; ts: string; path: string | null } | null;
   verdict?: string | null;
   reviewer?: string | null;
+  /**
+   * The reviewer run's model, from the QA run the verdict binds to and only
+   * when that run is the named reviewer's CLI; null when no record has it.
+   */
+  reviewerModel?: string | null;
 }
 
 export interface EvidenceDossier {

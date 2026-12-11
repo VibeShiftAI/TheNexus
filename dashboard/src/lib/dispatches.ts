@@ -46,7 +46,7 @@ export interface TaskDispatch {
     completed_at: string | null;
 }
 
-/** Executors whose sessions can be resumed with a follow-up prompt. */
+/** Executors whose runs take a follow-up prompt: the ones Praxis resumes (FOLLOW_UP_EXECUTORS, Praxis src/executors/follow-up.ts). */
 export const RESUMABLE_EXECUTORS = new Set(['claude-code', 'codex']);
 
 export function canFollowUp(dispatch: TaskDispatch): boolean {

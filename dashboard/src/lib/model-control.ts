@@ -83,7 +83,7 @@ export interface ModelControlOptionsResponse {
     credentials?: CredentialRoutingState | null;
     /**
      * Codex entries from the model registry (the same list /codex-models
-     * serves). Pickers read the whole registry through getAvailableModels.
+     * serves). Pickers read the whole registry through useAvailableModels.
      */
     codexModels?: CodexModelOption[];
     /** Every current CLI model as a role assignment, from the model registry. */
@@ -353,21 +353,6 @@ export interface AvailableModels {
     executors: Partial<Record<RegistryExecutor, RegistryExecutorEntry>>;
 }
 
-/** The whole registry, or null when Praxis has not written one yet (404). */
-export async function getAvailableModels(): Promise<AvailableModels | null> {
-    const response = await fetch(`/api/model-control/available-models`, {
-        credentials: "include",
-        headers: { ...getAuthHeader() as any },
-        cache: "no-store",
-    });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Failed to load available models: ${response.status}`);
-    const data = await response.json();
-    return data?.schemaVersion === 1 && data.executors && typeof data.executors === "object"
-        ? (data as AvailableModels)
-        : null;
-}
-
 /** Offerable models for one CLI, current ones first, hidden ones removed; [] without a registry. */
 export function registryModels(
     registry: AvailableModels | null | undefined,
@@ -432,6 +417,20 @@ export interface RegistryPickerOption {
     label: string;
     /** An older model the CLI still accepts; pickers list these after the current ones. */
     older: boolean;
+}
+
+/**
+ * A model agy lists today with its level in the name ("Gemini 4 Neon (High)"),
+ * for notes that say where agy's level lives; null without a registry. Taken
+ * from the registry because a hand-written example went stale once agy's
+ * model list moved on.
+ */
+export function agyVariantExample(registry: AvailableModels | null | undefined): string | null {
+    for (const model of registryModels(registry, "antigravity", { currentOnly: true })) {
+        const name = Object.values(model.displayByEffort || {})[0];
+        if (name) return name;
+    }
+    return null;
 }
 
 /**

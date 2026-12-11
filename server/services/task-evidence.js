@@ -103,6 +103,8 @@ function logRef(run, taskId) {
         dispatchId: run.id,
         taskId: run.task_id,
         executor: run.executor || null,
+        // The model the run's row records (an agy display name carries its level); null when none was recorded.
+        model: run.model || null,
         path: run.log_path || null,
         startedAt: run.started_at || null,
         completedAt: run.completed_at || null,
@@ -335,11 +337,18 @@ function buildEvidenceDossier({ task, runs = [], qaRuns = [], spine = { availabl
     if (recordQa && typeof recordQa.outcome === 'string') {
         const outcome = recordQa.outcome;
         const reviewer = typeof recordQa.reviewer === 'string' ? recordQa.reviewer : null;
+        // The verification row names the reviewer's CLI, not its model: take the
+        // model from the reviewer run it binds to, and only when that run is
+        // the named reviewer's (another CLI's run says nothing about it).
+        const reviewerModel = recordQaRun && (!reviewer || recordQaRun.executor === reviewer)
+            ? recordQaRun.model || null
+            : null;
         qa = outcome === 'pass'
             ? piece('qa', {
                 status: 'present',
                 verdict: 'pass',
                 reviewer,
+                reviewerModel,
                 at: usableRecord.ts,
                 source: 'praxis-verification',
                 detail: recordQa.detail || `QA passed${reviewer ? ` (${reviewer})` : ''}`,
@@ -350,6 +359,7 @@ function buildEvidenceDossier({ task, runs = [], qaRuns = [], spine = { availabl
                 status: 'absent',
                 verdict: outcome,
                 reviewer,
+                reviewerModel,
                 at: usableRecord.ts,
                 source: 'praxis-verification',
                 detail: recordQa.detail || null,
@@ -368,6 +378,7 @@ function buildEvidenceDossier({ task, runs = [], qaRuns = [], spine = { availabl
                 status: 'present',
                 verdict: 'pass',
                 reviewer: qaRun.executor || null,
+                reviewerModel: qaRun.model || null,
                 at: qaRun.completed_at || null,
                 source: 'qa-run',
                 detail: `PRAXIS_QA_VERDICT: pass (${qaRun.executor || 'reviewer'})`,
@@ -378,6 +389,7 @@ function buildEvidenceDossier({ task, runs = [], qaRuns = [], spine = { availabl
                 status: 'failed',
                 verdict,
                 reviewer: qaRun.executor || null,
+                reviewerModel: qaRun.model || null,
                 at: qaRun.completed_at || null,
                 source: 'qa-run',
                 detail: `PRAXIS_QA_VERDICT: ${verdict} (${qaRun.executor || 'reviewer'})`,

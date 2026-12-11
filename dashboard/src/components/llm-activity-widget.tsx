@@ -22,7 +22,9 @@ interface LogResponse {
 const CALLER_COLOR: Record<string, string> = {
   "mcp.claude": "bg-orange-500",
   "mcp.codex": "bg-green-500",
-  "mcp.antigravity": "bg-blue-500",
+  // The Antigravity CLI's fuchsia (#e879f9, as on the ops canvas and the LLM Activity
+  // page), not the hosted Gemini API's blue: agy is its own lane.
+  "mcp.antigravity": "bg-fuchsia-400",
   "praxis.agent": "bg-cyan-500",
 };
 function barColor(caller: string) {

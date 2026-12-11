@@ -2,7 +2,7 @@
  * PowerStation — "Engineering": token throughput across every engine (the
  * old daily-call budget is dead — work is dispatched to subscription CLIs
  * now, not billed per call). A multicolor reactor gauge stacks today's
- * tokens by source (claude-code / codex / local / cloud API) against the
+ * tokens by source (claude-code / codex / antigravity / local / cloud API) against the
  * best day on record, plus who is drawing LLM power right now (caller bars
  * from the Praxis usage log) and the local-only lever.
  */
@@ -15,7 +15,7 @@ import Link from "next/link";
 import { Zap, ArrowUpRight, WifiOff, Cloud } from "lucide-react";
 import { HudPanel, HudModal, HudStat } from "@/components/bridge/hud";
 import { getLocalOnlyMode, setLocalOnlyMode } from "@/lib/model-control";
-import { antigravityDetail, fmtTokens, type TokenDay } from "@/lib/token-usage";
+import { antigravityDetail, fmtTokens, type TokenDay, type TokenUsage } from "@/lib/token-usage";
 import { useTokenUsage } from "@/hooks/use-token-usage";
 
 import { useBridgeActivity } from "./activity-provider";
@@ -49,13 +49,29 @@ function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: nu
   }`;
 }
 
+// Antigravity is fuchsia, as on the LLM Activity page, the ops core canvas and
+// the Model Status ladder (lib/model-status.ts LADDER_CLI).
 const TOKEN_SOURCES: { key: keyof TokenDay & ("claudeCode" | "codex" | "antigravity" | "local" | "cloud"); label: string; color: string }[] = [
   { key: "claudeCode", label: "claude code", color: "#22d3ee" },
   { key: "codex", label: "codex", color: "#a78bfa" },
-  { key: "antigravity", label: "antigravity", color: "#fb923c" },
+  { key: "antigravity", label: "antigravity", color: "#e879f9" },
   { key: "local", label: "local llm", color: "#34d399" },
   { key: "cloud", label: "cloud api", color: "#60a5fa" },
 ];
+
+/**
+ * Today's figure for one source. Antigravity's comes with its reading: an
+ * estimate is marked "~"; no reading (null) means the ledger was read and no
+ * Antigravity run is in it today, so it is 0, as an idle CLI's row is; and a
+ * missing signal stays Unknown. The row's title says which.
+ */
+function sourceTokensText(usage: TokenUsage | null | undefined, key: (typeof TOKEN_SOURCES)[number]["key"]): string {
+  if (key !== "antigravity") return fmtTokens(usage?.today[key]);
+  const reading = usage?.antigravity;
+  if (reading?.estimated) return `~${fmtTokens(reading.today)}`;
+  if (reading === null) return fmtTokens(usage?.today.antigravity ?? 0);
+  return fmtTokens(usage?.today.antigravity);
+}
 
 /**
  * Reactor-style arc gauge: today's tokens stacked by source, scaled against
@@ -215,7 +231,7 @@ export function PowerStation() {
                 <span className={`h-2 w-2 shrink-0 rounded-full ${activeSources.includes(src.key) ? "module-breathe shadow-[0_0_10px_currentColor]" : ""}`} style={{ backgroundColor: src.color, color: src.color }} />
                 <span className="min-w-0 flex-1 truncate text-[10px] text-slate-400">{src.label}</span>
                 <span className="shrink-0 text-[11px] font-semibold tabular-nums text-slate-200">
-                  {src.key === "antigravity" && usage?.antigravity?.estimated ? `~${fmtTokens(usage.antigravity.today)}` : fmtTokens(usage?.today[src.key])}
+                  {sourceTokensText(usage, src.key)}
                 </span>
               </Link>
             ))}

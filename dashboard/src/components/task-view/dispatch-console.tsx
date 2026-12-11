@@ -42,9 +42,11 @@ import {
   canFollowUp,
   dispatchTask,
   getTaskDispatches,
+  RESUMABLE_EXECUTORS,
   sendFollowUp,
   type TaskDispatch,
 } from "@/lib/dispatches";
+import { executorLabel } from "@/lib/cli-lane";
 import {
   describeUnknownRuns,
   formatCeiling,
@@ -71,6 +73,7 @@ import {
   useExecutorModelOptions,
   type ExecutorName,
 } from "@/hooks/use-executor-models";
+import { ModelCatalogNote } from "@/components/model-catalog-note";
 import type {
   CredentialExecutorLane,
   CredentialModelBlock,
@@ -700,11 +703,13 @@ function DispatchBar({
                 {model && !selectedOption && <option value={model}>{model}</option>}
                 {listMissing && (
                   <option disabled value="__model-list-missing">
-                    Model list not available yet
+                    No model list: see the note below
                   </option>
                 )}
               </select>
             </label>
+            {/* Stale or missing CLI model list: what is wrong and the next step, on its own line under the bar. */}
+            <ModelCatalogNote status={optionsFor(executor).catalog} className="order-last basis-full" />
 
             <button
               type="button"
@@ -980,9 +985,21 @@ function DispatchRow({
           </span>
         )}
         <span className="text-sm font-semibold text-slate-100">{dispatch.executor}</span>
-        {dispatch.model && (
-          <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] text-purple-200">
+        {dispatch.model ? (
+          <span
+            className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] text-purple-200"
+            title={`${executorLabel(dispatch.executor) ?? "The worker"} ran ${dispatch.model}`}
+          >
             {dispatch.model}
+          </span>
+        ) : (
+          /* No model on the record is said, not hidden: a missing chip reads as
+             "nothing to know", and the transcript may still name the model. */
+          <span
+            className="rounded border border-slate-600/50 bg-slate-700/20 px-1.5 py-0.5 text-[11px] text-slate-400"
+            title={`Praxis recorded no model for this ${executorLabel(dispatch.executor) ?? "worker"} run. Open the run and read its transcript for the model the CLI reported.`}
+          >
+            model not recorded
           </span>
         )}
         {typeof dispatch.tokens === "number" && tokenSource !== "unavailable" ? (
@@ -1054,7 +1071,9 @@ function DispatchRow({
           {dispatch.session_id && (
             <span
               className="rounded border border-cyan-500/20 bg-cyan-500/5 px-1.5 py-0.5 font-mono text-cyan-300/80"
-              title={`CLI session ${dispatch.session_id} — resumable with a follow-up`}
+              title={RESUMABLE_EXECUTORS.has(dispatch.executor)
+                ? `CLI session ${dispatch.session_id}: resumable with a follow-up`
+                : `${executorLabel(dispatch.executor) ?? "CLI"} session ${dispatch.session_id}. ${noFollowUpText(dispatch.executor)}`}
             >
               ⎔ {dispatch.session_id.slice(0, 8)}
             </span>
@@ -1179,10 +1198,25 @@ function DispatchRow({
               onSent={onRefresh}
             />
           )}
+          {/* A session id is not a resumable session: Praxis takes follow-ups
+              only for Claude Code and Codex runs (RESUMABLE_EXECUTORS here,
+              FOLLOW_UP_EXECUTORS in Praxis src/executors/follow-up.ts), so say
+              so and say what works. */}
+          {dispatch.session_id && dispatch.outcome !== "running" && !RESUMABLE_EXECUTORS.has(dispatch.executor) && (
+            <p className="rounded border border-slate-700 bg-slate-950/60 p-2 text-xs text-slate-400" data-follow-up-unavailable="">
+              {noFollowUpText(dispatch.executor)}
+            </p>
+          )}
         </div>
       )}
     </article>
   );
+}
+
+/** Why a run with a session id offers no reply box, and the step that does continue the work. */
+function noFollowUpText(executor: string): string {
+  const name = executorLabel(executor) ?? executor;
+  return `A follow-up reply is not available for ${name} runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.`;
 }
 
 // ── Console (panel + history) ─────────────────────────────────────────────

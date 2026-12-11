@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { dispatchModelKeyProvider } from "@/lib/dispatch-model-key-lane";
 import { useLiveRefetch } from "@/components/live-board-state";
-import { useAvailableModels } from "@/hooks/use-available-models";
+import { modelCatalogStatus, useAvailableModels, type ModelCatalogStatus } from "@/hooks/use-available-models";
 import {
   apiModelIdOf,
   filterOpenRouterModels,
@@ -103,6 +103,12 @@ export interface ExecutorModelChoices {
   fallback: string;
   /** True when the model registry has loaded but offers nothing for this executor. */
   listMissing: boolean;
+  /**
+   * The CLI's model list state for ModelCatalogNote: stale (Praxis's reason
+   * and last good read) or missing (the server's reason). Null while the
+   * registry loads and for OpenRouter, whose roster is not in the registry.
+   */
+  catalog: ModelCatalogStatus | null;
   /** Which credential the run spends — shown in dropdown titles. */
   note: string;
   /**
@@ -132,7 +138,8 @@ export function useExecutorModelOptions(): {
   /** Re-read credential state now (e.g. right after a dispatch attempt). */
   refreshCredentials: () => void;
 } {
-  const { registry, loaded: registryLoaded } = useAvailableModels();
+  const available = useAvailableModels();
+  const { registry, loaded: registryLoaded } = available;
   const claudeModels = useMemo(() => registryExecutorOptions(registry, "claude-code"), [registry]);
   const codexModels = useMemo(() => registryExecutorOptions(registry, "codex"), [registry]);
   const antigravityModels = useMemo(() => registryExecutorOptions(registry, "antigravity"), [registry]);
@@ -259,6 +266,7 @@ export function useExecutorModelOptions(): {
       options: options.map((option) => ({ ...option, blocked: blockFor(option) })),
       fallback,
       listMissing: registryLoaded && executor !== "openrouter" && options.length === 0,
+      catalog: modelCatalogStatus(available, executor),
       note,
       spendNote,
       credential,

@@ -1,0 +1,3226 @@
+{
+  "task": "f7c2a738",
+  "check": "Antigravity offered wherever Claude Code and Codex are",
+  "startedAt": "2026-12-11T04:16:13.663Z",
+  "steps": [
+    {
+      "step": "A1",
+      "viewport": "desktop",
+      "title": "Praxis Agent Backend: Antigravity as primary, then as fallback",
+      "ok": true,
+      "primaryPut": {
+        "status": 200,
+        "body": {
+          "backend": "antigravity",
+          "fallbacks": []
+        }
+      },
+      "fallbackPut": {
+        "status": 200,
+        "body": {
+          "backend": "codex",
+          "fallbacks": [
+            "antigravity",
+            "claude-code",
+            "gemini"
+          ]
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "A2",
+      "viewport": "desktop",
+      "title": "Antigravity Default Model picker",
+      "ok": true,
+      "options": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "cardIcons": [
+        {
+          "title": "Praxis Chat Backend",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Praxis Agent Backend",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Claude Code Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Codex Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Antigravity Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Per-Model Thinking Level",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Global Local Only",
+          "width": 22,
+          "height": 22
+        }
+      ],
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A3",
+      "viewport": "desktop",
+      "title": "Call-site Roles: morning.rank on Antigravity with a thinking level",
+      "ok": true,
+      "levels": [
+        "",
+        "low",
+        "medium",
+        "high"
+      ],
+      "roleRow": {
+        "row": 810,
+        "vw": 1440,
+        "outside": [],
+        "name": {
+          "text": "morning.rank",
+          "width": 452,
+          "fits": true
+        }
+      },
+      "resolvedLine": {
+        "text": "→ CLI lane · antigravity · gemini-4-neon · high thinking · Morning task ranking",
+        "width": 452,
+        "fits": true
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A4",
+      "viewport": "desktop",
+      "title": "Model ladder: position 4 first choice on Antigravity",
+      "ok": true,
+      "antigravityOptions": [
+        "cli:antigravity/gemini-4-neon (Antigravity)",
+        "cli:antigravity/gemini-4-neon-xhigh (Antigravity)",
+        "cli:antigravity/gemini-4-carbon (Antigravity)",
+        "cli:antigravity/gemini-4-hydrogen (Antigravity)",
+        "cli:antigravity/gemini-4-hydrogen-xhigh (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator-neon (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator-argon (Antigravity)",
+        "cli:antigravity/claude-opus-5-5 (Antigravity)",
+        "cli:antigravity/claude-sonnet-5-5 (Antigravity)"
+      ],
+      "startingBeforeSave": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "automaticFallbackLabel": "Automatic · Opus 5.5",
+      "ladderPut": {
+        "status": 200,
+        "position4": {
+          "model": "cli:antigravity/gemini-4-neon",
+          "fallback": "auto"
+        }
+      },
+      "startingAfterSave": [],
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A5",
+      "viewport": "desktop",
+      "title": "Council Models: an Antigravity seat on the default bench, and Antigravity as an aggregator",
+      "ok": true,
+      "seatOption": {
+        "value": "cli:antigravity/gemini-4-neon",
+        "text": "Antigravity · Gemini 4 Neon",
+        "disabled": false,
+        "group": "Subscription CLI"
+      },
+      "aggregatorOptions": [
+        "cli:codex/gpt-6.2-astra = Codex · GPT-6.2 Astra (subscription)",
+        "cli:codex/gpt-6-astra = Codex · GPT-6 Astra (subscription)",
+        "cli:claude-code/claude-opus-5-5 = Claude Code · Opus 5.5 (subscription)",
+        "cli:claude-code/claude-fable-5-2 = Claude Code · Fable 5.2 (subscription)",
+        "cli:claude-code/claude-fable-5-1 = Claude Code · Fable 5.1 (subscription)",
+        "cli:claude-code/claude-opus-5 = Claude Code · Opus 5 (subscription)",
+        "cli:antigravity/gemini-4-neon = Antigravity · Gemini 4 Neon (subscription)",
+        "cli:antigravity/gemini-4-neon-xhigh = Antigravity · Gemini 4 Neon (XHigh) (subscription)",
+        "cli:antigravity/gemini-4-carbon = Antigravity · Gemini 4 Carbon (subscription)",
+        "cli:antigravity/gemini-4-hydrogen = Antigravity · Gemini 4 Hydrogen (subscription)",
+        "cli:antigravity/gemini-4-hydrogen-xhigh = Antigravity · Gemini 4 Hydrogen (XHigh) (subscription)"
+      ],
+      "benchPost": {
+        "status": 200,
+        "body": {
+          "references": [
+            "cli:codex/gpt-6.2-astra",
+            "cli:claude-code/claude-opus-5-5",
+            "cli:antigravity/gemini-4-neon"
+          ],
+          "aggregator": "cli:claude-code/claude-opus-5-5"
+        }
+      },
+      "freeAggregatorWarning": "Best free model (none free today) cannot write the verdict: Praxis takes only a subscription CLI seat as the aggregator, and refuses to save this bench until you pick one above.",
+      "problemAggregatorBefore": {
+        "value": "openrouter:best-free",
+        "text": "Best free model (none free today)",
+        "options": [
+          "cli:codex/gpt-6.2-astra",
+          "cli:codex/gpt-6-astra",
+          "cli:claude-code/claude-opus-5-5",
+          "cli:claude-code/claude-fable-5-2",
+          "cli:claude-code/claude-fable-5-1",
+          "cli:claude-code/claude-opus-5",
+          "cli:antigravity/gemini-4-neon",
+          "cli:antigravity/gemini-4-neon-xhigh",
+          "cli:antigravity/gemini-4-carbon",
+          "cli:antigravity/gemini-4-hydrogen",
+          "cli:antigravity/gemini-4-hydrogen-xhigh",
+          "openrouter:best-free"
+        ]
+      },
+      "problemBenchPost": {
+        "status": 200,
+        "body": {
+          "references": [
+            "cli:codex/gpt-6.2-astra",
+            "cli:claude-code/claude-opus-5-5"
+          ],
+          "aggregator": "cli:antigravity/gemini-4-neon"
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "A6",
+      "viewport": "desktop",
+      "title": "Model status and usage: the Antigravity card and the quota gap",
+      "ok": true,
+      "statusRow": "Gemini 4 Neongemini-4-neonposition 4quota not fully readLast quota check unavailable. No current quota meter reported for gemini-4-neon. Runs are still admitted. Praxis reads this quota with agy usage --json every 30 seconds; if this stays, run that command in a terminal to see what it reports.",
+      "modelIdLines": [
+        1,
+        1
+      ],
+      "commandLines": [
+        1
+      ],
+      "quotaGap": {
+        "state": "unavailable",
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM)."
+      },
+      "quotaNoteCommandLines": [
+        1,
+        1
+      ],
+      "quotaNoteTime": {
+        "checkedAt": "Dec 10, 11:16 PM",
+        "lines": [
+          1
+        ]
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/praxis/voice-status -> 404",
+        "GET /api/board-state -> 404"
+      ]
+    },
+    {
+      "step": "A7",
+      "viewport": "desktop",
+      "title": "Stale Antigravity model list: one note per card, none when fresh",
+      "ok": true,
+      "staleRegistry": {
+        "variant": "stale",
+        "generatedAt": "2026-12-11T04:17:11.460Z",
+        "antigravity": {
+          "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
+          "fetchedAt": "2026-12-10T13:00:07.804Z"
+        }
+      },
+      "Antigravity Default Model section": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Antigravity Default Model section command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 1,
+        "breaks": []
+      },
+      "Call-site Roles card": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Call-site Roles card command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 2,
+        "breaks": [
+          {
+            "before": "ST http://",
+            "after": "127.0.0.1:"
+          }
+        ]
+      },
+      "Model ladder": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Model ladder command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 1,
+        "breaks": []
+      },
+      "Council Models section": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Council Models section command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 1,
+        "breaks": []
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "B",
+      "viewport": "desktop",
+      "title": "Task screen: dispatch bar, run history and QA review on Antigravity",
+      "ok": true,
+      "workers": [
+        "antigravity",
+        "codex",
+        "claude-code",
+        "openrouter"
+      ],
+      "workerLanes": {
+        "shown": true,
+        "blocked": [
+          "gemini",
+          "openrouter"
+        ],
+        "lanes": 5,
+        "options": [
+          "antigravity",
+          "codex",
+          "claude-code",
+          "openrouter — no provider key"
+        ]
+      },
+      "dispatch": {
+        "status": 200,
+        "body": {
+          "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
+          "executor": "antigravity",
+          "model": "Gemini 4 Neon (High)",
+          "operator": true
+        }
+      },
+      "relayedDispatch": [
+        {
+          "seq": 181,
+          "at": "2026-12-11T04:17:17.642Z",
+          "method": "POST",
+          "path": "/api/dispatch/task",
+          "body": {
+            "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
+            "executor": "antigravity",
+            "model": "Gemini 4 Neon (High)",
+            "operator": true
+          },
+          "operatorProof": "synthetic"
+        }
+      ],
+      "runRow": {
+        "executor": "antigravity",
+        "spans": [
+          "antigravity",
+          "Gemini 4 Neon (High)",
+          "~13 tokest",
+          "est",
+          "cost unavailable",
+          "success",
+          "5/8",
+          "⎔ fixture-Dec 10, 10:46 PM· 5m 0s",
+          "⎔ fixture-",
+          "Dec 10, 10:46 PM",
+          "· 5m 0s"
+        ]
+      },
+      "noFollowUp": "A follow-up reply is not available for Antigravity runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.",
+      "qaRow": {
+        "cli": "Antigravity",
+        "spans": [
+          "Antigravity",
+          "reviewer",
+          "Claude Opus 5.5 (High)",
+          "QA pass",
+          "Dec 10, 10:56 PM"
+        ]
+      },
+      "workerLanesAfterReload": {
+        "shown": true,
+        "blocked": [
+          "gemini",
+          "openrouter"
+        ],
+        "lanes": 5,
+        "options": [
+          "antigravity",
+          "codex",
+          "claude-code",
+          "openrouter — no provider key"
+        ]
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)",
+        "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)"
+      ]
+    },
+    {
+      "step": "C",
+      "viewport": "desktop",
+      "title": "Inbox morning plan: a slot moved to Antigravity and approved",
+      "ok": true,
+      "resolve": {
+        "status": 200,
+        "body": {
+          "choice": "approve",
+          "payload": {
+            "scheduleOverrides": {
+              "executors": {
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "antigravity"
+              },
+              "models": {
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "Gemini 4 Neon (Medium)"
+              }
+            }
+          }
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/praxis/voice-status -> 404",
+        "GET /api/board-state -> 404"
+      ]
+    },
+    {
+      "step": "D",
+      "viewport": "desktop",
+      "title": "Chat executor and model: settings modal and header control",
+      "ok": true,
+      "suggestions": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "thinkingNote": "Antigravity: agy lists each level as its own model, so the level picks which one runs. Default runs the model at Medium, or the nearest lower level it lists, or else its lowest level. A model chosen with its level (for example “Gemini 4 Neon (High)”) offers only Default, because it already sets the level.",
+      "headerModels": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "headerDialogOpenedMidWindow": {
+        "left": 539.8,
+        "top": 200.8,
+        "right": 787.8,
+        "bottom": 837,
+        "width": 248,
+        "height": 636.3,
+        "vw": 1440,
+        "vh": 900
+      },
+      "headerDialogTrigger": {
+        "headerBottom": 65,
+        "triggerTop": 77,
+        "triggerRight": 788
+      },
+      "headerDialogOpenedBelowHeader": {
+        "left": 539.8,
+        "top": 107.8,
+        "right": 787.8,
+        "bottom": 744,
+        "width": 248,
+        "height": 636.3,
+        "vw": 1440,
+        "vh": 900
+      },
+      "overlayControl": {
+        "rect": {
+          "left": 539.796875,
+          "top": 107.75,
+          "right": 787.796875,
+          "bottom": 744,
+          "vw": 1440,
+          "vh": 900
+        },
+        "radii": [
+          "8px",
+          "8px",
+          "8px",
+          "8px"
+        ],
+        "planted": {
+          "over": [
+            "div#check-overlay-probe, text starting \"\" over 23 of 45 points"
+          ],
+          "outside": [
+            "(541.8, 109.8) beyond a rounded corner, div on top there",
+            "(541.8, 742.0) beyond a rounded corner, div on top there",
+            "(785.8, 109.8) beyond a rounded corner, div on top there",
+            "(785.8, 742.0) beyond a rounded corner, button on top there"
+          ]
+        },
+        "without": {
+          "over": [],
+          "outside": [
+            "(541.8, 109.8) beyond a rounded corner, div on top there",
+            "(541.8, 742.0) beyond a rounded corner, div on top there",
+            "(785.8, 109.8) beyond a rounded corner, div on top there",
+            "(785.8, 742.0) beyond a rounded corner, button on top there"
+          ]
+        },
+        "expectedOver": 23,
+        "expectedOutside": 4,
+        "ok": true
+      },
+      "savedChat": {
+        "backend": "antigravity",
+        "antigravityModel": "Claude Opus 5.5 (High)"
+      },
+      "failedApiRequests": [
+        "GET /api/ai/chat/activity -> 404 (x2)",
+        "GET /api/praxis/stats -> 404 (x2)",
+        "GET /api/ingestion-control/topic-map -> 404 (x2)",
+        "GET /api/praxis/llm-log -> 404 (x2)",
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/notes -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)",
+        "GET /api/ag/events -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/settings/project-keys -> 404 (x4)",
+        "GET /api/tabs -> 404 (x4)",
+        "POST /api/presence/client-activity -> 404"
+      ]
+    },
+    {
+      "step": "E",
+      "viewport": "desktop",
+      "title": "Ops: the Antigravity run's model line and the arbiter pin (A5)",
+      "ok": true,
+      "modelLine": "Gemini 4 Neon (High)",
+      "runRow": {
+        "row": 1194,
+        "vw": 1440,
+        "outside": [],
+        "name": null
+      },
+      "arbiter": {
+        "status": 200,
+        "body": {
+          "preference": "cli:antigravity"
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/ai/chat/activity -> 404",
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/board-state -> 404",
+        "GET /api/local-queue/work -> 404",
+        "GET /api/praxis/voice-status -> 404"
+      ]
+    },
+    {
+      "step": "A1",
+      "viewport": "phone",
+      "title": "Praxis Agent Backend: Antigravity as primary, then as fallback",
+      "ok": true,
+      "primaryPut": {
+        "status": 200,
+        "body": {
+          "backend": "antigravity",
+          "fallbacks": []
+        }
+      },
+      "fallbackPut": {
+        "status": 200,
+        "body": {
+          "backend": "codex",
+          "fallbacks": [
+            "antigravity",
+            "claude-code",
+            "gemini"
+          ]
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "A2",
+      "viewport": "phone",
+      "title": "Antigravity Default Model picker",
+      "ok": true,
+      "options": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "cardIcons": [
+        {
+          "title": "Praxis Chat Backend",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Praxis Agent Backend",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Claude Code Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Codex Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Antigravity Default Model",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Per-Model Thinking Level",
+          "width": 22,
+          "height": 22
+        },
+        {
+          "title": "Global Local Only",
+          "width": 22,
+          "height": 22
+        }
+      ],
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A3",
+      "viewport": "phone",
+      "title": "Call-site Roles: morning.rank on Antigravity with a thinking level",
+      "ok": true,
+      "levels": [
+        "",
+        "low",
+        "medium",
+        "high"
+      ],
+      "roleRow": {
+        "row": 316,
+        "vw": 390,
+        "outside": [],
+        "name": {
+          "text": "morning.rank",
+          "width": 298,
+          "fits": true
+        }
+      },
+      "resolvedLine": {
+        "text": "→ CLI lane · antigravity · gemini-4-neon · high thinking · Morning task ranking",
+        "width": 298,
+        "fits": true
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A4",
+      "viewport": "phone",
+      "title": "Model ladder: position 4 first choice on Antigravity",
+      "ok": true,
+      "antigravityOptions": [
+        "cli:antigravity/gemini-4-neon (Antigravity)",
+        "cli:antigravity/gemini-4-neon-xhigh (Antigravity)",
+        "cli:antigravity/gemini-4-carbon (Antigravity)",
+        "cli:antigravity/gemini-4-hydrogen (Antigravity)",
+        "cli:antigravity/gemini-4-hydrogen-xhigh (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator-neon (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator (Antigravity)",
+        "cli:antigravity/gemini-pro-orchestrator-argon (Antigravity)",
+        "cli:antigravity/claude-opus-5-5 (Antigravity)",
+        "cli:antigravity/claude-sonnet-5-5 (Antigravity)"
+      ],
+      "startingBeforeSave": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "automaticFallbackLabel": "Automatic · Opus 5.5",
+      "ladderPut": {
+        "status": 200,
+        "position4": {
+          "model": "cli:antigravity/gemini-4-neon",
+          "fallback": "auto"
+        }
+      },
+      "startingAfterSave": [],
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)"
+      ]
+    },
+    {
+      "step": "A5",
+      "viewport": "phone",
+      "title": "Council Models: an Antigravity seat on the default bench, and Antigravity as an aggregator",
+      "ok": true,
+      "seatOption": {
+        "value": "cli:antigravity/gemini-4-neon",
+        "text": "Antigravity · Gemini 4 Neon",
+        "disabled": false,
+        "group": "Subscription CLI"
+      },
+      "aggregatorOptions": [
+        "cli:codex/gpt-6.2-astra = Codex · GPT-6.2 Astra (subscription)",
+        "cli:codex/gpt-6-astra = Codex · GPT-6 Astra (subscription)",
+        "cli:claude-code/claude-opus-5-5 = Claude Code · Opus 5.5 (subscription)",
+        "cli:claude-code/claude-fable-5-2 = Claude Code · Fable 5.2 (subscription)",
+        "cli:claude-code/claude-fable-5-1 = Claude Code · Fable 5.1 (subscription)",
+        "cli:claude-code/claude-opus-5 = Claude Code · Opus 5 (subscription)",
+        "cli:antigravity/gemini-4-neon = Antigravity · Gemini 4 Neon (subscription)",
+        "cli:antigravity/gemini-4-neon-xhigh = Antigravity · Gemini 4 Neon (XHigh) (subscription)",
+        "cli:antigravity/gemini-4-carbon = Antigravity · Gemini 4 Carbon (subscription)",
+        "cli:antigravity/gemini-4-hydrogen = Antigravity · Gemini 4 Hydrogen (subscription)",
+        "cli:antigravity/gemini-4-hydrogen-xhigh = Antigravity · Gemini 4 Hydrogen (XHigh) (subscription)"
+      ],
+      "benchPost": {
+        "status": 200,
+        "body": {
+          "references": [
+            "cli:codex/gpt-6.2-astra",
+            "cli:claude-code/claude-opus-5-5",
+            "cli:antigravity/gemini-4-neon"
+          ],
+          "aggregator": "cli:claude-code/claude-opus-5-5"
+        }
+      },
+      "freeAggregatorWarning": "Best free model (none free today) cannot write the verdict: Praxis takes only a subscription CLI seat as the aggregator, and refuses to save this bench until you pick one above.",
+      "problemAggregatorBefore": {
+        "value": "openrouter:best-free",
+        "text": "Best free model (none free today)",
+        "options": [
+          "cli:codex/gpt-6.2-astra",
+          "cli:codex/gpt-6-astra",
+          "cli:claude-code/claude-opus-5-5",
+          "cli:claude-code/claude-fable-5-2",
+          "cli:claude-code/claude-fable-5-1",
+          "cli:claude-code/claude-opus-5",
+          "cli:antigravity/gemini-4-neon",
+          "cli:antigravity/gemini-4-neon-xhigh",
+          "cli:antigravity/gemini-4-carbon",
+          "cli:antigravity/gemini-4-hydrogen",
+          "cli:antigravity/gemini-4-hydrogen-xhigh",
+          "openrouter:best-free"
+        ]
+      },
+      "problemBenchPost": {
+        "status": 200,
+        "body": {
+          "references": [
+            "cli:codex/gpt-6.2-astra",
+            "cli:claude-code/claude-opus-5-5"
+          ],
+          "aggregator": "cli:antigravity/gemini-4-neon"
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "A6",
+      "viewport": "phone",
+      "title": "Model status and usage: the Antigravity card and the quota gap",
+      "ok": true,
+      "statusRow": "Gemini 4 Neongemini-4-neonposition 4quota not fully readLast quota check unavailable. No current quota meter reported for gemini-4-neon. Runs are still admitted. Praxis reads this quota with agy usage --json every 30 seconds; if this stays, run that command in a terminal to see what it reports.",
+      "modelIdLines": [
+        1,
+        1
+      ],
+      "commandLines": [
+        1
+      ],
+      "quotaGap": {
+        "state": "unavailable",
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM)."
+      },
+      "quotaNoteCommandLines": [
+        1,
+        1
+      ],
+      "quotaNoteTime": {
+        "checkedAt": "Dec 10, 11:16 PM",
+        "lines": [
+          1
+        ]
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/praxis/voice-status -> 404",
+        "GET /api/board-state -> 404"
+      ]
+    },
+    {
+      "step": "A7",
+      "viewport": "phone",
+      "title": "Stale Antigravity model list: one note per card, none when fresh",
+      "ok": true,
+      "staleRegistry": {
+        "variant": "stale",
+        "generatedAt": "2026-12-11T04:17:51.074Z",
+        "antigravity": {
+          "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
+          "fetchedAt": "2026-12-10T13:00:07.804Z"
+        }
+      },
+      "Antigravity Default Model section": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Antigravity Default Model section command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 2,
+        "breaks": [
+          {
+            "before": "l -X POST ",
+            "after": "http://127"
+          }
+        ]
+      },
+      "Call-site Roles card": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Call-site Roles card command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 2,
+        "breaks": [
+          {
+            "before": "l -X POST ",
+            "after": "http://127"
+          }
+        ]
+      },
+      "Model ladder": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Model ladder command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 2,
+        "breaks": [
+          {
+            "before": "pi/models/",
+            "after": "available/"
+          }
+        ]
+      },
+      "Council Models section": {
+        "all": 1,
+        "agy": 1,
+        "role": "note",
+        "text": "Antigravity model list is stale: `agy models` failed: synthetic failure written by the antigravity parity browser check; last read Dec 10, 8:00 AM. Praxis reads each CLI's list again at its daily Executor CLI and model check (5:15 AM ET); to read it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis."
+      },
+      "Council Models section command lines": {
+        "text": "curl -X POST http://127.0.0.1:54322/api/models/available/refresh",
+        "lines": 2,
+        "breaks": [
+          {
+            "before": "l -X POST ",
+            "after": "http://127"
+          }
+        ]
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x3)",
+        "GET /api/chat/active -> 404 (x3)",
+        "GET /api/voice/outcomes -> 404 (x3)",
+        "GET /api/praxis/voice-status -> 404 (x3)",
+        "GET /api/board-state -> 404 (x3)"
+      ]
+    },
+    {
+      "step": "B",
+      "viewport": "phone",
+      "title": "Task screen: dispatch bar, run history and QA review on Antigravity",
+      "ok": true,
+      "workers": [
+        "antigravity",
+        "codex",
+        "claude-code",
+        "openrouter"
+      ],
+      "workerLanes": {
+        "shown": true,
+        "blocked": [
+          "gemini",
+          "openrouter"
+        ],
+        "lanes": 5,
+        "options": [
+          "antigravity",
+          "codex",
+          "claude-code",
+          "openrouter — no provider key"
+        ]
+      },
+      "dispatch": {
+        "status": 200,
+        "body": {
+          "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
+          "executor": "antigravity",
+          "model": "Gemini 4 Neon (High)",
+          "operator": true
+        }
+      },
+      "relayedDispatch": [
+        {
+          "seq": 389,
+          "at": "2026-12-11T04:17:56.842Z",
+          "method": "POST",
+          "path": "/api/dispatch/task",
+          "body": {
+            "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
+            "executor": "antigravity",
+            "model": "Gemini 4 Neon (High)",
+            "operator": true
+          },
+          "operatorProof": "synthetic"
+        }
+      ],
+      "runRow": {
+        "executor": "antigravity",
+        "spans": [
+          "antigravity",
+          "Gemini 4 Neon (High)",
+          "~13 tokest",
+          "est",
+          "cost unavailable",
+          "success",
+          "5/8",
+          "⎔ fixture-Dec 10, 10:46 PM· 5m 0s",
+          "⎔ fixture-",
+          "Dec 10, 10:46 PM",
+          "· 5m 0s"
+        ]
+      },
+      "noFollowUp": "A follow-up reply is not available for Antigravity runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.",
+      "qaRow": {
+        "cli": "Antigravity",
+        "spans": [
+          "Antigravity",
+          "reviewer",
+          "Claude Opus 5.5 (High)",
+          "QA pass",
+          "Dec 10, 10:56 PM"
+        ]
+      },
+      "workerLanesAfterReload": {
+        "shown": true,
+        "blocked": [
+          "gemini",
+          "openrouter"
+        ],
+        "lanes": 5,
+        "options": [
+          "antigravity",
+          "codex",
+          "claude-code",
+          "openrouter — no provider key"
+        ]
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)",
+        "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)"
+      ]
+    },
+    {
+      "step": "C",
+      "viewport": "phone",
+      "title": "Inbox morning plan: a slot moved to Antigravity and approved",
+      "ok": true,
+      "resolve": {
+        "status": 200,
+        "body": {
+          "choice": "approve",
+          "payload": {
+            "scheduleOverrides": {
+              "executors": {
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "antigravity"
+              },
+              "models": {
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "Gemini 4 Neon (Medium)"
+              }
+            }
+          }
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/praxis/voice-status -> 404",
+        "GET /api/board-state -> 404"
+      ]
+    },
+    {
+      "step": "D",
+      "viewport": "phone",
+      "title": "Chat executor and model: settings modal and header control",
+      "ok": true,
+      "suggestions": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "thinkingNote": "Antigravity: agy lists each level as its own model, so the level picks which one runs. Default runs the model at Medium, or the nearest lower level it lists, or else its lowest level. A model chosen with its level (for example “Gemini 4 Neon (High)”) offers only Default, because it already sets the level.",
+      "headerModels": [
+        "Gemini 4 Neon (High)",
+        "Gemini 4 Neon (Medium)",
+        "Gemini 4 Neon (Low)",
+        "Gemini 4 Neon (XHigh)",
+        "Gemini 4 Carbon (Medium)",
+        "Gemini 4 Carbon (High)",
+        "Gemini 4 Carbon (Low)",
+        "Gemini 4 Hydrogen (High)",
+        "Gemini 4 Hydrogen (Medium)",
+        "Gemini 4 Hydrogen (Low)",
+        "Gemini 4 Hydrogen (XHigh)",
+        "Orchestrator (Neon)",
+        "Orchestrator (Carbon)",
+        "Orchestrator (Argon)",
+        "Claude Opus 5.5 (Low)",
+        "Claude Opus 5.5 (Medium)",
+        "Claude Opus 5.5 (High)",
+        "Claude Sonnet 5.5 (Low)",
+        "Claude Sonnet 5.5 (Medium)",
+        "Claude Sonnet 5.5 (High)"
+      ],
+      "headerDialogOpenedMidWindow": {
+        "left": 8,
+        "top": 377,
+        "right": 256,
+        "bottom": 836,
+        "width": 248,
+        "height": 459,
+        "vw": 390,
+        "vh": 844
+      },
+      "headerDialogTrigger": {
+        "headerBottom": 79,
+        "triggerTop": 91,
+        "triggerRight": 174
+      },
+      "headerDialogOpenedBelowHeader": {
+        "left": 8,
+        "top": 122,
+        "right": 256,
+        "bottom": 758.3,
+        "width": 248,
+        "height": 636.3,
+        "vw": 390,
+        "vh": 844
+      },
+      "overlayControl": {
+        "rect": {
+          "left": 8,
+          "top": 122,
+          "right": 256,
+          "bottom": 758.25,
+          "vw": 390,
+          "vh": 844
+        },
+        "radii": [
+          "8px",
+          "8px",
+          "8px",
+          "8px"
+        ],
+        "planted": {
+          "over": [
+            "div#check-overlay-probe, text starting \"\" over 23 of 45 points"
+          ],
+          "outside": [
+            "(10.0, 124.0) beyond a rounded corner, div on top there",
+            "(10.0, 756.3) beyond a rounded corner, div on top there",
+            "(254.0, 124.0) beyond a rounded corner, div on top there",
+            "(254.0, 756.3) beyond a rounded corner, button on top there"
+          ]
+        },
+        "without": {
+          "over": [],
+          "outside": [
+            "(10.0, 124.0) beyond a rounded corner, div on top there",
+            "(10.0, 756.3) beyond a rounded corner, div on top there",
+            "(254.0, 124.0) beyond a rounded corner, div on top there",
+            "(254.0, 756.3) beyond a rounded corner, button on top there"
+          ]
+        },
+        "expectedOver": 23,
+        "expectedOutside": 4,
+        "ok": true
+      },
+      "savedChat": {
+        "backend": "antigravity",
+        "antigravityModel": "Claude Opus 5.5 (High)"
+      },
+      "failedApiRequests": [
+        "GET /api/ai/chat/activity -> 404 (x2)",
+        "GET /api/praxis/stats -> 404 (x2)",
+        "GET /api/ingestion-control/topic-map -> 404 (x2)",
+        "GET /api/praxis/llm-log -> 404 (x2)",
+        "GET /api/knowledge-activity -> 404 (x2)",
+        "GET /api/chat/active -> 404 (x2)",
+        "GET /api/voice/outcomes -> 404 (x2)",
+        "GET /api/notes -> 404 (x2)",
+        "GET /api/board-state -> 404 (x2)",
+        "GET /api/ag/events -> 404 (x2)",
+        "GET /api/praxis/voice-status -> 404 (x2)",
+        "GET /api/settings/project-keys -> 404 (x3)",
+        "GET /api/tabs -> 404 (x3)",
+        "POST /api/presence/client-activity -> 404"
+      ]
+    },
+    {
+      "step": "E",
+      "viewport": "phone",
+      "title": "Ops: the Antigravity run's model line and the arbiter pin (A5)",
+      "ok": true,
+      "modelLine": "Gemini 4 Neon (High)",
+      "runRow": {
+        "row": 304,
+        "vw": 390,
+        "outside": [],
+        "name": null
+      },
+      "arbiter": {
+        "status": 200,
+        "body": {
+          "preference": "cli:antigravity"
+        }
+      },
+      "failedApiRequests": [
+        "GET /api/ai/chat/activity -> 404",
+        "GET /api/knowledge-activity -> 404",
+        "GET /api/chat/active -> 404",
+        "GET /api/voice/outcomes -> 404",
+        "GET /api/board-state -> 404",
+        "GET /api/local-queue/work -> 404",
+        "GET /api/praxis/voice-status -> 404"
+      ]
+    }
+  ],
+  "stills": [
+    {
+      "file": "A1-desktop-primary-antigravity.png",
+      "step": "A1",
+      "viewport": "desktop",
+      "subject": "primary-antigravity",
+      "rect": {
+        "left": 100,
+        "top": 321.5,
+        "right": 1340,
+        "bottom": 485.5,
+        "width": 1240,
+        "height": 164,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(102.0, 323.5) beyond a rounded corner, section on top there",
+          "(102.0, 483.5) beyond a rounded corner, section on top there",
+          "(1338.0, 323.5) beyond a rounded corner, div on top there",
+          "(1338.0, 483.5) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A1-desktop-fallback-antigravity.png",
+      "step": "A1",
+      "viewport": "desktop",
+      "subject": "fallback-antigravity",
+      "rect": {
+        "left": 100,
+        "top": 321.5,
+        "right": 1340,
+        "bottom": 485.5,
+        "width": 1240,
+        "height": 164,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(102.0, 323.5) beyond a rounded corner, section on top there",
+          "(102.0, 483.5) beyond a rounded corner, section on top there",
+          "(1338.0, 323.5) beyond a rounded corner, div on top there",
+          "(1338.0, 483.5) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A2-desktop-antigravity-default-model.png",
+      "step": "A2",
+      "viewport": "desktop",
+      "subject": "antigravity-default-model",
+      "rect": {
+        "left": 100,
+        "top": 354.5,
+        "right": 1340,
+        "bottom": 452.5,
+        "width": 1240,
+        "height": 98,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(102.0, 356.5) beyond a rounded corner, section on top there",
+          "(102.0, 450.5) beyond a rounded corner, section on top there",
+          "(1338.0, 356.5) beyond a rounded corner, div on top there",
+          "(1338.0, 450.5) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A3-desktop-role-morning-rank.png",
+      "step": "A3",
+      "viewport": "desktop",
+      "subject": "role-morning-rank",
+      "rect": {
+        "left": 117,
+        "top": 381,
+        "right": 927,
+        "bottom": 427.5,
+        "width": 810,
+        "height": 46.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A4-desktop-ladder-position-4.png",
+      "step": "A4",
+      "viewport": "desktop",
+      "subject": "ladder-position-4",
+      "rect": {
+        "left": 849.390625,
+        "top": 282,
+        "right": 1076.1875,
+        "bottom": 526,
+        "width": 226.796875,
+        "height": 244,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(851.4, 284.0) beyond a rounded corner, div on top there",
+          "(851.4, 524.0) beyond a rounded corner, div on top there",
+          "(1074.2, 284.0) beyond a rounded corner, div on top there",
+          "(1074.2, 524.0) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-desktop-bench-antigravity-seat.png",
+      "step": "A5",
+      "viewport": "desktop",
+      "subject": "bench-antigravity-seat",
+      "rect": {
+        "left": 134,
+        "top": 336,
+        "right": 695,
+        "bottom": 471.5,
+        "width": 561,
+        "height": 135.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-desktop-free-aggregator-warning.png",
+      "step": "A5",
+      "viewport": "desktop",
+      "subject": "free-aggregator-warning",
+      "rect": {
+        "left": 745,
+        "top": 345.5,
+        "right": 1306,
+        "bottom": 463,
+        "width": 561,
+        "height": 117.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-desktop-aggregator-antigravity.png",
+      "step": "A5",
+      "viewport": "desktop",
+      "subject": "aggregator-antigravity",
+      "rect": {
+        "left": 745,
+        "top": 374.5,
+        "right": 1306,
+        "bottom": 434,
+        "width": 561,
+        "height": 59.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A6-desktop-model-status-antigravity.png",
+      "step": "A6",
+      "viewport": "desktop",
+      "subject": "model-status-antigravity",
+      "rect": {
+        "left": 117,
+        "top": 337.40625,
+        "right": 564,
+        "bottom": 470.40625,
+        "width": 447,
+        "height": 133,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A6-desktop-usage-antigravity-quota.png",
+      "step": "A6",
+      "viewport": "desktop",
+      "subject": "usage-antigravity-quota",
+      "rect": {
+        "left": 134,
+        "top": 369.5,
+        "right": 695,
+        "bottom": 437.5,
+        "width": 561,
+        "height": 68,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-desktop-stale-note-antigravity-default.png",
+      "step": "A7",
+      "viewport": "desktop",
+      "subject": "stale-note-antigravity-default",
+      "rect": {
+        "left": 117,
+        "top": 384.5,
+        "right": 1323,
+        "bottom": 423.5,
+        "width": 1206,
+        "height": 39,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-desktop-stale-note-roles.png",
+      "step": "A7",
+      "viewport": "desktop",
+      "subject": "stale-note-roles",
+      "rect": {
+        "left": 117,
+        "top": 374.5,
+        "right": 927,
+        "bottom": 433,
+        "width": 810,
+        "height": 58.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-desktop-stale-note-ladder.png",
+      "step": "A7",
+      "viewport": "desktop",
+      "subject": "stale-note-ladder",
+      "rect": {
+        "left": 121,
+        "top": 384,
+        "right": 1319,
+        "bottom": 423,
+        "width": 1198,
+        "height": 39,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-desktop-stale-note-council.png",
+      "step": "A7",
+      "viewport": "desktop",
+      "subject": "stale-note-council",
+      "rect": {
+        "left": 117,
+        "top": 384,
+        "right": 1323,
+        "bottom": 423,
+        "width": 1206,
+        "height": 39,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-desktop-dispatch-bar-antigravity.png",
+      "step": "B",
+      "viewport": "desktop",
+      "subject": "dispatch-bar-antigravity",
+      "rect": {
+        "left": 104,
+        "top": 363.453125,
+        "right": 1336,
+        "bottom": 445.453125,
+        "width": 1232,
+        "height": 82,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(106.0, 365.5) beyond a rounded corner, div on top there",
+          "(106.0, 443.5) beyond a rounded corner, section on top there",
+          "(1334.0, 365.5) beyond a rounded corner, div on top there",
+          "(1334.0, 443.5) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-desktop-dispatch-reply.png",
+      "step": "B",
+      "viewport": "desktop",
+      "subject": "dispatch-reply",
+      "rect": {
+        "left": 104,
+        "top": 338.453125,
+        "right": 1336,
+        "bottom": 470.453125,
+        "width": 1232,
+        "height": 132,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(106.0, 340.5) beyond a rounded corner, div on top there",
+          "(106.0, 468.5) beyond a rounded corner, section on top there",
+          "(1334.0, 340.5) beyond a rounded corner, div on top there",
+          "(1334.0, 468.5) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-desktop-run-history-antigravity.png",
+      "step": "B",
+      "viewport": "desktop",
+      "subject": "run-history-antigravity",
+      "rect": {
+        "left": 117,
+        "top": 610.203125,
+        "right": 1323,
+        "bottom": 644.203125,
+        "width": 1206,
+        "height": 34,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": 438.453125,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-desktop-qa-review-antigravity.png",
+      "step": "B",
+      "viewport": "desktop",
+      "subject": "qa-review-antigravity",
+      "rect": {
+        "left": 122,
+        "top": 382.703125,
+        "right": 1318,
+        "bottom": 425.203125,
+        "width": 1196,
+        "height": 42.5,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-desktop-dispatch-bar-after-reload.png",
+      "step": "B",
+      "viewport": "desktop",
+      "subject": "dispatch-bar-after-reload",
+      "rect": {
+        "left": 104,
+        "top": 363.453125,
+        "right": 1336,
+        "bottom": 445.453125,
+        "width": 1232,
+        "height": 82,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(106.0, 365.5) beyond a rounded corner, div on top there",
+          "(106.0, 443.5) beyond a rounded corner, section on top there",
+          "(1334.0, 365.5) beyond a rounded corner, div on top there",
+          "(1334.0, 443.5) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "C-desktop-plan-slot-antigravity.png",
+      "step": "C",
+      "viewport": "desktop",
+      "subject": "plan-slot-antigravity",
+      "rect": {
+        "left": 950.03125,
+        "top": 247.265625,
+        "right": 1313.84375,
+        "bottom": 311.265625,
+        "width": 363.8125,
+        "height": 64,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 100.5,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 1,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-desktop-settings-chat-model.png",
+      "step": "D",
+      "viewport": "desktop",
+      "subject": "settings-chat-model",
+      "rect": {
+        "left": 409,
+        "top": 401.25,
+        "right": 1031,
+        "bottom": 507.25,
+        "width": 622,
+        "height": 106,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 15,
+        "rounds": 2,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-desktop-settings-thinking-note.png",
+      "step": "D",
+      "viewport": "desktop",
+      "subject": "settings-thinking-note",
+      "rect": {
+        "left": 409,
+        "top": 430.25,
+        "right": 1031,
+        "bottom": 478.25,
+        "width": 622,
+        "height": 48,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-desktop-header-chat-model.png",
+      "step": "D",
+      "viewport": "desktop",
+      "subject": "header-chat-model",
+      "rect": {
+        "left": 539.796875,
+        "top": 107.75,
+        "right": 787.796875,
+        "bottom": 744,
+        "width": 248,
+        "height": 636.25,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 65,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(541.8, 109.8) beyond a rounded corner, div on top there",
+          "(541.8, 742.0) beyond a rounded corner, div on top there",
+          "(785.8, 109.8) beyond a rounded corner, div on top there",
+          "(785.8, 742.0) beyond a rounded corner, button on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "E-desktop-ops-antigravity-run.png",
+      "step": "E",
+      "viewport": "desktop",
+      "subject": "ops-antigravity-run",
+      "rect": {
+        "left": 121,
+        "top": 400,
+        "right": 1315,
+        "bottom": 439,
+        "width": 1194,
+        "height": 39,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 119,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 16,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "E-desktop-arbiter-pin-antigravity.png",
+      "step": "E",
+      "viewport": "desktop",
+      "subject": "arbiter-pin-antigravity",
+      "rect": {
+        "left": 500.25,
+        "top": 350,
+        "right": 1317,
+        "bottom": 388,
+        "width": 816.75,
+        "height": 38,
+        "vw": 1440,
+        "vh": 900,
+        "headerBottom": 119,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A1-phone-primary-antigravity.png",
+      "step": "A1",
+      "viewport": "phone",
+      "subject": "primary-antigravity",
+      "rect": {
+        "left": 20,
+        "top": 128.046875,
+        "right": 370,
+        "bottom": 512.046875,
+        "width": 350,
+        "height": 384,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(22.0, 130.0) beyond a rounded corner, section on top there",
+          "(22.0, 510.0) beyond a rounded corner, section on top there",
+          "(368.0, 130.0) beyond a rounded corner, section on top there",
+          "(368.0, 510.0) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A1-phone-fallback-antigravity.png",
+      "step": "A1",
+      "viewport": "phone",
+      "subject": "fallback-antigravity",
+      "rect": {
+        "left": 20,
+        "top": 128.046875,
+        "right": 370,
+        "bottom": 512.046875,
+        "width": 350,
+        "height": 384,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(22.0, 130.0) beyond a rounded corner, section on top there",
+          "(22.0, 510.0) beyond a rounded corner, section on top there",
+          "(368.0, 130.0) beyond a rounded corner, section on top there",
+          "(368.0, 510.0) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A2-phone-antigravity-default-model.png",
+      "step": "A2",
+      "viewport": "phone",
+      "subject": "antigravity-default-model",
+      "rect": {
+        "left": 20,
+        "top": 205.046875,
+        "right": 370,
+        "bottom": 436.046875,
+        "width": 350,
+        "height": 231,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(22.0, 207.0) beyond a rounded corner, section on top there",
+          "(22.0, 434.0) beyond a rounded corner, section on top there",
+          "(368.0, 207.0) beyond a rounded corner, section on top there",
+          "(368.0, 434.0) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A3-phone-role-morning-rank.png",
+      "step": "A3",
+      "viewport": "phone",
+      "subject": "role-morning-rank",
+      "rect": {
+        "left": 37,
+        "top": 274.546875,
+        "right": 353,
+        "bottom": 366.546875,
+        "width": 316,
+        "height": 92,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A4-phone-ladder-position-4.png",
+      "step": "A4",
+      "viewport": "phone",
+      "subject": "ladder-position-4",
+      "rect": {
+        "left": 41,
+        "top": 198,
+        "right": 349,
+        "bottom": 442,
+        "width": 308,
+        "height": 244,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(43.0, 200.0) beyond a rounded corner, div on top there",
+          "(43.0, 440.0) beyond a rounded corner, div on top there",
+          "(347.0, 200.0) beyond a rounded corner, div on top there",
+          "(347.0, 440.0) beyond a rounded corner, div on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-phone-bench-antigravity-seat.png",
+      "step": "A5",
+      "viewport": "phone",
+      "subject": "bench-antigravity-seat",
+      "rect": {
+        "left": 54,
+        "top": 234.046875,
+        "right": 336,
+        "bottom": 407.546875,
+        "width": 282,
+        "height": 173.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-phone-free-aggregator-warning.png",
+      "step": "A5",
+      "viewport": "phone",
+      "subject": "free-aggregator-warning",
+      "rect": {
+        "left": 54,
+        "top": 238.046875,
+        "right": 336,
+        "bottom": 403.546875,
+        "width": 282,
+        "height": 165.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A5-phone-aggregator-antigravity.png",
+      "step": "A5",
+      "viewport": "phone",
+      "subject": "aggregator-antigravity",
+      "rect": {
+        "left": 54,
+        "top": 291.046875,
+        "right": 336,
+        "bottom": 350.546875,
+        "width": 282,
+        "height": 59.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A6-phone-model-status-antigravity.png",
+      "step": "A6",
+      "viewport": "phone",
+      "subject": "model-status-antigravity",
+      "rect": {
+        "left": 37,
+        "top": 236.046875,
+        "right": 353,
+        "bottom": 404.046875,
+        "width": 316,
+        "height": 168,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A6-phone-usage-antigravity-quota.png",
+      "step": "A6",
+      "viewport": "phone",
+      "subject": "usage-antigravity-quota",
+      "rect": {
+        "left": 54,
+        "top": 254.046875,
+        "right": 336,
+        "bottom": 386.046875,
+        "width": 282,
+        "height": 132,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-phone-stale-note-antigravity-default.png",
+      "step": "A7",
+      "viewport": "phone",
+      "subject": "stale-note-antigravity-default",
+      "rect": {
+        "left": 37,
+        "top": 252.046875,
+        "right": 353,
+        "bottom": 388.546875,
+        "width": 316,
+        "height": 136.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-phone-stale-note-roles.png",
+      "step": "A7",
+      "viewport": "phone",
+      "subject": "stale-note-roles",
+      "rect": {
+        "left": 37,
+        "top": 252.046875,
+        "right": 353,
+        "bottom": 388.546875,
+        "width": 316,
+        "height": 136.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-phone-stale-note-ladder.png",
+      "step": "A7",
+      "viewport": "phone",
+      "subject": "stale-note-ladder",
+      "rect": {
+        "left": 41,
+        "top": 252,
+        "right": 349,
+        "bottom": 388.5,
+        "width": 308,
+        "height": 136.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "A7-phone-stale-note-council.png",
+      "step": "A7",
+      "viewport": "phone",
+      "subject": "stale-note-council",
+      "rect": {
+        "left": 37,
+        "top": 252.546875,
+        "right": 353,
+        "bottom": 389.046875,
+        "width": 316,
+        "height": 136.5,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 0,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-phone-dispatch-bar-antigravity.png",
+      "step": "B",
+      "viewport": "phone",
+      "subject": "dispatch-bar-antigravity",
+      "rect": {
+        "left": 24,
+        "top": 197.25,
+        "right": 366,
+        "bottom": 443.25,
+        "width": 342,
+        "height": 246,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 187,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(26.0, 199.3) beyond a rounded corner, div on top there",
+          "(26.0, 441.3) beyond a rounded corner, section on top there",
+          "(364.0, 199.3) beyond a rounded corner, div on top there",
+          "(364.0, 441.3) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-phone-dispatch-reply.png",
+      "step": "B",
+      "viewport": "phone",
+      "subject": "dispatch-reply",
+      "rect": {
+        "left": 24,
+        "top": 199.25,
+        "right": 366,
+        "bottom": 543.25,
+        "width": 342,
+        "height": 344,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 187,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(26.0, 201.3) beyond a rounded corner, div on top there",
+          "(26.0, 541.3) beyond a rounded corner, section on top there",
+          "(364.0, 201.3) beyond a rounded corner, div on top there",
+          "(364.0, 541.3) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-phone-run-history-antigravity.png",
+      "step": "B",
+      "viewport": "phone",
+      "subject": "run-history-antigravity",
+      "rect": {
+        "left": 37,
+        "top": 469.25,
+        "right": 353,
+        "bottom": 551.25,
+        "width": 316,
+        "height": 82,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 187,
+        "covered": false,
+        "shownTop": 198.75,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-phone-qa-review-antigravity.png",
+      "step": "B",
+      "viewport": "phone",
+      "subject": "qa-review-antigravity",
+      "rect": {
+        "left": 42,
+        "top": 273.25,
+        "right": 348,
+        "bottom": 368.25,
+        "width": 306,
+        "height": 95,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 187,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "B-phone-dispatch-bar-after-reload.png",
+      "step": "B",
+      "viewport": "phone",
+      "subject": "dispatch-bar-after-reload",
+      "rect": {
+        "left": 24,
+        "top": 197.25,
+        "right": 366,
+        "bottom": 443.25,
+        "width": 342,
+        "height": 246,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 187,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(26.0, 199.3) beyond a rounded corner, div on top there",
+          "(26.0, 441.3) beyond a rounded corner, section on top there",
+          "(364.0, 199.3) beyond a rounded corner, div on top there",
+          "(364.0, 441.3) beyond a rounded corner, section on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "C-phone-plan-slot-antigravity.png",
+      "step": "C",
+      "viewport": "phone",
+      "subject": "plan-slot-antigravity",
+      "rect": {
+        "left": 62.65625,
+        "top": 280.640625,
+        "right": 359.65625,
+        "bottom": 360.078125,
+        "width": 297,
+        "height": 79.4375,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 167,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 1,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-phone-settings-chat-model.png",
+      "step": "D",
+      "viewport": "phone",
+      "subject": "settings-chat-model",
+      "rect": {
+        "left": 41,
+        "top": 355.34375,
+        "right": 349,
+        "bottom": 477.34375,
+        "width": 308,
+        "height": 122,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 79,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 20,
+        "rounds": 2,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-phone-settings-thinking-note.png",
+      "step": "D",
+      "viewport": "phone",
+      "subject": "settings-thinking-note",
+      "rect": {
+        "left": 41,
+        "top": 368.34375,
+        "right": 349,
+        "bottom": 464.34375,
+        "width": 308,
+        "height": 96,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 79,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "D-phone-header-chat-model.png",
+      "step": "D",
+      "viewport": "phone",
+      "subject": "header-chat-model",
+      "rect": {
+        "left": 8,
+        "top": 122,
+        "right": 256,
+        "bottom": 758.25,
+        "width": 248,
+        "height": 636.25,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 79,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": [
+          "(10.0, 124.0) beyond a rounded corner, div on top there",
+          "(10.0, 756.3) beyond a rounded corner, div on top there",
+          "(254.0, 124.0) beyond a rounded corner, div on top there",
+          "(254.0, 756.3) beyond a rounded corner, button on top there"
+        ]
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "E-phone-ops-antigravity-run.png",
+      "step": "E",
+      "viewport": "phone",
+      "subject": "ops-antigravity-run",
+      "rect": {
+        "left": 41,
+        "top": 317.75,
+        "right": 345,
+        "bottom": 400.75,
+        "width": 304,
+        "height": 83,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 227,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 16,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    },
+    {
+      "file": "E-phone-arbiter-pin-antigravity.png",
+      "step": "E",
+      "viewport": "phone",
+      "subject": "arbiter-pin-antigravity",
+      "rect": {
+        "left": 43,
+        "top": 339.75,
+        "right": 347,
+        "bottom": 377.75,
+        "width": 304,
+        "height": 38,
+        "vw": 390,
+        "vh": 844,
+        "headerBottom": 227,
+        "covered": false,
+        "shownTop": null,
+        "shownCovered": false,
+        "overlays": [],
+        "outside": []
+      },
+      "inside": true,
+      "uncovered": true,
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
+    }
+  ],
+  "provenance": {
+    "head": "d5cbab6f4a7cfc4749b0335c0e9a03d237263846 Reload a still's page only when its step can rebuild what it shows",
+    "uncommitted": [],
+    "leftOut": "docs/reviews/2026-12-10-antigravity-parity-evidence/browser: the stills (*.png) and report.json, requests.txt, check-output.txt, browser-console.txt, which this run writes"
+  },
+  "base": "http://localhost:51816",
+  "dashboard": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/dashboard",
+  "serverRoot": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus",
+  "registrySource": "/Volumes/Projects/Praxis/data/model-registry.json",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "scale": 1,
+      "mobile": false
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "mobile": true
+    }
+  ],
+  "droppedSecretNamedVariables": 20,
+  "unmountedRouters": [],
+  "expected": {
+    "agyDisplayNames": [
+      "Gemini 4 Neon (High)",
+      "Gemini 4 Neon (Medium)",
+      "Gemini 4 Neon (Low)",
+      "Gemini 4 Neon (XHigh)",
+      "Gemini 4 Carbon (Medium)",
+      "Gemini 4 Carbon (High)",
+      "Gemini 4 Carbon (Low)",
+      "Gemini 4 Hydrogen (High)",
+      "Gemini 4 Hydrogen (Medium)",
+      "Gemini 4 Hydrogen (Low)",
+      "Gemini 4 Hydrogen (XHigh)",
+      "Orchestrator (Neon)",
+      "Orchestrator (Carbon)",
+      "Orchestrator (Argon)",
+      "Claude Opus 5.5 (Low)",
+      "Claude Opus 5.5 (Medium)",
+      "Claude Opus 5.5 (High)",
+      "Claude Sonnet 5.5 (Low)",
+      "Claude Sonnet 5.5 (Medium)",
+      "Claude Sonnet 5.5 (High)"
+    ],
+    "ladderKey": "cli:antigravity/gemini-4-neon",
+    "seatLabel": "Antigravity · Gemini 4 Neon",
+    "bestFreeSeat": {
+      "id": "openrouter:best-free",
+      "kind": "openrouter",
+      "label": "Best free model (none free today)"
+    }
+  },
+  "initial": {
+    "agent": {
+      "backend": "codex",
+      "fallbacks": [
+        "claude-code",
+        "gemini"
+      ]
+    },
+    "agyDefault": "",
+    "role": {
+      "role": "morning.rank",
+      "assignment": "alias:local_default",
+      "description": "Morning task ranking",
+      "is_active": true,
+      "resolvedProvider": "local",
+      "resolvedModel": "google/gemma-4-31b-qat",
+      "resolvedLabel": "Gemma 4 31B QAT (local)",
+      "resolvedThinking": null,
+      "cli": null,
+      "source": "global_alias"
+    },
+    "chat": {
+      "backend": "claude-code",
+      "claudeModel": "",
+      "codexModel": "",
+      "thinkingLevel": "default",
+      "thinkingTiers": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    }
+  },
+  "isolation": {
+    "liveResponses": [],
+    "aimedAtLivePorts": 105,
+    "rewrittenTo4000CheckApi": [
+      "GET /socket.io/ x56",
+      "GET /api/chat/active x49"
+    ],
+    "refused": [],
+    "webSockets": [
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=lLyaJwlDfxo7_1HgNfHwG",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=OMbNG5usgyQX5sN3Dz7_r",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=u6JZEkOTY7P7k3YoIWe7m",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=6Mgcume4mmba_1Ls0Ukms",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=mBaJG8IA7AAlgkqb6_UMR",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=CiFTG7AQIcEaZTFl4gydC",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=W2L16LrbcCFTYizHmKue-",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=41V5g2eqxgwJQJstYkFV0",
+      "A2-desktop ws://localhost:51816/_next/webpack-hmr?id=o-hcfGMXcmgfSpj9MO7xz",
+      "A2-desktop ws://localhost:51816/_next/webpack-hmr?id=qroNxAvB68dMF2LF78_3G",
+      "A3-desktop ws://localhost:51816/_next/webpack-hmr?id=CaE0Odc0B4jusEfiyBY7X",
+      "A3-desktop ws://localhost:51816/_next/webpack-hmr?id=SnzZU_8TcKjEluJ05bdl5",
+      "A4-desktop ws://localhost:51816/_next/webpack-hmr?id=CtCBnwR0mmGRu_fD-66td",
+      "A4-desktop ws://localhost:51816/_next/webpack-hmr?id=O0AvcC20Aftf_TcR3qgRh",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=5HM58WRbOq1wrYxPRETrc",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=p2nsG9By2a6A4pdfPqvdm",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=wzz6kJsIpN1BBmAFAFGMe",
+      "A6-desktop ws://localhost:51816/_next/webpack-hmr?id=5CUv8RqTuubou4HMc5nLI",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=d6l0Tj7X7jIoJFI2iuLbj",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=hhpKlZLz6kEyXNqYpvtwe",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=gKNtfLwh7Rvv7UpXRZLjK",
+      "B-desktop ws://localhost:51816/_next/webpack-hmr?id=eidmod_TCw9Z6otu9d1lM",
+      "B-desktop ws://localhost:51816/_next/webpack-hmr?id=MM0DGGwgqryGZcrLnjvaO",
+      "C-desktop ws://localhost:51816/_next/webpack-hmr?id=5FKu0UYp0pxiplqbqe70a",
+      "D-desktop ws://localhost:51816/_next/webpack-hmr?id=PVIdn63TThwLEdnl6kx_4",
+      "D-desktop ws://localhost:51816/_next/webpack-hmr?id=L0gintzxLV1cJsTuWzmoB",
+      "E-desktop ws://localhost:51816/_next/webpack-hmr?id=7riSoiohkCMQcp2bgxj0T",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=-df70_RlyOQXViQ4XgTC4",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=CsqHOaE1OJv9BgmQCuYtL",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=02Y0rS0uDIYXen6Fo2rKk",
+      "A2-phone ws://localhost:51816/_next/webpack-hmr?id=VdhBkfzNKVuCpqwJ1JsWN",
+      "A2-phone ws://localhost:51816/_next/webpack-hmr?id=T0wn0Wea6xKEH617QvOi-",
+      "A3-phone ws://localhost:51816/_next/webpack-hmr?id=kkPn18RC9Nq6qDeqJPGl7",
+      "A3-phone ws://localhost:51816/_next/webpack-hmr?id=P45cFYZO6hLlN9ffH3JRr",
+      "A4-phone ws://localhost:51816/_next/webpack-hmr?id=FIOQxFPbdTlAD_RYeNv5v",
+      "A4-phone ws://localhost:51816/_next/webpack-hmr?id=n_2xmSEnANgx5rvIy7INv",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=vaYxUyjGMKvyldEs4ZGVg",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=Tzr4so4EZjNGtIg6DC2u4",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=xLZ8jt-KZvx4QO9Su4EET",
+      "A6-phone ws://localhost:51816/_next/webpack-hmr?id=XrVKFcUh93xOkAS2lAycp",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=10Av1MbkyU8cga2bbYu3d",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=hQ2o6GyrPbDdBGzYI8ImR",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=89XSybY5P77R6ooBTfw68",
+      "B-phone ws://localhost:51816/_next/webpack-hmr?id=AY3NI5BRTqVh2FUprKgJo",
+      "B-phone ws://localhost:51816/_next/webpack-hmr?id=FahjbMzUMt7fBD8fEeROE",
+      "C-phone ws://localhost:51816/_next/webpack-hmr?id=Pk37x5gCtFa9z7YIo3KPO",
+      "D-phone ws://localhost:51816/_next/webpack-hmr?id=Vry6N0DJ_R9miwx67erEQ",
+      "D-phone ws://localhost:51816/_next/webpack-hmr?id=89jK2v4zvFxqprF_TJk0U",
+      "E-phone ws://localhost:51816/_next/webpack-hmr?id=eMYsTCHNzn99UMHb-2H2w"
+    ],
+    "checkApiOutbound": {
+      "blocked": [],
+      "childProcesses": []
+    },
+    "checkApiUnservedPaths": [
+      {
+        "key": "GET /socket.io/",
+        "count": 56
+      },
+      {
+        "key": "GET /api/knowledge-activity",
+        "count": 48
+      },
+      {
+        "key": "GET /api/chat/active",
+        "count": 49
+      },
+      {
+        "key": "GET /api/voice/outcomes",
+        "count": 48
+      },
+      {
+        "key": "GET /api/board-state",
+        "count": 47
+      },
+      {
+        "key": "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
+        "count": 10
+      },
+      {
+        "key": "GET /api/ai/chat/activity",
+        "count": 8
+      },
+      {
+        "key": "GET /api/ingestion-control/topic-map",
+        "count": 5
+      },
+      {
+        "key": "GET /api/local-queue/work",
+        "count": 3
+      },
+      {
+        "key": "GET /api/notes",
+        "count": 4
+      },
+      {
+        "key": "GET /api/ag/events",
+        "count": 4
+      },
+      {
+        "key": "GET /api/settings/project-keys",
+        "count": 8
+      },
+      {
+        "key": "GET /api/tabs",
+        "count": 8
+      },
+      {
+        "key": "POST /api/presence/client-activity",
+        "count": 2
+      }
+    ]
+  },
+  "styleLog": {
+    "retaken": [],
+    "reloaded": [],
+    "untaken": []
+  },
+  "pageErrors": [],
+  "evalErrors": [],
+  "finishedAt": "2026-12-11T04:18:09.971Z",
+  "checks": {
+    "passed": 641,
+    "failed": 0
+  },
+  "failures": [],
+  "requestCount": 2064
+}

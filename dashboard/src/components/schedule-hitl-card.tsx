@@ -24,6 +24,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { SkillCandidateRow, type SkillCandidateMeta, type CandidateState } from "./skill-candidate-row";
+import { ModelCatalogNotes } from "./model-catalog-note";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -38,6 +39,7 @@ import {
 } from "lucide-react";
 import type { HITLRequest } from "@praxis/contract";
 import { slotTag } from "@/lib/slot-tag";
+import { executorLabel } from "@/lib/cli-lane";
 import {
   EXECUTOR_OPTIONS,
   useExecutorModelOptions,
@@ -602,7 +604,7 @@ export function ScheduleHitlCard({
                               )}
                               {listMissing && (
                                 <option disabled value="__model-list-missing">
-                                  Model list not available yet
+                                  No model list: see the note below
                                 </option>
                               )}
                               {/* Keep a Praxis-proposed / router-recommended
@@ -780,6 +782,15 @@ export function ScheduleHitlCard({
           </tbody>
         </table>
       </div>
+
+      {/* One note per worker the slate uses whose model list is stale or
+          missing: what is wrong and the next step (fresh lists show nothing).
+          A missing registry is the same problem for every worker, so it is
+          said once, naming each. */}
+      <ModelCatalogNotes
+        statuses={[...new Set(schedule.slots.map((s) => executors[s.nexusTaskId] ?? s.executor))].map((exec) => modelOptionsFor(exec).catalog)}
+        className="mb-2"
+      />
 
       {error ? (
         <div className="mb-2 flex items-center gap-1 text-[length:var(--hitl-fs-11,0.6875rem)] text-rose-300">
@@ -1113,8 +1124,10 @@ export function BoardMaintenanceHitlCard({
                       <ExternalLink className="h-3 w-3 shrink-0 text-slate-500 group-hover:text-sky-300" />
                     </span>
                     <span className="mt-0.5 block text-[length:var(--hitl-fs-10,0.625rem)] text-slate-500">
-                      {sample.origTaskId.slice(0, 8)} · by {sample.author ?? "?"} · reviewed by{" "}
-                      {sample.reviewer ?? "?"} · {new Date(sample.reviewedAt).toLocaleDateString()}
+                      {/* author and reviewer are executor ids (Praxis listRecentQaPasses reads run_events.executor and no model); the task's QA panel shows the model. */}
+                      {sample.origTaskId.slice(0, 8)} · {sample.author ? `by ${executorLabel(sample.author)}` : "author not recorded"} ·{" "}
+                      {sample.reviewer ? `reviewed by ${executorLabel(sample.reviewer)}` : "reviewer not recorded"} ·{" "}
+                      {new Date(sample.reviewedAt).toLocaleDateString()}
                     </span>
                   </Link>
                   <div className="flex shrink-0 gap-1 pt-0.5">

@@ -36,8 +36,8 @@ const BASE_CONFIG = {
  * config, exactly as server/routes/model-control.js does. The registry route
  * serves `registry`, or 404s when it is null (Praxis has not written one).
  */
-function installChatConfigApi({ failWrites = false, registry = MODEL_REGISTRY } = {}) {
-    let server = { ...BASE_CONFIG };
+function installChatConfigApi({ failWrites = false, registry = MODEL_REGISTRY, config = {} } = {}) {
+    let server = { ...BASE_CONFIG, ...config };
     const calls = [];
     const original = globalThis.fetch;
     globalThis.fetch = async (url, init = {}) => {
@@ -433,7 +433,10 @@ test("the model choices are the registry's current models plus the configured sl
         const dialog = openPicker(header.container);
         const offered = [...dialog.querySelectorAll("[data-model]")].map((b) => b.getAttribute("data-model"));
         assert.deepEqual(offered, ["claude-opus-5", "claude-opus-5-5", "claude-fable-5-1", "claude-sonnet-5-5"]);
-        assert.ok(!/Model list not available yet/.test(dialog.textContent));
+        // A fresh list carries no catalog note in either surface.
+        assert.equal(dialog.querySelector("[data-model-catalog]")?.textContent ?? null, null);
+        assert.equal(settings.container.querySelector("[data-model-catalog]")?.textContent ?? null, null);
+        assert.doesNotMatch(dialog.textContent, /model list is (missing|stale)/);
 
         const datalist = [...settings.container.querySelectorAll("#chat-model-suggestions option")].map((o) => o.value);
         assert.deepEqual(datalist, offered, "the settings modal suggests the same list");
@@ -452,9 +455,135 @@ test("without a registry the picker keeps the configured slug and says the list 
         const dialog = openPicker(header.container);
         const offered = [...dialog.querySelectorAll("[data-model]")].map((b) => b.getAttribute("data-model"));
         assert.deepEqual(offered, ["claude-opus-5"], "no invented list, only the saved value");
-        assert.match(dialog.textContent, /Model list not available yet/);
-        assert.match(settings.container.textContent, /Model list not available yet/);
+        // Both surfaces say what is missing (the server's 404 reason) and how to build the registry now.
+        const missing = "Claude Code model list is missing: no model registry yet. Praxis builds the model registry when it starts and at its daily Executor CLI and model check (5:15 AM ET); to build it now, run curl -X POST http://127.0.0.1:54322/api/models/available/refresh on the Mac running Praxis.";
+        assert.equal(dialog.querySelector('[data-model-catalog="missing"]')?.textContent ?? null, missing);
+        assert.equal(settings.container.querySelector('[data-model-catalog="missing"]')?.textContent ?? null, missing);
     } finally {
         teardown(api, header, settings);
+    }
+});
+
+test("an Antigravity chat with a stale model list says why and when it was last read, in both surfaces", async () => {
+    const stale = {
+        ...MODEL_REGISTRY,
+        executors: {
+            ...MODEL_REGISTRY.executors,
+            antigravity: { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" },
+        },
+    };
+    const api = setup({ registry: stale, config: { backend: "antigravity", antigravityModel: "Gemini 4 Argon (High)" } });
+    const header = mount(createElement(ChatModelControl));
+    const settings = mount(createElement(ChatSettingsSection, { reloadKey: true }));
+    try {
+        await settle();
+        const dialog = openPicker(header.container);
+        for (const [where, root] of [["header", dialog], ["settings", settings.container]]) {
+            const note = root.querySelector("[data-model-catalog]");
+            assert.equal(note?.dataset.modelCatalog ?? null, "stale", where);
+            assert.equal(note.dataset.executor, "antigravity", where);
+            assert.match(note.textContent, /^Antigravity model list is stale: `agy models` failed: timed out; last read .+\. Praxis reads each CLI's list again at its daily Executor CLI and model check \(5:15 AM ET\); to read it now, run curl -X POST http:\/\/127\.0\.0\.1:54322\/api\/models\/available\/refresh on the Mac running Praxis\.$/, where);
+        }
+        // The stale list still offers its models.
+        assert.ok(dialog.querySelectorAll("[data-model]").length > 1);
+    } finally {
+        teardown(api, header, settings);
+    }
+});
+
+test("a chat CLI that lists only older models says so in both surfaces, since both offer current models", async () => {
+    const olderOnly = {
+        ...MODEL_REGISTRY,
+        executors: {
+            ...MODEL_REGISTRY.executors,
+            antigravity: { ...MODEL_REGISTRY.executors.antigravity, models: MODEL_REGISTRY.executors.antigravity.models.map((m) => ({ ...m, current: false })) },
+        },
+    };
+    const api = setup({ registry: olderOnly, config: { backend: "antigravity", antigravityModel: "Gemini 4 Argon (High)" } });
+    const header = mount(createElement(ChatModelControl));
+    const settings = mount(createElement(ChatSettingsSection, { reloadKey: true }));
+    try {
+        await settle();
+        const dialog = openPicker(header.container);
+        assert.deepEqual([...dialog.querySelectorAll("[data-model]")].map((b) => b.getAttribute("data-model")), ["Gemini 4 Argon (High)"], "only the saved value is offered");
+        for (const [where, root] of [["header", dialog], ["settings", settings.container]]) {
+            const note = root.querySelector("[data-model-catalog]");
+            assert.equal(note?.dataset.modelCatalog ?? null, "missing", where);
+            assert.ok(note.textContent.startsWith("Antigravity model list is missing: the model registry lists only older Antigravity models, and this picker offers current ones. "), where);
+        }
+    } finally {
+        teardown(api, header, settings);
+    }
+});
+
+test("the settings thinking note says where agy's level lives when Antigravity fronts the chat, with a variant agy lists today", async () => {
+    const api = setup({ config: { backend: "antigravity", antigravityModel: "gemini-4-argon", thinkingTiers: ["default", "medium", "high", "low"] } });
+    const settings = mount(createElement(ChatSettingsSection, { reloadKey: true }));
+    try {
+        await settle();
+        const note = settings.container.querySelector('[data-thinking-note="antigravity"]');
+        // The example is the fixture registry's first agy variant name, not a name kept in the component.
+        assert.equal(note?.textContent.replace(/\s+/g, " ").trim() ?? null,
+            "Antigravity: agy lists each level as its own model, so the level picks which one runs. Default runs the model at Medium, "
+            + "or the nearest lower level it lists, or else its lowest level. A model chosen with its level (for example “Gemini 4 Argon (Medium)”) offers only Default, "
+            + "because it already sets the level.");
+        assert.doesNotMatch(settings.container.textContent, /Codex: reasoning effort/, "the Claude and Codex note is not shown for agy");
+    } finally {
+        teardown(api, settings);
+    }
+
+    // Claude Code (and Codex) keep their own note.
+    const claude = setup();
+    const view = mount(createElement(ChatSettingsSection, { reloadKey: true }));
+    try {
+        await settle();
+        assert.equal(view.container.querySelector("[data-thinking-note]"), null);
+        assert.match(view.container.textContent, /Claude: --effort · Codex: reasoning effort\. Only tiers the selected model supports are shown\./);
+    } finally {
+        teardown(claude, view);
+    }
+});
+
+test("the header popover stays inside the window: off the left edge on a phone, narrower than its width allows, and following a resize", async () => {
+    const api = setup();
+    const header = mount(createElement(ChatModelControl));
+    const before = { width: window.innerWidth, height: window.innerHeight };
+    const setWindow = (width, height) => {
+        window.innerWidth = width;
+        window.innerHeight = height;
+    };
+    try {
+        await settle();
+        const trigger = header.container.querySelector('button[aria-haspopup="dialog"]');
+        // The trigger as the browser check measured it on a 390x844 phone: its right edge at 174px.
+        let box = { left: 28, right: 174, top: 92, bottom: 116, width: 146, height: 24, x: 28, y: 92 };
+        trigger.getBoundingClientRect = () => box;
+
+        setWindow(390, 844);
+        const phone = openPicker(header.container);
+        assert.equal(phone.style.left, "8px", "held 8px inside the left edge, where aligning to the trigger alone put it at -74px");
+        assert.equal(phone.style.width, "248px");
+        assert.equal(phone.style.top, "122px");
+        assert.equal(phone.style.maxHeight, `${844 - 122 - 8}px`, "no taller than the room below the trigger; the list scrolls inside");
+        assert.equal(phone.style.right, "", "placed by its left edge only");
+        click(trigger);
+        assert.equal(popover(), null, "the trigger closes it again");
+
+        // A window narrower than the panel: the panel narrows to keep 8px on each side.
+        setWindow(240, 600);
+        const narrow = openPicker(header.container);
+        assert.equal(narrow.style.left, "8px");
+        assert.equal(narrow.style.width, "224px");
+
+        // Resized while open (a phone turned on its side): the panel follows the trigger.
+        box = { ...box, left: 600, right: 788, x: 600 };
+        setWindow(1440, 900);
+        act(() => { window.dispatchEvent(new window.Event("resize")); });
+        assert.equal(popover().style.left, `${788 - 248}px`, "right-aligned to the trigger where the window has room");
+        assert.equal(popover().style.width, "248px");
+        assert.equal(popover().style.maxHeight, `${900 - 122 - 8}px`);
+    } finally {
+        setWindow(before.width, before.height);
+        teardown(api, header);
     }
 });

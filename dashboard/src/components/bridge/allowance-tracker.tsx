@@ -51,7 +51,7 @@ import { ProviderLogo } from "@/components/bridge/provider-logo";
 import { useTokenUsage } from "@/hooks/use-token-usage";
 import { useUsageMeters } from "@/hooks/use-usage-meters";
 import { MUTED_COLOR, WARNING_COLORS, allowanceTone, buildAllowance, formatPercent, formatSpan, paceLabel, roundPercent, type AllowanceTone, type AllowanceWindow, type ProviderAllowance } from "@/lib/allowance-tracker";
-import { fmtTokens, type TokenUsage } from "@/lib/token-usage";
+import { antigravityTokenGap, fmtTokens, type TokenUsage } from "@/lib/token-usage";
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const moment = (ms: number) => new Date(ms).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -63,11 +63,24 @@ function measuredToday(id: ProviderAllowance["id"], usage: TokenUsage | null): M
   if (!usage) return null;
   if (id === "antigravity") {
     const reading = usage.antigravity;
-    if (!reading) return null;
+    // No count to show: measuredGap says why and what comes next.
+    if (!reading || "signalMissing" in reading) return null;
     if (reading.estimated) return { label: "Estimated today", figure: `~${fmtTokens(reading.today)}` };
     return { label: "Measured today", figure: `${fmtTokens(reading.today)}${reading.missingTurns ? ` (${reading.missingTurns} without readings)` : ""}` };
   }
   return { label: "Tokens today", figure: fmtTokens(id === "claude" ? usage.today.claudeCode : usage.today.codex) };
+}
+
+/**
+ * When the Antigravity dial has no count for today, why and what comes next,
+ * as fragments in the detail's own idiom (it carries figures and labels, not
+ * sentences): no run recorded today, or no token signal to read.
+ */
+function measuredGap(id: ProviderAllowance["id"], usage: TokenUsage | null): { kind: "idle" | "missing"; text: string } | null {
+  if (id !== "antigravity" || !usage) return null;
+  const gap = antigravityTokenGap(usage.antigravity);
+  if (!gap) return null;
+  return { kind: gap.kind, text: `${gap.kind === "missing" ? "tokens not read · " : ""}${gap.reason} · ${gap.nextStep}` };
 }
 
 // ── dial geometry, in the SVG's own units (viewBox 0 0 80 68) ──
@@ -276,6 +289,7 @@ function WindowDetail({ provider, window: w, asOf }: { provider: string; window:
 
 function ProviderDial({ provider: p, asOf, loading, usage }: { provider: ProviderAllowance; asOf: number; loading: boolean; usage: TokenUsage | null }) {
   const measured = measuredToday(p.id, usage);
+  const gap = measuredGap(p.id, usage);
   // The detail is out of sight (the `hidden` attribute) until a pointer that hovers is on the dial or the dial has
   // focus. A touch does not count as hovering: a touch screen reports a pointer entering on a tap and none leaving,
   // which would hold the detail open after focus had left. There a tap focuses the dial, and a tap elsewhere takes
@@ -287,9 +301,9 @@ function ProviderDial({ provider: p, asOf, loading, usage }: { provider: Provide
   // windows' figures (a span of their own, since a meter referenced directly
   // would give only its name), then today's tokens, referenced in place.
   const uid = useId();
-  const ids = { reading: `${uid}-reading`, note: `${uid}-note`, measured: `${uid}-measured` };
+  const ids = { reading: `${uid}-reading`, note: `${uid}-note`, measured: `${uid}-measured`, gap: `${uid}-gap` };
   const reported = p.meter === "reported";
-  const describedBy = [reported ? ids.reading : ids.note, measured ? ids.measured : null].filter(Boolean).join(" ");
+  const describedBy = [reported ? ids.reading : ids.note, measured ? ids.measured : null, gap ? ids.gap : null].filter(Boolean).join(" ");
   const lead = p.meter === "reported" ? p.windows[0] : null;
   const inner = p.windows.slice(1).map((w, i) => ({ w, r: INNER.r - INNER.pitch * i }));
   const drawn = inner.filter(({ r }) => r >= MIN_INNER_R);
@@ -363,6 +377,7 @@ function ProviderDial({ provider: p, asOf, loading, usage }: { provider: Provide
             </p>
           )}
           {measured && <p className="allowance-measured" id={ids.measured}><span>{measured.label}</span> <strong>{measured.figure}</strong></p>}
+          {gap && <p className="allowance-measured-gap" id={ids.gap} data-measured-gap={gap.kind}>{gap.text}</p>}
         </div>
       </div>
     </li>

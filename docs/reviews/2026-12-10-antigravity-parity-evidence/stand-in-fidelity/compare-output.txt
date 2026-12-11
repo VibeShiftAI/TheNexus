@@ -1,0 +1,80 @@
+Praxis: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/Praxis (90490de00 Let the handled quota notice whose window ends last hold back a new one; no uncommitted changes)
+Nexus: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus (19a7849b Settle motion before each still and need the stylesheet before layout reads)
+Stand-in: dashboard/scripts/antigravity-parity-check-api.cjs, git blob 188ab583aa0889e5c920264f1a890af546b9c934 (as committed at the Nexus head)
+Praxis side: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/praxis-side.mts, git blob 5f2c67de5de7aaf9998359a9ca40d3dd9ce4e557 (as committed at the Nexus head)
+This script: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare.mjs, git blob 97c5886241508e599374742091b9a7f8286de622 (as committed at the Nexus head)
+Registry: /Volumes/Projects/Praxis/data/model-registry.json, generated 2026-12-10T13:00:07.804Z
+
+Case 1, a ladder never saved: identical in all 20 fields
+  position 1: claude-haiku-5-5 (starting assignment), fallback auto -> gpt-6-luna, medium
+  position 2: claude-sonnet-5-5 (starting assignment), fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, high
+  position 4: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, xhigh
+  position 5: gpt-6-astra (starting assignment), fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+Case 2, gemini-4-neon first at position 1: identical in all 20 fields
+  save sent to both: {"positions":{"1":{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"},"2":{"model":"claude-sonnet-5-5","fallback":"auto"},"3":{"model":"claude-opus-5-5","fallback":"auto"},"4":{"model":"claude-opus-5-5","fallback":"auto"},"5":{"model":"gpt-6-astra","fallback":"auto"}}}
+  position 1: cli:antigravity/gemini-4-neon, fallback auto -> claude-haiku-5-5, medium
+  position 2: claude-sonnet-5-5, fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5, fallback auto -> gpt-6.2-astra, high
+  position 4: claude-opus-5-5, fallback auto -> gpt-6.2-astra, xhigh
+  position 5: gpt-6-astra, fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]; Antigravity gemini-4-neon[1] quota note: Last quota check unavailable. No current quota meter reported for gemini-4-neon
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+Case 3, Codex lists no GPT Luna, ladder never saved: identical in all 20 fields
+  position 1: claude-haiku-5-5 (starting assignment), fallback auto -> null (Codex lists no light model), medium
+  position 2: claude-sonnet-5-5 (starting assignment), fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, high
+  position 4: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, xhigh
+  position 5: gpt-6-astra (starting assignment), fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2]
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+  notices: Position 1 has no automatic fallback: Codex lists no light model, and "Automatic" never moves a light pick to another class. When Claude Code cannot take a position 1 task, the task waits for it. Choose a fallback for position 1 to change that.
+
+Case 4, GPT Luna first at 1; Opus at 3 with gemini-4-neon as its fallback: identical in all 20 fields
+  save sent to both: {"positions":{"1":{"model":"gpt-6-luna","fallback":"auto"},"2":{"model":"claude-sonnet-5-5","fallback":"auto"},"3":{"model":"claude-opus-5-5","fallback":"cli:antigravity/gemini-4-neon"},"4":{"model":"claude-opus-5-5","fallback":"auto"},"5":{"model":"gpt-6-astra","fallback":"auto"}}}
+  position 1: gpt-6-luna, fallback auto -> claude-haiku-5-5, medium
+  position 2: claude-sonnet-5-5, fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5, fallback cli:antigravity/gemini-4-neon -> cli:antigravity/gemini-4-neon, high
+  position 4: claude-opus-5-5, fallback auto -> gpt-6.2-astra, xhigh
+  position 5: gpt-6-astra, fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]; Antigravity gemini-4-neon[3] quota note: Last quota check unavailable. No current quota meter reported for gemini-4-neon
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+Case 5, a save naming only position 1 is refused: identical in all 20 fields
+  save sent to both: {"positions":{"1":{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"}}}
+  refused: Choose a Claude Code, Codex or Antigravity model for every position (complexity 1 to 5) from the models your CLIs offer (Opus, Sonnet, Haiku, GPT Sol, Astra, Terra, Luna or a newer line; Claude 5 or GPT-6 and newer; or a model the Antigravity CLI lists, saved as cli:antigravity/<model id>). Fable is not a ladder choice: it runs only when you pick it for a task. Not allowed: position 2 missing, position 3 missing, position 4 missing, position 5 missing.
+  position 1: claude-haiku-5-5 (starting assignment), fallback auto -> gpt-6-luna, medium
+  position 2: claude-sonnet-5-5 (starting assignment), fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, high
+  position 4: claude-opus-5-5 (starting assignment), fallback auto -> gpt-6.2-astra, xhigh
+  position 5: gpt-6-astra (starting assignment), fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+Case 6, gemini-4-neon first at position 4, as step A4 saves it: identical in all 20 fields
+  save sent to both: {"positions":{"1":{"model":"claude-haiku-5-5","fallback":"auto"},"2":{"model":"claude-sonnet-5-5","fallback":"auto"},"3":{"model":"claude-opus-5-5","fallback":"auto"},"4":{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"},"5":{"model":"gpt-6-astra","fallback":"auto"}}}
+  position 1: claude-haiku-5-5, fallback auto -> gpt-6-luna, medium
+  position 2: claude-sonnet-5-5, fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5, fallback auto -> gpt-6.2-astra, high
+  position 4: cli:antigravity/gemini-4-neon, fallback auto -> claude-opus-5-5, high
+  position 5: gpt-6-astra, fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]; Antigravity gemini-4-neon[4] quota note: Last quota check unavailable. No current quota meter reported for gemini-4-neon
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+RESULT: the stand-in matches Praxis in 6 of 6 cases

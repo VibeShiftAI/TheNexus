@@ -133,7 +133,7 @@ describe('correlateDispatch', () => {
 
         const agRun = { executor: 'antigravity', model: null, tokens: null, started_at: '2026-07-08T10:00:00.000Z', completed_at: '2026-07-08T10:05:00.000Z' };
         expect(correlateDispatch(new Date('2026-07-08T10:03:00.000Z'), [agRun]))
-            .toEqual({ model: 'Gemini', tokens: null, tokensEstimated: false, tokensSource: 'unavailable', modelInferred: true, dispatchId: null, taskId: null });
+            .toEqual({ model: 'Antigravity', tokens: null, tokensEstimated: false, tokensSource: 'unavailable', modelInferred: true, dispatchId: null, taskId: null });
     });
 
     it('prefers an explicit dispatch model over the executor-derived label', () => {
@@ -186,12 +186,15 @@ describe('executorModelLabel', () => {
     it('maps known executors to a friendly model label', () => {
         expect(executorModelLabel('claude-code')).toBe('Claude');
         expect(executorModelLabel('codex')).toBe('Codex');
-        expect(executorModelLabel('antigravity')).toBe('Gemini');
+        // agy runs Gemini and Claude models: the label names the CLI, not a model family.
+        expect(executorModelLabel('antigravity')).toBe('Antigravity');
+        // The hosted Gemini API lane keeps its own label.
+        expect(executorModelLabel('gemini')).toBe('Gemini');
     });
 
     it('is case/space tolerant', () => {
         expect(executorModelLabel('  Codex ')).toBe('Codex');
-        expect(executorModelLabel('ANTIGRAVITY')).toBe('Gemini');
+        expect(executorModelLabel('ANTIGRAVITY')).toBe('Antigravity');
     });
 
     it('returns null for unknown or missing executors', () => {

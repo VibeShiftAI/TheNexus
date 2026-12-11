@@ -492,11 +492,22 @@ function createModelControlRouter({ db, syncModelSources, callAI, io, localModel
     });
 
     // The whole registry: every model each executor CLI offers (Praxis
-    // src/models/registry.ts). The dashboard's model pickers read this.
+    // src/models/registry.ts). The dashboard's model pickers read this. A 404
+    // says why there is none (no file yet, unreadable file) so the pickers can
+    // show the reason beside the next step.
     router.get('/available-models', (_req, res) => {
         const registry = modelRegistry.readModelRegistry();
-        if (!registry) return res.status(404).json({ error: modelRegistry.registrySource('codex') });
-        res.json(registry);
+        if (registry) return res.json(registry);
+        const reason = modelRegistry.registryMissingReason();
+        if (reason) return res.status(404).json({ error: reason });
+        // No reason means the file became readable between the two reads
+        // (Praxis wrote it just then): serve it rather than a 404 without a reason.
+        const written = modelRegistry.readModelRegistry();
+        if (written) return res.json(written);
+        // Readable a moment ago and not now: Praxis is rewriting it. That is a
+        // passing failure, not a missing registry, so a 503 rather than a 404
+        // (whose reason the pickers file beside the step to build one).
+        res.status(503).json({ error: 'the model registry changed while the Nexus API read it; ask again' });
     });
 
     router.get('/antigravity-models', async (_req, res) => {

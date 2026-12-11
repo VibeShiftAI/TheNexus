@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Cpu, Gavel, Landmark, Pause, X } from "lucide-react";
-import { effectiveReferenceVoices, isAggregatorVoice, type ArbiterSeat, type CouncilArbiterState, type CouncilSessionSummary, type CouncilBench } from "@/lib/council";
+import { effectiveReferenceVoices, inAutoArbiterRotation, isAggregatorVoice, pinnableArbiterSeats, type ArbiterSeat, type CouncilArbiterState, type CouncilSessionSummary, type CouncilBench } from "@/lib/council";
 import { formatDuration, gateStatusLabel, slotTag, type CliLaneView } from "@/lib/cli-lane";
 import { taskActivityHref, type ActivityItem } from "@/lib/bridge-activity";
 import type { DispatchStateResponse } from "./dispatch-station";
@@ -299,7 +299,8 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
                 <span className="dispatch-seat" data-council={councilLabel ? COUNCIL_MARK[councilLabel] : undefined} aria-hidden="true">{councilLabel && (councilLabel === "verdict writer" ? <Gavel size={8} /> : <Landmark size={8} />)}</span>
               </span>
             </button>
-            {arbiter && onSetArbiter && (n.id === "codex" || n.id === "claude-code") && <button type="button" className="dispatch-arbiter" data-selected={pin || next} aria-pressed={pin} aria-label={pin ? `Release ${n.label} arbiter pin` : `Pin ${n.label} as council arbiter`} title={pin ? "Pinned verdict writer · click for auto rotation" : next ? "Next verdict writer · click to pin" : "Pin as verdict writer"} onClick={() => onSetArbiter(seatId)}><Gavel size={11} /></button>}
+            {/* A pin for each seat Praxis accepts (Antigravity since 2026-12-10); "auto" never hands the verdict to a seat outside its rotation, so that seat's title says who auto alternates. */}
+            {arbiter && onSetArbiter && pinnableArbiterSeats(arbiter).includes(seatId) && <button type="button" className="dispatch-arbiter" data-selected={pin || next} aria-pressed={pin} aria-label={pin ? `Release ${n.label} arbiter pin` : `Pin ${n.label} as council arbiter`} title={inAutoArbiterRotation(arbiter, seatId) ? pin ? "Pinned verdict writer · click for auto rotation" : next ? "Next verdict writer · click to pin" : "Pin as verdict writer" : pin ? "Pinned verdict writer · click for auto rotation, which alternates Claude Code and Codex" : "Pin as verdict writer · auto rotation alternates Claude Code and Codex"} onClick={() => onSetArbiter(seatId)}><Gavel size={11} /></button>}
             {n.runs.length > 0 && <ul className="dispatch-runs" aria-label={`${n.label} runs`}>
               {n.runs.map(run => <li key={run.key}><RunNode run={run} provider={n.label} slot={entrySlot(slotOf, run.taskId, run.slot, run.phase === "dispatching" ? "preparing" : run.role === "reviewing" ? "review" : "working")} agentLookup={agentLookup} onOpen={() => onInspect(n.id)} /></li>)}
             </ul>}

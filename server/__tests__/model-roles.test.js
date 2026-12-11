@@ -15,6 +15,7 @@ const ROLES = {
     'inactive.role': { role: 'inactive.role', assignment: 'alias:gemini_default', is_active: 0 },
     'agent.interactive': { role: 'agent.interactive', assignment: 'cli:claude-code/claude-sonnet-5@low', is_active: 1 },
     'brain.chat': { role: 'brain.chat', assignment: 'cli:claude-code/claude-opus-4-8@high', is_active: 1 },
+    'ingestion.graphiti': { role: 'ingestion.graphiti', assignment: 'cli:antigravity/gemini-4-neon@high', is_active: 1 },
     'agent.epistemic': { role: 'agent.epistemic', assignment: 'alias:gemini_default', is_active: 1 },
     'bad.cli': { role: 'bad.cli', assignment: 'cli:not-a-backend/whatever', is_active: 1 },
 };
@@ -80,6 +81,18 @@ describe('model-control role resolution', () => {
         const r = await resolveModelAssignment(makeDb(), { role: 'brain.chat' });
         expect(r.provider).toBe('cli');
         expect(r.cli).toEqual({ backend: 'claude-code', model: 'claude-opus-4-8', thinking: 'high' });
+    });
+
+    test('an Antigravity CLI role keeps its agy model and level, apart from a hosted Gemini role', async () => {
+        const agy = await resolveModelAssignment(makeDb(), { role: 'ingestion.graphiti' });
+        expect(agy.provider).toBe('cli');
+        expect(agy.cli).toEqual({ backend: 'antigravity', model: 'gemini-4-neon', thinking: 'high' });
+        expect(agy.parameters.thinking_level).toBe('high');
+        expect(agy.label).toBe('CLI lane · antigravity · gemini-4-neon · high thinking');
+        // The hosted Gemini API is another lane: a Gemini role there resolves to google, never the CLI.
+        const hosted = await resolveModelAssignment(makeDb(), { role: 'ingestion.summary' });
+        expect(hosted.provider).toBe('google');
+        expect(hosted.cli).toBeUndefined();
     });
 
     test('retained sampler roles still resolve to the Gemini API, not the lane', async () => {

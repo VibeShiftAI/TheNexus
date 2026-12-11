@@ -586,3 +586,51 @@ test("daily totals include the provider's measured Antigravity steps and keep es
     today: 28242, estimated: false, measuredTurns: 2, missingTurns: 1, estimatedTokens: 333,
   });
 });
+
+test("an Antigravity ledger that cannot be read is a missing signal with its reason and next step, never an idle day", async () => {
+  const h = await harness();
+  const { execFileSync } = await import("node:child_process");
+  const { scanAntigravityTurns } = await import("../token-usage-service.ts");
+  h.agy = new Map([[YESTERDAY, 50]]); // no estimate today, so nothing stands in for the ledger
+  const bodyFor = (db: string) => createTokenUsageService(h.options({ readAntigravityTurns: days => scanAntigravityTurns(days, db) })).getUsage();
+
+  // No ledger file at all.
+  const absent = path.join(h.root, "no-such-ledger.sqlite");
+  assert.deepEqual((await bodyFor(absent)).antigravity, {
+    today: null,
+    estimated: false,
+    signalMissing: {
+      reason: `no Praxis token ledger at ${absent}`,
+      nextStep: "Praxis creates it with the first model call it records; if Praxis keeps its ledger elsewhere, start the dashboard with PRAXIS_LLM_CALLS_DB set to that file",
+    },
+  });
+
+  // A ledger from before the token measurement table.
+  const old = path.join(h.root, "old-ledger.sqlite");
+  execFileSync("sqlite3", [old, "CREATE TABLE llm_calls(ts TEXT, provider TEXT, total_tokens INTEGER);"]);
+  assert.deepEqual((await bodyFor(old)).antigravity, {
+    today: null,
+    estimated: false,
+    signalMissing: {
+      reason: `the Praxis token ledger at ${old} has no token measurement table yet`,
+      nextStep: "Praxis adds it when it records its next CLI run",
+    },
+  });
+
+  // A ledger that was read and holds no Antigravity run today: nothing ran, so null.
+  const quiet = path.join(h.root, "quiet-ledger.sqlite");
+  execFileSync("sqlite3", [quiet, `
+    CREATE TABLE token_measurements_v1(event_id TEXT PRIMARY KEY, created_at TEXT, payload_json TEXT);
+    INSERT INTO token_measurements_v1 VALUES ('codex-only', datetime('now'), '{"source":"cli:codex","reportedTotalTokens":99}');
+  `]);
+  assert.equal((await bodyFor(quiet)).antigravity, null);
+});
+
+test("a dispatch estimate today still stands in for an unreadable ledger, labelled as an estimate", async () => {
+  const h = await harness();
+  const { scanAntigravityTurns } = await import("../token-usage-service.ts");
+  const body = await createTokenUsageService(h.options({
+    readAntigravityTurns: days => scanAntigravityTurns(days, path.join(h.root, "no-such-ledger.sqlite")),
+  })).getUsage();
+  assert.deepEqual(body.antigravity, { today: 333, estimated: true });
+});

@@ -40,6 +40,7 @@ import {
     setAntigravityDefaultModel,
     setThinkingLevel,
     thinkingLevelOptions,
+    agyVariantExample,
     registryPickerOptions,
     setAgentBackend,
     setChatBackend,
@@ -61,7 +62,8 @@ import {
     type RegistryPickerOption,
     type ResolvedModelControl,
 } from "@/lib/model-control";
-import { useAvailableModels } from "@/hooks/use-available-models";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { ModelCatalogNote } from "@/components/model-catalog-note";
 import { getProjects, type Project } from "@/lib/nexus";
 
 const ROLE_ALIASES = ["local_default", "coder", "planner", "researcher", "reviewer", "summarizer"];
@@ -162,12 +164,6 @@ function RegistryModelOptions({ options, saved }: { options: RegistryPickerOptio
     );
 }
 
-/** Shown beside a model picker when the registry has nothing to offer. */
-function ModelListMissing({ show }: { show: boolean }) {
-    if (!show) return null;
-    return <span className="text-xs text-slate-500">Model list not available yet</span>;
-}
-
 function ExecutionRow({ snapshot }: { snapshot: ModelExecutionSnapshot }) {
     return (
         <div className="grid gap-3 border-b border-slate-900 px-4 py-3 text-sm last:border-0 lg:grid-cols-[150px_minmax(0,1.3fr)_minmax(0,1fr)_120px_110px]">
@@ -265,11 +261,16 @@ export default function ModelControlPage() {
     }, [load]);
 
     // Every CLI picker on this page reads the model registry; it does not
-    // depend on the project filter.
-    const { registry, loaded: registryLoaded } = useAvailableModels();
+    // depend on the project filter. `available` also feeds each picker's
+    // ModelCatalogNote (a stale or missing list, and the next step).
+    const available = useAvailableModels();
+    const { registry, loaded: registryLoaded } = available;
     const claudeOptions = useMemo(() => registryPickerOptions(registry, "claude-code"), [registry]);
     const codexOptions = useMemo(() => registryPickerOptions(registry, "codex"), [registry]);
     const antigravityOptions = useMemo(() => registryPickerOptions(registry, "antigravity"), [registry]);
+    // A variant name agy lists today ("Gemini 4 Neon (High)"), for the thinking
+    // section's example of where agy's effort lives.
+    const agyVariant = useMemo(() => agyVariantExample(registry), [registry]);
     // Thinking rows: the current Claude and Codex models, plus any model that
     // already has a stored level, so a saved value can always be changed.
     const thinkingRows = useMemo(() => {
@@ -666,7 +667,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-cyan-300" />
+                            <Bot size={22} className="shrink-0 text-cyan-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Chat Backend</div>
                                 <div className="text-sm text-slate-500">
@@ -698,11 +699,11 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex items-center gap-3">
-                            <Brain size={22} className="text-cyan-300" />
+                            <Brain size={22} className="shrink-0 text-cyan-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Praxis Agent Backend</div>
                                 <div className="text-sm text-slate-500">
-                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). An Antigravity primary reports CLI failures directly. Other primaries follow the configured fallback chain.
+                                    Runs autonomous system tasks (wakeups, morning routine, HITL resumes). An Antigravity primary runs the Antigravity default model below and has no fallback: a failed agy run (sign-in, quota or connection) is reported as failed, so choose another primary when work must move on regardless. Other primaries follow the fallback here, then the Gemini API.
                                 </div>
                             </div>
                         </div>
@@ -752,7 +753,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-purple-300" />
+                            <Bot size={22} className="shrink-0 text-purple-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Claude Code Default Model</div>
                                 <div className="text-sm text-slate-500">
@@ -761,7 +762,6 @@ export default function ModelControlPage() {
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <ModelListMissing show={registryLoaded && !claudeOptions.length} />
                             <select
                                 value={state.claudeDefault || ""}
                                 onChange={(event) => void updateClaudeDefault(event.target.value)}
@@ -773,6 +773,8 @@ export default function ModelControlPage() {
                             {savingClaudeDefault && <Loader2 size={15} className="animate-spin text-slate-400" />}
                         </div>
                     </div>
+                    {/* A stale or missing Claude Code model list: why, and how to read it again. */}
+                    <ModelCatalogNote status={modelCatalogStatus(available, "claude-code")} className="mt-3" />
                 </section>
 
                 {/* Codex default — the model Praxis's codex executor uses when a
@@ -781,7 +783,7 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-emerald-300" />
+                            <Bot size={22} className="shrink-0 text-emerald-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Codex Default Model</div>
                                 <div className="text-sm text-slate-500">
@@ -790,7 +792,6 @@ export default function ModelControlPage() {
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <ModelListMissing show={registryLoaded && !codexOptions.length} />
                             <select
                                 value={state.codexDefault || ""}
                                 onChange={(event) => void updateCodexDefault(event.target.value)}
@@ -803,6 +804,7 @@ export default function ModelControlPage() {
                             {savingCodexDefault && <Loader2 size={15} className="animate-spin text-slate-400" />}
                         </div>
                     </div>
+                    <ModelCatalogNote status={modelCatalogStatus(available, "codex")} className="mt-3" />
                 </section>
 
                 {/* Antigravity default — the model Praxis's antigravity executor
@@ -812,16 +814,15 @@ export default function ModelControlPage() {
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Bot size={22} className="text-sky-300" />
+                            <Bot size={22} className="shrink-0 text-sky-300" />
                             <div>
                                 <div className="text-base font-semibold text-white">Antigravity Default Model</div>
                                 <div className="text-sm text-slate-500">
-                                    Used for antigravity (agy) dispatches without a per-task or per-slot model override. Billed to the Google subscription.
+                                    Used for antigravity (agy) dispatches without a per-task or per-slot model override, for agent runs while Antigravity is the agent primary, and for Antigravity chat unless chat settings name a model. Billed to the Google subscription.
                                 </div>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <ModelListMissing show={registryLoaded && !antigravityOptions.length} />
                             <select
                                 value={state.antigravityDefault || ""}
                                 onChange={(event) => void updateAntigravityDefault(event.target.value)}
@@ -834,6 +835,7 @@ export default function ModelControlPage() {
                             {savingAntigravityDefault && <Loader2 size={15} className="animate-spin text-slate-400" />}
                         </div>
                     </div>
+                    <ModelCatalogNote status={modelCatalogStatus(available, "antigravity")} className="mt-3" />
                 </section>
 
                 {/* Per-model thinking level — the default reasoning effort
@@ -842,18 +844,23 @@ export default function ModelControlPage() {
                     (claude --effort / codex model_reasoning_effort). */}
                 <section className="mb-6 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
                     <div className="mb-3 flex items-center gap-3">
-                        <Bot size={22} className="text-amber-300" />
+                        <Bot size={22} className="shrink-0 text-amber-300" />
                         <div>
                             <div className="text-base font-semibold text-white">Per-Model Thinking Level</div>
                             <div className="text-sm text-slate-500">
-                                Default reasoning effort per model, applied by every Praxis executor flow (task dispatch, QA, corrections, chat)
-                                when the dispatch has no explicit level. Antigravity has no thinking-level knob — its effort is baked into the
-                                model display name (&ldquo;Gemini 3.1 Pro (High)&rdquo;), so it is not listed here.
+                                Default reasoning effort per model, applied by Claude Code and Codex flows (task dispatch, QA, corrections, chat)
+                                when the dispatch has no explicit level. Antigravity runs never read these, not even for a Claude model
+                                run through agy: agy takes its effort from the model variant it runs
+                                {agyVariant ? <> (for example &ldquo;{agyVariant}&rdquo;)</> : null}, which each Antigravity menu offers
+                                beside the model and the ladder sets by position, so Antigravity models are not listed here.
                             </div>
                         </div>
                     </div>
                     {registryLoaded && !claudeOptions.length && !codexOptions.length && (
-                        <p className="mb-2 text-xs text-slate-500">Model list not available yet; only models with a saved level are shown.</p>
+                        <p className="mb-2 text-xs text-slate-500">
+                            No Claude Code or Codex model list (the notes above say why and how to read it again), so only models
+                            with a saved level are shown.
+                        </p>
                     )}
                     <div className="grid gap-2 sm:grid-cols-2">
                         {thinkingRows.map(({ id, label }) => {
@@ -892,7 +899,7 @@ export default function ModelControlPage() {
                     <div className={`rounded-lg border p-4 ${state.localOnly?.enabled ? "border-amber-500/40 bg-amber-500/10" : "border-slate-800 bg-slate-950/50"}`}>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
-                                {state.localOnly?.enabled ? <WifiOff size={22} className="text-amber-300" /> : <CheckCircle2 size={22} className="text-emerald-300" />}
+                                {state.localOnly?.enabled ? <WifiOff size={22} className="shrink-0 text-amber-300" /> : <CheckCircle2 size={22} className="shrink-0 text-emerald-300" />}
                                 <div>
                                     <div className="text-base font-semibold text-white">Global Local Only</div>
                                     <div className="text-sm text-slate-500">{state.localOnly?.enabled ? (state.localOnly.reason || "manual_override") : "Cloud providers are eligible"}</div>

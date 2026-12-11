@@ -120,6 +120,16 @@ export interface UsageMeterFields {
     /** When Praxis last heard from the provider's meter; null when it never has. */
     lastObservedAt?: number | null;
     meterNote?: string;
+    /** The nearest sign of a spent quota when there is no reading (Praxis src/usage/provider-meters.ts nearestSignal). */
+    nearestSignal?: string;
+}
+
+/** How the last `agy usage --json` check went (Praxis src/usage/usage-monitor.ts getUsageReport). */
+export interface AntigravityProbeFields {
+    /** unavailable: the last check failed; reported: it answered; unobserved: no result on record. */
+    probeStatus?: "unavailable" | "reported" | "unobserved";
+    /** When the last check ended (the failure, else the last good read); null when there is none. */
+    lastAttemptAt?: number | null;
 }
 
 export interface UsageFamilyState {
@@ -165,7 +175,7 @@ export interface UsageMonitorState {
         claude: UsageFamilyState & UsageMeterFields;
         codex: UsageFamilyState & UsageMeterFields;
         /** Account allowance as reported by the signed-in CLI. */
-        antigravity?: { rateLimits: UsageRateLimit[] } & UsageMeterFields;
+        antigravity?: { rateLimits: UsageRateLimit[] } & UsageMeterFields & AntigravityProbeFields;
     };
     recentDecisions: RoutingDecision[];
 }

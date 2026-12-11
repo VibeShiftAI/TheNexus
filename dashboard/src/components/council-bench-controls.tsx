@@ -34,6 +34,9 @@ import {
     type CouncilBench,
     type CouncilBenchCatalog,
 } from "@/lib/council";
+import { ModelCatalogNotes } from "@/components/model-catalog-note";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { REGISTRY_EXECUTORS } from "@/lib/model-control";
 
 /** Draft state per bench, so edits can be reviewed before they are written. */
 interface Draft {
@@ -55,17 +58,25 @@ function formatContext(tokens?: number): string | null {
 
 function SeatChip({
     seat,
+    unavailable = false,
     onRemove,
 }: {
     seat: BenchSeat;
+    /** Off Praxis's seat list now; the bench says why and what to do. */
+    unavailable?: boolean;
     onRemove?: () => void;
 }) {
     const ctx = formatContext(seat.contextWindow);
     return (
         <span
-            className={`group inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${seatTone(seat.kind)}`}
-            title={seat.id}
+            className={`group inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                unavailable ? "border-red-500/50 bg-red-500/10 text-red-200" : seatTone(seat.kind)
+            }`}
+            title={unavailable ? `${seat.id}: not on the council seat list Praxis offers now` : seat.id}
+            data-unavailable={unavailable || undefined}
         >
+            {/* The bench's warning names the seat in words; the mark only points at it. */}
+            {unavailable && <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />}
             <span className="font-semibold">{seat.label}</span>
             <span className="text-[10px] uppercase tracking-wide opacity-60">
                 {seat.kind === "openrouter" ? "free" : "sub"}
@@ -138,6 +149,20 @@ function BenchCard({
 
     const addable = unseated.cli.length + unseated.openrouter.length > 0;
 
+    // Praxis's catalog holds the seats it accepts, and it refuses to save a
+    // bench naming any other (bench-config.ts, assertSeatIsReachable on every
+    // seat). A saved seat that left the catalog, an Antigravity model agy
+    // stopped listing for one, is named here before a save is refused.
+    const unavailable = useMemo(() => {
+        const offered = new Set([...catalog.cli, ...catalog.openrouter].map((s) => s.id));
+        return [...new Set([...draft.references, draft.aggregator])].filter((id) => id && !offered.has(id));
+    }, [catalog, draft]);
+    // The aggregator writes the verdict, and Praxis takes only a subscription
+    // CLI seat there: the best-free seat may be a reference but never the
+    // aggregator (assertSeatIsReachable, role "Aggregator"). The menu offers
+    // CLI seats only; a saved best-free aggregator is named before a save is refused.
+    const freeAggregator = catalog.openrouter.some((s) => s.id === draft.aggregator);
+
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
@@ -165,6 +190,7 @@ function BenchCard({
                         <SeatChip
                             key={id}
                             seat={describe(id)}
+                            unavailable={unavailable.includes(id)}
                             onRemove={
                                 draft.references.length > 1
                                     ? () =>
@@ -229,17 +255,44 @@ function BenchCard({
                     onChange={(e) => onChange({ ...draft, aggregator: e.target.value })}
                     className="w-full rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-2 text-xs text-slate-200 outline-none transition-colors focus:border-amber-500/70 md:max-w-sm"
                 >
-                    {[...catalog.cli, ...catalog.openrouter].map((s) => (
+                    {catalog.cli.map((s) => (
                         <option key={s.id} value={s.id}>
-                            {s.label} {s.kind === "openrouter" ? "(free)" : "(subscription)"}
+                            {s.label} (subscription)
                         </option>
                     ))}
                     {/* A configured aggregator outside the menu must not vanish on save. */}
-                    {![...catalog.cli, ...catalog.openrouter].some((s) => s.id === draft.aggregator) && (
-                        <option value={draft.aggregator}>{draft.aggregator}</option>
+                    {!catalog.cli.some((s) => s.id === draft.aggregator) && (
+                        <option value={draft.aggregator}>{describe(draft.aggregator).label}</option>
                     )}
                 </select>
+                {freeAggregator && (
+                    <div
+                        className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                        data-free-aggregator
+                    >
+                        <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                        <span>
+                            {describe(draft.aggregator).label} cannot write the verdict: Praxis takes only a subscription
+                            CLI seat as the aggregator, and refuses to save this bench until you pick one above.
+                        </span>
+                    </div>
+                )}
             </div>
+
+            {unavailable.length > 0 && (
+                <div
+                    className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                    data-unavailable-seats
+                >
+                    <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                    <span>
+                        {unavailable.map((id) => describe(id).label).join(", ")}{" "}
+                        {unavailable.length === 1 ? "is" : "are"} not on the council seat list Praxis offers now (its CLI
+                        no longer lists the model, or it is not a council model). Praxis refuses to save this bench until
+                        you remove or replace {unavailable.length === 1 ? "it" : "them"}.
+                    </span>
+                </div>
+            )}
 
             {error && (
                 <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
@@ -278,6 +331,8 @@ export function CouncilBenchControls() {
     const [saving, setSaving] = useState<string | null>(null);
     const [errors, setErrors] = useState<Record<string, string | null>>({});
     const [loadError, setLoadError] = useState<string | null>(null);
+    // Praxis lists the CLI seats from the same registry file (src/council/bench-config.ts cliSeatMenu).
+    const available = useAvailableModels();
 
     const adopt = useCallback((next: { benches: CouncilBench[]; catalog: CouncilBenchCatalog }) => {
         setBenches(next.benches);
@@ -353,6 +408,7 @@ export function CouncilBenchControls() {
                     Choose council contributors and the model that aggregates their responses.
                     Opus 5 is the minimum. A selected aggregator model takes precedence over the legacy arbiter rotation.
                 </p>
+                <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map((executor) => modelCatalogStatus(available, executor))} className="mt-2" />
             </div>
             <div className="grid gap-4 p-4 lg:grid-cols-2">
                 {benches.map((bench) => {

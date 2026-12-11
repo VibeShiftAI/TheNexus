@@ -29,6 +29,9 @@ import { OpsConnectionStatus, fmtClock } from "@/components/ops-connection-statu
 import { useCrewActivity } from "@/hooks/use-crew-activity";
 import { AutonomyControl, useAutonomyControl } from "@/components/autonomy-control";
 import { OpsLocalQueue } from "@/components/ops-local-queue";
+import { useAvailableModels } from "@/hooks/use-available-models";
+import { runModelSummary } from "@/lib/run-model-line";
+import type { AvailableModels } from "@/lib/model-control";
 
 function relTime(iso?: string) {
   if (!iso) return "—";
@@ -105,8 +108,25 @@ function statusChip(status: string) {
   return map[status] ?? "border-slate-600 bg-slate-800/60 text-slate-400";
 }
 
+/**
+ * The model beside a run's executor: what the CLI reported, else the request
+ * marked "requested", else "model not reported" (lib/run-model-line.ts). The
+ * hover title says where the value came from.
+ */
+function RunModelLabel({ run, registry }: { run: ExecutorRun; registry: AvailableModels | null }) {
+  const model = runModelSummary(run, registry);
+  return (
+    // Wraps inside its own column rather than cutting the name: on a phone a hover title is out of reach.
+    <span className="max-w-32 shrink-0 break-words text-[10px] leading-tight text-purple-200/80 sm:max-w-48" title={model.title} data-run-model="">
+      {model.label}
+    </span>
+  );
+}
+
 export default function OpsConsolePage() {
   const { sseRuns } = useCrewActivity();
+  // Display names for run models, and the level agy keeps inside them.
+  const { registry } = useAvailableModels();
   // The shared connection lifecycle's verdict (live / recovering / offline /
   // reauth) and the one explicit sign-in action, for the status line below.
   const live = useLiveBoardState();
@@ -319,13 +339,18 @@ export default function OpsConsolePage() {
               data-ops-stale={stale ? "true" : undefined}
             >
               {runRows.map((r) => (
+                // Wraps on a narrow screen: the chips and the model come first and the title, which
+                // asks for 8rem (a flex basis, so the phone-wide `.flex > *` min-width reset cannot
+                // undo it), moves to the next line instead of pushing the status off the row.
                 <div
                   key={r.taskId}
-                  className="flex items-center gap-3 rounded border border-slate-800/60 bg-slate-950/40 px-3 py-2"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-slate-800/60 bg-slate-950/40 px-3 py-2"
+                  data-ops-run-row=""
                 >
                   <span className={`w-24 shrink-0 rounded border px-1.5 py-0.5 text-center text-[10px] uppercase ${executorChip(r.executor)}`}>
                     {r.executor}
                   </span>
+                  <RunModelLabel run={r} registry={registry} />
                   <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] uppercase ${statusChip(r.status === "active" ? "active" : r.status)}`}>
                     {r.status === "active" ? r.phase : r.status}
                   </span>
@@ -334,7 +359,7 @@ export default function OpsConsolePage() {
                       {r.kind}
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate text-xs text-slate-300" title={r.summary ?? r.title}>
+                  <span className="min-w-0 flex-[1_1_8rem] truncate text-xs text-slate-300" title={r.summary ?? r.title}>
                     {r.title}
                   </span>
                   {r.workspace && (

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Loader2, MessageSquare, CheckCircle2, AlertTriangle } from "lucide-react";
-import { ChatBackend, CHAT_BACKENDS, CHAT_THINKING_LABELS } from "@/lib/model-control";
+import { agyVariantExample, ChatBackend, CHAT_BACKENDS, CHAT_THINKING_LABELS } from "@/lib/model-control";
 import { useChatConfig } from "@/hooks/use-chat-config";
-import { useAvailableModels } from "@/hooks/use-available-models";
+import { modelCatalogStatus, useAvailableModels } from "@/hooks/use-available-models";
+import { ModelCatalogNote } from "@/components/model-catalog-note";
 import {
     chatBackendSwitchWarning,
     CHAT_CONFIG_APPLY_NOTICE,
@@ -13,13 +14,12 @@ import {
     chatBackendOptionLabel,
     chatModelChoices,
     chatModelField,
-    chatModelSuggestions,
     chatThinkingTiers,
 } from "@/lib/chat-config-store";
 
 /**
  * "Praxis Terminal" section of the settings modal: who fronts the chat
- * (Claude Code / Codex / legacy loop), which model, and the thinking level.
+ * (Claude Code / Codex / Antigravity / legacy loop), which model, and the thinking level.
  * Every change saves immediately — the next chat turn picks it up within
  * Praxis's 60s settings cache.
  *
@@ -30,7 +30,10 @@ import {
  */
 export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
     const { config, saving, error, savedAt, apply } = useChatConfig(reloadKey);
-    const { registry, loaded: registryLoaded } = useAvailableModels();
+    const available = useAvailableModels();
+    const { registry } = available;
+    // A variant name agy lists today, for the Antigravity thinking note's example.
+    const agyVariant = useMemo(() => agyVariantExample(registry), [registry]);
     const [modelDraft, setModelDraft] = useState("");
     const [pendingBackend, setPendingBackend] = useState<ChatBackend | null>(null);
 
@@ -168,8 +171,10 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                         <p className="mt-1 text-xs text-slate-500">
                             Chat-only override — leave empty to follow the dispatch default model. Any slug is
                             accepted here; the viewer header offers the common ones.
-                            {registryLoaded && !chatModelSuggestions(registry, activeBackend).length && " Model list not available yet."}
                         </p>
+                        {/* A stale or missing model list says why and how to read it again. The
+                            suggestions are current models only, so a list of older ones counts as missing. */}
+                        <ModelCatalogNote status={modelCatalogStatus(available, activeBackend, { currentOnly: true })} className="mt-1" />
                     </div>
 
                     {/* Thinking level — tiers come from the server's per-model
@@ -196,10 +201,24 @@ export function ChatSettingsSection({ reloadKey }: { reloadKey: boolean }) {
                                 </button>
                             ))}
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">
-                            Claude: <code>--effort</code> · Codex: reasoning effort. Only tiers the selected model
-                            supports are shown. Default leaves the CLI untouched.
-                        </p>
+                        {activeBackend === "antigravity" ? (
+                            // What Praxis does with the level (src/executors/agy-turn.ts runAgyTurn and
+                            // src/models/registry.ts resolveAgyModelSelection): it names the agy model
+                            // variant to run, and with no level a model with levels runs at Medium
+                            // (fitEffort: else the nearest lower level, else the lowest it lists).
+                            <p className="mt-1 text-xs text-slate-500" data-thinking-note="antigravity">
+                                Antigravity: agy lists each level as its own model, so the level picks which one
+                                runs. Default runs the model at Medium, or the nearest lower level it lists, or else its
+                                lowest level. A model
+                                chosen with its level{agyVariant ? <> (for example &ldquo;{agyVariant}&rdquo;)</> : null} offers
+                                only Default, because it already sets the level.
+                            </p>
+                        ) : (
+                            <p className="mt-1 text-xs text-slate-500">
+                                Claude: <code>--effort</code> · Codex: reasoning effort. Only tiers the selected model
+                                supports are shown. Default leaves the CLI untouched.
+                            </p>
+                        )}
                     </div>
                 </>
             ) : (

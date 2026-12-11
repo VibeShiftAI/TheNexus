@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { getTaskDispatches, type TaskDispatch } from "@/lib/dispatches";
 import { normalizeMarkdown } from "@/lib/normalizeMarkdown";
+import { executorLabel } from "@/lib/cli-lane";
 
 /** The QA task id is the reviewed task id behind a `qa--` prefix. */
 function qaTaskId(taskId: string): string {
@@ -122,11 +123,23 @@ function ReviewRow({ review, defaultOpen }: { review: TaskDispatch; defaultOpen:
         ) : (
           <ChevronRight size={14} className="shrink-0 text-slate-500" />
         )}
-        <span className="text-sm font-semibold text-slate-100">{review.executor}</span>
+        <span className="text-sm font-semibold text-slate-100" title={review.executor || undefined}>
+          {executorLabel(review.executor) ?? "CLI not recorded"}
+        </span>
         <span className="text-[11px] text-slate-500">reviewer</span>
-        {review.model && (
-          <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] text-purple-200">
+        {review.model ? (
+          <span
+            className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] text-purple-200"
+            title={`The reviewer ran ${review.model}`}
+          >
             {review.model}
+          </span>
+        ) : (
+          <span
+            className="rounded border border-slate-600/50 bg-slate-700/20 px-1.5 py-0.5 text-[11px] text-slate-400"
+            title="Praxis recorded no model for this review run. Open it and read the transcript for the model the CLI reported."
+          >
+            model not recorded
           </span>
         )}
         <VerdictBadge verdict={verdict} />
