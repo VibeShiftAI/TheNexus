@@ -696,8 +696,9 @@ function usageState() {
         families: {
             claude: family,
             codex: family,
+            // No reading is on record, so Praxis sends lastObservedAt as null (getUsageReport familyMeters).
             antigravity: {
-                rateLimits: [], meterStatus: "no_meter", probeStatus: "unavailable", lastAttemptAt: Date.now() - AGY_QUOTA_STATE.failedMsAgo,
+                rateLimits: [], meterStatus: "no_meter", probeStatus: "unavailable", lastAttemptAt: Date.now() - AGY_QUOTA_STATE.failedMsAgo, lastObservedAt: null,
                 nearestSignal: "Antigravity's AGY_ERROR quota-exhausted message",
                 meterNote: "No current provider percentage or used-and-limit figure. No early warning is available.",
             },

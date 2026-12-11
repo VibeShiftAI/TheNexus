@@ -10,7 +10,8 @@
  *   2. Antigravity's gemini-4-neon as position 1's first choice, "auto" behind it;
  *   3. a registry whose Codex list has no GPT Luna, ladder never saved, so "auto" behind position 1 names no model;
  *   4. GPT Luna first at position 1, and Opus at position 3 with gemini-4-neon as its hand-picked fallback;
- *   5. a save that names only position 1, which both refuse whole, leaving the ladder never saved.
+ *   5. a save that names only position 1, which both refuse whole, leaving the ladder never saved;
+ *   6. gemini-4-neon first at position 4 with "auto" behind it, the save the browser check's step A4 makes.
  * A save sends all five positions, as the dashboard does (dashboard/src/components/model-ladder-settings.tsx): the
  * positions of the never-saved ladder with the case's changes. Both sides start from the stand-in's state: the last agy
  * quota read failed a minute ago and no reading is current, and OpenRouter's catalog, read a minute ago, names no free
@@ -46,10 +47,16 @@ const CASES = [
     { name: "Codex lists no GPT Luna, ladder never saved", registry: withoutLuna },
     { name: "GPT Luna first at 1; Opus at 3 with gemini-4-neon as its fallback", edit: { 1: { model: "gpt-6-luna", fallback: "auto" }, 3: { model: "claude-opus-5-5", fallback: NEON } } },
     { name: "a save naming only position 1 is refused", partial: { 1: { model: NEON, fallback: "auto" } } },
+    { name: "gemini-4-neon first at position 4, as step A4 saves it", edit: { 4: { model: NEON, fallback: "auto" } } },
 ];
 
 const sortKeys = (o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b]) => a.localeCompare(b)));
-const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o?.[k] ?? null]));
+// A field left out reads as "(absent)", not as null: the dashboard reads some of them differently (Automatic with no
+// model named is plain "Automatic" when Praxis did not say, and "none" when Praxis said null).
+const ABSENT = "(absent)";
+const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o != null && Object.hasOwn(o, k) ? o[k] : ABSENT]));
+/** A picked value for the summary lines: null when absent or null. */
+const said = (v) => (v === ABSENT ? null : v ?? null);
 /**
  * The fields the dashboard reads: the ladder card (dashboard/src/components/model-ladder-settings.tsx), Model Status
  * (dashboard/src/lib/model-status.ts types), the usage panel's Antigravity quota note
@@ -185,9 +192,9 @@ try {
         console.log(`\nCase ${i + 1}, ${c.name}: ${differing.length ? `DIFFERS in ${differing.join(", ")}` : `identical in all ${Object.keys(a).length} fields`}`);
         if (fromStandIn.body) console.log(`  save sent to both: ${JSON.stringify(fromStandIn.body)}`);
         if (a.saveError) console.log(`  refused: ${a.saveError}`);
-        for (const p of a.positions) console.log(`  position ${p.position}: ${p.model}${p.starting ? " (starting assignment)" : ""}, fallback ${p.fallback} -> ${p.resolvedFallback}${p.fallbackGap ? ` (${p.fallbackGap})` : ""}, ${p.thinkingLevel}`);
+        for (const p of a.positions) console.log(`  position ${p.position}: ${p.model}${p.starting ? " (starting assignment)" : ""}, fallback ${p.fallback} -> ${p.resolvedFallback}${said(p.fallbackGap) ? ` (${p.fallbackGap})` : ""}, ${p.thinkingLevel}`);
         console.log(`  "auto" behind an Antigravity pick: ${JSON.stringify(a.antigravityAutomaticFallbacks)}`);
-        console.log(`  Model Status rows: ${a.statusModels.map((r) => `${r.model}[${r.tiers.join(",")}]`).join(" ")}${a.statusAntigravity ? `; Antigravity ${a.statusAntigravity.models.map((m) => `${m.model}[${m.tiers.join(",")}] quota note: ${m.quotaNote ?? "none"}`).join(" ")}` : ""}`);
+        console.log(`  Model Status rows: ${a.statusModels.map((r) => `${r.model}[${r.tiers.join(",")}]`).join(" ")}${a.statusAntigravity ? `; Antigravity ${a.statusAntigravity.models.map((m) => `${m.model}[${m.tiers.join(",")}] quota note: ${said(m.quotaNote) ?? "none"}`).join(" ")}` : ""}`);
         console.log(`  usage, Antigravity: probe ${a.usageAntigravity.probeStatus}, meter ${a.usageAntigravity.meterStatus}, last read tried ${a.usageAntigravity.lastAttemptMinutesAgo} min ago`);
         console.log(`  council seats: ${a.councilSeats.map((s) => s.id).join(" ")}`);
         if (a.notices.length) console.log(`  notices: ${a.notices.join(" | ")}`);
