@@ -7,7 +7,7 @@
  * the tunnel.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { untilLabel } from "@/lib/model-status";
 import { executorLabel } from "@/lib/cli-lane";
@@ -67,14 +67,26 @@ function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { head
     }
 }
 
+const AGY_USAGE_COMMAND = "agy usage --json";
+
+/** A note line with the agy command set as code, so it reads as one command and never breaks across lines. */
+function WithCommand({ text }: { text: string }) {
+    return text.split(AGY_USAGE_COMMAND).map((part, i) => (
+        <Fragment key={i}>
+            {i > 0 && <code className="whitespace-nowrap rounded bg-slate-900/80 px-1 font-mono text-[11px] text-slate-200">{AGY_USAGE_COMMAND}</code>}
+            {part}
+        </Fragment>
+    ));
+}
+
 function AntigravityQuotaGap({ family }: { family: AntigravityQuotaFamily | undefined }) {
     const { headline, next } = antigravityQuotaGap(family);
     // Praxis's other notes (a quota refusal and its reset) stay visible.
     const otherNotes = family?.meterNote?.replace(PRAXIS_NO_METER_SENTENCE, "").trim();
     return (
         <div data-quota-gap={family ? family.probeStatus ?? "no-status" : "no-section"} className="mt-2 space-y-1 text-xs">
-            <p className="text-slate-300">{headline}</p>
-            <p className="text-slate-400">{next}</p>
+            <p className="text-slate-300"><WithCommand text={headline} /></p>
+            <p className="text-slate-400"><WithCommand text={next} /></p>
             {otherNotes ? <p className="text-amber-400">{otherNotes}</p> : null}
         </div>
     );

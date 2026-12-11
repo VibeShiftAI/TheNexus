@@ -45,6 +45,9 @@ test('a failed agy usage check says when it failed, that Praxis retries every 30
     );
     assert.doesNotMatch(node.textContent, /Account quota unavailable/);
     assert.doesNotMatch(gap(node).textContent, /No early warning is available/, 'Praxis\'s generic sentence is said once, by the headline');
+    // The command reads as one: set as code that does not break across lines, in the headline and in the step.
+    const commands = [...gap(node).querySelectorAll('code')];
+    assert.deepEqual(commands.map((c) => [c.textContent, c.classList.contains('whitespace-nowrap')]), [['agy usage --json', true], ['agy usage --json', true]]);
 });
 
 test('an answer without a figure says there is no early warning and names the nearest signal; a quota refusal note stays visible', async (t) => {
