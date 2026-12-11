@@ -16,9 +16,10 @@ export function SectionCollapseChevron({ collapsed, size = 14, className = "" }:
 }
 
 /**
- * The collapse button that sits in a section's header. It is 24px square so
- * it adds no height to a HUD header row; the after: layer widens the tap area
- * to 40px for phone fingers without moving anything.
+ * The collapse button that sits in a section's header. It is 24px square, so
+ * a header row whose tallest item is a text-sm title (a 20px line) grows by
+ * 4px; the after: layer widens the tap area to 40px for phone fingers without
+ * moving anything.
  */
 export function SectionCollapseToggle({ collapse, className = "" }: { collapse: SectionCollapse; className?: string }) {
   const props = sectionCollapseButtonProps(collapse);
