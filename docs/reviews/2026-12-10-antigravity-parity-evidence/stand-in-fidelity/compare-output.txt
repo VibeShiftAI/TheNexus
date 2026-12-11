@@ -1,7 +1,7 @@
-Praxis: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/Praxis (e91a9e13d Give each agy model group its own alert pool and agy's own restoration time; no uncommitted changes)
-Nexus: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus (9136efa4 Check the stand-in's ladder against Praxis's own route, not a copy of it)
+Praxis: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/Praxis (90490de00 Let the handled quota notice whose window ends last hold back a new one; no uncommitted changes)
+Nexus: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus (19a7849b Settle motion before each still and need the stylesheet before layout reads)
 Stand-in: dashboard/scripts/antigravity-parity-check-api.cjs, git blob 188ab583aa0889e5c920264f1a890af546b9c934 (as committed at the Nexus head)
-Praxis side: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/praxis-side.mts, git blob cf0396649a28f8e5d6d1e3d94d6824cb1bb4de49 (as committed at the Nexus head)
+Praxis side: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/praxis-side.mts, git blob 5f2c67de5de7aaf9998359a9ca40d3dd9ce4e557 (as committed at the Nexus head)
 This script: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare.mjs, git blob 97c5886241508e599374742091b9a7f8286de622 (as committed at the Nexus head)
 Registry: /Volumes/Projects/Praxis/data/model-registry.json, generated 2026-12-10T13:00:07.804Z
 

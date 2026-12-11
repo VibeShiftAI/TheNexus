@@ -1,7 +1,7 @@
 {
   "task": "f7c2a738",
   "check": "Antigravity offered wherever Claude Code and Codex are",
-  "startedAt": "2026-12-11T00:33:30.360Z",
+  "startedAt": "2026-12-11T03:47:43.181Z",
   "steps": [
     {
       "step": "A1",
@@ -123,9 +123,14 @@
         "outside": [],
         "name": {
           "text": "morning.rank",
-          "width": 448,
+          "width": 452,
           "fits": true
         }
+      },
+      "resolvedLine": {
+        "text": "→ CLI lane · antigravity · gemini-4-neon · high thinking · Morning task ranking",
+        "width": 452,
+        "fits": true
       },
       "failedApiRequests": [
         "GET /api/knowledge-activity -> 404 (x2)",
@@ -254,9 +259,26 @@
       "title": "Model status and usage: the Antigravity card and the quota gap",
       "ok": true,
       "statusRow": "Gemini 4 Neongemini-4-neonposition 4quota not fully readLast quota check unavailable. No current quota meter reported for gemini-4-neon. Runs are still admitted. Praxis reads this quota with agy usage --json every 30 seconds; if this stays, run that command in a terminal to see what it reports.",
+      "modelIdLines": [
+        1,
+        1
+      ],
+      "commandLines": [
+        1
+      ],
       "quotaGap": {
         "state": "unavailable",
-        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 7:32 PM)."
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:47 PM)."
+      },
+      "quotaNoteCommandLines": [
+        1,
+        1
+      ],
+      "quotaNoteTime": {
+        "checkedAt": "Dec 10, 10:47 PM",
+        "lines": [
+          1
+        ]
       },
       "failedApiRequests": [
         "GET /api/knowledge-activity -> 404",
@@ -273,7 +295,7 @@
       "ok": true,
       "staleRegistry": {
         "variant": "stale",
-        "generatedAt": "2026-12-11T00:34:00.821Z",
+        "generatedAt": "2026-12-11T03:48:28.147Z",
         "antigravity": {
           "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
           "fetchedAt": "2026-12-10T13:00:07.804Z"
@@ -364,7 +386,7 @@
       "dispatch": {
         "status": 200,
         "body": {
-          "taskId": "34b356d4-7df8-48be-9ca8-2c575fe29318",
+          "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
           "executor": "antigravity",
           "model": "Gemini 4 Neon (High)",
           "operator": true
@@ -372,12 +394,12 @@
       },
       "relayedDispatch": [
         {
-          "seq": 195,
-          "at": "2026-12-11T00:34:05.357Z",
+          "seq": 180,
+          "at": "2026-12-11T03:48:36.472Z",
           "method": "POST",
           "path": "/api/dispatch/task",
           "body": {
-            "taskId": "34b356d4-7df8-48be-9ca8-2c575fe29318",
+            "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
             "executor": "antigravity",
             "model": "Gemini 4 Neon (High)",
             "operator": true
@@ -395,9 +417,9 @@
           "cost unavailable",
           "success",
           "5/8",
-          "⎔ fixture-Dec 10, 7:03 PM· 5m 0s",
+          "⎔ fixture-Dec 10, 10:17 PM· 5m 0s",
           "⎔ fixture-",
-          "Dec 10, 7:03 PM",
+          "Dec 10, 10:17 PM",
           "· 5m 0s"
         ]
       },
@@ -409,7 +431,7 @@
           "reviewer",
           "Claude Opus 5.5 (High)",
           "QA pass",
-          "Dec 10, 7:13 PM"
+          "Dec 10, 10:27 PM"
         ]
       },
       "workerLanesAfterReload": {
@@ -432,7 +454,7 @@
         "GET /api/voice/outcomes -> 404 (x2)",
         "GET /api/praxis/voice-status -> 404 (x2)",
         "GET /api/board-state -> 404 (x2)",
-        "GET /api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318 -> 404 (x4)"
+        "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)"
       ]
     },
     {
@@ -447,10 +469,10 @@
           "payload": {
             "scheduleOverrides": {
               "executors": {
-                "34b356d4-7df8-48be-9ca8-2c575fe29318": "antigravity"
+                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "antigravity"
               },
               "models": {
-                "34b356d4-7df8-48be-9ca8-2c575fe29318": "Gemini 4 Neon (Medium)"
+                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "Gemini 4 Neon (Medium)"
               }
             }
           }
@@ -751,6 +773,11 @@
           "fits": true
         }
       },
+      "resolvedLine": {
+        "text": "→ CLI lane · antigravity · gemini-4-neon · high thinking · Morning task ranking",
+        "width": 298,
+        "fits": true
+      },
       "failedApiRequests": [
         "GET /api/knowledge-activity -> 404 (x2)",
         "GET /api/chat/active -> 404 (x2)",
@@ -878,9 +905,26 @@
       "title": "Model status and usage: the Antigravity card and the quota gap",
       "ok": true,
       "statusRow": "Gemini 4 Neongemini-4-neonposition 4quota not fully readLast quota check unavailable. No current quota meter reported for gemini-4-neon. Runs are still admitted. Praxis reads this quota with agy usage --json every 30 seconds; if this stays, run that command in a terminal to see what it reports.",
+      "modelIdLines": [
+        1,
+        1
+      ],
+      "commandLines": [
+        1
+      ],
       "quotaGap": {
         "state": "unavailable",
-        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 7:33 PM)."
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:48 PM)."
+      },
+      "quotaNoteCommandLines": [
+        1,
+        1
+      ],
+      "quotaNoteTime": {
+        "checkedAt": "Dec 10, 10:48 PM",
+        "lines": [
+          1
+        ]
       },
       "failedApiRequests": [
         "GET /api/knowledge-activity -> 404",
@@ -897,7 +941,7 @@
       "ok": true,
       "staleRegistry": {
         "variant": "stale",
-        "generatedAt": "2026-12-11T00:34:27.946Z",
+        "generatedAt": "2026-12-11T03:49:12.151Z",
         "antigravity": {
           "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
           "fetchedAt": "2026-12-10T13:00:07.804Z"
@@ -1003,7 +1047,7 @@
       "dispatch": {
         "status": 200,
         "body": {
-          "taskId": "34b356d4-7df8-48be-9ca8-2c575fe29318",
+          "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
           "executor": "antigravity",
           "model": "Gemini 4 Neon (High)",
           "operator": true
@@ -1011,12 +1055,12 @@
       },
       "relayedDispatch": [
         {
-          "seq": 402,
-          "at": "2026-12-11T00:34:32.725Z",
+          "seq": 388,
+          "at": "2026-12-11T03:49:17.977Z",
           "method": "POST",
           "path": "/api/dispatch/task",
           "body": {
-            "taskId": "34b356d4-7df8-48be-9ca8-2c575fe29318",
+            "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
             "executor": "antigravity",
             "model": "Gemini 4 Neon (High)",
             "operator": true
@@ -1034,9 +1078,9 @@
           "cost unavailable",
           "success",
           "5/8",
-          "⎔ fixture-Dec 10, 7:03 PM· 5m 0s",
+          "⎔ fixture-Dec 10, 10:17 PM· 5m 0s",
           "⎔ fixture-",
-          "Dec 10, 7:03 PM",
+          "Dec 10, 10:17 PM",
           "· 5m 0s"
         ]
       },
@@ -1048,7 +1092,7 @@
           "reviewer",
           "Claude Opus 5.5 (High)",
           "QA pass",
-          "Dec 10, 7:13 PM"
+          "Dec 10, 10:27 PM"
         ]
       },
       "workerLanesAfterReload": {
@@ -1071,7 +1115,7 @@
         "GET /api/voice/outcomes -> 404 (x2)",
         "GET /api/praxis/voice-status -> 404 (x2)",
         "GET /api/board-state -> 404 (x2)",
-        "GET /api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318 -> 404 (x4)"
+        "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)"
       ]
     },
     {
@@ -1086,10 +1130,10 @@
           "payload": {
             "scheduleOverrides": {
               "executors": {
-                "34b356d4-7df8-48be-9ca8-2c575fe29318": "antigravity"
+                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "antigravity"
               },
               "models": {
-                "34b356d4-7df8-48be-9ca8-2c575fe29318": "Gemini 4 Neon (Medium)"
+                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "Gemini 4 Neon (Medium)"
               }
             }
           }
@@ -1296,7 +1340,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A1-desktop-fallback-antigravity.png",
@@ -1326,7 +1377,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A2-desktop-antigravity-default-model.png",
@@ -1356,7 +1414,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A3-desktop-role-morning-rank.png",
@@ -1381,7 +1446,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A4-desktop-ladder-position-4.png",
@@ -1411,7 +1483,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-desktop-bench-antigravity-seat.png",
@@ -1436,7 +1515,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-desktop-free-aggregator-warning.png",
@@ -1461,7 +1547,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-desktop-aggregator-antigravity.png",
@@ -1486,7 +1579,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A6-desktop-model-status-antigravity.png",
@@ -1495,11 +1595,11 @@
       "subject": "model-status-antigravity",
       "rect": {
         "left": 117,
-        "top": 345.40625,
+        "top": 337.40625,
         "right": 564,
-        "bottom": 461.90625,
+        "bottom": 470.40625,
         "width": 447,
-        "height": 116.5,
+        "height": 133,
         "vw": 1440,
         "vh": 900,
         "headerBottom": 0,
@@ -1511,7 +1611,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A6-desktop-usage-antigravity-quota.png",
@@ -1536,7 +1643,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-desktop-stale-note-antigravity-default.png",
@@ -1561,7 +1675,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-desktop-stale-note-roles.png",
@@ -1586,7 +1707,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-desktop-stale-note-ladder.png",
@@ -1611,7 +1739,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-desktop-stale-note-council.png",
@@ -1636,7 +1771,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-desktop-dispatch-bar-antigravity.png",
@@ -1666,7 +1808,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-desktop-dispatch-reply.png",
@@ -1696,7 +1845,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-desktop-run-history-antigravity.png",
@@ -1721,7 +1877,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-desktop-qa-review-antigravity.png",
@@ -1746,7 +1909,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-desktop-dispatch-bar-after-reload.png",
@@ -1776,7 +1946,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "C-desktop-plan-slot-antigravity.png",
@@ -1784,11 +1961,11 @@
       "viewport": "desktop",
       "subject": "plan-slot-antigravity",
       "rect": {
-        "left": 946.78125,
+        "left": 950.03125,
         "top": 247.265625,
-        "right": 1314.1875,
+        "right": 1313.84375,
         "bottom": 311.265625,
-        "width": 367.40625,
+        "width": 363.8125,
         "height": 64,
         "vw": 1440,
         "vh": 900,
@@ -1801,7 +1978,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 1,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-desktop-settings-chat-model.png",
@@ -1826,7 +2010,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 15,
+        "rounds": 2,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-desktop-settings-thinking-note.png",
@@ -1851,7 +2042,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-desktop-header-chat-model.png",
@@ -1881,7 +2079,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "E-desktop-ops-antigravity-run.png",
@@ -1906,7 +2111,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 16,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "E-desktop-arbiter-pin-antigravity.png",
@@ -1931,7 +2143,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A1-phone-primary-antigravity.png",
@@ -1961,7 +2180,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A1-phone-fallback-antigravity.png",
@@ -1991,7 +2217,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A2-phone-antigravity-default-model.png",
@@ -2021,7 +2254,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A3-phone-role-morning-rank.png",
@@ -2030,11 +2270,11 @@
       "subject": "role-morning-rank",
       "rect": {
         "left": 37,
-        "top": 283.046875,
+        "top": 274.546875,
         "right": 353,
-        "bottom": 358.546875,
+        "bottom": 366.546875,
         "width": 316,
-        "height": 75.5,
+        "height": 92,
         "vw": 390,
         "vh": 844,
         "headerBottom": 0,
@@ -2046,7 +2286,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A4-phone-ladder-position-4.png",
@@ -2076,7 +2323,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-phone-bench-antigravity-seat.png",
@@ -2101,7 +2355,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 11,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-phone-free-aggregator-warning.png",
@@ -2126,7 +2387,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A5-phone-aggregator-antigravity.png",
@@ -2151,7 +2419,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A6-phone-model-status-antigravity.png",
@@ -2176,7 +2451,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A6-phone-usage-antigravity-quota.png",
@@ -2185,11 +2467,11 @@
       "subject": "usage-antigravity-quota",
       "rect": {
         "left": 54,
-        "top": 254.546875,
+        "top": 246.046875,
         "right": 336,
-        "bottom": 386.546875,
+        "bottom": 394.046875,
         "width": 282,
-        "height": 132,
+        "height": 148,
         "vw": 390,
         "vh": 844,
         "headerBottom": 0,
@@ -2201,7 +2483,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-phone-stale-note-antigravity-default.png",
@@ -2226,7 +2515,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-phone-stale-note-roles.png",
@@ -2251,7 +2547,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-phone-stale-note-ladder.png",
@@ -2276,7 +2579,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "A7-phone-stale-note-council.png",
@@ -2301,7 +2611,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-phone-dispatch-bar-antigravity.png",
@@ -2331,7 +2648,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-phone-dispatch-reply.png",
@@ -2361,7 +2685,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-phone-run-history-antigravity.png",
@@ -2386,7 +2717,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-phone-qa-review-antigravity.png",
@@ -2411,7 +2749,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "B-phone-dispatch-bar-after-reload.png",
@@ -2441,7 +2786,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "C-phone-plan-slot-antigravity.png",
@@ -2449,11 +2801,11 @@
       "viewport": "phone",
       "subject": "plan-slot-antigravity",
       "rect": {
-        "left": 58.65625,
+        "left": 62.65625,
         "top": 280.640625,
         "right": 359.65625,
         "bottom": 360.078125,
-        "width": 301,
+        "width": 297,
         "height": 79.4375,
         "vw": 390,
         "vh": 844,
@@ -2466,7 +2818,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 5,
+        "rounds": 2,
+        "endless": 1,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-phone-settings-chat-model.png",
@@ -2491,7 +2850,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 20,
+        "rounds": 2,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-phone-settings-thinking-note.png",
@@ -2516,7 +2882,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "D-phone-header-chat-model.png",
@@ -2546,7 +2919,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 3,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "E-phone-ops-antigravity-run.png",
@@ -2571,7 +2951,14 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 16,
+        "rounds": 2,
+        "endless": 1,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     },
     {
       "file": "E-phone-arbiter-pin-antigravity.png",
@@ -2596,14 +2983,43 @@
       },
       "inside": true,
       "uncovered": true,
-      "clear": true
+      "clear": true,
+      "motion": {
+        "waited": 0,
+        "rounds": 1,
+        "endless": 0,
+        "begunSinceLastLook": 0,
+        "runningAfter": 0
+      }
     }
   ],
   "provenance": {
-    "head": "819fd5ae7d5fac828138eda6a8642d879938eab8 Record the stand-in fidelity run and correct the inventory's sources",
-    "uncommitted": []
+    "head": "db17ff476e5a5a6b7dd43e2bac0d4cf346a9058b Keep the time of the last agy usage check on one line in the quota note",
+    "uncommitted": [
+      {
+        "status": "M",
+        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/inventory.md",
+        "blob": "aed6073f16fea90e0c007cbffe36a92072bfd095"
+      },
+      {
+        "status": "M",
+        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare-output.txt",
+        "blob": "1c83cb79bdb01d2e1832924049a1f32c4bb3e786"
+      },
+      {
+        "status": "??",
+        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-command-fix.txt",
+        "blob": "1ef6140f0021ba1a8a6cb4160f4aa9ad3c159b6b"
+      },
+      {
+        "status": "??",
+        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-id-fix.txt",
+        "blob": "a37be2a4d5972d897f72c5ae2ce01758a494f8f5"
+      }
+    ],
+    "leftOut": "docs/reviews/2026-12-10-antigravity-parity-evidence/browser: the stills (*.png) and report.json, requests.txt, check-output.txt, browser-console.txt, which this run writes"
   },
-  "base": "http://localhost:65467",
+  "base": "http://localhost:50676",
   "dashboard": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/dashboard",
   "serverRoot": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus",
   "registrySource": "/Volumes/Projects/Praxis/data/model-registry.json",
@@ -2694,62 +3110,62 @@
   },
   "isolation": {
     "liveResponses": [],
-    "aimedAtLivePorts": 101,
+    "aimedAtLivePorts": 104,
     "rewrittenTo4000CheckApi": [
-      "GET /socket.io/ x52",
+      "GET /socket.io/ x55",
       "GET /api/chat/active x49"
     ],
     "refused": [],
     "webSockets": [
-      "warm-up ws://localhost:65467/_next/webpack-hmr?id=rKUxYUSKVKxFytHfG45Ax",
-      "warm-up ws://localhost:65467/_next/webpack-hmr?id=PYZojxJI1iAnh55MfGbIO",
-      "warm-up ws://localhost:65467/_next/webpack-hmr?id=M88wXXY4go9RxY4ND7EPH",
-      "warm-up ws://localhost:65467/_next/webpack-hmr?id=hcru09nIEeOhMBtvlndOB",
-      "warm-up ws://localhost:65467/_next/webpack-hmr?id=KsuC4HUGi8aiyR4SHiXc8",
-      "A1-desktop ws://localhost:65467/_next/webpack-hmr?id=Vi4nLnnd44k6E7Rx_U5Qq",
-      "A1-desktop ws://localhost:65467/_next/webpack-hmr?id=isxPDUCdFXrtwVoJPdFjx",
-      "A1-desktop ws://localhost:65467/_next/webpack-hmr?id=QD5ZLBGCNBGMj8dqCqz1X",
-      "A2-desktop ws://localhost:65467/_next/webpack-hmr?id=Qm6nr_rPCfjxS-zQzOiX7",
-      "A2-desktop ws://localhost:65467/_next/webpack-hmr?id=MWPiH6xdnn67ZoiN7PkWe",
-      "A3-desktop ws://localhost:65467/_next/webpack-hmr?id=GuxY9cqn2vFxzeZSPvAnm",
-      "A3-desktop ws://localhost:65467/_next/webpack-hmr?id=2mGnLDzaZydavxPOe6RBZ",
-      "A4-desktop ws://localhost:65467/_next/webpack-hmr?id=57AO7WDl5jY3QuW0opsMw",
-      "A4-desktop ws://localhost:65467/_next/webpack-hmr?id=Q9E-Q1b-ymUhRKyZ8qZSl",
-      "A5-desktop ws://localhost:65467/_next/webpack-hmr?id=cDAJhFR6PVDayxapPHA73",
-      "A5-desktop ws://localhost:65467/_next/webpack-hmr?id=ZR57ZDa1wTq2IO-N4wpmG",
-      "A5-desktop ws://localhost:65467/_next/webpack-hmr?id=LpgfVJXhJ9HPj8akIQB1Q",
-      "A6-desktop ws://localhost:65467/_next/webpack-hmr?id=JSPEasmymZXENyLW1PIFz",
-      "A7-desktop ws://localhost:65467/_next/webpack-hmr?id=lmjOUj9qhhFvKY4FzMskQ",
-      "A7-desktop ws://localhost:65467/_next/webpack-hmr?id=xIsG0Old40OdTpwwTOM8o",
-      "A7-desktop ws://localhost:65467/_next/webpack-hmr?id=BQHA6CrEO30FG1OP_hqMG",
-      "B-desktop ws://localhost:65467/_next/webpack-hmr?id=0Zc0JyoYEvZZ9bHWX47Sb",
-      "B-desktop ws://localhost:65467/_next/webpack-hmr?id=kFcMbvt1NbzXqF5b53_Sa",
-      "C-desktop ws://localhost:65467/_next/webpack-hmr?id=1oRqX0ELsVokvIZVeF2KY",
-      "D-desktop ws://localhost:65467/_next/webpack-hmr?id=XUfUCQxSvaBax3UUIkrkt",
-      "D-desktop ws://localhost:65467/_next/webpack-hmr?id=zt8DopjOFE0VQppHcOn1q",
-      "E-desktop ws://localhost:65467/_next/webpack-hmr?id=93Enal-31Ohv8r8-Kyk-o",
-      "A1-phone ws://localhost:65467/_next/webpack-hmr?id=xMwowxo3_tWbf5K2BaxyZ",
-      "A1-phone ws://localhost:65467/_next/webpack-hmr?id=9p3Lebxr-ZEi4gkqxN3uz",
-      "A1-phone ws://localhost:65467/_next/webpack-hmr?id=aoA_T34OJ_FkLiFTPaxeY",
-      "A2-phone ws://localhost:65467/_next/webpack-hmr?id=1cfGoLsBryRHrCHUviE5t",
-      "A2-phone ws://localhost:65467/_next/webpack-hmr?id=x5D4maXPyH1dPrhRntLrl",
-      "A3-phone ws://localhost:65467/_next/webpack-hmr?id=Yuj11bMIqeYLsbQ6su-zV",
-      "A3-phone ws://localhost:65467/_next/webpack-hmr?id=g3ZbESYPJ3PPAsKbrbRAV",
-      "A4-phone ws://localhost:65467/_next/webpack-hmr?id=c8ZaF4fBOV3df8dR4NT8W",
-      "A4-phone ws://localhost:65467/_next/webpack-hmr?id=vcYKF2bADDGvcwgoeVYph",
-      "A5-phone ws://localhost:65467/_next/webpack-hmr?id=Y16M0T4CmquBYwu6VKZTA",
-      "A5-phone ws://localhost:65467/_next/webpack-hmr?id=PCein4g7jgAEpKZ4pfbEH",
-      "A5-phone ws://localhost:65467/_next/webpack-hmr?id=V8GrS-8S0qBGSG0nlyyDw",
-      "A6-phone ws://localhost:65467/_next/webpack-hmr?id=XKspwZn69pu3syXigMTU0",
-      "A7-phone ws://localhost:65467/_next/webpack-hmr?id=zVMiN8-AoGyju38e5M9eC",
-      "A7-phone ws://localhost:65467/_next/webpack-hmr?id=HHwjJsEaDVnsSFazUTxEB",
-      "A7-phone ws://localhost:65467/_next/webpack-hmr?id=WS4nOG49ZXFbB1Uk9Uqr3",
-      "B-phone ws://localhost:65467/_next/webpack-hmr?id=l7MIjvh-glFrFPwjI4q_Z",
-      "B-phone ws://localhost:65467/_next/webpack-hmr?id=rFKXGQzmG51qesJyRLDpU",
-      "C-phone ws://localhost:65467/_next/webpack-hmr?id=qEjGmcut4XbZrk33knXNW",
-      "D-phone ws://localhost:65467/_next/webpack-hmr?id=_-CB6ZSTdeuoVv7Pdp1S-",
-      "D-phone ws://localhost:65467/_next/webpack-hmr?id=iQ_abfgsCcwkEfZ41Hnjm",
-      "E-phone ws://localhost:65467/_next/webpack-hmr?id=oBb6--nfBSn6nthedB1Es"
+      "warm-up ws://localhost:50676/_next/webpack-hmr?id=DOVyY-XV_2qDqR9RDDYFJ",
+      "warm-up ws://localhost:50676/_next/webpack-hmr?id=wQ8xKS52l8FVi9jokYl6k",
+      "warm-up ws://localhost:50676/_next/webpack-hmr?id=mMF4hlDjM4mw7zoMg0GDO",
+      "warm-up ws://localhost:50676/_next/webpack-hmr?id=yBUlP0wyLHPw3kybALTtf",
+      "warm-up ws://localhost:50676/_next/webpack-hmr?id=nwPDP8D5p_-EabQebaoB-",
+      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=hnT-izz7kEbNgC3cGMs7m",
+      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=3Yp2mlSFu3zbgV_GkFhbv",
+      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=3ZuHjU2vKhuZkJNGhML-J",
+      "A2-desktop ws://localhost:50676/_next/webpack-hmr?id=OtJLjEgre4qQlgBTinewL",
+      "A2-desktop ws://localhost:50676/_next/webpack-hmr?id=LNkbEW_7UZs-ZtUAkGdOz",
+      "A3-desktop ws://localhost:50676/_next/webpack-hmr?id=Dfz8uv7Oz0S_ShNCF5uIh",
+      "A3-desktop ws://localhost:50676/_next/webpack-hmr?id=sak_O1CMYuJ5-3VEOY0G2",
+      "A4-desktop ws://localhost:50676/_next/webpack-hmr?id=IzJIySW3p0j2itUFX-U8t",
+      "A4-desktop ws://localhost:50676/_next/webpack-hmr?id=QoSlLCI2HXaRrYt4IL6Gk",
+      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=ziuoXl7yvvrXnPITik_63",
+      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=AwMGF4eXVKtSJ8HPBLuhX",
+      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=lu4geEvztyf5Yd0qCQeFL",
+      "A6-desktop ws://localhost:50676/_next/webpack-hmr?id=cpBn0yQwglcYSPWZgbkVQ",
+      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=u9rZV5YX3dub0d_1yfN2h",
+      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=qYGi_FwVaKqncHXTbESRy",
+      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=PtMfZJVTRx0178rmBFcAM",
+      "B-desktop ws://localhost:50676/_next/webpack-hmr?id=InEfY11TZ8p_stUAwSVJp",
+      "B-desktop ws://localhost:50676/_next/webpack-hmr?id=ozHjxLWW9lNY53psr4Gib",
+      "C-desktop ws://localhost:50676/_next/webpack-hmr?id=xgEoCkExITfuL11ODBDoe",
+      "D-desktop ws://localhost:50676/_next/webpack-hmr?id=cYEaaQCkog64Uap6KbVW1",
+      "D-desktop ws://localhost:50676/_next/webpack-hmr?id=eu8aL4rf77xdG5qc4JkUc",
+      "E-desktop ws://localhost:50676/_next/webpack-hmr?id=0wr9scGE7aj_3gJjfZbyq",
+      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=BR-XDvsK5K7L-uacSMlpA",
+      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=5MgfiY6s7xArAdNyeQ6KE",
+      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=JlMC9murKwcDE36eLkEXS",
+      "A2-phone ws://localhost:50676/_next/webpack-hmr?id=1haanqKMJRoKSoZWJhJWy",
+      "A2-phone ws://localhost:50676/_next/webpack-hmr?id=Z4M-5Vs9yyxvWZCc9R21J",
+      "A3-phone ws://localhost:50676/_next/webpack-hmr?id=t7CvWTMScakJCqPw9wWnd",
+      "A3-phone ws://localhost:50676/_next/webpack-hmr?id=3EHxBJEo92gpTZHdd-CE-",
+      "A4-phone ws://localhost:50676/_next/webpack-hmr?id=RiGoqDGCh_nxNbXoWps_l",
+      "A4-phone ws://localhost:50676/_next/webpack-hmr?id=PKGRhozCsJsmV_6dgVlUw",
+      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=g4FxX3yvjvULV3T6Bi13-",
+      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=2CBExcrf-rI1IWtst4uzv",
+      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=7LrB_z93eDrz_kei0vesA",
+      "A6-phone ws://localhost:50676/_next/webpack-hmr?id=A-zhct8RTKEzid45UhtS7",
+      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=rA5QWRdSL_uQYx92ofQV2",
+      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=ZaVT-P6uUoNSENPbGh54g",
+      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=mXTP82uX781L-T0Vf8ogp",
+      "B-phone ws://localhost:50676/_next/webpack-hmr?id=odZdksTwR_kUlu6QjvfJC",
+      "B-phone ws://localhost:50676/_next/webpack-hmr?id=3BqsdiJsvAUpzHBE120RG",
+      "C-phone ws://localhost:50676/_next/webpack-hmr?id=YkxPrg-eiey8Crc9mSdBE",
+      "D-phone ws://localhost:50676/_next/webpack-hmr?id=Veev7otfHq7CM6qHZioLq",
+      "D-phone ws://localhost:50676/_next/webpack-hmr?id=Rxc4V7RFeAZdG-dRLiG1J",
+      "E-phone ws://localhost:50676/_next/webpack-hmr?id=YmAwY18aIdAYrJE-sSRVF"
     ],
     "checkApiOutbound": {
       "blocked": [],
@@ -2758,7 +3174,7 @@
     "checkApiUnservedPaths": [
       {
         "key": "GET /socket.io/",
-        "count": 52
+        "count": 55
       },
       {
         "key": "GET /api/chat/active",
@@ -2766,39 +3182,39 @@
       },
       {
         "key": "GET /api/knowledge-activity",
-        "count": 49
+        "count": 48
       },
       {
         "key": "GET /api/voice/outcomes",
-        "count": 49
+        "count": 48
       },
       {
         "key": "GET /api/board-state",
-        "count": 49
+        "count": 48
       },
       {
-        "key": "GET /api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318",
+        "key": "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
         "count": 10
-      },
-      {
-        "key": "GET /api/ai/chat/activity",
-        "count": 8
-      },
-      {
-        "key": "GET /api/ingestion-control/topic-map",
-        "count": 5
-      },
-      {
-        "key": "GET /api/notes",
-        "count": 5
       },
       {
         "key": "GET /api/ag/events",
         "count": 5
       },
       {
+        "key": "GET /api/ai/chat/activity",
+        "count": 7
+      },
+      {
         "key": "GET /api/local-queue/work",
         "count": 3
+      },
+      {
+        "key": "GET /api/ingestion-control/topic-map",
+        "count": 4
+      },
+      {
+        "key": "GET /api/notes",
+        "count": 4
       },
       {
         "key": "GET /api/settings/project-keys",
@@ -2817,15 +3233,15 @@
   "styleLog": {
     "retaken": [],
     "reloaded": [],
-    "unstyled": []
+    "untaken": []
   },
   "pageErrors": [],
   "evalErrors": [],
-  "finishedAt": "2026-12-11T00:34:41.028Z",
+  "finishedAt": "2026-12-11T03:49:29.070Z",
   "checks": {
-    "passed": 553,
+    "passed": 641,
     "failed": 0
   },
   "failures": [],
-  "requestCount": 2068
+  "requestCount": 2066
 }
