@@ -86,7 +86,7 @@ export function ProjectEndpointPanel({
       className="min-w-0 rounded-xl border border-cyan-900/50 bg-slate-900/40 p-5"
       aria-label="Project endpoint"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-cyan-300">
             Endpoint & evidence

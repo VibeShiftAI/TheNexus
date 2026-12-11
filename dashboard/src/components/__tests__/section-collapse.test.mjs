@@ -15,6 +15,7 @@ import { HudPanel } from "../bridge/hud.tsx";
 import { ProjectIntakePanel } from "../project-intake/panel.tsx";
 import { ProjectNotes } from "../project-notes.tsx";
 import { TaskArchive } from "../task-archive.tsx";
+import { ActivityReport } from "../project-brief/activity-report.tsx";
 
 /** A stand-in page: two sections built only from the shared hook, toggle and body. */
 function Sections({ projectId, defaults = {} }) {
@@ -266,6 +267,25 @@ test("Notes uses the shared control: a draft note survives collapse, and + Add s
   } finally {
     ui.close();
     globalThis.fetch = original;
+    localStorage.clear();
+  }
+});
+
+test("Operations Report fills its row while expanded and shrinks to its header when collapsed", async () => {
+  localStorage.clear();
+  function Page() {
+    const section = useProjectSectionCollapse("p-ops");
+    return createElement(ActivityReport, { brief: null, collapse: section("operations-report", "Operations Report") });
+  }
+  const ui = await mount(createElement(Page));
+  try {
+    const panel = () => ui.container.querySelector(".hud-scanlines");
+    assert.ok(panel().classList.contains("h-full"), "expanded, it keeps the full height that matches the rail beside it");
+    await act(async () => toggleOf(ui.container, "operations-report").click());
+    assert.equal(panel().classList.contains("h-full"), false, "collapsed, it no longer stretches to the row");
+    assert.equal(bodyOf(ui.container, "operations-report").hidden, true);
+  } finally {
+    ui.close();
     localStorage.clear();
   }
 });

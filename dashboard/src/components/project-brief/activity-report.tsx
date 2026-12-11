@@ -139,7 +139,8 @@ export function ActivityReport({ brief, collapse }: { brief: ProjectBrief | null
             icon={<Activity size={16} />}
             title="Operations Report"
             accent="cyan"
-            className="h-full"
+            // Full height matches the git + artifacts rail beside it; collapsed, it shrinks to its header.
+            className={collapse?.collapsed ? "" : "h-full"}
             collapse={collapse}
             headerRight={collapse?.collapsed ? undefined :
                 <div className="flex items-center gap-1">
