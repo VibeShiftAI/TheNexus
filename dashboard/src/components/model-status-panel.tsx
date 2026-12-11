@@ -40,6 +40,7 @@ import {
     nominalText,
     releaseModelHold,
     shortModel,
+    splitAroundModelIds,
     thinkingWords,
     untilLabel,
     whatPositionsRunNow,
@@ -156,6 +157,11 @@ function DispatchLadder({ rungs, describedBy }: { rungs: LadderRung[]; described
     );
 }
 
+/** Prose that names models by id (Praxis's reasons and notes, what a position runs), each id kept on one line. */
+function ModelIdsWhole({ text, ids }: { text: string; ids: readonly string[] }) {
+    return <>{splitAroundModelIds(text, ids).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}</>;
+}
+
 /**
  * Antigravity's card, shown while a ladder position names an agy model. Two
  * holds can stop it, and they lift differently: the agy executor circuit
@@ -178,6 +184,8 @@ function AntigravityCard({
     const busy = releasing === status.releaseTarget;
     const until = untilLabel(status.suspendedUntil);
     const running = whatPositionsRunNow(status.models.flatMap((m) => m.tiers), rungs);
+    // The models this card's prose can name by id: its own and what each position runs.
+    const ids = [...status.models.map((m) => m.model), ...rungs.map((r) => r.model)];
 
     return (
         <div className="rounded border border-slate-800 bg-slate-950/70 px-3 py-2" data-antigravity-status>
@@ -196,8 +204,10 @@ function AntigravityCard({
                     <div className="flex items-start gap-1.5 text-[11px] text-red-200/80">
                         <ShieldAlert size={12} className="mt-0.5 shrink-0" />
                         <span>
-                            {status.reason ?? "The agy executor is suspended"}
-                            {until ? `; lifts ${until}` : ""}.{running ? ` Right now ${running}.` : ""}
+                            <ModelIdsWhole
+                                text={`${status.reason ?? "The agy executor is suspended"}${until ? `; lifts ${until}` : ""}.${running ? ` Right now ${running}.` : ""}`}
+                                ids={ids}
+                            />
                         </span>
                     </div>
                     <button
@@ -229,16 +239,16 @@ function AntigravityCard({
                             </div>
                             {!m.quotaHeld && m.quotaNote && (
                                 <div className="mt-0.5 text-amber-200/80">
-                                    {m.quotaNote}. Runs are still admitted. Praxis reads this quota with{" "}
+                                    <ModelIdsWhole text={m.quotaNote} ids={ids} />. Runs are still admitted. Praxis reads this quota with{" "}
                                     <code className="font-mono text-[10px]">agy usage --json</code> every {status.quotaRereadSeconds} seconds; if
                                     this stays, run that command in a terminal to see what it reports.
                                 </div>
                             )}
                             {m.quotaHeld && (
                                 <div className="mt-0.5 text-amber-200/80">
-                                    {m.reason ?? "Antigravity reports this model's quota used up"}.{" "}
+                                    <ModelIdsWhole text={m.reason ?? "Antigravity reports this model's quota used up"} ids={ids} />.{" "}
                                     {back ? `Antigravity reports it back ${back}.` : "Antigravity gave no time it comes back."}{" "}
-                                    {modelRuns ? `Right now ${modelRuns}. ` : ""}Praxis rereads Antigravity&apos;s quota every{" "}
+                                    {modelRuns ? <ModelIdsWhole text={`Right now ${modelRuns}. `} ids={ids} /> : ""}Praxis rereads Antigravity&apos;s quota every{" "}
                                     {status.quotaRereadSeconds} seconds; Release cannot lift a provider&apos;s quota.
                                 </div>
                             )}

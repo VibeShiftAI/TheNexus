@@ -11,7 +11,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ModelStatusPanel } from '../model-status-panel.tsx';
 import {
-    heldModelCount, ladderDescription, nominalText, shortModel, thinkingWords, whatPositionsRunNow, LADDER_CLI,
+    heldModelCount, ladderDescription, nominalText, shortModel, splitAroundModelIds, thinkingWords, whatPositionsRunNow, LADDER_CLI,
 } from '../../lib/model-status.ts';
 
 const row = (model, family, tiers, extra = {}) => ({
@@ -180,6 +180,52 @@ test('the Antigravity card names each model\'s positions and quota, and a held q
     }
 });
 
+// Praxis's quota notes and reasons name a model by id, and so does what a position runs; a browser may end a line
+// after any hyphen in an id ("gemini-4-" then "neon"), so the card puts each id it names in an unbreakable span.
+const unbroken = (el) => [...el.querySelectorAll('span.whitespace-nowrap')].map((s) => s.textContent);
+
+test('the Antigravity card keeps each model id in a quota note or reason on one line, the words as Praxis wrote them', async (t) => {
+    const board = {
+        ...BOARD,
+        anySuspended: true,
+        ladder: [...TWO_CLI_LADDER, P4_ON_FALLBACK, AGY_LADDER[4]],
+        antigravity: agyStatus([
+            agyModel('gemini-4-neon', 'Gemini 4 Neon', [4], { quotaHeld: true, reason: 'gemini-4-neon used its weekly window', resumesAt: '2026-12-12T00:00:00.000Z' }),
+            agyModel('claude-opus-5-5', 'Claude Opus 5.5', [5], { quotaNote: 'Last quota check unavailable. No current quota meter reported for claude-opus-5-5' }),
+        ]),
+    };
+    const view = await render(t, board);
+    try {
+        const neon = view.node.querySelector('[data-antigravity-model="gemini-4-neon"]');
+        assert.deepEqual(unbroken(neon), ['gemini-4-neon', 'gpt-6-astra']);
+        assert.match(neon.textContent, /gemini-4-neon used its weekly window\. Antigravity reports it back .*\. Right now position 4 runs gpt-6-astra on Codex\. Praxis rereads/);
+        const opus = view.node.querySelector('[data-antigravity-model="claude-opus-5-5"]');
+        assert.deepEqual(unbroken(opus), ['claude-opus-5-5']);
+        assert.match(opus.textContent, /No current quota meter reported for claude-opus-5-5\. Runs are still admitted\./);
+    } finally {
+        await view.unmount();
+    }
+});
+
+test('while agy is suspended its reason and what each position runs keep their model ids on one line', async (t) => {
+    const board = {
+        ...BOARD,
+        anySuspended: true,
+        ladder: [...TWO_CLI_LADDER, P4_ON_FALLBACK, P5_BLOCKED],
+        antigravity: agyStatus([agyModel('gemini-4-neon', 'Gemini 4 Neon', [4]), agyModel('claude-opus-5-5', 'Claude Opus 5.5', [5])],
+            { available: false, reason: 'agy exited while running gemini-4-neon' }),
+    };
+    const view = await render(t, board);
+    try {
+        const card = view.node.querySelector('[data-antigravity-status]');
+        const line = [...card.querySelectorAll('span')].find((s) => s.textContent.startsWith('agy exited'));
+        assert.equal(line.textContent, 'agy exited while running gemini-4-neon. Right now position 4 runs gpt-6-astra on Codex and position 5 cannot dispatch.');
+        assert.deepEqual(unbroken(line), ['gemini-4-neon', 'gpt-6-astra']);
+    } finally {
+        await view.unmount();
+    }
+});
+
 test('a suspended agy executor offers Release, which posts the antigravity target and shows Praxis\'s summary', async (t) => {
     const board = {
         ...BOARD,
@@ -316,6 +362,19 @@ test('what a listed position runs comes from its rung, and only what holds for e
     // No rung, or a rung still on Antigravity (read a moment apart from the hold).
     assert.equal(whatPositionsRunNow([2], ladder), 'position 2 runs nothing on Antigravity');
     assert.equal(whatPositionsRunNow([4], [AGY_LADDER[3]]), 'position 4 runs nothing on Antigravity');
+});
+
+test('splitAroundModelIds cuts prose around the model ids it names, a longer id first and a dot only as a dot', () => {
+    assert.deepEqual(splitAroundModelIds('No current quota meter reported for gemini-4-neon', ['gemini-4-neon']),
+        ['No current quota meter reported for ', 'gemini-4-neon', '']);
+    // A longer id is matched before an id it starts with.
+    assert.deepEqual(splitAroundModelIds('runs gpt-6-astra-mini, not gpt-6-astra', ['gpt-6-astra', 'gpt-6-astra-mini']),
+        ['runs ', 'gpt-6-astra-mini', ', not ', 'gpt-6-astra', '']);
+    // The dot in an id matches only a dot.
+    assert.deepEqual(splitAroundModelIds('gpt-6x2-astra and gpt-6.2-astra', ['gpt-6.2-astra']), ['gpt-6x2-astra and ', 'gpt-6.2-astra', '']);
+    // No id named, or none given: the text whole.
+    assert.deepEqual(splitAroundModelIds('The agy executor is suspended.', ['gemini-4-neon', '']), ['The agy executor is suspended.']);
+    assert.deepEqual(splitAroundModelIds('', []), ['']);
 });
 
 test('the helpers name a model with no thinking level and count agy holds', () => {

@@ -247,6 +247,18 @@ export function whatPositionsRunNow(tiers: number[], rungs: LadderRung[]): strin
 }
 
 /**
+ * `text` cut around each of the model ids in `ids` it names, so the card can
+ * draw every id on one line: a browser may end a line after any hyphen in one
+ * ("gemini-4-" then "neon"). The ids are the odd entries; a longer id is
+ * matched before an id it starts with.
+ */
+export function splitAroundModelIds(text: string, ids: readonly string[]): string[] {
+    const named = [...new Set(ids)].filter((id) => id && text.includes(id)).sort((a, b) => b.length - a.length);
+    if (!named.length) return [text];
+    return text.split(new RegExp(`(${named.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`));
+}
+
+/**
  * Models the board counts as held: each non-ready Claude Code or Codex row,
  * plus each Antigravity model whose quota is held, or every one while the agy
  * executor is suspended.
