@@ -31,9 +31,14 @@
  * repeat of a path already waited on is not waited on again). UI waits poll a
  * DOM condition once per animation frame under a deadline that fails the step;
  * a triggered request is awaited in the network log. Time limits here are
- * failure bounds only (AbortSignal.timeout), never waits. Before every still
+ * failure bounds only (AbortSignal.timeout), never waits. Before every layout
+ * read (a size, a line count, where an element sits) the page's stylesheet
+ * must apply (needStyled). Before every still
  * the page's stylesheet must apply (window.__qa.css()) and stay the same while
- * the still is taken: three tries, then a reload and settle, then a failure.
+ * the still is taken, and every running animation that ends (a transition, a
+ * fade) must have finished, with none moving just after the capture; endless
+ * ones (a spinner, a pulsing dot) are left running. Three tries, then a reload
+ * and settle, then a failure.
  * Every still is a real window (1440x900 at 1x, 390x844 at 2x with touch) with
  * its subject scrolled into view, and the subject's rect must lie inside it.
  * A subject centred under the sticky page header is moved down to clear it,
@@ -421,6 +426,32 @@ true`;
 
 /** Two animation frames: whatever the page committed before the call is on screen. */
 const painted = () => bounded(evalJs("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))"), 30_000, "a painted frame");
+/**
+ * The page's running animations that end, such as a CSS transition (the status dock fades its colour over 500 ms
+ * when an alert arrives) or a fade-in, and the count of endless ones beside them (a spinner, a pulsing dot), which
+ * never finish and so are left running.
+ */
+const MOTION = `(() => { const running = document.getAnimations().filter((a) => a.playState === "running");
+  const ending = running.filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+  return { ending, endless: running.length - ending.length }; })`;
+/**
+ * Waits for every running animation that ends to finish, then for a painted frame, and looks again, since a finished
+ * one can set off the next. After 10 rounds that each found one running, it gives up and says so (`unsettled`).
+ */
+async function motionSettled() {
+  let waited = 0;
+  let endless = 0;
+  for (let round = 1; round <= 10; round += 1) {
+    const found = await bounded(evalJs(`(async () => { const m = ${MOTION}();
+      await Promise.all(m.ending.map((a) => a.finished.catch(() => null)));
+      return { ending: m.ending.length, endless: m.endless }; })()`), 30_000, "the running animations to finish");
+    await painted();
+    endless = found?.endless ?? endless;
+    if (!found?.ending) return { waited, endless, rounds: round, unsettled: !found };
+    waited += found.ending;
+  }
+  return { waited, endless, rounds: 10, unsettled: true };
+}
 /** True once the page expression holds, checked once per animation frame; false when it has not held by the deadline. */
 async function until(expression, ms = LIMIT) {
   const value = await bounded(evalJs(`new Promise((resolve) => {
@@ -433,6 +464,12 @@ async function until(expression, ms = LIMIT) {
 }
 /** True once the page's stylesheets have loaded and apply (window.__qa.css()), checked once per frame. */
 const stylesApplied = (ms = 30_000) => until("window.__qa && window.__qa.css().applied", ms);
+/**
+ * Before a layout read (a size, a line count, where an element sits): next dev can serve bare HTML for a moment after
+ * an on-demand compile, and a read taken then measures the unstyled page. So each read first waits for the stylesheet
+ * to apply, as every still does, and its step fails if it never does.
+ */
+const needStyled = async (label) => need(await stylesApplied(), label);
 
 /**
  * Wait for every request the page has in flight after a painted frame, then look again (a response may start the
@@ -597,6 +634,7 @@ const OVERLAYS_OVER = `((node) => { if (!node) return { over: [], outside: [] };
  * only those, in `outside`, both times.
  */
 async function overlayControl(vp, stepId, targetExpr, name) {
+  await needStyled(`${vp.name} ${stepId}: the stylesheet applies when ${name} is checked for overlays`);
   const res = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return null; const overlays = ${OVERLAYS_OVER};
     const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     const radii = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius];
@@ -623,7 +661,8 @@ async function overlayControl(vp, stepId, targetExpr, name) {
 }
 /**
  * A still of the real window with `targetExpr` scrolled into view. The stylesheet must apply before and stay the
- * same while it is taken (three tries, then a reload and settle, `restore` to rebuild the state, three more tries).
+ * same while it is taken, and nothing that ends may be moving (motionSettled before it, MOTION just after it): three
+ * tries, then a reload and settle, `restore` to rebuild the state, three more tries.
  * The subject's rect must lie inside the window. A subject whose top edge sits under the sticky page header after
  * centring is moved down to just below it, and the still fails if the header still covers it, or if any fixed or
  * sticky element paints over any part of it (OVERLAYS_OVER). `opts.top` names an
@@ -646,6 +685,7 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
         return true; })()`);
       if (!present) { check(false, `${vp.name} ${stepId}: the subject of ${file} is on the page`); return null; }
       await painted();
+      const motion = await motionSettled();
       const box = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return null; const r = el.getBoundingClientRect();
         const first = ${topExpr}; const h = ${STICKY_HEADER}; const covered = ${COVERED_BY_HEADER}; const overlays = ${OVERLAYS_OVER};
         const own = overlays(el); const shown = first ? overlays(first) : { over: [], outside: [] };
@@ -655,9 +695,15 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
           overlays: [...own.over, ...shown.over], outside: [...own.outside, ...shown.outside] }; })()`);
       const shot = await send("Page.captureScreenshot", { format: "png" });
       const after = await evalJs("window.__qa ? window.__qa.css() : null");
-      if (ready && before?.applied && after?.applied && before.key === after.key && box && shot.result?.data) {
+      // Anything that ends and is moving just after the capture may have been caught part-way, so the still is taken again.
+      const movingAfter = await evalJs(`${MOTION}().ending.length`);
+      const styled = Boolean(ready && before?.applied && after?.applied && before.key === after.key && box && shot.result?.data);
+      const motionless = !motion.unsettled && movingAfter === 0;
+      if (styled && motionless) {
         fs.writeFileSync(path.join(OUT, file), Buffer.from(shot.result.data, "base64"));
         if (attempt > 1 || round > 1) styleLog.retaken.push(`${file} (round ${round}, try ${attempt})`);
+        check(true, `${vp.name} ${stepId}: nothing that ends (a transition, a fade) was moving when ${file} was taken`,
+          `${motion.waited} waited on to finish over ${motion.rounds} round(s), none running after the capture; ${motion.endless} endless left running`);
         const inside = box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1 && box.right <= box.vw + 1 && box.bottom <= box.vh + 1;
         check(inside, `${vp.name} ${stepId}: ${name} lies inside the ${box.vw}x${box.vh} window in ${file}`,
           `rect left ${box.left.toFixed(1)} top ${box.top.toFixed(1)} right ${box.right.toFixed(1)} bottom ${box.bottom.toFixed(1)}`);
@@ -669,10 +715,15 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
         const beyondCorners = Array.isArray(box.outside) && box.outside.length ? `; ${box.outside.length} grid points beyond its rounded corners, not counted: ${box.outside.join("; ")}` : "";
         check(clear, `${vp.name} ${stepId}: no fixed or sticky element (page header, docks) paints over ${name}${opts.top ? ` or ${opts.topLabel}` : ""} in ${file}`,
           Array.isArray(box.overlays) ? `${box.overlays.join("; ") || "every point on it clear"}${beyondCorners}` : "not measured");
-        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered, clear });
+        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered, clear, motion });
         return file;
       }
-      console.log(`  ${file}: the stylesheet was not applied or changed while the still was taken (round ${round}, try ${attempt}); taking it again`);
+      const why = [];
+      if (!styled) why.push("the stylesheet was not applied or changed while the still was taken");
+      if (motion.unsettled) why.push("animations that end kept running before it");
+      else if (movingAfter == null) why.push("the animations just after it could not be read");
+      else if (movingAfter > 0) why.push(`${movingAfter} animation(s) that end were moving just after it`);
+      console.log(`  ${file}: ${why.join("; ")} (round ${round}, try ${attempt}); taking it again`);
     }
     if (round === 1) {
       styleLog.reloaded.push(file);
@@ -682,7 +733,7 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
     }
   }
   styleLog.unstyled.push(file);
-  check(false, `${vp.name} ${stepId}: ${file} was taken with the stylesheet applied`);
+  check(false, `${vp.name} ${stepId}: ${file} was taken with the stylesheet applied and nothing that ends moving`);
   return null;
 }
 
@@ -940,6 +991,7 @@ async function main() {
       need(await until(`!${AGY_DEFAULT}.disabled && ${AGY_DEFAULT}.value === ${q(MEDIUM)}`), L("A2: the picker shows the saved model"));
       // Each card's icon sits in a flex row beside its text; a long text squeezed it to a dot until it was kept from shrinking.
       const iconCards = ["Praxis Chat Backend", "Praxis Agent Backend", "Claude Code Default Model", "Codex Default Model", "Antigravity Default Model", "Per-Model Thinking Level", "Global Local Only"];
+      await needStyled(L("A2: the stylesheet applies when the card icons are measured"));
       const icons = await evalJs(`${JSON.stringify(iconCards)}.map((title) => {
         const head = [...document.querySelectorAll(".text-base.font-semibold")].find((d) => d.textContent.trim() === title);
         const r = head?.closest(".flex.items-center")?.querySelector("svg")?.getBoundingClientRect();
@@ -979,6 +1031,7 @@ async function main() {
         L(`A3: the role keeps its description "${initial.role.description}" through both saves`), JSON.stringify({ saved: kept?.description ?? null, row: await text(ROLE_ROW(role)) }));
       // With both selects showing: nothing sticks out past the row and the role name is drawn whole (on a phone the
       // selects wrap below the name; before ea9fba13 the level select left the name 0px wide there).
+      await needStyled(L("A3: the stylesheet applies when the role row is measured"));
       out.roleRow = await rowFit(ROLE_ROW(role), `row.querySelector("[data-role-name] > div")`);
       check(!!out.roleRow && out.roleRow.outside.length === 0, L("A3: the role row's name, resolved line and both selects lie inside the row"), JSON.stringify(out.roleRow));
       check(!!out.roleRow?.name && out.roleRow.name.text === role && out.roleRow.name.width > 0 && out.roleRow.name.fits,
@@ -1121,6 +1174,7 @@ async function main() {
         }
         return lines;
       })()`);
+      await needStyled(L("A6: the stylesheet applies when the row's lines are counted"));
       // The row names the model by id twice, beside its name and in Praxis's note.
       const idLines = await linesPerPlace("gemini-4-neon");
       out.modelIdLines = idLines;
@@ -1167,6 +1221,7 @@ async function main() {
         check(read.all === 1 && read.agy === 1, L(`A7: the ${label} shows exactly one note, the stale Antigravity one`), `${read.agy} stale Antigravity of ${read.all} note(s)`);
         check(read.role === "note" && !!read.text?.includes(fixture.staleReason) && !!read.text?.includes(REFRESH_COMMAND), L(`A7: the ${label} note gives the reason and the refresh command`), read.text);
         // Where the command breaks onto a new line: the text just before each break must end in a space or a slash.
+        await needStyled(L(`A7: the stylesheet applies when the ${label} command's lines are read`));
         const wraps = await evalJs(`(() => { const code = (${AGY_STALE_IN(scope)})[0]?.querySelector("code"); if (!code) return null;
           let text = ""; const tops = []; const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
           for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.data.length; i += 1) {
@@ -1377,6 +1432,7 @@ async function main() {
       out.headerModels = await evalJs(`[...(${DIALOG}?.querySelectorAll("[data-model]") ?? [])].map((b) => b.getAttribute("data-model"))`);
       // agy names end in their level, so a cut name hides what tells the buttons apart (no hover title on a phone):
       // every button must show its whole name, none cut sideways or clipped below.
+      await needStyled(L("D: the stylesheet applies when the header dialog's model buttons are measured"));
       const cutNames = await evalJs(`[...(${DIALOG}?.querySelectorAll("[data-model]") ?? [])]
         .filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)
         .map((b) => ({ model: b.getAttribute("data-model"), text: b.textContent.trim(), scroll: [b.scrollWidth, b.scrollHeight], client: [b.clientWidth, b.clientHeight] }))`);
@@ -1388,6 +1444,7 @@ async function main() {
       check(put3.status === 200, L("D: the header control saves the agy model"), `${put3.status} ${put3.postData}`);
       check(await until(`${modelButton}?.getAttribute("aria-pressed") === "true"`), L("D: the header dialog marks the model as active"));
       // Where the dialog opened from the trigger's place mid-window (a press after scrolling it to the centre).
+      await needStyled(L("D: the stylesheet applies when the header dialog's place is measured"));
       out.headerDialogOpenedMidWindow = await rectOf(DIALOG);
       const mid = out.headerDialogOpenedMidWindow;
       check(!!mid && mid.width > 0 && mid.left >= -1 && mid.top >= -1 && mid.right <= mid.vw + 1 && mid.bottom <= mid.vh + 1,
@@ -1407,6 +1464,7 @@ async function main() {
         need(await until(`!!${DIALOG}`), L("D: the header chat dialog shows"));
       };
       await openDialogBelowHeader();
+      await needStyled(L("D: the stylesheet applies when the header dialog's place under the page header is measured"));
       out.headerDialogOpenedBelowHeader = await rectOf(DIALOG);
       console.log(`  ${vp.name} D: header dialog opened with the trigger under the page header (${JSON.stringify(out.headerDialogTrigger)}): ${JSON.stringify(out.headerDialogOpenedBelowHeader)}`);
       await still(vp, "D", "header-chat-model", DIALOG, openDialogBelowHeader);
@@ -1433,6 +1491,7 @@ async function main() {
       // Every chip, the model line, the title and the time sit inside the row (before ea9fba13 the model line pushed
       // the status chip off the row on a phone).
       const RUN_ROW = `(${LINE}?.closest("[data-ops-run-row]"))`;
+      await needStyled(L("E: the stylesheet applies when the Antigravity run row is measured"));
       out.runRow = await rowFit(RUN_ROW);
       check(!!out.runRow && out.runRow.outside.length === 0, L("E: the Antigravity run row's chips, model line, title and time lie inside the row"), JSON.stringify(out.runRow));
       await still(vp, "E", "ops-antigravity-run", RUN_ROW);
