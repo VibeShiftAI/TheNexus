@@ -180,7 +180,9 @@ export function ModelLadderSettings() {
             {offersAntigravity && <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic {agyAutoByClass ? 'looks on Claude Code, then Codex' : <>runs the newest version of the model the position starts on, so the fallback keeps the position&apos;s class</>}.</p>}</div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
-        <ModelCatalogNotes statuses={catalogExecutors.map(executor => modelCatalogStatus(available, executor))} />
+        {/* The notes explain the menus' lists, and which CLIs the menus hold is known only from the ladder:
+            nothing is said while it loads or when it cannot load. */}
+        {view && <ModelCatalogNotes statuses={catalogExecutors.map(executor => modelCatalogStatus(available, executor))} />}
         {!view && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
         {olderPraxis && <p role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">Praxis is running an older version without a position per complexity level, so the ladder can&apos;t be edited here until Praxis restarts. Routing keeps the ladder it has.</p>}
         {positions.length > 0 && <><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">{positions.map(p => {

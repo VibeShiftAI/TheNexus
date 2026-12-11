@@ -49,7 +49,8 @@ const position = (n) => `Position ${n} · complexity ${n}`;
 
 // The card also reads the model registry (/api/model-control/available-models)
 // for its stale or missing list notes; `registry` is what that request returns.
-async function mount(view, { registry = MODEL_REGISTRY } = {}) {
+// `ladder`, when given, answers the ladder read in place of `view`.
+async function mount(view, { registry = MODEL_REGISTRY, ladder } = {}) {
     const original = globalThis.fetch;
     const puts = [];
     resetAvailableModels();
@@ -65,6 +66,7 @@ async function mount(view, { registry = MODEL_REGISTRY } = {}) {
             const positions = view.positions.map((p) => ({ ...p, ...body.positions[String(p.position)], starting: false }));
             return { ok: true, status: 200, json: async () => ({ ...view, positions }) };
         }
+        if (ladder) return ladder();
         return { ok: true, status: 200, json: async () => view };
     };
     const host = document.createElement("div");
@@ -418,9 +420,11 @@ test("a stale Antigravity list is named on the ladder card with its next step; f
 });
 
 test("a Praxis that takes agy on the ladder but has no agy list to offer says why no agy model is offered", async () => {
+    // What such a Praxis serves while agy's list is empty: no agy model at any position (the card offers what it is sent).
+    assert.ok(![...AGY_LIST_EMPTY_VIEW.models, ...Object.values(AGY_LIST_EMPTY_VIEW.modelsByPosition).flat()].some((m) => m.startsWith("cli:antigravity/")),
+        "fixture: the view offers no agy model");
     const view = await mount(AGY_LIST_EMPTY_VIEW, { registry: withAgy(AGY_EMPTY) });
     try {
-        assert.equal(view.select(`${position(1)}: first choice`).querySelector('option[value^="cli:antigravity/"]'), null, "no agy model is offered");
         const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
         assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["missing", "antigravity"]]);
         assert.ok(notes[0].textContent.startsWith("Antigravity model list is missing: Praxis could not read it (`agy models` failed: agy: command not found) and has no earlier list to keep. "));
@@ -452,4 +456,25 @@ test("with no registry the ladder card says so once for every CLI it can offer, 
             assert.ok(notes[0].textContent.startsWith(`${names} model lists are missing: no model registry file yet. Praxis builds the model registry when it starts`), shape);
         } finally { view.cleanup(); }
     }
+});
+
+test("the ladder card says nothing of the model lists until its ladder is in, and nothing when the ladder cannot load", async () => {
+    // Which CLIs the menus hold is known only from the ladder, so no note names two CLIs first and three once it is in.
+    let arrive;
+    const loading = await mount(AGY_LIST_EMPTY_VIEW, { registry: null, ladder: () => new Promise((resolve) => { arrive = resolve; }) });
+    try {
+        assert.match(loading.host.textContent, /Loading ladder/);
+        assert.equal(loading.host.querySelectorAll("[data-model-catalog]").length, 0, "no note while the ladder loads");
+        await act(async () => { arrive({ ok: true, status: 200, json: async () => AGY_LIST_EMPTY_VIEW }); await new Promise((r) => setTimeout(r, 0)); });
+        assert.ok(loading.select(`${position(1)}: first choice`), "the ladder is in");
+        assert.deepEqual([...loading.host.querySelectorAll("[data-model-catalog]")].map((n) => n.getAttribute("data-executor")), ["claude-code codex antigravity"]);
+    } finally { loading.cleanup(); }
+
+    // A ladder that cannot load leaves no menus, so there is nothing for a note on their lists to explain.
+    const failed = await mount(AGY_LIST_EMPTY_VIEW, { registry: null, ladder: async () => ({ ok: false, status: 502, json: async () => ({ error: "Praxis is not reachable" }) }) });
+    try {
+        assert.equal(failed.host.querySelector('[role="alert"]')?.textContent, "Praxis is not reachable");
+        assert.equal(failed.select(`${position(1)}: first choice`), null);
+        assert.equal(failed.host.querySelectorAll("[data-model-catalog]").length, 0);
+    } finally { failed.cleanup(); }
 });
