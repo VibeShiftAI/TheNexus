@@ -849,10 +849,10 @@ export default function ModelControlPage() {
                             <div className="text-base font-semibold text-white">Per-Model Thinking Level</div>
                             <div className="text-sm text-slate-500">
                                 Default reasoning effort per model, applied by Claude Code and Codex flows (task dispatch, QA, corrections, chat)
-                                when the dispatch has no explicit level. Antigravity runs never read these, a Claude model run through agy
-                                included: agy takes its effort from the model variant it runs
-                                {agyVariant ? <> (for example &ldquo;{agyVariant}&rdquo;)</> : null}, chosen with the model in each
-                                Antigravity menu and set by the position on the ladder, so it is not listed here.
+                                when the dispatch has no explicit level. Antigravity runs never read these, not even for a Claude model
+                                run through agy: agy takes its effort from the model variant it runs
+                                {agyVariant ? <> (for example &ldquo;{agyVariant}&rdquo;)</> : null}, which each Antigravity menu offers
+                                beside the model and the ladder sets by position, so Antigravity models are not listed here.
                             </div>
                         </div>
                     </div>
