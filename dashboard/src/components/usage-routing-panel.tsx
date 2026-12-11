@@ -32,8 +32,11 @@ const AGY_TERMINAL_STEP = "run agy usage --json in Terminal on the Mac running P
 // src/usage/usage-monitor.ts getUsageReport). The headline below says the same with its cause.
 const PRAXIS_NO_METER_SENTENCE = "No current provider percentage or used-and-limit figure. No early warning is available.";
 
-/** Why there is no Antigravity quota reading, and what happens next or what Robert can do. */
-function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { headline: string; next: string } {
+/**
+ * Why there is no Antigravity quota reading, and what happens next or what Robert can do. `time` is when the last
+ * check ran, as the headline words it, so the note can keep it on one line.
+ */
+function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { headline: string; next: string; time?: string } {
     if (!family) {
         return {
             headline: "Antigravity quota not reported: the usage state Praxis sent has no Antigravity section.",
@@ -48,11 +51,13 @@ function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { head
             return {
                 headline: `Antigravity quota unavailable: the last agy usage --json check failed${at}.`,
                 next: `${AGY_RECHECK}; if this stays, ${AGY_TERMINAL_STEP}.${signal}`,
+                time: when,
             };
         case "reported":
             return {
                 headline: `Antigravity quota not measured: agy usage --json answered${at} without a current percentage or used-and-limit figure, so there is no early warning.`,
                 next: `${AGY_RECHECK}.${signal}`,
+                time: when,
             };
         case "unobserved":
             return {
@@ -69,24 +74,33 @@ function antigravityQuotaGap(family: AntigravityQuotaFamily | undefined): { head
 
 const AGY_USAGE_COMMAND = "agy usage --json";
 
-/** A note line with the agy command set as code, so it reads as one command and never breaks across lines. */
-function WithCommand({ text }: { text: string }) {
+/**
+ * A note line with the agy command set as code and `time` (when given) set in a span, neither of which breaks across
+ * lines: a browser may end a line after a hyphen in the command ("agy usage --" then "json") or at the space before
+ * the time's AM or PM.
+ */
+function NoteText({ text, time }: { text: string; time?: string }) {
     return text.split(AGY_USAGE_COMMAND).map((part, i) => (
         <Fragment key={i}>
             {i > 0 && <code className="whitespace-nowrap rounded bg-slate-900/80 px-1 font-mono text-[11px] text-slate-200">{AGY_USAGE_COMMAND}</code>}
-            {part}
+            {time ? part.split(time).map((piece, j) => (
+                <Fragment key={j}>
+                    {j > 0 && <span className="whitespace-nowrap">{time}</span>}
+                    {piece}
+                </Fragment>
+            )) : part}
         </Fragment>
     ));
 }
 
 function AntigravityQuotaGap({ family }: { family: AntigravityQuotaFamily | undefined }) {
-    const { headline, next } = antigravityQuotaGap(family);
+    const { headline, next, time } = antigravityQuotaGap(family);
     // Praxis's other notes (a quota refusal and its reset) stay visible.
     const otherNotes = family?.meterNote?.replace(PRAXIS_NO_METER_SENTENCE, "").trim();
     return (
         <div data-quota-gap={family ? family.probeStatus ?? "no-status" : "no-section"} className="mt-2 space-y-1 text-xs">
-            <p className="text-slate-300"><WithCommand text={headline} /></p>
-            <p className="text-slate-400"><WithCommand text={next} /></p>
+            <p className="text-slate-300"><NoteText text={headline} time={time} /></p>
+            <p className="text-slate-400"><NoteText text={next} /></p>
             {otherNotes ? <p className="text-amber-400">{otherNotes}</p> : null}
         </div>
     );

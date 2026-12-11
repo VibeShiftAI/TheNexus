@@ -78,7 +78,8 @@
  *      whose row says its quota was not fully read (the last agy usage read
  *      failed), that runs are still admitted and what to run, with the
  *      model's id and the command each drawn on one line; the usage
- *      panel says why the Antigravity quota figure is missing.
+ *      panel says why the Antigravity quota figure is missing, with the
+ *      command and the time of the last check each drawn on one line.
  *   A7 Stale Antigravity model list: the Antigravity Default Model section,
  *      the Call-site Roles card, the ladder and the Council Models section
  *      each show exactly one stale Antigravity note (scoped per card) with
@@ -1211,10 +1212,11 @@ async function main() {
         && rowText.includes(`${quotaNote}. Runs are still admitted.`) && rowText.includes("run that command in a terminal"),
         L("A6: the agy model row names the model, its position, that its quota was not fully read and what to run"), rowText);
       // A browser may end a line after any hyphen, in a model id ("gemini-4-" then "neon") or in a command
-      // ("agy usage --" then "json"). Each place the row draws the given words is measured: the lines its boxes span.
-      const linesPerPlace = (words) => evalJs(`(() => {
+      // ("agy usage --" then "json"). Each place `scope` (the row unless named) draws the given words is measured: the
+      // lines its boxes span.
+      const linesPerPlace = (words, scope = row) => evalJs(`(() => {
         const words = ${q(words)}, lines = [];
-        const walker = document.createTreeWalker(${row}, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(${scope}, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           for (let at = node.data.indexOf(words); at >= 0; at = node.data.indexOf(words, at + 1)) {
             const range = document.createRange();
@@ -1243,6 +1245,18 @@ async function main() {
       const headline = await text(`${gap}?.querySelector("p")`);
       out.quotaGap = { state: gapState, headline };
       check(gapState === "unavailable" && headline?.startsWith("Antigravity quota unavailable: the last agy usage --json check failed"), L("A6: the quota note says the last agy usage check failed"), `${gapState}: ${headline}`);
+      // The note names the command twice (the headline and the step to take) and the time of the last check once. A
+      // line may also end at the space before the time's AM or PM ("10:40" then "PM").
+      await needStyled(L("A6: the stylesheet applies when the quota note's lines are counted"));
+      const noteCommandLines = await linesPerPlace("agy usage --json", gap);
+      out.quotaNoteCommandLines = noteCommandLines;
+      check(noteCommandLines?.length === 2 && noteCommandLines.every((n) => n === 1), L("A6: the quota note draws the command on one line in both places it names it"),
+        `lines per place: ${JSON.stringify(noteCommandLines)}`);
+      const checkedAt = headline?.match(/\(([A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M)\)/)?.[1] ?? null;
+      const timeLines = checkedAt ? await linesPerPlace(checkedAt, gap) : null;
+      out.quotaNoteTime = { checkedAt, lines: timeLines };
+      check(timeLines?.length === 1 && timeLines[0] === 1, L("A6: the quota note draws the time of the last check on one line"),
+        `${checkedAt ?? "no time in the headline"}: lines per place ${JSON.stringify(timeLines)}`);
       await still(vp, "A6", "usage-antigravity-quota", gap);
     });
 

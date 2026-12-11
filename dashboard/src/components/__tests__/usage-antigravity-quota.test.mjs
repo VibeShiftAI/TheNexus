@@ -48,7 +48,17 @@ test('a failed agy usage check says when it failed, that Praxis retries every 30
     // The command reads as one: set as code that does not break across lines, in the headline and in the step.
     const commands = [...gap(node).querySelectorAll('code')];
     assert.deepEqual(commands.map((c) => [c.textContent, c.classList.contains('whitespace-nowrap')]), [['agy usage --json', true], ['agy usage --json', true]]);
+    assertTimeKeptWhole(gap(node));
 });
+
+// The time of the last check is set in a span that does not wrap, so its hour and its AM or PM stay on one line.
+function assertTimeKeptWhole(note) {
+    const headline = note.querySelector('p');
+    const time = headline.textContent.match(/\(([A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M)\)/)?.[1];
+    assert.ok(time, `the headline names the time: ${headline.textContent}`);
+    const spans = [...headline.querySelectorAll('span')];
+    assert.deepEqual(spans.map((s) => [s.textContent, s.classList.contains('whitespace-nowrap')]), [[time, true]]);
+}
 
 test('an answer without a figure says there is no early warning and names the nearest signal; a quota refusal note stays visible', async (t) => {
     const refusal = 'The CLI refused Gemini Pro usage (resets 2026-12-10T18:00:00.000Z).';
@@ -59,6 +69,7 @@ test('an answer without a figure says there is no early warning and names the ne
     assert.match(gap(node).textContent, /^Antigravity quota not measured: agy usage --json answered \([A-Z][a-z]{2} \d{1,2}, .+\) without a current percentage or used-and-limit figure, so there is no early warning\./);
     assert.match(gap(node).textContent, /Praxis checks again every 30 seconds\. Until a figure arrives, the nearest quota signal is Antigravity's AGY_ERROR quota-exhausted message\./);
     assert.ok(gap(node).textContent.endsWith(refusal), 'the refusal and its reset are kept');
+    assertTimeKeptWhole(gap(node));
 });
 
 test('no check on record, no Antigravity section, and no check status each say what is missing and the next step', async (t) => {
