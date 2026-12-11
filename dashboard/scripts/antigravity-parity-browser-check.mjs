@@ -39,8 +39,10 @@
  * the still is taken, and every running animation that ends (a transition, a
  * fade) must have finished, with none begun after that last look (a count of
  * starts) and none moving just after the capture; endless ones (a spinner, a
- * pulsing dot) are left running. Three tries, then a reload and settle, then
- * three more, then a failure.
+ * pulsing dot) are left running. Three tries; then, for a still whose step can
+ * rebuild its state, a reload, the rebuild and three more; then a failure. A
+ * still with nothing to rebuild its state is not reloaded, since a reload can
+ * lose what it shows.
  * Every still is a real window (1440x900 at 1x, 390x844 at 2x with touch) with
  * its subject scrolled into view, and the subject's rect must lie inside it.
  * A subject centred under the sticky page header is moved down to clear it,
@@ -426,6 +428,8 @@ window.__qaEndingStarts = 0;
   document.addEventListener("transitionrun", () => { window.__qaEndingStarts += 1; }, true);
   document.addEventListener("animationstart", (e) => {
     const found = e.target && e.target.getAnimations ? e.target.getAnimations({ subtree: true }).find((a) => a.animationName === e.animationName) : null;
+    // One already gone when its start is told (its class removed within a frame) can no longer say whether it would
+    // have ended, and is counted as one that does: at worst a still is taken again for nothing, never kept wrongly.
     if (!found || ends(found)) window.__qaEndingStarts += 1;
   }, true);
   const animate = Element.prototype.animate;
@@ -697,8 +701,10 @@ async function overlayControl(vp, stepId, targetExpr, name) {
 /**
  * A still of the real window with `targetExpr` scrolled into view. The stylesheet must apply before and stay the
  * same while it is taken, and nothing that ends may be moving (motionSettled before it, MOTION just after it) or begin
- * in between (window.__qaEndingStarts): three tries, then a reload and settle, `restore` to rebuild the state once the
- * stylesheet applies, three more tries.
+ * in between (window.__qaEndingStarts): three tries; then, when the step passes `restore` to rebuild the state, a
+ * reload and settle, `restore` once the stylesheet applies, and three more tries. Without `restore` the page is not
+ * reloaded, since a reload can lose what the still is for (Praxis's reply to a dispatch is held only in the page),
+ * and the still fails after its three tries. A still not taken, for any reason, is named in styleLog.untaken.
  * The subject's rect must lie inside the window. A subject whose top edge sits under the sticky page header after
  * centring is moved down to just below it, and the still fails if the header still covers it, or if any fixed or
  * sticky element paints over any part of it (OVERLAYS_OVER). `opts.top` names an
@@ -707,8 +713,19 @@ async function overlayControl(vp, stepId, targetExpr, name) {
  */
 async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
   const file = `${stepId}-${vp.name}-${name}.png`;
+  let taken = null;
+  try {
+    taken = await stillTries(vp, stepId, name, file, targetExpr, restore, opts);
+    return taken;
+  } finally {
+    // Also when a bound runs out or a check stops the step part-way through the tries.
+    if (!taken) styleLog.untaken.push(file);
+  }
+}
+async function stillTries(vp, stepId, name, file, targetExpr, restore, opts) {
   const topExpr = opts.top ? `(${opts.top})` : "null";
-  for (let round = 1; round <= 2; round += 1) {
+  const rounds = restore ? 2 : 1;
+  for (let round = 1; round <= rounds; round += 1) {
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const ready = await stylesApplied();
       const before = await evalJs("window.__qa ? window.__qa.css() : null");
@@ -769,19 +786,17 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
       }
       console.log(`  ${file}: ${why.join("; ")} (round ${round}, try ${attempt}); taking it again`);
     }
-    if (round === 1) {
+    if (round < rounds) {
       styleLog.reloaded.push(file);
-      console.log(`  ${file}: reloading and settling before the next tries`);
+      console.log(`  ${file}: reloading and settling, then rebuilding the state, before the next tries`);
       await reload();
       // A reload can serve bare HTML for a moment, and rebuilding the state presses and scrolls by where things sit.
-      if (restore) {
-        await needStyled(`${vp.name} ${stepId}: the stylesheet applies before the state for ${file} is rebuilt after the reload`);
-        await restore();
-      }
+      await needStyled(`${vp.name} ${stepId}: the stylesheet applies before the state for ${file} is rebuilt after the reload`);
+      await restore();
     }
   }
-  styleLog.untaken.push(file);
-  check(false, `${vp.name} ${stepId}: ${file} was taken with the stylesheet applied and nothing that ends moving`);
+  check(false, `${vp.name} ${stepId}: ${file} was taken with the stylesheet applied and nothing that ends moving`,
+    restore ? "6 tries, with a reload and the state rebuilt after the third" : "3 tries; not reloaded, since nothing rebuilds its state");
   return null;
 }
 
@@ -1252,7 +1267,10 @@ async function main() {
       out.quotaNoteCommandLines = noteCommandLines;
       check(noteCommandLines?.length === 2 && noteCommandLines.every((n) => n === 1), L("A6: the quota note draws the command on one line in both places it names it"),
         `lines per place: ${JSON.stringify(noteCommandLines)}`);
-      const checkedAt = headline?.match(/\(([A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M)\)/)?.[1] ?? null;
+      // The time as the page has it, which linesPerPlace looks for: text() turns every space into a plain one, and a
+      // time can be written with a no-break space before its AM or PM.
+      const checkedAt = await evalJs(`(() => { const p = ${gap}?.querySelector("p");
+        const m = p ? p.textContent.match(/\\(([A-Z][a-z]{2}\\s\\d{1,2},\\s\\d{1,2}:\\d{2}\\s[AP]M)\\)/) : null; return m ? m[1] : null; })()`);
       const timeLines = checkedAt ? await linesPerPlace(checkedAt, gap) : null;
       out.quotaNoteTime = { checkedAt, lines: timeLines };
       check(timeLines?.length === 1 && timeLines[0] === 1, L("A6: the quota note draws the time of the last check on one line"),

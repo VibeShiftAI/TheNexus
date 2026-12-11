@@ -52,9 +52,10 @@ test('a failed agy usage check says when it failed, that Praxis retries every 30
 });
 
 // The time of the last check is set in a span that does not wrap, so its hour and its AM or PM stay on one line.
+// \s also takes the no-break space some locale data puts before AM or PM.
 function assertTimeKeptWhole(note) {
     const headline = note.querySelector('p');
-    const time = headline.textContent.match(/\(([A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M)\)/)?.[1];
+    const time = headline.textContent.match(/\(([A-Z][a-z]{2}\s\d{1,2},\s\d{1,2}:\d{2}\s[AP]M)\)/)?.[1];
     assert.ok(time, `the headline names the time: ${headline.textContent}`);
     const spans = [...headline.querySelectorAll('span')];
     assert.deepEqual(spans.map((s) => [s.textContent, s.classList.contains('whitespace-nowrap')]), [[time, true]]);
