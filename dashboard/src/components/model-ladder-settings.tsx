@@ -168,6 +168,11 @@ export function ModelLadderSettings() {
     // one by the agy model's class and serve no per-position map, so the card says what such a Praxis does.
     const offersAntigravity = [...(view?.models || []), ...Object.values(view?.modelsByPosition || {}).flat()].some(model => model.startsWith(ANTIGRAVITY_LADDER_PREFIX));
     const agyAutoByClass = !view?.antigravityAutomaticFallbacks;
+    // Antigravity's list shapes the menus only on a Praxis that puts agy on the ladder: one offering an agy model, or
+    // one serving antigravityAutomaticFallbacks (from a761104ca), which offers none while agy's list is missing or
+    // empty and so needs the note most. Against Praxis main a stale agy list changes nothing here, so it is not said.
+    const ladderTakesAntigravity = offersAntigravity || view?.antigravityAutomaticFallbacks !== undefined;
+    const catalogExecutors = REGISTRY_EXECUTORS.filter(executor => executor !== 'antigravity' || ladderTakesAntigravity);
     return <section aria-label="Model ladder settings" className="rounded-xl border border-slate-800 bg-slate-950/50 p-5 space-y-4">
         <div><h2 className="text-lg font-semibold text-white">Model ladder</h2>
             <p className="mt-1 text-sm text-slate-400">Choose who handles each level of work. There is one position per complexity level, and a task runs at the position of the higher of its complexity and risk scores (1 to 5): a risky small change runs above its complexity, and a low risk never lowers a hard task. Each position runs its first choice; when that CLI is suspended, out of quota or cooling down, the position switches to its fallback on another CLI, and if both are limited the work waits for a reset.</p>
@@ -175,7 +180,7 @@ export function ModelLadderSettings() {
             {offersAntigravity && <p className="mt-1 text-sm text-slate-400">Every model the Antigravity CLI lists is offered too, Gemini and Claude alike, and runs through agy at the effort that model offers. Antigravity runs a position only when you pick one of its models there, as the first choice or the fallback: the starting assignment, Automatic and the morning model check never pick it. Behind an Antigravity first choice, Automatic {agyAutoByClass ? 'looks on Claude Code, then Codex' : <>runs the newest version of the model the position starts on, so the fallback keeps the position&apos;s class</>}.</p>}</div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         {(view?.notices || []).map(notice => <p key={notice} role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">{notice}</p>)}
-        <ModelCatalogNotes statuses={REGISTRY_EXECUTORS.map(executor => modelCatalogStatus(available, executor))} />
+        <ModelCatalogNotes statuses={catalogExecutors.map(executor => modelCatalogStatus(available, executor))} />
         {!view && !error && <p className="text-sm text-slate-400">Loading ladder…</p>}
         {olderPraxis && <p role="note" className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-2 text-sm text-amber-200">Praxis is running an older version without a position per complexity level, so the ladder can&apos;t be edited here until Praxis restarts. Routing keeps the ladder it has.</p>}
         {positions.length > 0 && <><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">{positions.map(p => {

@@ -391,14 +391,23 @@ test("automaticFallbackFor: per position behind an Antigravity model, per model 
 // stale or missing list is said on the card, with the next step.
 const REFRESH = "curl -X POST http://127.0.0.1:54322/api/models/available/refresh";
 
+// The Antigravity note follows what the ladder can offer. Praxis main before
+// task f7c2a738 (VIEW's shape) puts no agy model on the ladder, so agy's list
+// changes nothing on this card and is not said there. A Praxis from a761104ca
+// serves antigravityAutomaticFallbacks whatever agy lists, and offers no agy
+// model while agy's list is empty: there the note is what says why.
+const AGY_STALE = { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" };
+const AGY_EMPTY = { ...MODEL_REGISTRY.executors.antigravity, models: [], stale: "`agy models` failed: agy: command not found", fetchedAt: null };
+const withAgy = (agy) => ({ ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, antigravity: agy } });
+const AGY_LIST_EMPTY_VIEW = { ...VIEW, antigravityAutomaticFallbacks: BEHIND_AGY };
+
 test("a stale Antigravity list is named on the ladder card with its next step; fresh lists add nothing", async () => {
-    const fresh = await mount(VIEW);
+    const fresh = await mount(AGY_BY_POSITION_VIEW);
     try {
         assert.equal(fresh.host.querySelectorAll("[data-model-catalog]").length, 0);
     } finally { fresh.cleanup(); }
 
-    const agy = { ...MODEL_REGISTRY.executors.antigravity, stale: "`agy models` failed: timed out", fetchedAt: "2026-12-08T10:15:00.000Z" };
-    const view = await mount(VIEW, { registry: { ...MODEL_REGISTRY, executors: { ...MODEL_REGISTRY.executors, antigravity: agy } } });
+    const view = await mount(AGY_BY_POSITION_VIEW, { registry: withAgy(AGY_STALE) });
     try {
         const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
         assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["stale", "antigravity"]]);
@@ -408,12 +417,39 @@ test("a stale Antigravity list is named on the ladder card with its next step; f
     } finally { view.cleanup(); }
 });
 
-test("with no registry the ladder card says so once for every CLI, with the step to build it", async () => {
-    const view = await mount(VIEW, { registry: null });
+test("a Praxis that takes agy on the ladder but has no agy list to offer says why no agy model is offered", async () => {
+    const view = await mount(AGY_LIST_EMPTY_VIEW, { registry: withAgy(AGY_EMPTY) });
     try {
+        assert.equal(view.select(`${position(1)}: first choice`).querySelector('option[value^="cli:antigravity/"]'), null, "no agy model is offered");
         const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
-        assert.equal(notes.length, 1);
-        assert.equal(notes[0].getAttribute("data-executor"), "claude-code codex antigravity");
-        assert.ok(notes[0].textContent.startsWith("Claude Code, Codex and Antigravity model lists are missing: no model registry file yet. Praxis builds the model registry when it starts"));
+        assert.deepEqual(notes.map((n) => [n.getAttribute("data-model-catalog"), n.getAttribute("data-executor")]), [["missing", "antigravity"]]);
+        assert.ok(notes[0].textContent.startsWith("Antigravity model list is missing: Praxis could not read it (`agy models` failed: agy: command not found) and has no earlier list to keep. "));
+        assert.ok(notes[0].textContent.endsWith(`to read it now, run ${REFRESH} on the Mac running Praxis.`));
     } finally { view.cleanup(); }
+});
+
+test("against Praxis main a stale or empty Antigravity list is not said on the ladder card", async () => {
+    for (const agy of [AGY_STALE, AGY_EMPTY]) {
+        const view = await mount(VIEW, { registry: withAgy(agy) });
+        try {
+            assert.ok(view.select(`${position(1)}: first choice`), "the ladder is loaded");
+            assert.equal(view.host.querySelectorAll("[data-model-catalog]").length, 0, agy.stale);
+            assert.doesNotMatch(view.host.textContent, /Antigravity/);
+        } finally { view.cleanup(); }
+    }
+});
+
+test("with no registry the ladder card says so once for every CLI it can offer, with the step to build it", async () => {
+    for (const [shape, ladder, executors, names] of [
+        ["Praxis main", VIEW, "claude-code codex", "Claude Code and Codex"],
+        ["a Praxis that takes agy on the ladder", AGY_LIST_EMPTY_VIEW, "claude-code codex antigravity", "Claude Code, Codex and Antigravity"],
+    ]) {
+        const view = await mount(ladder, { registry: null });
+        try {
+            const notes = [...view.host.querySelectorAll("[data-model-catalog]")];
+            assert.equal(notes.length, 1, shape);
+            assert.equal(notes[0].getAttribute("data-executor"), executors, shape);
+            assert.ok(notes[0].textContent.startsWith(`${names} model lists are missing: no model registry file yet. Praxis builds the model registry when it starts`), shape);
+        } finally { view.cleanup(); }
+    }
 });
