@@ -7,6 +7,7 @@ export interface LocalActivityJob {
   payload?: Record<string, unknown>;
   executionLane?: string | null;
   startedAt?: string | null;
+  completedAt?: string;
   updatedAt?: string;
   attempts?: number;
   maxAttempts?: number;
@@ -38,7 +39,8 @@ export interface LocalActivityRun {
 
 export interface LocalActivityQueue {
   available?: boolean;
-  worker?: { paused?: boolean; pauseReason?: string } | null;
+  overnightProgressAvailable?: boolean;
+  worker?: { paused?: boolean; pauseSource?: string; pauseReason?: string } | null;
   counts?: Record<string, number>;
   jobs?: LocalActivityJob[];
   runs?: LocalActivityRun[];

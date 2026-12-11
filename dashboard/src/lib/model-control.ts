@@ -962,6 +962,7 @@ export interface ModelControlRole {
     assignment: string;
     description?: string | null;
     is_active?: boolean;
+    cli?: { backend?: string | null } | null;
     resolvedProvider?: string | null;
     resolvedModel?: string | null;
     resolvedLabel?: string | null;

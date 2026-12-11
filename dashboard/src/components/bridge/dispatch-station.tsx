@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { OvernightIngestion } from "./overnight-ingestion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Send, ArrowUpRight, CalendarClock, AlertTriangle, Landmark } from "lucide-react";
@@ -443,6 +444,8 @@ export function DispatchStation() {
               </>
             )}
           </div>
+
+          <OvernightIngestion queue={state?.localLlm} updatedAt={dispatch.updatedAt} fresh={available} />
 
           {/* Bottom instruments pin to the panel floor so the station fills
               its row evenly beside the knowledge constellation. */}

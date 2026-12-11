@@ -27,6 +27,22 @@ describe('ingestion control route', () => {
         }
     }
 
+    test('forwards the overnight projection through the ordinary run detail seam', async () => {
+        const projection = { run: { run_id: 'run_fixture', items: [
+            { hash: 'a', title: 'Current source', job: { status: 'running', step: 'Graph write' } },
+        ], evidence: { sources_total: 2, sources_outstanding: 1 } } };
+        global.fetch = jest.fn(async (url, options) => {
+            if (String(url).includes('/api/ingestion-control/')) return originalFetch(url, options);
+            expect(new URL(url).pathname).toBe('/ingestion/runs/overnight');
+            return Response.json(projection);
+        });
+        await withServer(async base => {
+            const response = await fetch(base + '/api/ingestion-control/runs/overnight');
+            expect(response.status).toBe(200);
+            expect(await response.json()).toEqual(projection);
+        });
+    });
+
     test('proxies single YouTube video ingestion to Praxis', async () => {
         const calls = [];
         global.fetch = jest.fn(async (url, options) => {
