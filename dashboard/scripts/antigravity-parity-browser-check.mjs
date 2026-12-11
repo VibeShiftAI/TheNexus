@@ -749,13 +749,23 @@ const AGY_STALE_IN = (scope) => `[...((${scope})?.querySelectorAll('[data-model-
 async function main() {
   // What was checked: the commit of the checkout the API and next dev load, and each file that differs from it, with
   // the git blob of its bytes when the check started (read-only git: status, hash-object).
-  const git = (...args) => { try { return execFileSync("git", ["-C", NEXUS, ...args], { encoding: "utf8" }).trim(); } catch (err) { return `(git ${args[0]} failed: ${err.message.split("\n")[0]})`; } };
-  const status = git("status", "--porcelain", "-uall");
-  const uncommitted = status.startsWith("(git ") ? [status] : status.split("\n").filter(Boolean).map((line) => {
-    const file = line.slice(3).split(" -> ").pop();
+  const gitRaw = (...args) => { try { return execFileSync("git", ["-C", NEXUS, ...args], { encoding: "utf8" }); } catch (err) { return `(git ${args[0]} failed: ${err.message.split("\n")[0]})`; } };
+  const git = (...args) => gitRaw(...args).trim();
+  // Status is read untrimmed and NUL-separated: each entry is "XY path", and a trim would eat the leading space of
+  // a " M" entry, shifting its path by one character. With -z a rename lists its new path, then its old one as the
+  // next entry, and no path is quoted.
+  const status = gitRaw("status", "--porcelain", "-z", "-uall");
+  const entries = status.startsWith("(git ") ? null : status.split("\0");
+  const uncommitted = entries ? [] : [status];
+  for (let i = 0; entries && i < entries.length; i += 1) {
+    const entry = entries[i];
+    if (!entry) continue;
+    const xy = entry.slice(0, 2);
+    const file = entry.slice(3);
+    if (/[RC]/.test(xy)) i += 1;
     const isFile = fs.existsSync(path.join(NEXUS, file)) && fs.statSync(path.join(NEXUS, file)).isFile();
-    return { status: line.slice(0, 2).trim(), file, blob: isFile ? git("hash-object", "--", file) : null };
-  });
+    uncommitted.push({ status: xy.trim(), file, blob: isFile ? git("hash-object", "--", file) : null });
+  }
   report.provenance = { head: git("log", "-1", "--format=%H %s"), uncommitted };
   console.log(`CHECK_TREE ${report.provenance.head}; uncommitted: ${uncommitted.map((u) => (typeof u === "string" ? u : `${u.status} ${u.file}${u.blob ? ` (blob ${u.blob})` : ""}`)).join(", ") || "none"}`);
   // Stack: the check API first (it owns the temp dir), then next dev, then Chrome.
