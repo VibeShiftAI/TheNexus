@@ -1,13 +1,13 @@
-CHECK_TREE db17ff476e5a5a6b7dd43e2bac0d4cf346a9058b Keep the time of the last agy usage check on one line in the quota note; uncommitted: M docs/reviews/2026-12-10-antigravity-parity-evidence/inventory.md (blob aed6073f16fea90e0c007cbffe36a92072bfd095), M docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare-output.txt (blob 1c83cb79bdb01d2e1832924049a1f32c4bb3e786), ?? docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-command-fix.txt (blob 1ef6140f0021ba1a8a6cb4160f4aa9ad3c159b6b), ?? docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-id-fix.txt (blob a37be2a4d5972d897f72c5ae2ce01758a494f8f5)
-CHECK_API http://127.0.0.1:50673 (db/server from /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus); stand-in Praxis http://127.0.0.1:50671; 0 router(s) not mounted
-CHECK_ENV children run without 20 variable(s) whose names contain KEY, TOKEN, SECRET, PASSWORD or CREDENTIAL; child output in /Volumes/Projects/.scratch-f7c2a738/tmp/nexus-agy-parity-logs-3uC1fS
-CHECK_BASE http://localhost:50676 (dashboard /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/dashboard, dist dir .next-verify-agy)
+CHECK_TREE d5cbab6f4a7cfc4749b0335c0e9a03d237263846 Reload a still's page only when its step can rebuild what it shows; uncommitted: none
+CHECK_API http://127.0.0.1:51813 (db/server from /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus); stand-in Praxis http://127.0.0.1:51811; 0 router(s) not mounted
+CHECK_ENV children run without 20 variable(s) whose names contain KEY, TOKEN, SECRET, PASSWORD or CREDENTIAL; child output in /Volumes/Projects/.scratch-f7c2a738/tmp/nexus-agy-parity-logs-uCnsqD
+CHECK_BASE http://localhost:51816 (dashboard /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/dashboard, dist dir .next-verify-agy)
 CHECK_OK   the stand-in Praxis names its best-free seat :: {"id":"openrouter:best-free","kind":"openrouter","label":"Best free model (none free today)"}
 CHECK_OK   the registry copy lists the agy display name Gemini 4 Neon (Medium)
 CHECK_OK   the registry copy lists the agy display name Gemini 4 Neon (High)
 CHECK_OK   the registry copy lists the agy display name Claude Opus 5.5 (High)
   warmed /model-control
-  warmed /task/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4
+  warmed /task/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4
   warmed /inbox
   warmed /
   warmed /ops
@@ -19,7 +19,7 @@ CHECK_OK   desktop A1: the primary picker offers antigravity :: ["codex","claude
 CHECK_OK   desktop A1: the primary picker takes antigravity
 CHECK_OK   desktop A1: an Antigravity primary saves with no fallback :: 200 {"backend":"antigravity","fallbacks":[]}
 CHECK_OK   desktop A1: the fallback picker shows None and is disabled under an Antigravity primary :: [{"value":"","text":"None","disabled":false,"group":null},{"value":"codex","text":"Codex CLI (ChatGPT subscription)","disabled":false,"group":null},{"value":"claude-code","text":"Claude Code CLI (Claude subscription)","disabled":false,"group":null},{"value":"gemini","text":"Gemini API (per-token)","disabled":false,"group":null}]
-CHECK_OK   desktop A1: nothing that ends (a transition, a fade) was moving when A1-desktop-primary-antigravity.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   desktop A1: nothing that ends (a transition, a fade) was moving when A1-desktop-primary-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop A1: primary-antigravity lies inside the 1440x900 window in A1-desktop-primary-antigravity.png :: rect left 100.0 top 321.5 right 1340.0 bottom 485.5
 CHECK_OK   desktop A1: the sticky page header leaves primary-antigravity uncovered in A1-desktop-primary-antigravity.png :: header bottom 0.0, subject top 321.5
 CHECK_OK   desktop A1: no fixed or sticky element (page header, docks) paints over primary-antigravity in A1-desktop-primary-antigravity.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (102.0, 323.5) beyond a rounded corner, section on top there; (102.0, 483.5) beyond a rounded corner, section on top there; (1338.0, 323.5) beyond a rounded corner, div on top there; (1338.0, 483.5) beyond a rounded corner, div on top there
@@ -52,7 +52,7 @@ CHECK_OK   desktop A2: nothing that ends (a transition, a fade) was moving when 
 CHECK_OK   desktop A2: antigravity-default-model lies inside the 1440x900 window in A2-desktop-antigravity-default-model.png :: rect left 100.0 top 354.5 right 1340.0 bottom 452.5
 CHECK_OK   desktop A2: the sticky page header leaves antigravity-default-model uncovered in A2-desktop-antigravity-default-model.png :: header bottom 0.0, subject top 354.5
 CHECK_OK   desktop A2: no fixed or sticky element (page header, docks) paints over antigravity-default-model in A2-desktop-antigravity-default-model.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (102.0, 356.5) beyond a rounded corner, section on top there; (102.0, 450.5) beyond a rounded corner, section on top there; (1338.0, 356.5) beyond a rounded corner, div on top there; (1338.0, 450.5) beyond a rounded corner, div on top there
-CHECK_OK   desktop A2: after a reload the Antigravity default is kept :: {"value":"Gemini 4 Neon (Medium)","disabled":true,"options":21}
+CHECK_OK   desktop A2: after a reload the Antigravity default is kept :: {"value":"Gemini 4 Neon (Medium)","disabled":false,"options":21}
   failed /api requests during A2-desktop: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2)
 STEP A3-desktop: Call-site Roles: morning.rank on Antigravity with a thinking level
 CHECK_OK   desktop A3: the morning.rank picker offers cli:antigravity/gemini-4-neon :: ["cli:claude-code","cli:claude-code/claude-opus-5-5","cli:claude-code/claude-fable-5-2","cli:claude-code/claude-sonnet-5-5","cli:claude-code/claude-haiku-5-5","cli:codex","cli:codex/gpt-6.2-sol","cli:codex/gpt-6.2-astra","cli:codex/gpt-6.1-terra","cli:codex/gpt-6.1-sol","cli:codex/gpt-6-astra","cli:codex/gpt-6-sol","cli:codex/gpt-6-luna","cli:codex/gpt-5.6-luna","cli:antigravity","cli:antigravity/gemini-4-neon","cli:antigravity/gemini-4-neon-xhigh","cli:antigravity/gemini-4-carbon","cli:antigravity/gemini-4-hydrogen","cli:antigravity/gemini-4-hydrogen-xhigh","cli:antigravity/gemini-pro-orchestrator-neon","cli:antigravity/gemini-pro-orchestrator","cli:antigravity/gemini-pro-orchestrator-argon","cli:antigravity/claude-opus-5-5","cli:antigravity/claude-sonnet-5-5"]
@@ -69,7 +69,7 @@ CHECK_OK   desktop A3: the stylesheet applies when the role row is measured
 CHECK_OK   desktop A3: the role row's name, resolved line and both selects lie inside the row :: {"row":810,"vw":1440,"outside":[],"name":{"text":"morning.rank","width":452,"fits":true}}
 CHECK_OK   desktop A3: the role name morning.rank is drawn whole next to its selects :: {"text":"morning.rank","width":452,"fits":true}
 CHECK_OK   desktop A3: the resolved line and the description are drawn whole, not cut off :: {"text":"→ CLI lane · antigravity · gemini-4-neon · high thinking · Morning task ranking","width":452,"fits":true}
-CHECK_OK   desktop A3: nothing that ends (a transition, a fade) was moving when A3-desktop-role-morning-rank.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   desktop A3: nothing that ends (a transition, a fade) was moving when A3-desktop-role-morning-rank.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop A3: role-morning-rank lies inside the 1440x900 window in A3-desktop-role-morning-rank.png :: rect left 117.0 top 381.0 right 927.0 bottom 427.5
 CHECK_OK   desktop A3: the sticky page header leaves role-morning-rank uncovered in A3-desktop-role-morning-rank.png :: header bottom 0.0, subject top 381.0
 CHECK_OK   desktop A3: no fixed or sticky element (page header, docks) paints over role-morning-rank in A3-desktop-role-morning-rank.png :: every point on it clear
@@ -105,7 +105,7 @@ CHECK_OK   desktop A5: Save bench is pressed
 CHECK_OK   desktop A5: the bench saves with the Antigravity seat :: 200 {"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5","cli:antigravity/gemini-4-neon"],"aggregator":"cli:claude-code/claude-opus-5-5"}
 CHECK_OK   desktop A5: the relay hands the bench to Praxis :: [{"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5","cli:antigravity/gemini-4-neon"],"aggregator":"cli:claude-code/claude-opus-5-5"}]
 CHECK_OK   desktop A5: the bench shows no unsaved change after the save
-CHECK_OK   desktop A5: nothing that ends (a transition, a fade) was moving when A5-desktop-bench-antigravity-seat.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   desktop A5: nothing that ends (a transition, a fade) was moving when A5-desktop-bench-antigravity-seat.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop A5: bench-antigravity-seat lies inside the 1440x900 window in A5-desktop-bench-antigravity-seat.png :: rect left 134.0 top 336.0 right 695.0 bottom 471.5
 CHECK_OK   desktop A5: the sticky page header leaves bench-antigravity-seat uncovered in A5-desktop-bench-antigravity-seat.png :: header bottom 0.0, subject top 336.0
 CHECK_OK   desktop A5: no fixed or sticky element (page header, docks) paints over bench-antigravity-seat in A5-desktop-bench-antigravity-seat.png :: every point on it clear
@@ -123,7 +123,7 @@ CHECK_OK   desktop A5: Save bench is pressed on the Problem Solver bench
 CHECK_OK   desktop A5: the bench saves with the Antigravity seat as its aggregator :: 200 {"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5"],"aggregator":"cli:antigravity/gemini-4-neon"}
 CHECK_OK   desktop A5: the relay hands the Antigravity aggregator to Praxis :: [{"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5"],"aggregator":"cli:antigravity/gemini-4-neon"}]
 CHECK_OK   desktop A5: the Problem Solver bench shows no unsaved change after the save
-CHECK_OK   desktop A5: nothing that ends (a transition, a fade) was moving when A5-desktop-aggregator-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   desktop A5: nothing that ends (a transition, a fade) was moving when A5-desktop-aggregator-antigravity.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop A5: aggregator-antigravity lies inside the 1440x900 window in A5-desktop-aggregator-antigravity.png :: rect left 745.0 top 374.5 right 1306.0 bottom 434.0
 CHECK_OK   desktop A5: the sticky page header leaves aggregator-antigravity uncovered in A5-desktop-aggregator-antigravity.png :: header bottom 0.0, subject top 374.5
 CHECK_OK   desktop A5: no fixed or sticky element (page header, docks) paints over aggregator-antigravity in A5-desktop-aggregator-antigravity.png :: every point on it clear
@@ -140,10 +140,10 @@ CHECK_OK   desktop A6: model-status-antigravity lies inside the 1440x900 window 
 CHECK_OK   desktop A6: the sticky page header leaves model-status-antigravity uncovered in A6-desktop-model-status-antigravity.png :: header bottom 0.0, subject top 337.4
 CHECK_OK   desktop A6: no fixed or sticky element (page header, docks) paints over model-status-antigravity in A6-desktop-model-status-antigravity.png :: every point on it clear
 CHECK_OK   desktop A6: the usage panel shows the Antigravity quota note
-CHECK_OK   desktop A6: the quota note says the last agy usage check failed :: unavailable: Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:47 PM).
+CHECK_OK   desktop A6: the quota note says the last agy usage check failed :: unavailable: Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM).
 CHECK_OK   desktop A6: the stylesheet applies when the quota note's lines are counted
 CHECK_OK   desktop A6: the quota note draws the command on one line in both places it names it :: lines per place: [1,1]
-CHECK_OK   desktop A6: the quota note draws the time of the last check on one line :: Dec 10, 10:47 PM: lines per place [1]
+CHECK_OK   desktop A6: the quota note draws the time of the last check on one line :: Dec 10, 11:16 PM: lines per place [1]
 CHECK_OK   desktop A6: nothing that ends (a transition, a fade) was moving when A6-desktop-usage-antigravity-quota.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop A6: usage-antigravity-quota lies inside the 1440x900 window in A6-desktop-usage-antigravity-quota.png :: rect left 134.0 top 369.5 right 695.0 bottom 437.5
 CHECK_OK   desktop A6: the sticky page header leaves usage-antigravity-quota uncovered in A6-desktop-usage-antigravity-quota.png :: header bottom 0.0, subject top 369.5
@@ -216,15 +216,15 @@ CHECK_OK   desktop B: dispatch-bar-antigravity lies inside the 1440x900 window i
 CHECK_OK   desktop B: the sticky page header leaves dispatch-bar-antigravity uncovered in B-desktop-dispatch-bar-antigravity.png :: header bottom 65.0, subject top 363.5
 CHECK_OK   desktop B: no fixed or sticky element (page header, docks) paints over dispatch-bar-antigravity in B-desktop-dispatch-bar-antigravity.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (106.0, 365.5) beyond a rounded corner, div on top there; (106.0, 443.5) beyond a rounded corner, section on top there; (1334.0, 365.5) beyond a rounded corner, div on top there; (1334.0, 443.5) beyond a rounded corner, section on top there
 CHECK_OK   desktop B: Dispatch is pressed
-CHECK_OK   desktop B: the dispatch goes out on Antigravity with the agy model and the operator flag :: 200 {"taskId":"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true}
-CHECK_OK   desktop B: the relay passes the proof middleware and hands the dispatch to Praxis with the operator proof :: [{"body":{"taskId":"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true},"operatorProof":"synthetic"}]
+CHECK_OK   desktop B: the dispatch goes out on Antigravity with the agy model and the operator flag :: 200 {"taskId":"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true}
+CHECK_OK   desktop B: the relay passes the proof middleware and hands the dispatch to Praxis with the operator proof :: [{"body":{"taskId":"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true},"operatorProof":"synthetic"}]
 CHECK_OK   desktop B: the bar shows Praxis's reply
 CHECK_OK   desktop B: nothing that ends (a transition, a fade) was moving when B-desktop-dispatch-reply.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop B: dispatch-reply lies inside the 1440x900 window in B-desktop-dispatch-reply.png :: rect left 104.0 top 338.5 right 1336.0 bottom 470.5
 CHECK_OK   desktop B: the sticky page header leaves dispatch-reply uncovered in B-desktop-dispatch-reply.png :: header bottom 65.0, subject top 338.5
 CHECK_OK   desktop B: no fixed or sticky element (page header, docks) paints over dispatch-reply in B-desktop-dispatch-reply.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (106.0, 340.5) beyond a rounded corner, div on top there; (106.0, 468.5) beyond a rounded corner, section on top there; (1334.0, 340.5) beyond a rounded corner, div on top there; (1334.0, 468.5) beyond a rounded corner, section on top there
 CHECK_OK   desktop B: the run history lists the Antigravity run
-CHECK_OK   desktop B: the run row names antigravity and the agy model :: {"executor":"antigravity","spans":["antigravity","Gemini 4 Neon (High)","~13 tokest","est","cost unavailable","success","5/8","⎔ fixture-Dec 10, 10:17 PM· 5m 0s","⎔ fixture-","Dec 10, 10:17 PM","· 5m 0s"]}
+CHECK_OK   desktop B: the run row names antigravity and the agy model :: {"executor":"antigravity","spans":["antigravity","Gemini 4 Neon (High)","~13 tokest","est","cost unavailable","success","5/8","⎔ fixture-Dec 10, 10:46 PM· 5m 0s","⎔ fixture-","Dec 10, 10:46 PM","· 5m 0s"]}
 CHECK_OK   desktop B: the opened Antigravity run says why it offers no follow-up
 CHECK_OK   desktop B: the note names Antigravity and the step that works :: A follow-up reply is not available for Antigravity runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.
 CHECK_OK   desktop B: nothing that ends (a transition, a fade) was moving when B-desktop-run-history-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
@@ -232,7 +232,7 @@ CHECK_OK   desktop B: run-history-antigravity lies inside the 1440x900 window in
 CHECK_OK   desktop B: the sticky page header leaves run-history-antigravity and the run row's header uncovered in B-desktop-run-history-antigravity.png :: header bottom 65.0, subject top 610.2, the run row's header top 438.5
 CHECK_OK   desktop B: no fixed or sticky element (page header, docks) paints over run-history-antigravity or the run row's header in B-desktop-run-history-antigravity.png :: every point on it clear
 CHECK_OK   desktop B: the QA review panel lists the review
-CHECK_OK   desktop B: the QA row names the Antigravity reviewer and its model :: {"cli":"Antigravity","spans":["Antigravity","reviewer","Claude Opus 5.5 (High)","QA pass","Dec 10, 10:27 PM"]}
+CHECK_OK   desktop B: the QA row names the Antigravity reviewer and its model :: {"cli":"Antigravity","spans":["Antigravity","reviewer","Claude Opus 5.5 (High)","QA pass","Dec 10, 10:56 PM"]}
 CHECK_OK   desktop B: nothing that ends (a transition, a fade) was moving when B-desktop-qa-review-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   desktop B: qa-review-antigravity lies inside the 1440x900 window in B-desktop-qa-review-antigravity.png :: rect left 122.0 top 382.7 right 1318.0 bottom 425.2
 CHECK_OK   desktop B: the sticky page header leaves qa-review-antigravity uncovered in B-desktop-qa-review-antigravity.png :: header bottom 65.0, subject top 382.7
@@ -243,7 +243,7 @@ CHECK_OK   desktop B: nothing that ends (a transition, a fade) was moving when B
 CHECK_OK   desktop B: dispatch-bar-after-reload lies inside the 1440x900 window in B-desktop-dispatch-bar-after-reload.png :: rect left 104.0 top 363.5 right 1336.0 bottom 445.5
 CHECK_OK   desktop B: the sticky page header leaves dispatch-bar-after-reload uncovered in B-desktop-dispatch-bar-after-reload.png :: header bottom 65.0, subject top 363.5
 CHECK_OK   desktop B: no fixed or sticky element (page header, docks) paints over dispatch-bar-after-reload in B-desktop-dispatch-bar-after-reload.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (106.0, 365.5) beyond a rounded corner, div on top there; (106.0, 443.5) beyond a rounded corner, section on top there; (1334.0, 365.5) beyond a rounded corner, div on top there; (1334.0, 443.5) beyond a rounded corner, section on top there
-  failed /api requests during B-desktop: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)
+  failed /api requests during B-desktop: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)
 STEP C-desktop: Inbox morning plan: a slot moved to Antigravity and approved
 CHECK_OK   desktop C: the morning plan lists the task's slot
 CHECK_OK   desktop C: the slot's worker picker offers antigravity :: antigravity, codex, claude-code, openrouter
@@ -256,8 +256,8 @@ CHECK_OK   desktop C: plan-slot-antigravity lies inside the 1440x900 window in C
 CHECK_OK   desktop C: the sticky page header leaves plan-slot-antigravity uncovered in C-desktop-plan-slot-antigravity.png :: header bottom 100.5, subject top 247.3
 CHECK_OK   desktop C: no fixed or sticky element (page header, docks) paints over plan-slot-antigravity in C-desktop-plan-slot-antigravity.png :: every point on it clear
 CHECK_OK   desktop C: Approve is pressed
-CHECK_OK   desktop C: the approval carries the Antigravity worker and model for that slot only :: 200 {"choice":"approve","payload":{"scheduleOverrides":{"executors":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"antigravity"},"models":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"Gemini 4 Neon (Medium)"}}}}
-CHECK_OK   desktop C: the relay hands the approval to Praxis :: [{"choice":"approve","payload":{"scheduleOverrides":{"executors":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"antigravity"},"models":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"Gemini 4 Neon (Medium)"}}}}]
+CHECK_OK   desktop C: the approval carries the Antigravity worker and model for that slot only :: 200 {"choice":"approve","payload":{"scheduleOverrides":{"executors":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"antigravity"},"models":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"Gemini 4 Neon (Medium)"}}}}
+CHECK_OK   desktop C: the relay hands the approval to Praxis :: [{"choice":"approve","payload":{"scheduleOverrides":{"executors":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"antigravity"},"models":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"Gemini 4 Neon (Medium)"}}}}]
   failed /api requests during C-desktop: GET /api/knowledge-activity -> 404 | GET /api/chat/active -> 404 | GET /api/voice/outcomes -> 404 | GET /api/praxis/voice-status -> 404 | GET /api/board-state -> 404
 STEP D-desktop: Chat executor and model: settings modal and header control
 CHECK_OK   desktop D: the chat starts on another executor, so the switch can be shown :: claude-code
@@ -361,7 +361,7 @@ CHECK_OK   phone A1: nothing that ends (a transition, a fade) was moving when A1
 CHECK_OK   phone A1: primary-antigravity lies inside the 390x844 window in A1-phone-primary-antigravity.png :: rect left 20.0 top 128.0 right 370.0 bottom 512.0
 CHECK_OK   phone A1: the sticky page header leaves primary-antigravity uncovered in A1-phone-primary-antigravity.png :: header bottom 0.0, subject top 128.0
 CHECK_OK   phone A1: no fixed or sticky element (page header, docks) paints over primary-antigravity in A1-phone-primary-antigravity.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (22.0, 130.0) beyond a rounded corner, section on top there; (22.0, 510.0) beyond a rounded corner, section on top there; (368.0, 130.0) beyond a rounded corner, section on top there; (368.0, 510.0) beyond a rounded corner, div on top there
-CHECK_OK   phone A1: after a reload the primary is still antigravity :: {"value":"antigravity","disabled":false,"options":4}
+CHECK_OK   phone A1: after a reload the primary is still antigravity :: {"value":"antigravity","disabled":true,"options":4}
 CHECK_OK   phone A1: the primary picker is enabled again
 CHECK_OK   phone A1: the primary picker takes codex
 CHECK_OK   phone A1: a Codex primary saves its default chain :: 200 {"backend":"codex","fallbacks":["claude-code","gemini"]}
@@ -390,7 +390,7 @@ CHECK_OK   phone A2: nothing that ends (a transition, a fade) was moving when A2
 CHECK_OK   phone A2: antigravity-default-model lies inside the 390x844 window in A2-phone-antigravity-default-model.png :: rect left 20.0 top 205.0 right 370.0 bottom 436.0
 CHECK_OK   phone A2: the sticky page header leaves antigravity-default-model uncovered in A2-phone-antigravity-default-model.png :: header bottom 0.0, subject top 205.0
 CHECK_OK   phone A2: no fixed or sticky element (page header, docks) paints over antigravity-default-model in A2-phone-antigravity-default-model.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (22.0, 207.0) beyond a rounded corner, section on top there; (22.0, 434.0) beyond a rounded corner, section on top there; (368.0, 207.0) beyond a rounded corner, section on top there; (368.0, 434.0) beyond a rounded corner, div on top there
-CHECK_OK   phone A2: after a reload the Antigravity default is kept :: {"value":"Gemini 4 Neon (Medium)","disabled":false,"options":21}
+CHECK_OK   phone A2: after a reload the Antigravity default is kept :: {"value":"Gemini 4 Neon (Medium)","disabled":true,"options":21}
   failed /api requests during A2-phone: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2)
 STEP A3-phone: Call-site Roles: morning.rank on Antigravity with a thinking level
 CHECK_OK   phone A3: the morning.rank picker offers cli:antigravity/gemini-4-neon :: ["cli:claude-code","cli:claude-code/claude-opus-5-5","cli:claude-code/claude-fable-5-2","cli:claude-code/claude-sonnet-5-5","cli:claude-code/claude-haiku-5-5","cli:codex","cli:codex/gpt-6.2-sol","cli:codex/gpt-6.2-astra","cli:codex/gpt-6.1-terra","cli:codex/gpt-6.1-sol","cli:codex/gpt-6-astra","cli:codex/gpt-6-sol","cli:codex/gpt-6-luna","cli:codex/gpt-5.6-luna","cli:antigravity","cli:antigravity/gemini-4-neon","cli:antigravity/gemini-4-neon-xhigh","cli:antigravity/gemini-4-carbon","cli:antigravity/gemini-4-hydrogen","cli:antigravity/gemini-4-hydrogen-xhigh","cli:antigravity/gemini-pro-orchestrator-neon","cli:antigravity/gemini-pro-orchestrator","cli:antigravity/gemini-pro-orchestrator-argon","cli:antigravity/claude-opus-5-5","cli:antigravity/claude-sonnet-5-5"]
@@ -424,7 +424,7 @@ CHECK_OK   phone A4: Save ladder is pressed
 CHECK_OK   phone A4: the save sends every position with position 4 on Antigravity :: 200 {"positions":{"1":{"model":"claude-haiku-5-5","fallback":"auto"},"2":{"model":"claude-sonnet-5-5","fallback":"auto"},"3":{"model":"claude-opus-5-5","fallback":"auto"},"4":{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"},"5":{"model":"gpt-6-astra","fallback":"auto"}}}
 CHECK_OK   phone A4: the relay hands the save to Praxis :: [{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"}]
 CHECK_OK   phone A4: the ladder says it saved
-CHECK_OK   phone A4: nothing that ends (a transition, a fade) was moving when A4-phone-ladder-position-4.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   phone A4: nothing that ends (a transition, a fade) was moving when A4-phone-ladder-position-4.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   phone A4: ladder-position-4 lies inside the 390x844 window in A4-phone-ladder-position-4.png :: rect left 41.0 top 198.0 right 349.0 bottom 442.0
 CHECK_OK   phone A4: the sticky page header leaves ladder-position-4 uncovered in A4-phone-ladder-position-4.png :: header bottom 0.0, subject top 198.0
 CHECK_OK   phone A4: no fixed or sticky element (page header, docks) paints over ladder-position-4 in A4-phone-ladder-position-4.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (43.0, 200.0) beyond a rounded corner, div on top there; (43.0, 440.0) beyond a rounded corner, div on top there; (347.0, 200.0) beyond a rounded corner, div on top there; (347.0, 440.0) beyond a rounded corner, div on top there
@@ -443,7 +443,7 @@ CHECK_OK   phone A5: Save bench is pressed
 CHECK_OK   phone A5: the bench saves with the Antigravity seat :: 200 {"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5","cli:antigravity/gemini-4-neon"],"aggregator":"cli:claude-code/claude-opus-5-5"}
 CHECK_OK   phone A5: the relay hands the bench to Praxis :: [{"references":["cli:codex/gpt-6.2-astra","cli:claude-code/claude-opus-5-5","cli:antigravity/gemini-4-neon"],"aggregator":"cli:claude-code/claude-opus-5-5"}]
 CHECK_OK   phone A5: the bench shows no unsaved change after the save
-CHECK_OK   phone A5: nothing that ends (a transition, a fade) was moving when A5-phone-bench-antigravity-seat.png was taken :: 11 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
+CHECK_OK   phone A5: nothing that ends (a transition, a fade) was moving when A5-phone-bench-antigravity-seat.png was taken :: 5 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   phone A5: bench-antigravity-seat lies inside the 390x844 window in A5-phone-bench-antigravity-seat.png :: rect left 54.0 top 234.0 right 336.0 bottom 407.5
 CHECK_OK   phone A5: the sticky page header leaves bench-antigravity-seat uncovered in A5-phone-bench-antigravity-seat.png :: header bottom 0.0, subject top 234.0
 CHECK_OK   phone A5: no fixed or sticky element (page header, docks) paints over bench-antigravity-seat in A5-phone-bench-antigravity-seat.png :: every point on it clear
@@ -478,13 +478,13 @@ CHECK_OK   phone A6: model-status-antigravity lies inside the 390x844 window in 
 CHECK_OK   phone A6: the sticky page header leaves model-status-antigravity uncovered in A6-phone-model-status-antigravity.png :: header bottom 0.0, subject top 236.0
 CHECK_OK   phone A6: no fixed or sticky element (page header, docks) paints over model-status-antigravity in A6-phone-model-status-antigravity.png :: every point on it clear
 CHECK_OK   phone A6: the usage panel shows the Antigravity quota note
-CHECK_OK   phone A6: the quota note says the last agy usage check failed :: unavailable: Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:48 PM).
+CHECK_OK   phone A6: the quota note says the last agy usage check failed :: unavailable: Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM).
 CHECK_OK   phone A6: the stylesheet applies when the quota note's lines are counted
 CHECK_OK   phone A6: the quota note draws the command on one line in both places it names it :: lines per place: [1,1]
-CHECK_OK   phone A6: the quota note draws the time of the last check on one line :: Dec 10, 10:48 PM: lines per place [1]
+CHECK_OK   phone A6: the quota note draws the time of the last check on one line :: Dec 10, 11:16 PM: lines per place [1]
 CHECK_OK   phone A6: nothing that ends (a transition, a fade) was moving when A6-phone-usage-antigravity-quota.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
-CHECK_OK   phone A6: usage-antigravity-quota lies inside the 390x844 window in A6-phone-usage-antigravity-quota.png :: rect left 54.0 top 246.0 right 336.0 bottom 394.0
-CHECK_OK   phone A6: the sticky page header leaves usage-antigravity-quota uncovered in A6-phone-usage-antigravity-quota.png :: header bottom 0.0, subject top 246.0
+CHECK_OK   phone A6: usage-antigravity-quota lies inside the 390x844 window in A6-phone-usage-antigravity-quota.png :: rect left 54.0 top 254.0 right 336.0 bottom 386.0
+CHECK_OK   phone A6: the sticky page header leaves usage-antigravity-quota uncovered in A6-phone-usage-antigravity-quota.png :: header bottom 0.0, subject top 254.0
 CHECK_OK   phone A6: no fixed or sticky element (page header, docks) paints over usage-antigravity-quota in A6-phone-usage-antigravity-quota.png :: every point on it clear
   failed /api requests during A6-phone: GET /api/knowledge-activity -> 404 | GET /api/chat/active -> 404 | GET /api/voice/outcomes -> 404 | GET /api/praxis/voice-status -> 404 | GET /api/board-state -> 404
 STEP A7-phone: Stale Antigravity model list: one note per card, none when fresh
@@ -554,15 +554,15 @@ CHECK_OK   phone B: dispatch-bar-antigravity lies inside the 390x844 window in B
 CHECK_OK   phone B: the sticky page header leaves dispatch-bar-antigravity uncovered in B-phone-dispatch-bar-antigravity.png :: header bottom 187.0, subject top 197.3
 CHECK_OK   phone B: no fixed or sticky element (page header, docks) paints over dispatch-bar-antigravity in B-phone-dispatch-bar-antigravity.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (26.0, 199.3) beyond a rounded corner, div on top there; (26.0, 441.3) beyond a rounded corner, section on top there; (364.0, 199.3) beyond a rounded corner, div on top there; (364.0, 441.3) beyond a rounded corner, section on top there
 CHECK_OK   phone B: Dispatch is pressed
-CHECK_OK   phone B: the dispatch goes out on Antigravity with the agy model and the operator flag :: 200 {"taskId":"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true}
-CHECK_OK   phone B: the relay passes the proof middleware and hands the dispatch to Praxis with the operator proof :: [{"body":{"taskId":"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true},"operatorProof":"synthetic"}]
+CHECK_OK   phone B: the dispatch goes out on Antigravity with the agy model and the operator flag :: 200 {"taskId":"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true}
+CHECK_OK   phone B: the relay passes the proof middleware and hands the dispatch to Praxis with the operator proof :: [{"body":{"taskId":"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4","executor":"antigravity","model":"Gemini 4 Neon (High)","operator":true},"operatorProof":"synthetic"}]
 CHECK_OK   phone B: the bar shows Praxis's reply
 CHECK_OK   phone B: nothing that ends (a transition, a fade) was moving when B-phone-dispatch-reply.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   phone B: dispatch-reply lies inside the 390x844 window in B-phone-dispatch-reply.png :: rect left 24.0 top 199.3 right 366.0 bottom 543.3
 CHECK_OK   phone B: the sticky page header leaves dispatch-reply uncovered in B-phone-dispatch-reply.png :: header bottom 187.0, subject top 199.3
 CHECK_OK   phone B: no fixed or sticky element (page header, docks) paints over dispatch-reply in B-phone-dispatch-reply.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (26.0, 201.3) beyond a rounded corner, div on top there; (26.0, 541.3) beyond a rounded corner, section on top there; (364.0, 201.3) beyond a rounded corner, div on top there; (364.0, 541.3) beyond a rounded corner, section on top there
 CHECK_OK   phone B: the run history lists the Antigravity run
-CHECK_OK   phone B: the run row names antigravity and the agy model :: {"executor":"antigravity","spans":["antigravity","Gemini 4 Neon (High)","~13 tokest","est","cost unavailable","success","5/8","⎔ fixture-Dec 10, 10:17 PM· 5m 0s","⎔ fixture-","Dec 10, 10:17 PM","· 5m 0s"]}
+CHECK_OK   phone B: the run row names antigravity and the agy model :: {"executor":"antigravity","spans":["antigravity","Gemini 4 Neon (High)","~13 tokest","est","cost unavailable","success","5/8","⎔ fixture-Dec 10, 10:46 PM· 5m 0s","⎔ fixture-","Dec 10, 10:46 PM","· 5m 0s"]}
 CHECK_OK   phone B: the opened Antigravity run says why it offers no follow-up
 CHECK_OK   phone B: the note names Antigravity and the step that works :: A follow-up reply is not available for Antigravity runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.
 CHECK_OK   phone B: nothing that ends (a transition, a fade) was moving when B-phone-run-history-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
@@ -570,7 +570,7 @@ CHECK_OK   phone B: run-history-antigravity lies inside the 390x844 window in B-
 CHECK_OK   phone B: the sticky page header leaves run-history-antigravity and the run row's header uncovered in B-phone-run-history-antigravity.png :: header bottom 187.0, subject top 469.3, the run row's header top 198.8
 CHECK_OK   phone B: no fixed or sticky element (page header, docks) paints over run-history-antigravity or the run row's header in B-phone-run-history-antigravity.png :: every point on it clear
 CHECK_OK   phone B: the QA review panel lists the review
-CHECK_OK   phone B: the QA row names the Antigravity reviewer and its model :: {"cli":"Antigravity","spans":["Antigravity","reviewer","Claude Opus 5.5 (High)","QA pass","Dec 10, 10:27 PM"]}
+CHECK_OK   phone B: the QA row names the Antigravity reviewer and its model :: {"cli":"Antigravity","spans":["Antigravity","reviewer","Claude Opus 5.5 (High)","QA pass","Dec 10, 10:56 PM"]}
 CHECK_OK   phone B: nothing that ends (a transition, a fade) was moving when B-phone-qa-review-antigravity.png was taken :: 0 waited on to finish over 1 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   phone B: qa-review-antigravity lies inside the 390x844 window in B-phone-qa-review-antigravity.png :: rect left 42.0 top 273.3 right 348.0 bottom 368.3
 CHECK_OK   phone B: the sticky page header leaves qa-review-antigravity uncovered in B-phone-qa-review-antigravity.png :: header bottom 187.0, subject top 273.3
@@ -581,7 +581,7 @@ CHECK_OK   phone B: nothing that ends (a transition, a fade) was moving when B-p
 CHECK_OK   phone B: dispatch-bar-after-reload lies inside the 390x844 window in B-phone-dispatch-bar-after-reload.png :: rect left 24.0 top 197.3 right 366.0 bottom 443.3
 CHECK_OK   phone B: the sticky page header leaves dispatch-bar-after-reload uncovered in B-phone-dispatch-bar-after-reload.png :: header bottom 187.0, subject top 197.3
 CHECK_OK   phone B: no fixed or sticky element (page header, docks) paints over dispatch-bar-after-reload in B-phone-dispatch-bar-after-reload.png :: every point on it clear; 4 grid points beyond its rounded corners, not counted: (26.0, 199.3) beyond a rounded corner, div on top there; (26.0, 441.3) beyond a rounded corner, section on top there; (364.0, 199.3) beyond a rounded corner, div on top there; (364.0, 441.3) beyond a rounded corner, section on top there
-  failed /api requests during B-phone: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)
+  failed /api requests during B-phone: GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)
 STEP C-phone: Inbox morning plan: a slot moved to Antigravity and approved
 CHECK_OK   phone C: the morning plan lists the task's slot
 CHECK_OK   phone C: the slot's worker picker offers antigravity :: antigravity, codex, claude-code, openrouter
@@ -594,8 +594,8 @@ CHECK_OK   phone C: plan-slot-antigravity lies inside the 390x844 window in C-ph
 CHECK_OK   phone C: the sticky page header leaves plan-slot-antigravity uncovered in C-phone-plan-slot-antigravity.png :: header bottom 167.0, subject top 280.6
 CHECK_OK   phone C: no fixed or sticky element (page header, docks) paints over plan-slot-antigravity in C-phone-plan-slot-antigravity.png :: every point on it clear
 CHECK_OK   phone C: Approve is pressed
-CHECK_OK   phone C: the approval carries the Antigravity worker and model for that slot only :: 200 {"choice":"approve","payload":{"scheduleOverrides":{"executors":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"antigravity"},"models":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"Gemini 4 Neon (Medium)"}}}}
-CHECK_OK   phone C: the relay hands the approval to Praxis :: [{"choice":"approve","payload":{"scheduleOverrides":{"executors":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"antigravity"},"models":{"7ce173f5-247c-4f5b-ac53-a01a4e57a1b4":"Gemini 4 Neon (Medium)"}}}}]
+CHECK_OK   phone C: the approval carries the Antigravity worker and model for that slot only :: 200 {"choice":"approve","payload":{"scheduleOverrides":{"executors":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"antigravity"},"models":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"Gemini 4 Neon (Medium)"}}}}
+CHECK_OK   phone C: the relay hands the approval to Praxis :: [{"choice":"approve","payload":{"scheduleOverrides":{"executors":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"antigravity"},"models":{"f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4":"Gemini 4 Neon (Medium)"}}}}]
   failed /api requests during C-phone: GET /api/knowledge-activity -> 404 | GET /api/chat/active -> 404 | GET /api/voice/outcomes -> 404 | GET /api/praxis/voice-status -> 404 | GET /api/board-state -> 404
 STEP D-phone: Chat executor and model: settings modal and header control
 CHECK_OK   phone D: the chat starts on another executor, so the switch can be shown :: claude-code
@@ -667,13 +667,13 @@ CHECK_OK   phone D: Settings is pressed
 CHECK_OK   phone D: the settings modal shows the chat section
 CHECK_OK   phone D: after a reload the settings modal shows Antigravity and the agy model :: "Claude Opus 5.5 (High)"
 CHECK_OK   phone D: the API holds the chat executor and model :: {"backend":"antigravity","antigravityModel":"Claude Opus 5.5 (High)"}
-  failed /api requests during D-phone: GET /api/ai/chat/activity -> 404 (x2) | GET /api/praxis/stats -> 404 (x2) | GET /api/ingestion-control/topic-map -> 404 (x2) | GET /api/praxis/llm-log -> 404 (x2) | GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/notes -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/ag/events -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/settings/project-keys -> 404 (x4) | GET /api/tabs -> 404 (x4) | POST /api/presence/client-activity -> 404
+  failed /api requests during D-phone: GET /api/ai/chat/activity -> 404 (x2) | GET /api/praxis/stats -> 404 (x2) | GET /api/ingestion-control/topic-map -> 404 (x2) | GET /api/praxis/llm-log -> 404 (x2) | GET /api/knowledge-activity -> 404 (x2) | GET /api/chat/active -> 404 (x2) | GET /api/voice/outcomes -> 404 (x2) | GET /api/notes -> 404 (x2) | GET /api/board-state -> 404 (x2) | GET /api/ag/events -> 404 (x2) | GET /api/praxis/voice-status -> 404 (x2) | GET /api/settings/project-keys -> 404 (x3) | GET /api/tabs -> 404 (x3) | POST /api/presence/client-activity -> 404
 STEP E-phone: Ops: the Antigravity run's model line and the arbiter pin (A5)
 CHECK_OK   phone E: ops lists the Antigravity run
 CHECK_OK   phone E: the Antigravity run's model line reads the agy display name :: Gemini 4 Neon (High)
 CHECK_OK   phone E: the stylesheet applies when the Antigravity run row is measured
 CHECK_OK   phone E: the Antigravity run row's chips, model line, title and time lie inside the row :: {"row":304,"vw":390,"outside":[],"name":null}
-CHECK_OK   phone E: nothing that ends (a transition, a fade) was moving when E-phone-ops-antigravity-run.png was taken :: 16 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 1 endless left running
+CHECK_OK   phone E: nothing that ends (a transition, a fade) was moving when E-phone-ops-antigravity-run.png was taken :: 16 waited on to finish over 2 round(s); none begun from the last look to just after the capture, none running then; 0 endless left running
 CHECK_OK   phone E: ops-antigravity-run lies inside the 390x844 window in E-phone-ops-antigravity-run.png :: rect left 41.0 top 317.8 right 345.0 bottom 400.8
 CHECK_OK   phone E: the sticky page header leaves ops-antigravity-run uncovered in E-phone-ops-antigravity-run.png :: header bottom 227.0, subject top 317.8
 CHECK_OK   phone E: no fixed or sticky element (page header, docks) paints over ops-antigravity-run in E-phone-ops-antigravity-run.png :: every point on it clear
@@ -688,18 +688,18 @@ CHECK_OK   phone E: arbiter-pin-antigravity lies inside the 390x844 window in E-
 CHECK_OK   phone E: the sticky page header leaves arbiter-pin-antigravity uncovered in E-phone-arbiter-pin-antigravity.png :: header bottom 227.0, subject top 339.8
 CHECK_OK   phone E: no fixed or sticky element (page header, docks) paints over arbiter-pin-antigravity in E-phone-arbiter-pin-antigravity.png :: every point on it clear
   failed /api requests during E-phone: GET /api/ai/chat/activity -> 404 | GET /api/knowledge-activity -> 404 | GET /api/chat/active -> 404 | GET /api/voice/outcomes -> 404 | GET /api/board-state -> 404 | GET /api/local-queue/work -> 404 | GET /api/praxis/voice-status -> 404
-CHECK_OK   no request reached a live service port (:4000, :54322, :3000) :: 2066 requests recorded
-CHECK_OK   every request aimed at :4000, :54322 or :3000 was rewritten to the check API or refused :: 104 aimed, all rewritten or refused
-  :4000 requests rewritten to the check API: 104 (GET /socket.io/ x55, GET /api/chat/active x49)
+CHECK_OK   no request reached a live service port (:4000, :54322, :3000) :: 2064 requests recorded
+CHECK_OK   every request aimed at :4000, :54322 or :3000 was rewritten to the check API or refused :: 105 aimed, all rewritten or refused
+  :4000 requests rewritten to the check API: 105 (GET /socket.io/ x56, GET /api/chat/active x49)
   :54322 and :3000 requests refused by the check: 0
-  WebSockets opened: 49 (ws://localhost:50676/_next/webpack-hmr x49)
+  WebSockets opened: 49 (ws://localhost:51816/_next/webpack-hmr x49)
 CHECK_OK   the check API made no outbound call outside the stack :: none blocked
 CHECK_OK   the check API started none of the CLIs (claude, codex, agy, gemini, lms) and no osascript dialog :: []
   child processes the check API started: none
-  API paths the check API does not serve (answered 404): GET /socket.io/ x55, GET /api/chat/active x49, GET /api/knowledge-activity x48, GET /api/voice/outcomes x48, GET /api/board-state x48, GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 x10, GET /api/ag/events x5, GET /api/ai/chat/activity x7, GET /api/local-queue/work x3, GET /api/ingestion-control/topic-map x4, GET /api/notes x4, GET /api/settings/project-keys x8, GET /api/tabs x8, POST /api/presence/client-activity x2
+  API paths the check API does not serve (answered 404): GET /socket.io/ x56, GET /api/knowledge-activity x48, GET /api/chat/active x49, GET /api/voice/outcomes x48, GET /api/board-state x47, GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 x10, GET /api/ai/chat/activity x8, GET /api/ingestion-control/topic-map x5, GET /api/local-queue/work x3, GET /api/notes x4, GET /api/ag/events x4, GET /api/settings/project-keys x8, GET /api/tabs x8, POST /api/presence/client-activity x2
 CHECK_OK   every still was taken with the stylesheet applied and nothing that ends moving :: 50 stills
 CHECK_OK   teardown: dashboard/tsconfig.json has its exact bytes back
 CHECK_OK   teardown: .next-verify-agy is removed
 CHECK_OK   teardown: the temp database and registry copy are removed
-CHECK_REPORT /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/docs/reviews/2026-12-10-antigravity-parity-evidence/browser/report.json (50 stills, 2066 requests, 641 passed and 0 failed check(s))
+CHECK_REPORT /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/docs/reviews/2026-12-10-antigravity-parity-evidence/browser/report.json (50 stills, 2064 requests, 641 passed and 0 failed check(s))
 CHECK_RESULT PASS

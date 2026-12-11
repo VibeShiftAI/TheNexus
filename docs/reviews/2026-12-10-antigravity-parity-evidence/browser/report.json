@@ -1,7 +1,7 @@
 {
   "task": "f7c2a738",
   "check": "Antigravity offered wherever Claude Code and Codex are",
-  "startedAt": "2026-12-11T03:47:43.181Z",
+  "startedAt": "2026-12-11T04:16:13.663Z",
   "steps": [
     {
       "step": "A1",
@@ -268,14 +268,14 @@
       ],
       "quotaGap": {
         "state": "unavailable",
-        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:47 PM)."
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM)."
       },
       "quotaNoteCommandLines": [
         1,
         1
       ],
       "quotaNoteTime": {
-        "checkedAt": "Dec 10, 10:47 PM",
+        "checkedAt": "Dec 10, 11:16 PM",
         "lines": [
           1
         ]
@@ -295,7 +295,7 @@
       "ok": true,
       "staleRegistry": {
         "variant": "stale",
-        "generatedAt": "2026-12-11T03:48:28.147Z",
+        "generatedAt": "2026-12-11T04:17:11.460Z",
         "antigravity": {
           "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
           "fetchedAt": "2026-12-10T13:00:07.804Z"
@@ -386,7 +386,7 @@
       "dispatch": {
         "status": 200,
         "body": {
-          "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
+          "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
           "executor": "antigravity",
           "model": "Gemini 4 Neon (High)",
           "operator": true
@@ -394,12 +394,12 @@
       },
       "relayedDispatch": [
         {
-          "seq": 180,
-          "at": "2026-12-11T03:48:36.472Z",
+          "seq": 181,
+          "at": "2026-12-11T04:17:17.642Z",
           "method": "POST",
           "path": "/api/dispatch/task",
           "body": {
-            "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
+            "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
             "executor": "antigravity",
             "model": "Gemini 4 Neon (High)",
             "operator": true
@@ -417,9 +417,9 @@
           "cost unavailable",
           "success",
           "5/8",
-          "⎔ fixture-Dec 10, 10:17 PM· 5m 0s",
+          "⎔ fixture-Dec 10, 10:46 PM· 5m 0s",
           "⎔ fixture-",
-          "Dec 10, 10:17 PM",
+          "Dec 10, 10:46 PM",
           "· 5m 0s"
         ]
       },
@@ -431,7 +431,7 @@
           "reviewer",
           "Claude Opus 5.5 (High)",
           "QA pass",
-          "Dec 10, 10:27 PM"
+          "Dec 10, 10:56 PM"
         ]
       },
       "workerLanesAfterReload": {
@@ -454,7 +454,7 @@
         "GET /api/voice/outcomes -> 404 (x2)",
         "GET /api/praxis/voice-status -> 404 (x2)",
         "GET /api/board-state -> 404 (x2)",
-        "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)"
+        "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)"
       ]
     },
     {
@@ -469,10 +469,10 @@
           "payload": {
             "scheduleOverrides": {
               "executors": {
-                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "antigravity"
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "antigravity"
               },
               "models": {
-                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "Gemini 4 Neon (Medium)"
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "Gemini 4 Neon (Medium)"
               }
             }
           }
@@ -914,14 +914,14 @@
       ],
       "quotaGap": {
         "state": "unavailable",
-        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 10:48 PM)."
+        "headline": "Antigravity quota unavailable: the last agy usage --json check failed (Dec 10, 11:16 PM)."
       },
       "quotaNoteCommandLines": [
         1,
         1
       ],
       "quotaNoteTime": {
-        "checkedAt": "Dec 10, 10:48 PM",
+        "checkedAt": "Dec 10, 11:16 PM",
         "lines": [
           1
         ]
@@ -941,7 +941,7 @@
       "ok": true,
       "staleRegistry": {
         "variant": "stale",
-        "generatedAt": "2026-12-11T03:49:12.151Z",
+        "generatedAt": "2026-12-11T04:17:51.074Z",
         "antigravity": {
           "stale": "`agy models` failed: synthetic failure written by the antigravity parity browser check",
           "fetchedAt": "2026-12-10T13:00:07.804Z"
@@ -1047,7 +1047,7 @@
       "dispatch": {
         "status": 200,
         "body": {
-          "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
+          "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
           "executor": "antigravity",
           "model": "Gemini 4 Neon (High)",
           "operator": true
@@ -1055,12 +1055,12 @@
       },
       "relayedDispatch": [
         {
-          "seq": 388,
-          "at": "2026-12-11T03:49:17.977Z",
+          "seq": 389,
+          "at": "2026-12-11T04:17:56.842Z",
           "method": "POST",
           "path": "/api/dispatch/task",
           "body": {
-            "taskId": "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
+            "taskId": "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
             "executor": "antigravity",
             "model": "Gemini 4 Neon (High)",
             "operator": true
@@ -1078,9 +1078,9 @@
           "cost unavailable",
           "success",
           "5/8",
-          "⎔ fixture-Dec 10, 10:17 PM· 5m 0s",
+          "⎔ fixture-Dec 10, 10:46 PM· 5m 0s",
           "⎔ fixture-",
-          "Dec 10, 10:17 PM",
+          "Dec 10, 10:46 PM",
           "· 5m 0s"
         ]
       },
@@ -1092,7 +1092,7 @@
           "reviewer",
           "Claude Opus 5.5 (High)",
           "QA pass",
-          "Dec 10, 10:27 PM"
+          "Dec 10, 10:56 PM"
         ]
       },
       "workerLanesAfterReload": {
@@ -1115,7 +1115,7 @@
         "GET /api/voice/outcomes -> 404 (x2)",
         "GET /api/praxis/voice-status -> 404 (x2)",
         "GET /api/board-state -> 404 (x2)",
-        "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4 -> 404 (x4)"
+        "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4 -> 404 (x4)"
       ]
     },
     {
@@ -1130,10 +1130,10 @@
           "payload": {
             "scheduleOverrides": {
               "executors": {
-                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "antigravity"
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "antigravity"
               },
               "models": {
-                "7ce173f5-247c-4f5b-ac53-a01a4e57a1b4": "Gemini 4 Neon (Medium)"
+                "f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4": "Gemini 4 Neon (Medium)"
               }
             }
           }
@@ -1277,8 +1277,8 @@
         "GET /api/board-state -> 404 (x2)",
         "GET /api/ag/events -> 404 (x2)",
         "GET /api/praxis/voice-status -> 404 (x2)",
-        "GET /api/settings/project-keys -> 404 (x4)",
-        "GET /api/tabs -> 404 (x4)",
+        "GET /api/settings/project-keys -> 404 (x3)",
+        "GET /api/tabs -> 404 (x3)",
         "POST /api/presence/client-activity -> 404"
       ]
     },
@@ -1342,8 +1342,8 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 5,
-        "rounds": 2,
+        "waited": 0,
+        "rounds": 1,
         "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
@@ -1448,8 +1448,8 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 5,
-        "rounds": 2,
+        "waited": 0,
+        "rounds": 1,
         "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
@@ -1517,8 +1517,8 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 5,
-        "rounds": 2,
+        "waited": 0,
+        "rounds": 1,
         "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
@@ -1581,8 +1581,8 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 0,
-        "rounds": 1,
+        "waited": 5,
+        "rounds": 2,
         "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
@@ -2325,8 +2325,8 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 0,
-        "rounds": 1,
+        "waited": 5,
+        "rounds": 2,
         "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
@@ -2357,7 +2357,7 @@
       "uncovered": true,
       "clear": true,
       "motion": {
-        "waited": 11,
+        "waited": 5,
         "rounds": 2,
         "endless": 0,
         "begunSinceLastLook": 0,
@@ -2467,11 +2467,11 @@
       "subject": "usage-antigravity-quota",
       "rect": {
         "left": 54,
-        "top": 246.046875,
+        "top": 254.046875,
         "right": 336,
-        "bottom": 394.046875,
+        "bottom": 386.046875,
         "width": 282,
-        "height": 148,
+        "height": 132,
         "vw": 390,
         "vh": 844,
         "headerBottom": 0,
@@ -2955,7 +2955,7 @@
       "motion": {
         "waited": 16,
         "rounds": 2,
-        "endless": 1,
+        "endless": 0,
         "begunSinceLastLook": 0,
         "runningAfter": 0
       }
@@ -2994,32 +2994,11 @@
     }
   ],
   "provenance": {
-    "head": "db17ff476e5a5a6b7dd43e2bac0d4cf346a9058b Keep the time of the last agy usage check on one line in the quota note",
-    "uncommitted": [
-      {
-        "status": "M",
-        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/inventory.md",
-        "blob": "aed6073f16fea90e0c007cbffe36a92072bfd095"
-      },
-      {
-        "status": "M",
-        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare-output.txt",
-        "blob": "1c83cb79bdb01d2e1832924049a1f32c4bb3e786"
-      },
-      {
-        "status": "??",
-        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-command-fix.txt",
-        "blob": "1ef6140f0021ba1a8a6cb4160f4aa9ad3c159b6b"
-      },
-      {
-        "status": "??",
-        "file": "docs/reviews/2026-12-10-antigravity-parity-evidence/check-output-before-id-fix.txt",
-        "blob": "a37be2a4d5972d897f72c5ae2ce01758a494f8f5"
-      }
-    ],
+    "head": "d5cbab6f4a7cfc4749b0335c0e9a03d237263846 Reload a still's page only when its step can rebuild what it shows",
+    "uncommitted": [],
     "leftOut": "docs/reviews/2026-12-10-antigravity-parity-evidence/browser: the stills (*.png) and report.json, requests.txt, check-output.txt, browser-console.txt, which this run writes"
   },
-  "base": "http://localhost:50676",
+  "base": "http://localhost:51816",
   "dashboard": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus/dashboard",
   "serverRoot": "/Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus",
   "registrySource": "/Volumes/Projects/Praxis/data/model-registry.json",
@@ -3110,62 +3089,62 @@
   },
   "isolation": {
     "liveResponses": [],
-    "aimedAtLivePorts": 104,
+    "aimedAtLivePorts": 105,
     "rewrittenTo4000CheckApi": [
-      "GET /socket.io/ x55",
+      "GET /socket.io/ x56",
       "GET /api/chat/active x49"
     ],
     "refused": [],
     "webSockets": [
-      "warm-up ws://localhost:50676/_next/webpack-hmr?id=DOVyY-XV_2qDqR9RDDYFJ",
-      "warm-up ws://localhost:50676/_next/webpack-hmr?id=wQ8xKS52l8FVi9jokYl6k",
-      "warm-up ws://localhost:50676/_next/webpack-hmr?id=mMF4hlDjM4mw7zoMg0GDO",
-      "warm-up ws://localhost:50676/_next/webpack-hmr?id=yBUlP0wyLHPw3kybALTtf",
-      "warm-up ws://localhost:50676/_next/webpack-hmr?id=nwPDP8D5p_-EabQebaoB-",
-      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=hnT-izz7kEbNgC3cGMs7m",
-      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=3Yp2mlSFu3zbgV_GkFhbv",
-      "A1-desktop ws://localhost:50676/_next/webpack-hmr?id=3ZuHjU2vKhuZkJNGhML-J",
-      "A2-desktop ws://localhost:50676/_next/webpack-hmr?id=OtJLjEgre4qQlgBTinewL",
-      "A2-desktop ws://localhost:50676/_next/webpack-hmr?id=LNkbEW_7UZs-ZtUAkGdOz",
-      "A3-desktop ws://localhost:50676/_next/webpack-hmr?id=Dfz8uv7Oz0S_ShNCF5uIh",
-      "A3-desktop ws://localhost:50676/_next/webpack-hmr?id=sak_O1CMYuJ5-3VEOY0G2",
-      "A4-desktop ws://localhost:50676/_next/webpack-hmr?id=IzJIySW3p0j2itUFX-U8t",
-      "A4-desktop ws://localhost:50676/_next/webpack-hmr?id=QoSlLCI2HXaRrYt4IL6Gk",
-      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=ziuoXl7yvvrXnPITik_63",
-      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=AwMGF4eXVKtSJ8HPBLuhX",
-      "A5-desktop ws://localhost:50676/_next/webpack-hmr?id=lu4geEvztyf5Yd0qCQeFL",
-      "A6-desktop ws://localhost:50676/_next/webpack-hmr?id=cpBn0yQwglcYSPWZgbkVQ",
-      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=u9rZV5YX3dub0d_1yfN2h",
-      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=qYGi_FwVaKqncHXTbESRy",
-      "A7-desktop ws://localhost:50676/_next/webpack-hmr?id=PtMfZJVTRx0178rmBFcAM",
-      "B-desktop ws://localhost:50676/_next/webpack-hmr?id=InEfY11TZ8p_stUAwSVJp",
-      "B-desktop ws://localhost:50676/_next/webpack-hmr?id=ozHjxLWW9lNY53psr4Gib",
-      "C-desktop ws://localhost:50676/_next/webpack-hmr?id=xgEoCkExITfuL11ODBDoe",
-      "D-desktop ws://localhost:50676/_next/webpack-hmr?id=cYEaaQCkog64Uap6KbVW1",
-      "D-desktop ws://localhost:50676/_next/webpack-hmr?id=eu8aL4rf77xdG5qc4JkUc",
-      "E-desktop ws://localhost:50676/_next/webpack-hmr?id=0wr9scGE7aj_3gJjfZbyq",
-      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=BR-XDvsK5K7L-uacSMlpA",
-      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=5MgfiY6s7xArAdNyeQ6KE",
-      "A1-phone ws://localhost:50676/_next/webpack-hmr?id=JlMC9murKwcDE36eLkEXS",
-      "A2-phone ws://localhost:50676/_next/webpack-hmr?id=1haanqKMJRoKSoZWJhJWy",
-      "A2-phone ws://localhost:50676/_next/webpack-hmr?id=Z4M-5Vs9yyxvWZCc9R21J",
-      "A3-phone ws://localhost:50676/_next/webpack-hmr?id=t7CvWTMScakJCqPw9wWnd",
-      "A3-phone ws://localhost:50676/_next/webpack-hmr?id=3EHxBJEo92gpTZHdd-CE-",
-      "A4-phone ws://localhost:50676/_next/webpack-hmr?id=RiGoqDGCh_nxNbXoWps_l",
-      "A4-phone ws://localhost:50676/_next/webpack-hmr?id=PKGRhozCsJsmV_6dgVlUw",
-      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=g4FxX3yvjvULV3T6Bi13-",
-      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=2CBExcrf-rI1IWtst4uzv",
-      "A5-phone ws://localhost:50676/_next/webpack-hmr?id=7LrB_z93eDrz_kei0vesA",
-      "A6-phone ws://localhost:50676/_next/webpack-hmr?id=A-zhct8RTKEzid45UhtS7",
-      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=rA5QWRdSL_uQYx92ofQV2",
-      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=ZaVT-P6uUoNSENPbGh54g",
-      "A7-phone ws://localhost:50676/_next/webpack-hmr?id=mXTP82uX781L-T0Vf8ogp",
-      "B-phone ws://localhost:50676/_next/webpack-hmr?id=odZdksTwR_kUlu6QjvfJC",
-      "B-phone ws://localhost:50676/_next/webpack-hmr?id=3BqsdiJsvAUpzHBE120RG",
-      "C-phone ws://localhost:50676/_next/webpack-hmr?id=YkxPrg-eiey8Crc9mSdBE",
-      "D-phone ws://localhost:50676/_next/webpack-hmr?id=Veev7otfHq7CM6qHZioLq",
-      "D-phone ws://localhost:50676/_next/webpack-hmr?id=Rxc4V7RFeAZdG-dRLiG1J",
-      "E-phone ws://localhost:50676/_next/webpack-hmr?id=YmAwY18aIdAYrJE-sSRVF"
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=lLyaJwlDfxo7_1HgNfHwG",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=OMbNG5usgyQX5sN3Dz7_r",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=u6JZEkOTY7P7k3YoIWe7m",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=6Mgcume4mmba_1Ls0Ukms",
+      "warm-up ws://localhost:51816/_next/webpack-hmr?id=mBaJG8IA7AAlgkqb6_UMR",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=CiFTG7AQIcEaZTFl4gydC",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=W2L16LrbcCFTYizHmKue-",
+      "A1-desktop ws://localhost:51816/_next/webpack-hmr?id=41V5g2eqxgwJQJstYkFV0",
+      "A2-desktop ws://localhost:51816/_next/webpack-hmr?id=o-hcfGMXcmgfSpj9MO7xz",
+      "A2-desktop ws://localhost:51816/_next/webpack-hmr?id=qroNxAvB68dMF2LF78_3G",
+      "A3-desktop ws://localhost:51816/_next/webpack-hmr?id=CaE0Odc0B4jusEfiyBY7X",
+      "A3-desktop ws://localhost:51816/_next/webpack-hmr?id=SnzZU_8TcKjEluJ05bdl5",
+      "A4-desktop ws://localhost:51816/_next/webpack-hmr?id=CtCBnwR0mmGRu_fD-66td",
+      "A4-desktop ws://localhost:51816/_next/webpack-hmr?id=O0AvcC20Aftf_TcR3qgRh",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=5HM58WRbOq1wrYxPRETrc",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=p2nsG9By2a6A4pdfPqvdm",
+      "A5-desktop ws://localhost:51816/_next/webpack-hmr?id=wzz6kJsIpN1BBmAFAFGMe",
+      "A6-desktop ws://localhost:51816/_next/webpack-hmr?id=5CUv8RqTuubou4HMc5nLI",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=d6l0Tj7X7jIoJFI2iuLbj",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=hhpKlZLz6kEyXNqYpvtwe",
+      "A7-desktop ws://localhost:51816/_next/webpack-hmr?id=gKNtfLwh7Rvv7UpXRZLjK",
+      "B-desktop ws://localhost:51816/_next/webpack-hmr?id=eidmod_TCw9Z6otu9d1lM",
+      "B-desktop ws://localhost:51816/_next/webpack-hmr?id=MM0DGGwgqryGZcrLnjvaO",
+      "C-desktop ws://localhost:51816/_next/webpack-hmr?id=5FKu0UYp0pxiplqbqe70a",
+      "D-desktop ws://localhost:51816/_next/webpack-hmr?id=PVIdn63TThwLEdnl6kx_4",
+      "D-desktop ws://localhost:51816/_next/webpack-hmr?id=L0gintzxLV1cJsTuWzmoB",
+      "E-desktop ws://localhost:51816/_next/webpack-hmr?id=7riSoiohkCMQcp2bgxj0T",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=-df70_RlyOQXViQ4XgTC4",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=CsqHOaE1OJv9BgmQCuYtL",
+      "A1-phone ws://localhost:51816/_next/webpack-hmr?id=02Y0rS0uDIYXen6Fo2rKk",
+      "A2-phone ws://localhost:51816/_next/webpack-hmr?id=VdhBkfzNKVuCpqwJ1JsWN",
+      "A2-phone ws://localhost:51816/_next/webpack-hmr?id=T0wn0Wea6xKEH617QvOi-",
+      "A3-phone ws://localhost:51816/_next/webpack-hmr?id=kkPn18RC9Nq6qDeqJPGl7",
+      "A3-phone ws://localhost:51816/_next/webpack-hmr?id=P45cFYZO6hLlN9ffH3JRr",
+      "A4-phone ws://localhost:51816/_next/webpack-hmr?id=FIOQxFPbdTlAD_RYeNv5v",
+      "A4-phone ws://localhost:51816/_next/webpack-hmr?id=n_2xmSEnANgx5rvIy7INv",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=vaYxUyjGMKvyldEs4ZGVg",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=Tzr4so4EZjNGtIg6DC2u4",
+      "A5-phone ws://localhost:51816/_next/webpack-hmr?id=xLZ8jt-KZvx4QO9Su4EET",
+      "A6-phone ws://localhost:51816/_next/webpack-hmr?id=XrVKFcUh93xOkAS2lAycp",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=10Av1MbkyU8cga2bbYu3d",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=hQ2o6GyrPbDdBGzYI8ImR",
+      "A7-phone ws://localhost:51816/_next/webpack-hmr?id=89XSybY5P77R6ooBTfw68",
+      "B-phone ws://localhost:51816/_next/webpack-hmr?id=AY3NI5BRTqVh2FUprKgJo",
+      "B-phone ws://localhost:51816/_next/webpack-hmr?id=FahjbMzUMt7fBD8fEeROE",
+      "C-phone ws://localhost:51816/_next/webpack-hmr?id=Pk37x5gCtFa9z7YIo3KPO",
+      "D-phone ws://localhost:51816/_next/webpack-hmr?id=Vry6N0DJ_R9miwx67erEQ",
+      "D-phone ws://localhost:51816/_next/webpack-hmr?id=89jK2v4zvFxqprF_TJk0U",
+      "E-phone ws://localhost:51816/_next/webpack-hmr?id=eMYsTCHNzn99UMHb-2H2w"
     ],
     "checkApiOutbound": {
       "blocked": [],
@@ -3174,15 +3153,15 @@
     "checkApiUnservedPaths": [
       {
         "key": "GET /socket.io/",
-        "count": 55
-      },
-      {
-        "key": "GET /api/chat/active",
-        "count": 49
+        "count": 56
       },
       {
         "key": "GET /api/knowledge-activity",
         "count": 48
+      },
+      {
+        "key": "GET /api/chat/active",
+        "count": 49
       },
       {
         "key": "GET /api/voice/outcomes",
@@ -3190,30 +3169,30 @@
       },
       {
         "key": "GET /api/board-state",
-        "count": 48
+        "count": 47
       },
       {
-        "key": "GET /api/groundrules-labeling/tasks/7ce173f5-247c-4f5b-ac53-a01a4e57a1b4",
+        "key": "GET /api/groundrules-labeling/tasks/f21bbf3b-aac7-4e9a-9767-d8f3be1b67e4",
         "count": 10
       },
       {
-        "key": "GET /api/ag/events",
-        "count": 5
+        "key": "GET /api/ai/chat/activity",
+        "count": 8
       },
       {
-        "key": "GET /api/ai/chat/activity",
-        "count": 7
+        "key": "GET /api/ingestion-control/topic-map",
+        "count": 5
       },
       {
         "key": "GET /api/local-queue/work",
         "count": 3
       },
       {
-        "key": "GET /api/ingestion-control/topic-map",
+        "key": "GET /api/notes",
         "count": 4
       },
       {
-        "key": "GET /api/notes",
+        "key": "GET /api/ag/events",
         "count": 4
       },
       {
@@ -3237,11 +3216,11 @@
   },
   "pageErrors": [],
   "evalErrors": [],
-  "finishedAt": "2026-12-11T03:49:29.070Z",
+  "finishedAt": "2026-12-11T04:18:09.971Z",
   "checks": {
     "passed": 641,
     "failed": 0
   },
   "failures": [],
-  "requestCount": 2066
+  "requestCount": 2064
 }
