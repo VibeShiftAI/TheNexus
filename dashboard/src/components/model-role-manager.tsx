@@ -148,7 +148,9 @@ export function ModelRoleManager({ compact = false }: { compact?: boolean }) {
                             <div key={r.role} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded border border-slate-800 bg-slate-950/40 px-2 py-1.5" data-role-row={r.role}>
                                 <div className="min-w-0 flex-[1_1_10rem]" data-role-name>
                                     <div className="truncate text-xs font-medium text-slate-200">{r.role}</div>
-                                    <div className="truncate text-[11px] text-slate-500" data-role-resolved>
+                                    {/* Wraps rather than cutting off: a CLI lane label ("CLI lane · antigravity ·
+                                        gemini-4-neon · high thinking") leaves no room on a phone for the description. */}
+                                    <div className="break-words text-[11px] text-slate-500" data-role-resolved>
                                         → {resolved}
                                         {r.description ? ` · ${r.description}` : ""}
                                     </div>

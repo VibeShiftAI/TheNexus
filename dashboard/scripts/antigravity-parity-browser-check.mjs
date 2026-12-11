@@ -53,7 +53,8 @@
  *      Every Model Control card icon keeps its 22 px size beside its text.
  *   A3 Call-site Roles: morning.rank on cli:antigravity/gemini-4-neon at high;
  *      with both selects showing, nothing sticks out of the row and the role
- *      name is drawn whole; the role keeps its description through the saves.
+ *      name is drawn whole; the role keeps its description through the saves,
+ *      and the resolved line wraps so the lane and description show whole.
  *   A4 Model ladder: every position marked as on its starting assignment
  *      while no ladder is saved; position 4 first choice on Antigravity, with
  *      Automatic behind it naming the newest version of the model the
@@ -975,6 +976,10 @@ async function main() {
       check(!!out.roleRow && out.roleRow.outside.length === 0, L("A3: the role row's name, resolved line and both selects lie inside the row"), JSON.stringify(out.roleRow));
       check(!!out.roleRow?.name && out.roleRow.name.text === role && out.roleRow.name.width > 0 && out.roleRow.name.fits,
         L(`A3: the role name ${role} is drawn whole next to its selects`), JSON.stringify(out.roleRow?.name));
+      // The resolved line carries the lane and the description; it wraps on a phone rather than ending in an ellipsis.
+      out.resolvedLine = (await rowFit(ROLE_ROW(role), `row.querySelector("[data-role-resolved]")`))?.name ?? null;
+      check(!!out.resolvedLine && out.resolvedLine.fits && out.resolvedLine.text.includes(resolvedLine) && out.resolvedLine.text.includes(initial.role.description),
+        L("A3: the resolved line and the description are drawn whole, not cut off"), JSON.stringify(out.resolvedLine));
       await still(vp, "A3", "role-morning-rank", ROLE_ROW(role));
       await reload();
       check(await until(`${ROLE_MODEL(role)}?.value === ${q(AGY_KEY)} && ${ROLE_LEVEL(role)}?.value === "high" && (${ROLE_ROW(role)}?.querySelector("[data-role-resolved]")?.textContent || "").includes(${q(resolvedLine)})`),
