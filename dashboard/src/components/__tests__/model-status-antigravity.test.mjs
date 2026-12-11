@@ -171,6 +171,9 @@ test('the Antigravity card names each model\'s positions and quota, and a held q
         assert.match(opus, /quota not fully read/);
         assert.match(opus, /Last quota check unavailable\. Runs are still admitted\./);
         assert.match(opus, /agy usage --json/);
+        // A line may end after the command's "--" ("agy usage --" then "json"), so the command is one unbreakable piece.
+        const command = card.querySelector('[data-antigravity-model="claude-opus-5-5"] code');
+        assert.deepEqual([command?.textContent, command?.classList.contains('whitespace-nowrap')], ['agy usage --json', true]);
         assert.match(opus, /run that command in a terminal to see what it reports/);
 
         // One agy model held, none on Claude Code or Codex.

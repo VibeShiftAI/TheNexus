@@ -240,7 +240,7 @@ function AntigravityCard({
                             {!m.quotaHeld && m.quotaNote && (
                                 <div className="mt-0.5 text-amber-200/80">
                                     <ModelIdsWhole text={m.quotaNote} ids={ids} />. Runs are still admitted. Praxis reads this quota with{" "}
-                                    <code className="font-mono text-[10px]">agy usage --json</code> every {status.quotaRereadSeconds} seconds; if
+                                    <code className="whitespace-nowrap font-mono text-[10px]">agy usage --json</code> every {status.quotaRereadSeconds} seconds; if
                                     this stays, run that command in a terminal to see what it reports.
                                 </div>
                             )}
