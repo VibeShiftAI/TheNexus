@@ -1105,6 +1105,24 @@ async function main() {
       check(rowText.includes(neon?.label || "Gemini 4 Neon") && rowText.includes("position 4") && rowText.includes("quota not fully read")
         && rowText.includes(`${quotaNote}. Runs are still admitted.`) && rowText.includes("run that command in a terminal"),
         L("A6: the agy model row names the model, its position, that its quota was not fully read and what to run"), rowText);
+      // The row names the model by id twice, beside its name and in Praxis's note, and a browser may end a line after
+      // any hyphen in an id ("gemini-4-" then "neon"). Each place the id is drawn is measured: its boxes share one line.
+      const idLines = await evalJs(`(() => {
+        const id = "gemini-4-neon", lines = [];
+        const walker = document.createTreeWalker(${row}, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (let at = node.data.indexOf(id); at >= 0; at = node.data.indexOf(id, at + 1)) {
+            const range = document.createRange();
+            range.setStart(node, at);
+            range.setEnd(node, at + id.length);
+            lines.push(new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size);
+          }
+        }
+        return lines;
+      })()`);
+      out.modelIdLines = idLines;
+      check(idLines?.length === 2 && idLines.every((n) => n === 1), L("A6: the agy model's id is drawn on one line in both places the row names it"),
+        `lines per place: ${JSON.stringify(idLines)}`);
       await still(vp, "A6", "model-status-antigravity", card);
       const gap = `document.querySelector("[data-quota-gap]")`;
       need(await until(`!!${gap}`), L("A6: the usage panel shows the Antigravity quota note"));
