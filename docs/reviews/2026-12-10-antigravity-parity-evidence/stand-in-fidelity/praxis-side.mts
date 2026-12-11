@@ -33,15 +33,18 @@ const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api
 let saveError: string | null = null;
 if (process.env.PRAXIS_LADDER_SAVE) {
   const saved = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: process.env.PRAXIS_LADDER_SAVE });
-  const reply = await saved.json() as { error?: string };
-  if (saved.status === 400) saveError = reply.error ?? "";
-  else if (!saved.ok) throw new Error(`Praxis's ladder save answered ${saved.status}: ${JSON.stringify(reply)}`);
+  // The body is read as text first: Express answers an error the route does not handle with an HTML page, and that
+  // page, with its status, is the error to report, not a JSON parse failure.
+  const body = await saved.text();
+  const reply = (() => { try { return JSON.parse(body) as { error?: unknown }; } catch { return null; } })();
+  if (saved.status === 400 && typeof reply?.error === "string") saveError = reply.error;
+  else if (!saved.ok) throw new Error(`Praxis's ladder save answered ${saved.status}: ${body}`);
 }
 
 meters.recordAntigravityProbeFailure(Date.now() - 60_000);
 
 const read = await fetch(url);
-if (!read.ok) throw new Error(`Praxis's ladder read answered ${read.status}`);
+if (!read.ok) throw new Error(`Praxis's ladder read answered ${read.status}: ${await read.text()}`);
 const ladderReply = await read.json();
 await new Promise<void>((resolve) => server.close(() => resolve()));
 
