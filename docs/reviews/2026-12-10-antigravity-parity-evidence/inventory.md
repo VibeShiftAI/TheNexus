@@ -50,7 +50,7 @@ Wherever Nexus lets the operator choose between Claude Code and Codex, it also o
 - **Reopens.** A dispatch is an action, not a setting. Its run appears in the console's run list with the CLI and the model the run reported, or "model not recorded" (f81ddc8c).
 - **Reaches agy.** `src/executors/antigravity-cli.ts:968-976` resolves the picked display name against the registry, and `:324` passes it as `--model`. No `--effort` is sent: the level is in the name. `tests/antigravity_ladder_process.test.ts:123` (fadcc7004) dispatches "Claude Opus 5.5 (High)" and reads exactly that after `--model` in the stand-in agy's arguments.
 - **Added by this task.**
-  - A note when the agy list is stale or missing (f81ddc8c, `dispatch-console.tsx:712`), from the list state `useExecutorModelOptions` gives each CLI (fbcee125).
+  - A note when the agy list is stale or missing (f81ddc8c, `dashboard/src/components/task-view/dispatch-console.tsx:712`), from the list state `useExecutorModelOptions` gives each CLI (fbcee125).
   - Run rows that name the CLI and the model (f81ddc8c).
   - For an agy run, a note in place of the follow-up box that says why and what to do instead (f81ddc8c; its reason corrected in d30d5a7f). Praxis takes follow-up replies only for Claude Code and Codex runs (`FOLLOW_UP_EXECUTORS`, `src/executors/follow-up.ts:60`), and its follow-up route refuses any other executor (`src/routes/dispatch.ts:330-333`). The words of that refusal, and the comment at `src/executors/follow-up.ts:20`, say the agy CLI has no session resume; that is out of date, since Praxis's council continues agy conversations with `agy --conversation` (`src/council/cli-seat.ts:877`, `:1029`). Both are Praxis main's, unchanged by this task.
 - **Tests.** `dispatch-console-antigravity-runs.test.mjs`, `dashboard/src/hooks/__tests__/use-executor-models.test.mjs`.
@@ -76,7 +76,7 @@ Wherever Nexus lets the operator choose between Claude Code and Codex, it also o
 - **Status.** Already offered. `CHAT_BACKENDS` (`dashboard/src/lib/model-control.ts:202`) is claude-code, codex, antigravity, off, the same list as Praxis `src/chat-cli-session.ts:109`.
 - **Model and level.** `antigravityModel` comes from the agy list. Thinking choices come from `agyChatThinkingTiers` (`server/routes/model-control.js:146`): only Default for a model picked with its level, otherwise Default plus the levels the model lists.
 - **Saves through.** `PUT /api/model-control/chat-config` (`server/routes/model-control.js:564`). Praxis reads the chat executor and the chat model through 60-second caches (`src/chat-cli-session.ts:165`, `:256`), so a change applies from the first turn after its cached copy runs out, within a minute. Both views say so ("Applies on the next chat turn", `dashboard/src/lib/chat-config-store.ts:76`).
-- **Reopens.** `GET /api/model-control/chat-config` (`:555`). A change in either view repaints the other.
+- **Reopens.** `GET /api/model-control/chat-config` (`server/routes/model-control.js:555`). A change in either view repaints the other.
 - **Reaches agy.** `src/chat-cli-session.ts:3057` calls the agy runner, `runAgyTurn` (`src/executors/agy-turn.ts:77` resolves the model, `:94` passes `--model`, `:95` sends no `--effort` for a pinned variant). Default sends no level; `resolveAgyModelSelection` (`src/models/registry.ts:469`) then picks Medium, or the nearest lower level the model lists, or else its lowest level (`fitEffort`, `:185`).
 - **Added by this task.**
   - On Model Control, the Antigravity default section says it also serves Antigravity chat unless chat settings name a model (`dashboard/src/app/model-control/page.tsx:821`; fe6dbbb4, which changed only that page).
@@ -271,19 +271,20 @@ Wherever Nexus lets the operator choose between Claude Code and Codex, it also o
   - Nexus a7eedff7 brought the stand-in in line with what the review found. Before it, the stand-in's ladder began as a saved one, so no position was marked as on its starting assignment; it took a save naming only some positions; its agy row had no quota note where Praxis shows one; and its seat list put Claude Code first and left out the older models Praxis offers (Fable 5.1, Opus 5). Nexus d5d084ce had earlier matched its Automatic fallbacks, its reason for a missing one, and its Model Status rows.
   - Not modelled: runs recorded today (the board has no "ran today" rows, and the token figures are synthetic), a quota reading agy did report, the installed CLI versions Praxis checks a model against, and Praxis routes the checked pages do not call.
 - **Widths.** 1440x900 for desktop and 390x844 for phone, where the Android app shows these same pages.
-- **Result.** 2026-12-10 22:44 to 22:45 UTC: 491 checks passed and 0 failed, with 50 stills, each taken with the stylesheet applied and none taken again (`browser/check-output.txt`; every request is in `browser/requests.txt`). The run's tree was head 8c519101 with uncommitted changes (`provenance` in `browser/report.json`), committed since as Nexus 5a0d67ea and d5d084ce; the committed files are the ones that ran.
+- **Result.** 2026-12-11 00:33:30 to 00:34:41 UTC: 553 checks passed and 0 failed, with 50 stills, each taken with the stylesheet applied and none taken again (`browser/check-output.txt`; every request is in `browser/requests.txt`). The run's tree was Nexus 819fd5ae with no uncommitted changes (`provenance` in `browser/report.json`).
 - **Stills.** Each still's subject lies inside the window, and the sticky page header covers no part of its top edge: a subject centred under the header is moved below it first. The run history still also shows the row header that names the run (`inside` and `uncovered` per still in `browser/report.json`).
+- **Nothing painted over a subject.** On a grid of 9 by 5 points laid 2 px inside each still's subject, no fixed or sticky element (the page header, the docks) is on top at any point. A point beyond the subject's rounded corners is not part of it, so it is listed rather than counted (`clear` per still in `browser/report.json`). Step D shows the check finds what does cover a subject: a transparent fixed probe planted over the left half of the header chat dialog is named over 23 of the 45 points, the count its 8 px corners leave, and without the probe nothing is named.
 - **Steps**, each at both widths:
   - A1, the agent backend with Antigravity as primary, then as fallback (entry 4).
   - A2, the Antigravity default model, and every Model Control card icon at its 22 px (entries 4 and 5).
-  - A3, a call-site role on an agy model at a level, kept across a reload, with the role name drawn whole (entry 9).
-  - A4, ladder position 4 on Antigravity, with Automatic naming the newest version of the model the position starts on (Opus 5.5, the newest Opus the registry copy lists), saved through the relay and kept (entry 6).
+  - A3, a call-site role on an agy model at a level, kept across a reload, with the role name drawn whole and its description kept through both saves (entry 9).
+  - A4, ladder position 4 on Antigravity, with Automatic naming the newest version of the model the position starts on (Opus 5.5, the newest Opus the registry copy lists), saved through the relay and kept (entry 6). Before the save every position says it runs its starting assignment; after it none does, since a save writes all five.
   - A5, an Antigravity council seat and aggregator, and the warning for a free aggregator (entry 8).
-  - A6, the Antigravity card on Model Status and the usage panel's quota gap (entries 7 and 13).
+  - A6, the Antigravity card on Model Status, with the quota note Praxis writes when its last `agy usage --json` read failed and what to run, and the usage panel's quota gap (entries 7 and 13).
   - A7, the stale list note: one per card, none when the list is fresh, and its refresh command wrapping only at a space or after a slash (actionable states).
-  - B, the task page's dispatch bar, run history and QA review (entries 1, 11 and 12).
+  - B, the task page's dispatch bar, run history (with the note on why an agy run takes no follow-up reply) and QA review (entries 1, 11 and 12).
   - C, a morning plan slot moved to Antigravity and approved (entry 2).
-  - D, the chat settings and the header control (entry 3).
+  - D, the chat settings and the header control, and the overlay check's planted probe (entry 3).
   - E, the Ops run's model line and the Antigravity arbiter pin (entries 8 and 12).
 - **Not exercised here.** The agy process itself: the Praxis process tests named in entries 1, 6 and 9 start a stand-in agy and read its arguments. Also the real Praxis, which its own tests cover, the Mac and Android app shells, which host these pages, and Cloudflare Access.
 

@@ -1,0 +1,641 @@
+[warm-up] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warm-up] console.log: [HMR] connected
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=960kupa7>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[warm-up] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949215610>
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 1403ms
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 98ms
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=962damvk>
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warm-up] console.log: [HMR] connected
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=962p5en6>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[warm-up] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949218351>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949218382>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949218382>
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 816ms
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 122ms
+[warm-up] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warm-up] console.log: [HMR] connected
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=9641f7g6>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[warm-up] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949220091>
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 1953ms
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 179ms
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=965vowbo>
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warm-up] console.log: [HMR] connected
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=966ka0yi>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[warm-up] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/stats>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ingestion-control/topic-map>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/llm-log?hours=1>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/notes?_cb=1796949223420>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949223420>
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.log: [Fast Refresh] done in 177ms
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ag/events?limit=40&_cb=1796949223420>
+[warm-up] console.warning: [Recent Activity] 2026-12-11T00:33:43.957Z GET /api/ag/events?limit=40 (HTTP 404)
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[warm-up] console.log: [Fast Refresh] done in 295ms
+[warm-up] console.log: [Fast Refresh] rebuilding
+[warm-up] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warm-up] console.log: [HMR] connected
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=967w6tkx>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[warm-up] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[warm-up] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949225098>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/local-queue/work?_cb=1796949225098>
+[warm-up] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-desktop] console.log: [HMR] connected
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=968t69ab>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949226275>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-desktop] console.log: [HMR] connected
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=969v3l6p>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949227640>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-desktop] console.log: [HMR] connected
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96avrdu2>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949228961>
+[A2-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A2-desktop] console.log: [HMR] connected
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96befcoq>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A2-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A2-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949229633>
+[A2-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A2-desktop] console.log: [HMR] connected
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96c9i8as>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A2-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A2-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A2-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949230751>
+[A3-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A3-desktop] console.log: [HMR] connected
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96csl3zf>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A3-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A3-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949231439>
+[A3-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A3-desktop] console.log: [HMR] connected
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96dvfogq>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A3-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A3-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949232837>
+[A3-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A4-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A4-desktop] console.log: [HMR] connected
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96edvbc6>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A4-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A4-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949233500>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A4-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A4-desktop] console.log: [HMR] connected
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96f8fv0q>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A4-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A4-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949234600>
+[A4-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A5-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-desktop] console.log: [HMR] connected
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96fr5de0>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949235276>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A5-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-desktop] console.log: [HMR] connected
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96gk08qi>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949236313>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A5-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-desktop] console.log: [HMR] connected
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96i28p25>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949238266>
+[A5-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A6-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A6-desktop] console.log: [HMR] connected
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96ikefe7>
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A6-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A6-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949238920>
+[A6-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-desktop] console.log: [HMR] connected
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96jskm6r>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949240510>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-desktop] console.log: [HMR] connected
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96kc0bd2>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949241209>
+[A7-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-desktop] console.log: [HMR] connected
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96ly7cjt>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949243305>
+[B-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[B-desktop] console.log: [HMR] connected
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96mkzgf4>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[B-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[B-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949244120>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949244142>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949244142>
+[B-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[B-desktop] console.log: [HMR] connected
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96ogjkim>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[B-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[B-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949246552>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949246577>
+[B-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949246577>
+[C-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[C-desktop] console.log: [HMR] connected
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96pbpsn3>
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[C-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[C-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[C-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949247678>
+[D-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[D-desktop] console.log: [HMR] connected
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96q7kzhc>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[D-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/stats>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ingestion-control/topic-map>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/llm-log?hours=1>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[D-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/notes?_cb=1796949248876>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949248876>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ag/events?limit=40&_cb=1796949248876>
+[D-desktop] console.warning: [Recent Activity] 2026-12-11T00:34:08.923Z GET /api/ag/events?limit=40 (HTTP 404)
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949249053>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949249053>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949249054>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949249054>
+[D-desktop] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-desktop] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-desktop] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-desktop] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-desktop] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/presence/client-activity>
+[D-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[D-desktop] console.log: [HMR] connected
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96s0nqfj>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[D-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/stats>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ingestion-control/topic-map>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/llm-log?hours=1>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[D-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/notes?_cb=1796949251218>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949251218>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ag/events?limit=40&_cb=1796949251218>
+[D-desktop] console.warning: [Recent Activity] 2026-12-11T00:34:11.248Z GET /api/ag/events?limit=40 (HTTP 404)
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949251404>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949251404>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949251404>
+[D-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949251404>
+[E-desktop] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[E-desktop] console.log: [HMR] connected
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96sk9s3f>
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[E-desktop] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[E-desktop] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949251890>
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/local-queue/work?_cb=1796949251890>
+[E-desktop] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-phone] console.log: [HMR] connected
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96tkefqs>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949253176>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-phone] console.log: [HMR] connected
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96ue8k2h>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949254249>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A1-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A1-phone] console.log: [HMR] connected
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96valj2q>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A1-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A1-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949255414>
+[A1-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A2-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A2-phone] console.log: [HMR] connected
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96vv5nxq>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A2-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A2-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949256154>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A2-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A2-phone] console.log: [HMR] connected
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96wtbk8b>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A2-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A2-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A2-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949257383>
+[A3-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A3-phone] console.log: [HMR] connected
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96xaclua>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A3-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A3-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949257998>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A3-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A3-phone] console.log: [HMR] connected
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96yb4rit>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A3-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A3-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949259322>
+[A3-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A4-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A4-phone] console.log: [HMR] connected
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96yqqm9h>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A4-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A4-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949259883>
+[A4-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A4-phone] console.log: [HMR] connected
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=96zlrua5>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A4-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A4-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A4-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949261000>
+[A5-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-phone] console.log: [HMR] connected
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=970iodsj>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949262186>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A5-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-phone] console.log: [HMR] connected
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=971iu6i0>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949263488>
+[A5-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A5-phone] console.log: [HMR] connected
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=972mzz9o>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A5-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A5-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949264932>
+[A5-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A6-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A6-phone] console.log: [HMR] connected
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=9735d6i8>
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A6-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A6-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A6-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949265594>
+[A7-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-phone] console.log: [HMR] connected
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=974il4fu>
+[A7-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949267366>
+[A7-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-phone] console.log: [HMR] connected
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=9759yncq>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949268351>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[A7-phone] console.log: [HMR] connected
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=9775dlx4>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[A7-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[A7-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[A7-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949270778>
+[B-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[B-phone] console.log: [HMR] connected
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=977tvtdk>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[B-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[B-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949271656>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949271679>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949271679>
+[B-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[B-phone] console.log: [HMR] connected
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=979s35o8>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[B-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[B-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949274184>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949274205>
+[B-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/groundrules-labeling/tasks/34b356d4-7df8-48be-9ca8-2c575fe29318?_cb=1796949274206>
+[C-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[C-phone] console.log: [HMR] connected
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=97andaxk>
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[C-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[C-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[C-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949275313>
+[D-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[D-phone] console.log: [HMR] connected
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=97bkuap5>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[D-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/stats>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ingestion-control/topic-map>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/llm-log?hours=1>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[D-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/notes?_cb=1796949276570>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949276570>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ag/events?limit=40&_cb=1796949276570>
+[D-phone] console.warning: [Recent Activity] 2026-12-11T00:34:36.602Z GET /api/ag/events?limit=40 (HTTP 404)
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949276774>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949276774>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949276774>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949276774>
+[D-phone] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-phone] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-phone] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-phone] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-phone] log.verbose (recommendation): [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o <http://localhost:65467/>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/presence/client-activity>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=97czxm8t>
+[D-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[D-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[D-phone] console.log: [HMR] connected
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=97djhblr>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[D-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ingestion-control/topic-map>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/stats>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/llm-log?hours=1>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[D-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/notes?_cb=1796949279113>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949279113>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ag/events?limit=40&_cb=1796949279113>
+[D-phone] console.warning: [Recent Activity] 2026-12-11T00:34:39.138Z GET /api/ag/events?limit=40 (HTTP 404)
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949279399>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949279399>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/settings/project-keys?_cb=1796949279399>
+[D-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/tabs?all=1&_cb=1796949279399>
+[E-phone] console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[E-phone] console.log: [HMR] connected
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/socket.io/?EIO=4&transport=polling&t=97e4ethc>
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:4000/api/chat/active?mode=praxis&limit=30>
+[E-phone] console.warning: [CortexProvider] Failed to load chat history from server: Error: HTTP 404
+    at loadActiveConversation (webpack-internal:///(app-pages-browser)/./src/components/cortex-provider.tsx:200:40)
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/ai/chat/activity>
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/knowledge-activity>
+[E-phone] console.warning: [CortexProvider] WebSocket connection failed: xhr poll error
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/voice/outcomes>
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/board-state?_cb=1796949279826>
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/local-queue/work?_cb=1796949279827>
+[E-phone] log.error (network): Failed to load resource: the server responded with a status of 404 (Not Found) <http://localhost:65467/api/praxis/voice-status>
