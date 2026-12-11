@@ -8,6 +8,8 @@
 import { Component, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "@/components/section-collapse";
 
 export type HudAccent = "cyan" | "purple" | "amber" | "teal" | "pink" | "emerald" | "red";
 
@@ -89,6 +91,7 @@ export function HudPanel({
   headerRight,
   className = "",
   activity = "idle",
+  collapse,
   children,
 }: {
   icon: ReactNode;
@@ -97,9 +100,12 @@ export function HudPanel({
   headerRight?: ReactNode;
   className?: string;
   activity?: "idle" | "active";
+  /** Opt-in: the project page passes one to make the panel collapse to its header. Without it the panel renders as it always has. */
+  collapse?: SectionCollapse;
   children: ReactNode;
 }) {
   const a = ACCENTS[accent];
+  const collapsed = collapse?.collapsed ?? false;
   return (
     <div data-activity={activity} className={`hud-scanlines relative rounded-lg border border-slate-800 bg-slate-900/40 p-4 transition-[border-color,box-shadow] duration-700 ${activity === "active" ? "module-live" : ""} ${className}`}>
       {/* top hairline glow */}
@@ -107,15 +113,16 @@ export function HudPanel({
         className={`pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${a.hairline}`}
       />
       <CornerBrackets accent={accent} />
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      <div className={`${collapsed ? "" : "mb-3 "}flex flex-wrap items-center gap-3`}>
         <div className="flex min-w-0 max-w-full items-center gap-2">
           <span className={a.text}>{icon}</span>
           <h3 className="truncate text-sm font-bold tracking-tight text-white">{title}</h3>
+          {collapse ? <SectionCollapseToggle collapse={collapse} /> : null}
         </div>
         <div className="flex-1" />
         {headerRight ? <div className="flex max-w-full flex-wrap items-center gap-2">{headerRight}</div> : null}
       </div>
-      {children}
+      {collapse ? <SectionCollapseBody collapse={collapse}>{children}</SectionCollapseBody> : children}
     </div>
   );
 }
