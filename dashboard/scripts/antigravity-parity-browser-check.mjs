@@ -31,14 +31,16 @@
  * repeat of a path already waited on is not waited on again). UI waits poll a
  * DOM condition once per animation frame under a deadline that fails the step;
  * a triggered request is awaited in the network log. Time limits here are
- * failure bounds only (AbortSignal.timeout), never waits. Before every layout
+ * failure bounds only (AbortSignal.timeout), never waits; one that runs out
+ * stops its step and counts as a failed check. Before every layout
  * read (a size, a line count, where an element sits) the page's stylesheet
  * must apply (needStyled). Before every still
  * the page's stylesheet must apply (window.__qa.css()) and stay the same while
  * the still is taken, and every running animation that ends (a transition, a
- * fade) must have finished, with none moving just after the capture; endless
- * ones (a spinner, a pulsing dot) are left running. Three tries, then a reload
- * and settle, then a failure.
+ * fade) must have finished, with none begun after that last look (a count of
+ * starts) and none moving just after the capture; endless ones (a spinner, a
+ * pulsing dot) are left running. Three tries, then a reload and settle, then
+ * three more, then a failure.
  * Every still is a real window (1440x900 at 1x, 390x844 at 2x with touch) with
  * its subject scrolled into view, and the subject's rect must lie inside it.
  * A subject centred under the sticky page header is moved down to clear it,
@@ -157,9 +159,14 @@ const check = (ok, label, detail) => {
   else failures.push(detail ? `${label} :: ${detail}` : label);
   return ok;
 };
-/** Ends the current step (the next step still runs). */
-class StepAbort extends Error {}
-const need = (ok, label, detail) => { if (!check(ok, label, detail)) throw new StepAbort(label); return true; };
+/** Ends the current step (the next step still runs). `recorded`: a failed check already says why the step stopped. */
+class StepAbort extends Error {
+  constructor(message, recorded = false) {
+    super(message);
+    this.recorded = recorded;
+  }
+}
+const need = (ok, label, detail) => { if (!check(ok, label, detail)) throw new StepAbort(label, true); return true; };
 process.on("unhandledRejection", (reason) => { check(false, "no unhandled promise rejection", scrub(reason?.stack || reason)); });
 
 /** A failure bound: rejects when `promise` has not settled within `ms`. Never used to wait. */
@@ -409,6 +416,24 @@ new MutationObserver((records) => {
   }
 }).observe(document, { subtree: true, childList: true });
 document.addEventListener("load", (e) => { if (e.target && e.target.nodeName === "LINK") window.__qaSheetEvents += 1; }, true);
+// Each animation that ends begun since this document started: a CSS transition (transitionrun), a CSS animation of
+// finite length (animationstart) or a Web Animation of finite length (Element.animate). One that begins and ends while
+// a still is taken is gone before the recount just after it, but it moves this count.
+window.__qaEndingStarts = 0;
+{
+  const ends = (a) => Boolean(a && a.effect) && Number.isFinite(a.effect.getComputedTiming().endTime);
+  document.addEventListener("transitionrun", () => { window.__qaEndingStarts += 1; }, true);
+  document.addEventListener("animationstart", (e) => {
+    const found = e.target && e.target.getAnimations ? e.target.getAnimations({ subtree: true }).find((a) => a.animationName === e.animationName) : null;
+    if (!found || ends(found)) window.__qaEndingStarts += 1;
+  }, true);
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    const a = animate.apply(this, args);
+    if (ends(a)) window.__qaEndingStarts += 1;
+    return a;
+  };
+}
 window.__qa = {
   /** The page's stylesheet links (each with whether it has loaded) and whether globals.css applies: its body rule
    *  gives the body the theme's background, which bare HTML does not have. The key changes with the document, the
@@ -436,21 +461,30 @@ const MOTION = `(() => { const running = document.getAnimations().filter((a) => 
   return { ending, endless: running.length - ending.length }; })`;
 /**
  * Waits for every running animation that ends to finish, then for a painted frame, and looks again, since a finished
- * one can set off the next. After 10 rounds that each found one running, it gives up and says so (`unsettled`).
+ * one can set off the next. `starts` is the page's count of animations that end begun so far, read at the last look,
+ * so the caller can tell whether one began after it. `unsettled` when they did not settle, with `why`: still running
+ * after 10 rounds, not finished within the 30 s bound, or not readable. Each of these lets the still be taken again.
  */
 async function motionSettled() {
   let waited = 0;
   let endless = 0;
   for (let round = 1; round <= 10; round += 1) {
-    const found = await bounded(evalJs(`(async () => { const m = ${MOTION}();
-      await Promise.all(m.ending.map((a) => a.finished.catch(() => null)));
-      return { ending: m.ending.length, endless: m.endless }; })()`), 30_000, "the running animations to finish");
+    let found;
+    try {
+      found = await bounded(evalJs(`(async () => { const m = ${MOTION}();
+        await Promise.all(m.ending.map((a) => a.finished.catch(() => null)));
+        return { ending: m.ending.length, endless: m.endless, starts: window.__qaEndingStarts }; })()`), 30_000, "the running animations to finish");
+    } catch (err) {
+      if (!(err instanceof StepAbort)) throw err;
+      return { waited, endless, rounds: round, unsettled: true, why: "the animations that end were not done within 30 s before it" };
+    }
+    if (!found || !Number.isFinite(found.starts)) return { waited, endless, rounds: round, unsettled: true, why: "the running animations could not be read before it" };
     await painted();
-    endless = found?.endless ?? endless;
-    if (!found?.ending) return { waited, endless, rounds: round, unsettled: !found };
+    endless = found.endless;
+    if (!found.ending) return { waited, endless, rounds: round, unsettled: false, starts: found.starts };
     waited += found.ending;
   }
-  return { waited, endless, rounds: 10, unsettled: true };
+  return { waited, endless, rounds: 10, unsettled: true, why: "animations that end were still running after 10 rounds before it" };
 }
 /** True once the page expression holds, checked once per animation frame; false when it has not held by the deadline. */
 async function until(expression, ms = LIMIT) {
@@ -575,7 +609,7 @@ const fakeEntries = async (since) => (await call(fixture.praxis, "GET", `/__log?
 
 // ── stills ──
 const report = { task: "f7c2a738", check: "Antigravity offered wherever Claude Code and Codex are", startedAt: new Date().toISOString(), steps: [], stills: [] };
-const styleLog = { retaken: [], reloaded: [], unstyled: [] };
+const styleLog = { retaken: [], reloaded: [], untaken: [] };
 let currentVp = null;
 /** The page's sticky or fixed header, if it has one; a still keeps its subject out from under it. */
 const STICKY_HEADER = `([...document.querySelectorAll("header")].find((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position)))`;
@@ -661,8 +695,9 @@ async function overlayControl(vp, stepId, targetExpr, name) {
 }
 /**
  * A still of the real window with `targetExpr` scrolled into view. The stylesheet must apply before and stay the
- * same while it is taken, and nothing that ends may be moving (motionSettled before it, MOTION just after it): three
- * tries, then a reload and settle, `restore` to rebuild the state, three more tries.
+ * same while it is taken, and nothing that ends may be moving (motionSettled before it, MOTION just after it) or begin
+ * in between (window.__qaEndingStarts): three tries, then a reload and settle, `restore` to rebuild the state once the
+ * stylesheet applies, three more tries.
  * The subject's rect must lie inside the window. A subject whose top edge sits under the sticky page header after
  * centring is moved down to just below it, and the still fails if the header still covers it, or if any fixed or
  * sticky element paints over any part of it (OVERLAYS_OVER). `opts.top` names an
@@ -695,15 +730,19 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
           overlays: [...own.over, ...shown.over], outside: [...own.outside, ...shown.outside] }; })()`);
       const shot = await send("Page.captureScreenshot", { format: "png" });
       const after = await evalJs("window.__qa ? window.__qa.css() : null");
-      // Anything that ends and is moving just after the capture may have been caught part-way, so the still is taken again.
-      const movingAfter = await evalJs(`${MOTION}().ending.length`);
+      // Anything that ends and is moving just after the capture may have been caught part-way, and so may one begun
+      // since motionSettled's last look (one that began and ended during the capture is gone from the recount but has
+      // moved the count of starts), so the still is taken again.
+      const afterMotion = await evalJs(`({ moving: ${MOTION}().ending.length, starts: window.__qaEndingStarts })`);
+      const movingAfter = Number.isFinite(afterMotion?.moving) ? afterMotion.moving : null;
+      const begunSince = !motion.unsettled && Number.isFinite(afterMotion?.starts) ? afterMotion.starts - motion.starts : null;
       const styled = Boolean(ready && before?.applied && after?.applied && before.key === after.key && box && shot.result?.data);
-      const motionless = !motion.unsettled && movingAfter === 0;
+      const motionless = !motion.unsettled && movingAfter === 0 && begunSince === 0;
       if (styled && motionless) {
         fs.writeFileSync(path.join(OUT, file), Buffer.from(shot.result.data, "base64"));
         if (attempt > 1 || round > 1) styleLog.retaken.push(`${file} (round ${round}, try ${attempt})`);
         check(true, `${vp.name} ${stepId}: nothing that ends (a transition, a fade) was moving when ${file} was taken`,
-          `${motion.waited} waited on to finish over ${motion.rounds} round(s), none running after the capture; ${motion.endless} endless left running`);
+          `${motion.waited} waited on to finish over ${motion.rounds} round(s); none begun from the last look to just after the capture, none running then; ${motion.endless} endless left running`);
         const inside = box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1 && box.right <= box.vw + 1 && box.bottom <= box.vh + 1;
         check(inside, `${vp.name} ${stepId}: ${name} lies inside the ${box.vw}x${box.vh} window in ${file}`,
           `rect left ${box.left.toFixed(1)} top ${box.top.toFixed(1)} right ${box.right.toFixed(1)} bottom ${box.bottom.toFixed(1)}`);
@@ -715,24 +754,32 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
         const beyondCorners = Array.isArray(box.outside) && box.outside.length ? `; ${box.outside.length} grid points beyond its rounded corners, not counted: ${box.outside.join("; ")}` : "";
         check(clear, `${vp.name} ${stepId}: no fixed or sticky element (page header, docks) paints over ${name}${opts.top ? ` or ${opts.topLabel}` : ""} in ${file}`,
           Array.isArray(box.overlays) ? `${box.overlays.join("; ") || "every point on it clear"}${beyondCorners}` : "not measured");
-        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered, clear, motion });
+        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered, clear,
+          motion: { waited: motion.waited, rounds: motion.rounds, endless: motion.endless, begunSinceLastLook: begunSince, runningAfter: movingAfter } });
         return file;
       }
       const why = [];
       if (!styled) why.push("the stylesheet was not applied or changed while the still was taken");
-      if (motion.unsettled) why.push("animations that end kept running before it");
-      else if (movingAfter == null) why.push("the animations just after it could not be read");
-      else if (movingAfter > 0) why.push(`${movingAfter} animation(s) that end were moving just after it`);
+      if (motion.unsettled) why.push(motion.why);
+      else if (movingAfter == null || begunSince == null) why.push("the animations just after it could not be read");
+      else {
+        if (movingAfter > 0) why.push(`${movingAfter} animation(s) that end were moving just after it`);
+        if (begunSince > 0) why.push(`${begunSince} animation(s) that end began after the last look`);
+      }
       console.log(`  ${file}: ${why.join("; ")} (round ${round}, try ${attempt}); taking it again`);
     }
     if (round === 1) {
       styleLog.reloaded.push(file);
       console.log(`  ${file}: reloading and settling before the next tries`);
       await reload();
-      if (restore) await restore();
+      // A reload can serve bare HTML for a moment, and rebuilding the state presses and scrolls by where things sit.
+      if (restore) {
+        await needStyled(`${vp.name} ${stepId}: the stylesheet applies before the state for ${file} is rebuilt after the reload`);
+        await restore();
+      }
     }
   }
-  styleLog.unstyled.push(file);
+  styleLog.untaken.push(file);
   check(false, `${vp.name} ${stepId}: ${file} was taken with the stylesheet applied and nothing that ends moving`);
   return null;
 }
@@ -750,8 +797,12 @@ async function step(vp, id, title, fn) {
   } catch (err) {
     out.ok = false;
     out.stoppedBy = scrub(err?.message || err);
-    if (err instanceof StepAbort) console.log(`  step stopped: ${out.stoppedBy}`);
-    else check(false, `${vp.name} ${id}: the step ran to its end`, scrub(err?.stack || err));
+    if (err instanceof StepAbort) {
+      console.log(`  step stopped: ${out.stoppedBy}`);
+      // A failure bound (a wait not done in time) or a failed navigation has no check of its own. The checks the step
+      // did not reach count as this one failure, so a stopped step cannot leave the run passing.
+      if (!err.recorded) check(false, `${vp.name} ${id}: the step ran to its end`, out.stoppedBy);
+    } else check(false, `${vp.name} ${id}: the step ran to its end`, scrub(err?.stack || err));
   }
   if (failures.length > failedBefore) out.ok = false;
   // Grouped by method, path and outcome (the pollers repeat the same request with a new cache-buster each time).
@@ -1455,6 +1506,7 @@ async function main() {
           need((await clickInPlace(TRIGGER)) === "clicked", L("D: the header dialog closes"));
           need(await until(`!${DIALOG}`), L("D: the header dialog is closed"));
         }
+        await needStyled(L("D: the stylesheet applies when the header chat control is placed under the page header"));
         out.headerDialogTrigger = await evalJs(`(() => { const t = ${TRIGGER}; if (!t) return null; const h = ${STICKY_HEADER};
           const below = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0;
           window.scrollBy({ top: t.getBoundingClientRect().top - below - 12, behavior: "instant" });
@@ -1529,7 +1581,7 @@ async function main() {
   console.log(`  child processes the check API started: ${outbound.childProcesses.length ? byPath(outbound.childProcesses, (c) => `${c.via} ${c.command}`).join(", ") : "none"}`);
   const unknown = (await apiCall("GET", "/__check/unknown")).paths;
   console.log(`  API paths the check API does not serve (answered 404): ${unknown.length ? unknown.map((u) => `${u.key} x${u.count}`).join(", ") : "none"}`);
-  check(styleLog.unstyled.length === 0, "every still was taken with the stylesheet applied", styleLog.unstyled.join(", ") || `${report.stills.length} stills`);
+  check(styleLog.untaken.length === 0, "every still was taken with the stylesheet applied and nothing that ends moving", styleLog.untaken.join(", ") || `${report.stills.length} stills`);
   Object.assign(report, {
     isolation: {
       liveResponses: liveResponses.map(fmt), aimedAtLivePorts: aimed.length, rewrittenTo4000CheckApi: byPath(rewrites, (r) => `${r.method} ${r.path}`),
