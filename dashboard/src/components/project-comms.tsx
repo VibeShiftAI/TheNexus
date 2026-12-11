@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { commsEffectivelyActive, hasReportTemplate, parseCommsSettings } from "@praxis/contract";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import { WithheldList } from "@/components/mail-drafts";
 import { toDatetimeLocalValue } from "@/lib/calendar";
 import { withheldRows } from "@/lib/mail-drafts";
@@ -194,12 +195,14 @@ export function ProjectComms({
   project,
   onUpdate,
   refreshKey = 0,
+  collapse,
 }: {
   project: Project;
   /** Reload the project (comms_settings / report_template changed). */
   onUpdate: () => void;
   /** Bump to re-read the member list (e.g. after a PDM was flagged in the Members panel). */
   refreshKey?: number;
+  collapse?: SectionCollapse;
 }) {
   const [members, setMembers] = useState<ProjectContact[]>([]);
   const [membersNote, setMembersNote] = useState<string | null>(null);
@@ -252,6 +255,7 @@ export function ProjectComms({
       icon={<Megaphone size={16} />}
       title="Communication"
       accent="teal"
+      collapse={collapse}
       headerRight={
         <>
           <span

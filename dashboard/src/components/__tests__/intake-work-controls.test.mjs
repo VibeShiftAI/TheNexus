@@ -6,6 +6,7 @@ import { transformSync } from 'esbuild';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useProjectRecord } from '../../hooks/use-project-record.ts';
+import * as sectionCollapse from '../../hooks/use-section-collapse.ts';
 
 const require = createRequire(import.meta.url);
 async function mount(folder) {
@@ -24,6 +25,7 @@ async function mount(folder) {
     if (name === 'react' || name === 'react/jsx-runtime') return require(name);
     if (name === '@/lib/nexus') return nexus;
     if (name === '@/hooks/use-project-record') return { useProjectRecord };
+    if (name === '@/hooks/use-section-collapse') return sectionCollapse;
     if (name === 'next/navigation') return { useParams: () => ({ id: 'p' }), useRouter: () => ({ push: nothing }), useSearchParams: () => ({ get: () => null }) };
     if (name === '@/components/live-board-state') return { useLiveRefetch: nothing };
     return stub;

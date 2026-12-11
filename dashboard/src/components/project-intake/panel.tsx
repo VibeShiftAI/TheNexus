@@ -5,6 +5,8 @@ import { setProjectIntakeTarget } from '@/lib/nexus/projects';
 import { CheckpointTargetEditor } from '../project-endpoint/checkpoint-target-editor';
 import { questionAudienceLabel } from '@/lib/project-endpoint';
 import type { IntakeAcceptance, ProjectIntake } from '@praxis/contract';
+import type { SectionCollapse } from '@/hooks/use-section-collapse';
+import { SectionCollapseBody, SectionCollapseToggle } from '../section-collapse';
 
 const stateLabels: Record<ProjectIntake['state'], string> = {
   preparing: 'Preparing intake', awaiting_choice: 'Ready to talk', deferred: 'Waiting for you',
@@ -38,7 +40,7 @@ function backlogState(acceptance: IntakeAcceptance): { label: string; recorded: 
 
 /** Intake remains a conversation. This view reads the same project/needs and
  * opens an editable chat draft; it never fabricates a second questionnaire. */
-export function ProjectIntakePanel({ project, onDiscuss, onUpdate }: { project: Project; onDiscuss: (text: string) => void; onUpdate: (project: Project) => void }) {
+export function ProjectIntakePanel({ project, onDiscuss, onUpdate, collapse }: { project: Project; onDiscuss: (text: string) => void; onUpdate: (project: Project) => void; collapse?: SectionCollapse }) {
   const intake = project.intake;
   if (!intake) return null;
   const needs = (project.needs ?? []).filter(need => intake.need_ids.includes(need.id));
@@ -48,9 +50,10 @@ export function ProjectIntakePanel({ project, onDiscuss, onUpdate }: { project: 
   const review = intake.review;
   const receipt = intake.acceptance?.backlog ?? null;
   const backlog = intake.state === 'handed_off' && intake.acceptance ? backlogState(intake.acceptance) : null;
-  return <section aria-label="Project intake" className="rounded-xl border border-cyan-500/30 bg-slate-900/70 p-5 space-y-6">
+  const collapsed = collapse?.collapsed ?? false;
+  return <section aria-label="Project intake" className="rounded-xl border border-cyan-500/30 bg-slate-900/70 p-5">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0"><h2 className="text-lg font-semibold text-white">Project intake</h2>
+      <div className="min-w-0"><div className="flex items-center gap-2"><h2 className="min-w-0 text-lg font-semibold text-white">Project intake</h2>{collapse && <SectionCollapseToggle collapse={collapse} />}</div>
         <p className="text-sm text-cyan-300 break-words">{stateLabels[intake.state]}{backlog && <> · <span data-intake-backlog={backlog.recorded ? 'recorded' : 'not-recorded'} className={backlog.recorded ? undefined : 'font-semibold text-amber-300'}>{backlog.label}</span></>}</p>
         <p className="mt-1 text-xs text-slate-400">Brief version {intake.brief_revision} · {open.length} open questions of {needs.length}</p>
         {intake.state !== 'handed_off' && (
@@ -60,13 +63,14 @@ export function ProjectIntakePanel({ project, onDiscuss, onUpdate }: { project: 
             }} />
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
+      {!collapsed && <div className="flex flex-wrap gap-2">
         <button className="rounded-md bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950" onClick={() => discuss(intake.state === 'handed_off' ? 'Discuss the accepted intake and next planning step' : 'Resume intake from the pending question')}>{intake.state === 'handed_off' ? 'Discuss next step' : 'Resume intake'}</button>
         <button className="rounded-md border border-slate-600 px-3 py-2 text-sm" onClick={() => discuss('I want to correct an answer; ask which answer and save the correction with its history')}>Correct an answer</button>
         <button className="rounded-md border border-slate-600 px-3 py-2 text-sm" onClick={() => discuss('I want to add a source; ask for the reference and reconcile it with existing answers')}>Add a source</button>
         <button className="rounded-md border border-slate-600 px-3 py-2 text-sm" onClick={() => discuss('I want to change the project folder; use the exact new path I provide through attach_workspace and retain the previous binding in history')}>Change folder</button>
-      </div>
+      </div>}
     </header>
+    <SectionCollapseBody collapse={collapse} className="mt-6 space-y-6">
     {intake.state === 'deferred' && <p className="text-sm text-slate-300">Your idea and questions are saved. The interview and unsolicited research will wait; requested tasks and research can continue.</p>}
     {pending && <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/30 p-3"><h3 className="text-xs uppercase text-cyan-400">Next question</h3><p className="mt-1 text-slate-100">{pending.knowledge?.question || pending.description}</p></div>}
     <div className="grid gap-6 lg:grid-cols-2">
@@ -119,5 +123,6 @@ export function ProjectIntakePanel({ project, onDiscuss, onUpdate }: { project: 
       <ul className="mt-1 text-slate-400">{prior.findings.map((finding, j) => <li key={j}>{finding.summary}</li>)}</ul>
     </li>)}</ul></details>}
     {!!intake.brief_history.length && <details className="text-sm"><summary className="cursor-pointer text-slate-400">Earlier brief versions ({intake.brief_history.length})</summary><ul className="mt-2 space-y-2">{intake.brief_history.map((prior, i) => <li key={i}><details><summary className="cursor-pointer">Version {prior.brief_revision} · {prior.at}</summary><pre className="mt-2 whitespace-pre-wrap break-words text-xs text-slate-400">{JSON.stringify(prior.brief, null, 2)}</pre></details></li>)}</ul></details>}
+    </SectionCollapseBody>
   </section>;
 }

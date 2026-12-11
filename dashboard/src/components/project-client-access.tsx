@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, RefreshCw } from "lucide-react";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import {
   getProjectClientAccess,
   type ClientAccessSummary,
@@ -136,7 +137,7 @@ function ReviewRow({ review, artifacts }: { review: ClientReviewRow; artifacts: 
   );
 }
 
-export function ProjectClientAccess({ projectId }: { projectId: string }) {
+export function ProjectClientAccess({ projectId, collapse }: { projectId: string; collapse?: SectionCollapse }) {
   const [summary, setSummary] = useState<ClientAccessSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -167,7 +168,8 @@ export function ProjectClientAccess({ projectId }: { projectId: string }) {
       icon={<KeyRound size={16} />}
       title="Client Access"
       accent="purple"
-      headerRight={
+      collapse={collapse}
+      headerRight={collapse?.collapsed ? undefined :
         <button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh client access"
           className="rounded border border-slate-700 bg-slate-800/60 p-1 text-slate-300 hover:text-white disabled:opacity-50">
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />

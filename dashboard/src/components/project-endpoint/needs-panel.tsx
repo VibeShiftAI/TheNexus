@@ -7,11 +7,13 @@ import { knowledgeLifecycle, knowledgeTaskIds, knowledgeApplications, hasApplied
 import { NeedEditor, VerificationDialog, ApplicationDialog, resolutionLabels } from "./need-editor";
 import { KnowledgeSearch } from "./knowledge-search";
 import { buttonClass, inputClass, EvidenceRef, Status } from "./fields";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "../section-collapse";
 
 const queues = { all: "Action needed", needsAnswer: "Needs an answer", evidenceToReview: "Evidence to review", needsReview: "Needs re-verification", awaitingApplication: "Awaiting application" } as const;
 type Queue = keyof typeof queues;
 
-export function ProjectNeedsPanel({ project, tasks, onUpdate }: { project: Project; tasks: Task[]; onUpdate: (project: Project) => void }) {
+export function ProjectNeedsPanel({ project, tasks, onUpdate, collapse }: { project: Project; tasks: Task[]; onUpdate: (project: Project) => void; collapse?: SectionCollapse }) {
   const [editing, setEditing] = useState<ProjectNeed | null>(null);
   const [dialog, setDialog] = useState<{ need: ProjectNeed; kind: "verify" | "apply" } | null>(null);
   const [filter, setFilter] = useState("");
@@ -95,8 +97,9 @@ export function ProjectNeedsPanel({ project, tasks, onUpdate }: { project: Proje
       </div>
     </li>;
   }
-  return <section className="min-w-0 space-y-4 rounded-xl border border-amber-900/40 bg-slate-900/40 p-5" aria-label="Project needs">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold uppercase tracking-wider text-amber-300">Needs & knowledge</h2><div className="flex gap-2"><button disabled={locked} className={buttonClass} onClick={() => create(true)}>Add question</button><button disabled={locked} className={buttonClass} onClick={() => create(false)}>Add need</button></div></div>
+  return <section className="min-w-0 rounded-xl border border-amber-900/40 bg-slate-900/40 p-5" aria-label="Project needs">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><h2 className="text-sm font-semibold uppercase tracking-wider text-amber-300">Needs & knowledge</h2>{collapse && <SectionCollapseToggle collapse={collapse} />}</div>{!collapse?.collapsed && <div className="flex gap-2"><button disabled={locked} className={buttonClass} onClick={() => create(true)}>Add question</button><button disabled={locked} className={buttonClass} onClick={() => create(false)}>Add need</button></div>}</div>
+    <SectionCollapseBody collapse={collapse} className="mt-4 space-y-4">
     {error && !dialog && <p role="alert" className="text-sm text-amber-300">{error}</p>}
     <label className="block space-y-1 text-xs text-slate-400"><span>Question review queue</span><select className={inputClass} value={queue} onChange={event => setQueue(event.target.value as Queue)}>{Object.entries(queues).map(([value, label]) => <option key={value} value={value}>{label} ({value === "all" ? active.length : active.filter(n => knowledgeLifecycle(n, undefined, tasks)[value as Exclude<Queue, "all">]).length})</option>)}</select></label>
     {filter && <div className="flex items-center gap-2 text-xs text-slate-400">Showing #{filter} needs ({needs.length})<button className={buttonClass} onClick={() => setFilter("")}>Show all needs</button></div>}
@@ -110,5 +113,6 @@ export function ProjectNeedsPanel({ project, tasks, onUpdate }: { project: Proje
     {!!completed.length && <details className="text-xs text-slate-400"><summary className="cursor-pointer">Completed needs ({completed.length})</summary><ul className="mt-3 space-y-4">{completed.map(renderNeed)}</ul></details>}
     {!!deferred.length && <details className="text-xs text-slate-400"><summary className="cursor-pointer">Deferred questions ({deferred.length})</summary><ul className="mt-3 space-y-4">{deferred.map(renderNeed)}</ul></details>}
     {!!historical.length && <details className="text-xs text-slate-400"><summary className="cursor-pointer">Superseded and dropped needs ({historical.length})</summary><ul className="mt-3 space-y-4">{historical.map(renderNeed)}</ul></details>}
+    </SectionCollapseBody>
   </section>;
 }

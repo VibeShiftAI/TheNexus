@@ -5,12 +5,15 @@ import { Lightbulb, Plus, Search, Rocket, CheckCircle2, Clock, Loader2, ChevronR
 import { copyClaudeDispatch } from "@/lib/claude-dispatch";
 import { ModelAssignmentControl } from "@/components/model-assignment-control";
 import { ModelAliasManager } from "@/components/model-alias-manager";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "@/components/section-collapse";
 
 interface TaskManagerProps {
     projectId: string;
     tasks: Task[];
     onTasksChange: () => void;
     onTaskSelect: (task: Task) => void;
+    collapse?: SectionCollapse;
 }
 
 /** Known status display config. Ad-hoc statuses are auto-styled via fallback in the rendering code. */
@@ -26,7 +29,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
     cancelled: { label: 'Cancelled', icon: <Undo2 size={18} />, color: 'text-slate-500', bgColor: 'bg-slate-500/10', borderColor: 'border-slate-800' }
 };
 
-export function TaskManager({ projectId, tasks, onTasksChange, onTaskSelect }: TaskManagerProps) {
+export function TaskManager({ projectId, tasks, onTasksChange, onTaskSelect, collapse }: TaskManagerProps) {
     const [showForm, setShowForm] = useState(false);
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -131,12 +134,15 @@ export function TaskManager({ projectId, tasks, onTasksChange, onTaskSelect }: T
 
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Rocket size={22} className="text-purple-400" />
-                    Task Manager
-                </h2>
-                <div className="flex items-center gap-2">
+            <div className={`flex items-center justify-between${collapse?.collapsed ? "" : " mb-6"}`}>
+                <div className="flex min-w-0 items-center gap-2">
+                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                        <Rocket size={22} className="text-purple-400" />
+                        Task Manager
+                    </h2>
+                    {collapse && <SectionCollapseToggle collapse={collapse} />}
+                </div>
+                {!collapse?.collapsed && <div className="flex items-center gap-2">
                     <button
                         onClick={() => setShowAliasManager(!showAliasManager)}
                         className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 transition-all"
@@ -150,9 +156,10 @@ export function TaskManager({ projectId, tasks, onTasksChange, onTaskSelect }: T
                         <Plus size={16} />
                         <span>New Task</span>
                     </button>
-                </div>
+                </div>}
             </div>
 
+            <SectionCollapseBody collapse={collapse}>
             {showAliasManager && (
                 <div className="mb-4">
                     <ModelAliasManager projectId={projectId} />
@@ -410,6 +417,7 @@ export function TaskManager({ projectId, tasks, onTasksChange, onTaskSelect }: T
                     })}
                 </div>
             )}
+            </SectionCollapseBody>
 
             {/* Edit Task Modal */}
             {editingTask && (

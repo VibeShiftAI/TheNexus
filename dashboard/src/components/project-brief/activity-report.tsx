@@ -8,6 +8,7 @@
 import { useMemo, useState } from "react";
 import type { ProjectBrief, OpsLogEvent } from "@/lib/nexus";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import { timeAgo } from "@/components/pulse-visuals";
 import { fmtTokensShort } from "@/components/project-brief/mission-brief";
 import { Activity, GitCommit, Send, CheckCircle2 } from "lucide-react";
@@ -126,7 +127,7 @@ function TempoChart({ series, total }: { series: number[]; total: number }) {
     );
 }
 
-export function ActivityReport({ brief }: { brief: ProjectBrief | null }) {
+export function ActivityReport({ brief, collapse }: { brief: ProjectBrief | null; collapse?: SectionCollapse }) {
     const [filter, setFilter] = useState<Filter>("all");
     const events = useMemo(
         () => (brief?.opsLog ?? []).filter(ev => filter === "all" || ev.type === filter),
@@ -139,7 +140,8 @@ export function ActivityReport({ brief }: { brief: ProjectBrief | null }) {
             title="Operations Report"
             accent="cyan"
             className="h-full"
-            headerRight={
+            collapse={collapse}
+            headerRight={collapse?.collapsed ? undefined :
                 <div className="flex items-center gap-1">
                     {FILTERS.map(f => (
                         <button

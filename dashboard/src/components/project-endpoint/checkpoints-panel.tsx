@@ -28,6 +28,8 @@ import {
   checkpointNeeds,
 } from "@/lib/project-checkpoints";
 import { CheckpointTargetEditor } from "./checkpoint-target-editor";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "../section-collapse";
 import { CriteriaEditor } from "./criteria-editor";
 import { questionAudienceLabel } from "@/lib/project-endpoint";
 import { buttonClass, inputClass, Field, EvidenceRef, Status } from "./fields";
@@ -217,9 +219,11 @@ function NeedsList({ checkpoint, project }: { checkpoint: Checkpoint; project: P
 export function ProjectCheckpointsPanel({
   project,
   onUpdate,
+  collapse,
 }: {
   project: Project;
   onUpdate: (project: Project) => void;
+  collapse?: SectionCollapse;
 }) {
   const [draftBase, setDraftBase] = useState<Project | null>(null);
   const [drafts, setDrafts] = useState<DraftCheckpoint[] | null>(null);
@@ -297,20 +301,23 @@ export function ProjectCheckpointsPanel({
 
   return (
     <section
-      className="min-w-0 space-y-4 rounded-xl border border-cyan-900/50 bg-slate-900/40 p-4 sm:p-5"
+      className="min-w-0 rounded-xl border border-cyan-900/50 bg-slate-900/40 p-4 sm:p-5"
       aria-label="Project checkpoints"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-cyan-300">
-          Checkpoints
-        </h2>
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-cyan-300">
+            Checkpoints
+          </h2>
+          {collapse && <SectionCollapseToggle collapse={collapse} />}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {view.total > 0 && (
             <span className="rounded border border-slate-700 px-2 py-0.5 text-[10px] uppercase text-slate-300">
               {view.completed.length} of {view.total} verified
             </span>
           )}
-          {!drafts && (
+          {!drafts && !collapse?.collapsed && (
             <button
               className={buttonClass}
               onClick={() => {
@@ -324,6 +331,8 @@ export function ProjectCheckpointsPanel({
           )}
         </div>
       </div>
+
+      <SectionCollapseBody collapse={collapse} className="mt-4 space-y-4">
 
       <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
         <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -646,6 +655,7 @@ export function ProjectCheckpointsPanel({
           )}
         </>
       )}
+      </SectionCollapseBody>
     </section>
   );
 }

@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ReviewItem } from "@/lib/nexus";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "@/components/section-collapse";
 
 interface ArtifactsListProps {
     items: ReviewItem[];
@@ -18,9 +20,10 @@ interface ArtifactsListProps {
     taskCount: number;
     projectId?: string; // Optional: if provided, we could filter or alternate UI, but for now mostly for stats context
     className?: string; // Additional classes
+    collapse?: SectionCollapse; // The project page passes one; other callers render as before
 }
 
-export function ArtifactsList({ items, projectCount, taskCount, projectId, className = "" }: ArtifactsListProps) {
+export function ArtifactsList({ items, projectCount, taskCount, projectId, className = "", collapse }: ArtifactsListProps) {
     // If projectId is provided, we might want to filter items client-side if the API sends all.
     // However, the dashboard sends pre-aggregated stats.
     // For the Project page, we'll assume the passed 'items' are already relevant to that project
@@ -40,10 +43,11 @@ export function ArtifactsList({ items, projectCount, taskCount, projectId, class
 
     return (
         <div className={`bg-slate-900/50 border border-slate-800 rounded-lg p-6 ${className}`}>
-            <div className="flex items-center justify-between mb-6">
+            <div className={`flex items-center justify-between${collapse?.collapsed ? "" : " mb-6"}`}>
                 <div className="flex items-center gap-2">
                     <ClipboardList className="text-yellow-400" size={24} />
                     <h2 className="text-xl font-bold text-white">Artifacts In Review</h2>
+                    {collapse && <SectionCollapseToggle collapse={collapse} />}
                 </div>
                 <div className="flex gap-2">
                     <span className="px-3 py-1 rounded-full bg-slate-800 text-xs font-medium text-slate-400">
@@ -55,6 +59,7 @@ export function ArtifactsList({ items, projectCount, taskCount, projectId, class
                 </div>
             </div>
 
+            <SectionCollapseBody collapse={collapse}>
             {filteredItems.length === 0 ? (
                 <div className="text-center py-8 border border-dashed border-slate-700 rounded-lg">
                     <CheckCircle className="mx-auto text-emerald-500 mb-2" size={32} />
@@ -93,6 +98,7 @@ export function ArtifactsList({ items, projectCount, taskCount, projectId, class
                     ))}
                 </div>
             )}
+            </SectionCollapseBody>
         </div>
     );
 }

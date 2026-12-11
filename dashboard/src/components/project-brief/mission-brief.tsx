@@ -15,6 +15,8 @@ import { CornerBrackets } from "@/components/bridge/hud";
 import { ActivityLed, activityBand, BAND_STYLES, timeAgo } from "@/components/pulse-visuals";
 import { Crosshair, ListChecks, CircleAlert, Tag, Flag } from "lucide-react";
 import { resolveUsageSource, USAGE_SOURCE_TAG } from "@/lib/usage-source";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "@/components/section-collapse";
 
 function Readout({ label, value, tone, sub }: { label: string; value: React.ReactNode; tone?: string; sub?: string }) {
     return (
@@ -51,7 +53,7 @@ export function fmtTokensShort(n: number): string {
     return String(n);
 }
 
-export function MissionBrief({ project, brief }: { project: Project; brief: ProjectBrief | null }) {
+export function MissionBrief({ project, brief, collapse }: { project: Project; brief: ProjectBrief | null; collapse?: SectionCollapse }) {
     const band = activityBand(brief?.lastActivityAt);
     const bandStyle = BAND_STYLES[band];
     const directive = project.end_state?.trim() || project.description?.trim() || "No mission directive on file.";
@@ -84,8 +86,9 @@ export function MissionBrief({ project, brief }: { project: Project; brief: Proj
                     <div className="mb-1 flex items-center gap-2.5">
                         <ActivityLed band={band} />
                         <h1 className="truncate text-2xl font-bold tracking-tight text-white">{project.name}</h1>
+                        {collapse && <SectionCollapseToggle collapse={collapse} />}
                     </div>
-                    <div className="mb-4 flex flex-wrap items-center gap-2 pl-[18px] text-[10px] uppercase tracking-widest">
+                    <div className={`${collapse?.collapsed ? "" : "mb-4 "}flex flex-wrap items-center gap-2 pl-[18px] text-[10px] uppercase tracking-widest`}>
                         <span className="text-slate-500">{project.type}</span>
                         <span className={`font-semibold ${bandStyle.text}`}>{bandStyle.label}</span>
                         {project.status && project.status !== "active" && (
@@ -98,6 +101,7 @@ export function MissionBrief({ project, brief }: { project: Project; brief: Proj
                         )}
                     </div>
 
+                    <SectionCollapseBody collapse={collapse}>
                     <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-cyan-400/90">
                         <Crosshair size={11} />
                         Mission directive
@@ -194,10 +198,11 @@ export function MissionBrief({ project, brief }: { project: Project; brief: Proj
                             ))}
                         </div>
                     )}
+                    </SectionCollapseBody>
                 </div>
 
                 {/* Readout column */}
-                <div className="min-w-0">
+                <SectionCollapseBody collapse={collapse} part="readout" className="min-w-0">
                     <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
                         Status readout
                     </div>
@@ -269,7 +274,7 @@ export function MissionBrief({ project, brief }: { project: Project; brief: Proj
                             )}
                         </div>
                     )}
-                </div>
+                </SectionCollapseBody>
             </div>
         </section>
     );

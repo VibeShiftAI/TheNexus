@@ -14,8 +14,6 @@ import {
     Pin,
     PinOff,
     Trash2,
-    ChevronDown,
-    ChevronUp,
     Bot,
     User,
     AlertCircle,
@@ -25,6 +23,8 @@ import {
     Loader2,
     Send,
 } from "lucide-react";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "@/components/section-collapse";
 
 const CATEGORIES = [
     { key: "all", label: "All" },
@@ -60,12 +60,13 @@ function formatRelativeTime(dateStr: string): string {
 
 interface ProjectNotesProps {
     projectId: string;
+    /** The project page's shared collapse. */
+    collapse: SectionCollapse;
 }
 
-export function ProjectNotes({ projectId }: ProjectNotesProps) {
+export function ProjectNotes({ projectId, collapse }: ProjectNotesProps) {
     const [notes, setNotes] = useState<Note[]>([]);
     const [loading, setLoading] = useState(true);
-    const [collapsed, setCollapsed] = useState(false);
     const [activeTab, setActiveTab] = useState("all");
     const [showInput, setShowInput] = useState(false);
     const [newContent, setNewContent] = useState("");
@@ -145,12 +146,10 @@ export function ProjectNotes({ projectId }: ProjectNotesProps) {
 
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
-            {/* Header */}
+            {/* Header: a click anywhere on it still toggles, as before; the
+                shared collapse button is the keyboard control. */}
             <div
-                role="button"
-                tabIndex={0}
-                onClick={() => setCollapsed(!collapsed)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCollapsed(!collapsed); } }}
+                onClick={(e) => { if (!(e.target as Element).closest("button")) collapse.toggle(); }}
                 className="w-full flex items-center justify-between p-4 hover:bg-slate-800/30 transition-colors cursor-pointer"
             >
                 <div className="flex items-center gap-3">
@@ -173,22 +172,18 @@ export function ProjectNotes({ projectId }: ProjectNotesProps) {
                         onClick={(e) => {
                             e.stopPropagation();
                             setShowInput(true);
-                            setCollapsed(false);
+                            collapse.setCollapsed(false);
                         }}
                         className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-amber-400 transition-colors"
                         title="Add Note"
                     >
                         <Plus size={16} />
                     </button>
-                    {collapsed ? (
-                        <ChevronDown size={16} className="text-slate-500" />
-                    ) : (
-                        <ChevronUp size={16} className="text-slate-500" />
-                    )}
+                    <SectionCollapseToggle collapse={collapse} />
                 </div>
             </div>
 
-            {!collapsed && (
+            <SectionCollapseBody collapse={collapse}>
                 <div className="px-4 pb-4 space-y-3">
                     {/* Category Tabs */}
                     <div className="flex items-center gap-1 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
@@ -353,7 +348,7 @@ export function ProjectNotes({ projectId }: ProjectNotesProps) {
                         );
                     })}
                 </div>
-            )}
+            </SectionCollapseBody>
         </div>
     );
 }

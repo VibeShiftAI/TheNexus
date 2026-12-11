@@ -2,17 +2,20 @@
 
 import { useState } from "react";
 import { Task, TaskStatus, deleteTask, updateTask } from "@/lib/nexus";
-import { CheckCircle2, XCircle, ChevronDown, ChevronUp, Archive, Trash2, RotateCcw, Search, Undo2 } from "lucide-react";
+import { CheckCircle2, XCircle, Archive, Trash2, RotateCcw, Search, Undo2 } from "lucide-react";
+import { sectionCollapseButtonProps, type SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseChevron } from "@/components/section-collapse";
 
 interface TaskArchiveProps {
     projectId: string;
     tasks: Task[];
     onTasksChange: () => void;
     onTaskSelect: (task: Task) => void;
+    /** The project page's shared collapse; the archive starts collapsed, as it always has. */
+    collapse: SectionCollapse;
 }
 
-export function TaskArchive({ projectId, tasks, onTasksChange, onTaskSelect }: TaskArchiveProps) {
-    const [isExpanded, setIsExpanded] = useState(false);
+export function TaskArchive({ projectId, tasks, onTasksChange, onTaskSelect, collapse }: TaskArchiveProps) {
     const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
     const completedTasks = tasks.filter(t => t.status === 'completed');
@@ -53,7 +56,7 @@ export function TaskArchive({ projectId, tasks, onTasksChange, onTaskSelect }: T
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-900/30 overflow-hidden">
             <button
-                onClick={() => setIsExpanded(!isExpanded)}
+                {...sectionCollapseButtonProps(collapse, { nameFromContent: true })}
                 className="w-full flex items-center justify-between p-4 hover:bg-slate-800/50 transition-colors"
             >
                 <div className="flex items-center gap-2">
@@ -63,14 +66,10 @@ export function TaskArchive({ projectId, tasks, onTasksChange, onTaskSelect }: T
                         {totalArchived}
                     </span>
                 </div>
-                {isExpanded ? (
-                    <ChevronUp size={18} className="text-slate-500" />
-                ) : (
-                    <ChevronDown size={18} className="text-slate-500" />
-                )}
+                <SectionCollapseChevron collapsed={collapse.collapsed} size={18} className="text-slate-500" />
             </button>
 
-            {isExpanded && (
+            <SectionCollapseBody collapse={collapse}>
                 <div className="p-4 pt-0 border-t border-slate-800/50">
                     <div className="space-y-6 mt-4">
                         {/* Completed Tasks */}
@@ -266,7 +265,7 @@ export function TaskArchive({ projectId, tasks, onTasksChange, onTaskSelect }: T
                         )}
                     </div>
                 </div>
-            )}
+            </SectionCollapseBody>
         </div>
     );
 }

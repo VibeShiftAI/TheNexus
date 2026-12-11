@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Settings2 } from "lucide-react";
 import { HudPanel } from "@/components/bridge/hud";
 import { operatorFetch } from "@/lib/local-operator-session";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 
 type Policy = {
   schemaVersion: 1; projectId: string; mode: "off" | "maintenance"; workspace: string;
@@ -20,7 +21,7 @@ type Settings = { policy: Policy | null; project: { id: string; name: string; wo
 const inputClass = "mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 disabled:opacity-50";
 const batchLabel: Record<string, string> = { complete: "reviewed", held: "needs attention", reviewing: "reviewing", planned: "preparing tasks", notifying: "preparing update", reporting: "preparing update" };
 
-export function ProjectMaintenance({ projectId }: { projectId: string }) {
+export function ProjectMaintenance({ projectId, collapse }: { projectId: string; collapse?: SectionCollapse }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Policy | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,7 @@ export function ProjectMaintenance({ projectId }: { projectId: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : "Settings were not saved."); }
     finally { setBusy(false); }
   }
-  return <HudPanel icon={<Settings2 size={16} />} title="Maintenance mode" accent="purple">
+  return <HudPanel icon={<Settings2 size={16} />} title="Maintenance mode" accent="purple" collapse={collapse}>
     <p className="mb-4 text-sm text-slate-400">Collect recent client requests, review them after a quiet period, and finish approved changes with a deployment task. Architecture, new design, and uncertain scope come to your inbox.</p>
     {error && <p role="alert" className="mb-3 text-sm text-amber-300">{error}</p>}
     {saved && <p role="status" className="mb-3 text-sm text-emerald-300">{saved}</p>}

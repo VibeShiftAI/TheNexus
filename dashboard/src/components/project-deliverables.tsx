@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, ChevronLeft, ChevronRight, FileCheck2, Loader2 } from "lucide-react";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import { DeliverableRow } from "@/components/document-review/deliverable-row";
 import { countDocuments, listDocumentsPage, stepBackOffset, type DocumentCounts, type DocumentPage, type DocumentStatusFilter } from "@/lib/document-review";
 
@@ -28,7 +29,7 @@ const TABS: { key: DocumentStatusFilter; label: string }[] = [
     { key: "all", label: "All" },
 ];
 
-export function ProjectDeliverables({ projectId }: { projectId: string }) {
+export function ProjectDeliverables({ projectId, collapse }: { projectId: string; collapse?: SectionCollapse }) {
     // Opens on what needs Robert when anything does, otherwise on everything.
     const [status, setStatus] = useState<DocumentStatusFilter | null>(null);
     const [offset, setOffset] = useState(0);
@@ -83,7 +84,8 @@ export function ProjectDeliverables({ projectId }: { projectId: string }) {
             icon={<FileCheck2 size={16} />}
             title="Deliverables"
             accent="cyan"
-            headerRight={
+            collapse={collapse}
+            headerRight={collapse?.collapsed ? undefined :
                 <Link href={queueHref} className="inline-flex items-center gap-1 text-[11px] text-cyan-300 hover:underline">
                     Open in Reviews <ArrowRight size={11} />
                 </Link>

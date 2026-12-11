@@ -17,6 +17,7 @@ import Link from "next/link";
 import { StakeholderProposalReview } from "./stakeholder-proposal-review";
 import { ChevronDown, ChevronUp, ExternalLink, Inbox, RefreshCw } from "lucide-react";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import { timeAgo } from "@/components/pulse-visuals";
 import {
   OPERATOR_DECIDER,
@@ -57,10 +58,12 @@ function partyLabel(party?: StakeholderGate["requested_by"]): string | null {
 export function ProjectRequests({
   projectId,
   onChanged,
+  collapse,
 }: {
   projectId: string;
   /** Fires after a decision lands (the task's board status changed). */
   onChanged?: () => void;
+  collapse?: SectionCollapse;
 }) {
   const [requests, setRequests] = useState<ProjectRequest[]>([]);
   const [policy, setPolicy] = useState<StakeholderPolicy | null>(null);
@@ -107,6 +110,7 @@ export function ProjectRequests({
       icon={<Inbox size={16} />}
       title="Requests awaiting decision"
       accent="amber"
+      collapse={collapse}
       headerRight={
         <>
           <span
@@ -117,6 +121,7 @@ export function ProjectRequests({
           >
             {pendingCount}
           </span>
+          {!collapse?.collapsed && <>
           <button
             onClick={() => setShowAll((v) => !v)}
             className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300 transition-colors hover:bg-amber-500/20"
@@ -131,6 +136,7 @@ export function ProjectRequests({
           >
             <RefreshCw size={12} />
           </button>
+          </>}
         </>
       }
     >

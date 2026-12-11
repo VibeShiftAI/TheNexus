@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Crown, Mail, Plus, Trash2, UserRound, Users, X } from "lucide-react";
 import { memberAge } from "@praxis/contract";
 import { HudPanel } from "@/components/bridge/hud";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
 import { MemberMemory } from "@/components/member-memory";
 import {
   createContact,
@@ -61,10 +62,12 @@ function parseCsv(raw: string): string[] {
 export function ProjectStakeholders({
   projectId,
   onChanged,
+  collapse,
 }: {
   projectId: string;
   /** Fires after any membership/PDM change (not on the initial load) so sibling panels can refresh. */
   onChanged?: () => void;
+  collapse?: SectionCollapse;
 }) {
   const [contacts, setContacts] = useState<ProjectContact[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -103,6 +106,7 @@ export function ProjectStakeholders({
       icon={<Users size={16} />}
       title="Members"
       accent="cyan"
+      collapse={collapse}
       headerRight={
         <>
           {pdmCount > 0 && (
@@ -113,13 +117,15 @@ export function ProjectStakeholders({
               <Crown size={10} fill="currentColor" /> {pdmCount} PDM
             </span>
           )}
-          <button
-            onClick={() => setAdding((v) => !v)}
-            className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-300 transition-colors hover:bg-cyan-500/20"
-          >
-            {adding ? <X size={12} /> : <Plus size={12} />}
-            {adding ? "Close" : "Add"}
-          </button>
+          {!collapse?.collapsed && (
+            <button
+              onClick={() => setAdding((v) => !v)}
+              className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+            >
+              {adding ? <X size={12} /> : <Plus size={12} />}
+              {adding ? "Close" : "Add"}
+            </button>
+          )}
         </>
       }
     >

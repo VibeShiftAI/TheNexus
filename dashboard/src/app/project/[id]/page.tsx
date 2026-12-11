@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { getProject, getProjectCommits, getTasks, getProjectReadme, getProjectBrief, Project, ProjectBrief, Commit, Task, getDashboardStats, ReviewItem, unarchiveProject } from "@/lib/nexus";
-import { GitBranch, Zap, Bot, Activity, Brain, FolderOpen as Folders, FileText, ChevronDown, ChevronUp, Archive, Settings2, Globe, ExternalLink } from "lucide-react";
+import { GitBranch, Zap, Bot, Activity, Brain, FolderOpen as Folders, FileText, Archive, Settings2, Globe, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { AITerminal } from "@/components/ai-terminal";
 import { TaskManager } from "@/components/task-manager";
@@ -30,6 +30,8 @@ import { MissionBrief } from "@/components/project-brief/mission-brief";
 import { ActivityReport } from "@/components/project-brief/activity-report";
 import { HudPanel } from "@/components/bridge/hud";
 import { ActivityLed, activityBand, timeAgo } from "@/components/pulse-visuals";
+import { sectionCollapseButtonProps, useProjectSectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseChevron } from "@/components/section-collapse";
 
 /** Best-effort hostname for a compact link label; falls back to the raw string on parse failure. */
 function hostnameOf(url: string): string {
@@ -52,7 +54,9 @@ export default function ProjectDetailPage() {
     const [loading, setLoading] = useState(true);
     const [showAITerminal, setShowAITerminal] = useState(false);
     const [readme, setReadme] = useState<{ exists: boolean; content: string | null }>({ exists: false, content: null });
-    const [readmeExpanded, setReadmeExpanded] = useState(false);
+    // Every section collapses through this one mechanism; the choice is kept
+    // in this browser per project and per section.
+    const section = useProjectSectionCollapse(projectId);
     const [artifactsInReview, setArtifactsInReview] = useState<{ items: ReviewItem[], project: number, task: number }>({ items: [], project: 0, task: 0 });
     // Bumped when the Members panel changes a link/PDM flag so the Communication
     // station re-reads its recipients + effective state.
@@ -157,6 +161,8 @@ export default function ProjectDetailPage() {
     const band = activityBand(brief?.lastActivityAt);
     const lastSeen = timeAgo(brief?.lastActivityAt);
     const git = brief?.git;
+    // README and the task archive started collapsed before this mechanism and still do.
+    const readmeSection = section("readme", "README.md", { defaultCollapsed: true });
 
     return (
         <main className="min-h-screen bg-slate-950 hud-backdrop text-slate-200 selection:bg-cyan-500/30">
@@ -264,7 +270,7 @@ export default function ProjectDetailPage() {
                 )}
 
                 {projectRefreshError && <p role="alert" className="rounded-lg border border-amber-500/40 p-3 text-sm text-amber-300">The latest project state could not be loaded. Showing the last saved view. <button className="underline" onClick={reloadProject}>Retry refresh</button></p>}
-                <ProjectIntakePanel project={project} onUpdate={setProject} onDiscuss={text => {
+                <ProjectIntakePanel project={project} onUpdate={setProject} collapse={section("intake", "Project intake")} onDiscuss={text => {
                     const existing = readChatDraft().trim();
                     const draft = existing ? `${existing}\n\n${text}` : text;
                     writeChatDraft(draft);
@@ -274,27 +280,27 @@ export default function ProjectDetailPage() {
 
                 {/* Mission brief hero */}
                 <div className="hud-boot">
-                    <MissionBrief project={project} brief={brief} />
+                    <MissionBrief project={project} brief={brief} collapse={section("mission-brief", "Mission brief")} />
                 </div>
 
                 {/* Documents this project's tasks delivered for review, from the shared registry */}
-                <ProjectDeliverables projectId={projectId} />
+                <ProjectDeliverables projectId={projectId} collapse={section("deliverables", "Deliverables")} />
 
                 {/* Checkpoint sequence under the long-term goal: what the crew works toward now */}
-                <ProjectCheckpointsPanel project={project} onUpdate={setProject} />
+                <ProjectCheckpointsPanel project={project} onUpdate={setProject} collapse={section("checkpoints", "Checkpoints")} />
 
                 <div className="grid items-start gap-6 xl:grid-cols-2">
-                    <ProjectEndpointPanel project={project} onUpdate={setProject} />
-                    <ProjectNeedsPanel project={project} tasks={tasks} onUpdate={updated => { setProject(updated); void loadTasks(); }} />
+                    <ProjectEndpointPanel project={project} onUpdate={setProject} collapse={section("endpoint", "Endpoint & evidence")} />
+                    <ProjectNeedsPanel project={project} tasks={tasks} onUpdate={updated => { setProject(updated); void loadTasks(); }} collapse={section("needs", "Needs & knowledge")} />
                 </div>
 
                 {/* Reports row — operations report beside git + artifacts rail */}
                 <div className="hud-boot hud-boot-1 grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2 min-w-0">
-                        <ActivityReport brief={brief} />
+                        <ActivityReport brief={brief} collapse={section("operations-report", "Operations Report")} />
                     </div>
                     <div className="flex flex-col gap-4 min-w-0">
-                        <HudPanel icon={<GitBranch size={16} />} title="Repository" accent="emerald"
+                        <HudPanel icon={<GitBranch size={16} />} title="Repository" accent="emerald" collapse={section("repository", "Repository")}
                             headerRight={git?.branch ? (
                                 <span className="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-xs font-bold text-white">{git.branch}</span>
                             ) : undefined}
@@ -347,6 +353,7 @@ export default function ProjectDetailPage() {
                             projectCount={artifactsInReview.project}
                             taskCount={artifactsInReview.task}
                             projectId={projectId}
+                            collapse={section("artifacts", "Artifacts In Review")}
                         />
                     </div>
                 </div>
@@ -359,6 +366,7 @@ export default function ProjectDetailPage() {
                             tasks={tasks}
                             onTasksChange={loadTasks}
                             onTaskSelect={openTask}
+                            collapse={section("task-manager", "Task Manager")}
                         />
                     </div>
                     <div className="min-w-0 space-y-4">
@@ -367,23 +375,24 @@ export default function ProjectDetailPage() {
                             tasks={tasks}
                             onTasksChange={loadTasks}
                             onTaskSelect={openTask}
+                            collapse={section("task-archive", "Archive", { defaultCollapsed: true })}
                         />
-                        <ProjectStakeholders projectId={projectId} onChanged={onMembersChanged} />
-                        <ProjectRequests projectId={projectId} onChanged={loadTasks} />
-                        <ProjectClientAccess projectId={projectId} />
-                        <ProjectNotes projectId={projectId} />
+                        <ProjectStakeholders projectId={projectId} onChanged={onMembersChanged} collapse={section("members", "Members")} />
+                        <ProjectRequests projectId={projectId} onChanged={loadTasks} collapse={section("requests", "Requests awaiting decision")} />
+                        <ProjectClientAccess projectId={projectId} collapse={section("client-access", "Client Access")} />
+                        <ProjectNotes projectId={projectId} collapse={section("notes", "Project Notes")} />
                     </div>
                 </div>
 
                 {/* Communication — status reports, review meetings, branded template for the decision makers */}
                 <div className="hud-boot hud-boot-3">
-                    <ProjectComms project={project} onUpdate={reloadProject} refreshKey={membersVersion} />
+                    <ProjectComms project={project} onUpdate={reloadProject} refreshKey={membersVersion} collapse={section("communication", "Communication")} />
                 </div>
 
                 {/* Configuration + context — the editable underbelly of the brief */}
-                {project.path && <div className="hud-boot hud-boot-4"><ProjectMaintenance projectId={projectId} /></div>}
+                {project.path && <div className="hud-boot hud-boot-4"><ProjectMaintenance projectId={projectId} collapse={section("maintenance", "Maintenance mode")} /></div>}
                 <div className="hud-boot hud-boot-4">
-                    <HudPanel icon={<Settings2 size={16} />} title="Project Configuration" accent="purple">
+                    <HudPanel icon={<Settings2 size={16} />} title="Project Configuration" accent="purple" collapse={section("configuration", "Project Configuration")}>
                         <div className="overflow-hidden rounded-lg">
                             <div className="border-b border-slate-800 px-1 pb-3">
                                 <ProjectSettings
@@ -400,7 +409,7 @@ export default function ProjectDetailPage() {
                 {readme.exists && readme.content && (
                     <div className="hud-boot hud-boot-5 bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden">
                         <button
-                            onClick={() => setReadmeExpanded(!readmeExpanded)}
+                            {...sectionCollapseButtonProps(readmeSection, { nameFromContent: true })}
                             className="w-full flex items-center justify-between p-4 hover:bg-slate-800/30 transition-colors"
                         >
                             <div className="flex items-center gap-2">
@@ -408,9 +417,9 @@ export default function ProjectDetailPage() {
                                 <h3 className="text-lg font-bold text-white">README.md</h3>
                                 <span className="text-[10px] uppercase tracking-widest text-slate-600">technical annex</span>
                             </div>
-                            {readmeExpanded ? <ChevronUp size={18} className="text-slate-400" /> : <ChevronDown size={18} className="text-slate-400" />}
+                            <SectionCollapseChevron collapsed={readmeSection.collapsed} size={18} className="text-slate-400" />
                         </button>
-                        {readmeExpanded && (
+                        <SectionCollapseBody collapse={readmeSection}>
                             <div className="p-6 pt-0 border-t border-slate-800/50">
                                 <div className="prose prose-invert prose-sm max-w-none
                                     prose-headings:text-white prose-headings:font-bold
@@ -437,7 +446,7 @@ export default function ProjectDetailPage() {
                                     }} />
                                 </div>
                             </div>
-                        )}
+                        </SectionCollapseBody>
                     </div>
                 )}
             </div>

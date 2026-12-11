@@ -8,6 +8,8 @@ import { updateProject, type Project } from "@/lib/nexus/projects";
 import { endpointReadiness, proposalAcceptance } from "@/lib/project-endpoint";
 import { CriteriaEditor } from "./criteria-editor";
 import { buttonClass, inputClass, Field, EvidenceRef, Status } from "./fields";
+import type { SectionCollapse } from "@/hooks/use-section-collapse";
+import { SectionCollapseBody, SectionCollapseToggle } from "../section-collapse";
 
 const boundaries = {
   beneficiary: "Beneficiary",
@@ -26,9 +28,11 @@ const policies = {
 export function ProjectEndpointPanel({
   project,
   onUpdate,
+  collapse,
 }: {
   project: Project;
   onUpdate: (project: Project) => void;
+  collapse?: SectionCollapse;
 }) {
   const [draft, setDraft] = useState<Project | null>(null);
   const [reason, setReason] = useState("");
@@ -79,14 +83,17 @@ export function ProjectEndpointPanel({
   }
   return (
     <section
-      className="min-w-0 space-y-4 rounded-xl border border-cyan-900/50 bg-slate-900/40 p-5"
+      className="min-w-0 rounded-xl border border-cyan-900/50 bg-slate-900/40 p-5"
       aria-label="Project endpoint"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-cyan-300">
-          Endpoint & evidence
-        </h2>
-        {!draft && (
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-cyan-300">
+            Endpoint & evidence
+          </h2>
+          {collapse && <SectionCollapseToggle collapse={collapse} />}
+        </div>
+        {!draft && !collapse?.collapsed && (
           <button
             className={buttonClass}
             onClick={() => {
@@ -98,6 +105,7 @@ export function ProjectEndpointPanel({
           </button>
         )}
       </div>
+      <SectionCollapseBody collapse={collapse} className="mt-4 space-y-4">
       {error && (
         <p role="alert" className="text-sm text-amber-300">
           {error}
@@ -398,6 +406,7 @@ export function ProjectEndpointPanel({
           )}
         </>
       )}
+      </SectionCollapseBody>
     </section>
   );
 }
