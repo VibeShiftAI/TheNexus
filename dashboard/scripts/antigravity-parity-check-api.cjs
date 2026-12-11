@@ -61,7 +61,8 @@ const fromRoot = (id) => require(require.resolve(id, { paths: [ROOT] }));
 const REGISTRY_SOURCE = process.env.CHECK_REGISTRY_SOURCE || "/Volumes/Projects/Praxis/data/model-registry.json";
 const STALE_REASON = "`agy models` failed: synthetic failure written by the antigravity parity browser check";
 // Praxis's one API seat (src/council/free-seat.ts BEST_FREE_SEAT), described as bench-config.ts describeSeat does
-// when no free model ranks today: this stand-in has no free-model ranking.
+// when OpenRouter's catalog names no free model today, the state this stand-in serves. (With no catalog read at all,
+// Praxis names its hand-kept roster's first model instead: src/llm/openrouter-free.ts freeLaneModels.)
 const BEST_FREE_SEAT = { id: "openrouter:best-free", kind: "openrouter", label: "Best free model (none free today)" };
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
@@ -174,18 +175,60 @@ const EFFORT_ORDER = ["minimal", "low", "medium", "high", "xhigh", "max", "ultra
 // The level each position runs at (Praxis src/routing/model-router.ts LADDER; the dashboard fixture
 // components/__tests__/model-ladder-settings.test.mjs VIEW shows the same levels).
 const POSITION_LEVEL = { 1: "medium", 2: "medium", 3: "high", 4: "xhigh", 5: "max" };
-// The starting assignment as the dashboard fixture VIEW shows it, with this registry's current models.
-const STARTING = {
-    1: { model: "claude-haiku-5-5", fallback: "auto", starting: true },
-    2: { model: "claude-sonnet-5-5", fallback: "auto", starting: true },
-    3: { model: "claude-opus-5-5", fallback: "auto", starting: false },
-    4: { model: "claude-opus-5-5", fallback: "auto", starting: false },
-    5: { model: "gpt-6.2-astra", fallback: "auto", starting: false },
-};
+// fake.ladder is the saved ladder file: null until a save, as on a Praxis that has none (src/routing/ladder-settings.ts
+// readLadderFile), so every position runs and is marked as running the starting assignment (resolveLadder). A save
+// writes all five positions (saveLadderSettings), so after one no position is marked starting.
 const fake = { ladder: null, arbiter: "auto", benches: null, hitl: [] };
 
 function currentRegistry() {
     return JSON.parse(fs.readFileSync(process.env.PRAXIS_MODEL_REGISTRY_PATH, "utf8"));
+}
+/** A Claude, GPT or Gemini id's vendor, line, version and whether it carries a date (Praxis src/models/registry.ts modelLine). */
+function modelLine(id) {
+    const claude = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(-\d{8})?$/.exec(id);
+    if (claude) return { vendor: "claude", line: claude[1], version: [Number(claude[2]), Number(claude[3] ?? 0)], dated: !!claude[4] };
+    const gpt = /^gpt-(\d+(?:\.\d+)*)(?:-([a-z][a-z-]*))?$/.exec(id);
+    if (gpt) return { vendor: "gpt", line: gpt[2] ?? "base", version: gpt[1].split(".").map(Number), dated: false };
+    const gemini = /^gemini-(\d+(?:\.\d+)*)-([a-z][a-z-]*)$/.exec(id);
+    if (gemini) return { vendor: "gemini", line: gemini[2], version: gemini[1].split(".").map(Number), dated: false };
+    return null;
+}
+const AGY_PREFIX = "cli:antigravity/";
+/** A ladder value's CLI (Praxis ladderModelExecutor): the agy prefix, else a bare claude- or gpt- id. */
+function ladderExecutorOf(key) {
+    if (key.startsWith(AGY_PREFIX)) return key.length > AGY_PREFIX.length ? "antigravity" : undefined;
+    if (/^claude-/.test(key)) return "claude-code";
+    if (/^gpt-/.test(key)) return "codex";
+    return undefined;
+}
+const ladderModelId = (key) => (key.startsWith(AGY_PREFIX) ? key.slice(AGY_PREFIX.length) : key);
+/** The oldest version of a line a position may hold (Praxis src/routing/ladder-settings.ts VERSION_FLOORS). */
+const LADDER_VERSION_FLOORS = { "claude-code": { "*": [5, 0], fable: [5, 1] }, codex: { "*": [6] } };
+/**
+ * Whether a position may hold a ladder value (Praxis isLadderEligibleModel with a position): an agy model on agy's
+ * list by its exact id, or an undated Claude Code or Codex line at or above its version floor that its CLI names (an
+ * exact id or the same line and version; any model when the CLI has no list); never Fable.
+ */
+function positionEligible(registry, key) {
+    const executor = ladderExecutorOf(key);
+    if (!executor) return false;
+    const id = ladderModelId(key);
+    const line = modelLine(id);
+    if (line?.line === "fable") return false;
+    const models = registry.executors?.[executor]?.models || [];
+    if (executor === "antigravity") return !line?.dated && models.some((m) => m.listed && m.id === id);
+    if (!line || line.dated) return false;
+    const floors = LADDER_VERSION_FLOORS[executor];
+    if (compareVersions(line.version, floors[line.line] ?? floors["*"]) < 0) return false;
+    if (!models.length) return true;
+    return models.some((m) => {
+        const other = modelLine(m.id);
+        return m.id === id || (!!other && other.vendor === line.vendor && other.line === line.line && compareVersions(other.version, line.version) === 0);
+    });
+}
+/** A position's fallback choice (Praxis isValidFallback): a model a position may hold, on another CLI than the first choice. */
+function validFallback(registry, primary, choice) {
+    return typeof choice === "string" && choice !== "auto" && positionEligible(registry, choice) && ladderExecutorOf(choice) !== ladderExecutorOf(primary);
 }
 /**
  * A model's weight class, by its model line, as Praxis places it (src/models/registry.ts modelLine and modelWeight;
@@ -328,26 +371,63 @@ function automaticBehindAntigravity(pool) {
         return [String(n), newestInLine(pool, cli, lineAndVersion(fixed).line) ?? newestOfClass(pool, cli, "flagship") ?? newestInLine(pool, other, AUTO_LINE[other].flagship) ?? newestOfClass(pool, other, "flagship") ?? fixed];
     }));
 }
+/**
+ * The starting assignment (Praxis src/routing/ladder-settings.ts startingLadderSettings): positions 1 and 2 the newest
+ * light and mid model a CLI lists, as "auto" behind an Antigravity pick names there, and positions 3 to 5 their fixed
+ * models (Opus 5.5, Opus 5.5, GPT-6 Astra), which the menus offer while the CLI still lists them.
+ */
+function startingLadder(pool) {
+    const behind = automaticBehindAntigravity(pool);
+    return Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, STARTING_FLAGSHIPS[n] ?? behind[String(n)]]));
+}
+/**
+ * Praxis src/routes/ops.ts GET /api/models/ladder-settings, built as resolveLadder and ladderModelsByPosition build it:
+ * each position's saved pick while a position may still hold it, else its starting assignment, marked starting; its
+ * menu is every line the CLIs offer plus its current pick and hand-picked fallback, by CLI and class.
+ */
 function ladderView() {
     const registry = currentRegistry();
     const pool = ladderPool(registry);
     const byKey = new Map(pool.map((p) => [p.key, p]));
-    const offered = pool.map((p) => p.key);
-    // Antigravity models are left out: "auto" behind one depends on the position (Praxis src/routes/ops.ts).
-    const cliEntries = pool.filter((p) => p.executor !== "antigravity");
-    const automaticFallbacks = Object.fromEntries(cliEntries.map((p) => [p.key, automaticFallback(pool, registry, p)]));
-    const automaticFallbackGaps = Object.fromEntries(cliEntries.filter((p) => automaticFallbacks[p.key] === null).map((p) => [p.key, automaticFallbackGap(p)]));
+    // A model no list names (a CLI's fixed model of a class) still has a CLI and a class, read from its id.
+    const entryFor = (key) => byKey.get(key) ?? ladderEntry(pool, registry, key)
+        ?? { key, executor: ladderExecutorOf(key) ?? "claude-code", model: { id: ladderModelId(key) }, cls: classOf(ladderModelId(key)) };
+    const start = startingLadder(pool);
+    const settings = {};
+    const fallbacks = {};
+    const starting = [];
+    const notices = [];
+    for (const n of [1, 2, 3, 4, 5]) {
+        const pick = fake.ladder?.[n]?.model;
+        if (typeof pick === "string" && positionEligible(registry, pick)) {
+            settings[n] = pick;
+        } else {
+            settings[n] = start[n];
+            starting.push(n);
+            if (pick !== undefined) notices.push(`Position ${n}'s saved pick ${String(pick)} is not a ladder choice now (not offered by its CLI, Fable, or not a Claude Code, Codex or Antigravity model), so it runs ${start[n]} until you choose again.`);
+        }
+        const choice = fake.ladder?.[n]?.fallback;
+        fallbacks[n] = validFallback(registry, settings[n], choice) ? choice : "auto";
+    }
+    const rank = (key) => LADDER_EXECUTORS.indexOf(ladderExecutorOf(key)) * 3 + CLASS_WEIGHT[classOf(ladderModelId(key))];
+    const modelsByPosition = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [String(n),
+        [...new Set([...pool.map((p) => p.key), settings[n], ...(fallbacks[n] === "auto" ? [] : [fallbacks[n]])])]
+            .filter((key) => positionEligible(registry, key)).sort((a, b) => rank(a) - rank(b))]));
     const behindAntigravity = automaticBehindAntigravity(pool);
+    const autoBehind = (n, key) => (ladderExecutorOf(key) === "antigravity" ? behindAntigravity[String(n)] : automaticFallback(pool, registry, entryFor(key)));
+    const resolvedFallbacks = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, fallbacks[n] === "auto" ? autoBehind(n, settings[n]) : fallbacks[n]]));
+    const offered = [...new Set([...Object.values(modelsByPosition).flat(), ...Object.values(resolvedFallbacks).filter(Boolean)])];
+    // Antigravity models are left out: "auto" behind one depends on the position (Praxis src/routes/ops.ts).
+    const cliKeys = offered.filter((key) => ladderExecutorOf(key) !== "antigravity");
+    const automaticFallbacks = Object.fromEntries(cliKeys.map((key) => [key, automaticFallback(pool, registry, entryFor(key))]));
+    const automaticFallbackGaps = Object.fromEntries(cliKeys.filter((key) => automaticFallbacks[key] === null).map((key) => [key, automaticFallbackGap(entryFor(key))]));
     // Praxis names each model "auto" can run too (src/routes/ops.ts), so one the menus do not offer still has a
     // label, CLI and class.
     const models = [...new Set([...offered, ...Object.values(automaticFallbacks).filter(Boolean), ...Object.values(behindAntigravity)])];
-    const named = models.map((key) => byKey.get(key) ?? ladderEntry(pool, registry, key)).filter(Boolean);
-    const notices = [];
+    const named = models.map(entryFor);
     const positions = [1, 2, 3, 4, 5].map((n) => {
-        const st = fake.ladder[n];
-        const entry = byKey.get(st.model);
-        const auto = entry?.executor === "antigravity" ? behindAntigravity[String(n)] : automaticFallbacks[st.model] ?? null;
-        const resolvedFallback = st.fallback === "auto" ? auto : st.fallback;
+        const entry = entryFor(settings[n]);
+        const resolvedFallback = resolvedFallbacks[n];
         // Praxis src/routing/ladder-settings.ts resolveLadder: a position whose "auto" names no model says why.
         const fallbackGap = resolvedFallback === null && entry && entry.executor !== "antigravity" ? automaticFallbackGap(entry) : null;
         if (fallbackGap) {
@@ -355,18 +435,18 @@ function ladderView() {
         }
         return {
             position: n,
-            model: st.model,
-            fallback: st.fallback,
+            model: settings[n],
+            fallback: fallbacks[n],
             resolvedFallback,
             ...(fallbackGap ? { fallbackGap } : {}),
             thinkingLevel: fitThinking(POSITION_LEVEL[n], entry?.model.efforts),
-            starting: st.starting,
+            starting: starting.includes(n),
         };
     });
     return {
         positions,
         models,
-        modelsByPosition: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [String(n), offered])),
+        modelsByPosition,
         labels: Object.fromEntries(named.map((p) => [p.key, p.model.label || p.model.id])),
         providers: Object.fromEntries(named.map((p) => [p.key, PROVIDER[p.executor]])),
         classes: Object.fromEntries(named.map((p) => [p.key, p.cls])),
@@ -460,21 +540,50 @@ function modelsStatus() {
         ...(agyOnLadder.length ? {
             antigravity: {
                 executor: "antigravity", available: true, reason: null, suspendedUntil: null, releaseTarget: "antigravity", quotaRereadSeconds: 30,
-                models: agyOnLadder.map((p) => ({ model: bare(p.key), label: p.model.label || bare(p.key), tiers: tiersOf(p.key), quotaHeld: false, reason: null, resumesAt: null, quotaNote: null })),
+                // Admitted, with the note the failed quota read leaves (AGY_QUOTA_STATE).
+                models: agyOnLadder.map((p) => ({ model: bare(p.key), label: p.model.label || bare(p.key), tiers: tiersOf(p.key), quotaHeld: false, reason: null, resumesAt: null, quotaNote: AGY_QUOTA_STATE.note(bare(p.key)) })),
             },
         } : {}),
     };
 }
-/** Praxis src/routes/council.ts GET /api/council/benches catalog (seat eligibility per src/council/bench-config.ts, approximated by name and version). */
+/**
+ * Council seat policy (Praxis src/council/bench-config.ts COUNCIL_LINES): Codex's GPT Astra line from 6, Claude's Opus
+ * from 5 and Fable from 5.1, and Antigravity's Gemini lines from 4 except Flash and Lite; undated ids only.
+ */
+const COUNCIL_LINES = {
+    codex: { vendor: "gpt", minimum: (line) => (line === "astra" ? [6] : undefined) },
+    "claude-code": { vendor: "claude", minimum: (line) => (line === "opus" ? [5, 0] : line === "fable" ? [5, 1] : undefined) },
+    antigravity: { vendor: "gemini", minimum: (line) => (/^(flash|flash-lite|lite)$/.test(line) ? undefined : [4]) },
+};
+/** The order the seat menu lists the CLIs in (bench-config.ts MENU_ORDER). */
+const SEAT_MENU_ORDER = ["codex", "claude-code", "antigravity"];
+/**
+ * Praxis src/routes/council.ts GET /api/council/benches catalog (bench-config.ts readBenches and cliSeatMenu): each
+ * CLI's listed models, current ones first, then the seats the saved benches use, kept when the policy above admits
+ * them; labelled "<CLI> · <registry label>". The best-free seat is the one API choice.
+ */
 function benchCatalog() {
     const ex = currentRegistry().executors || {};
-    const seat = (executor, m) => ({ id: `cli:${executor}/${m.id}`, kind: "cli", label: `${PROVIDER[executor]} · ${m.label || m.id}`, model: m.id });
-    const version = (id, prefix) => { const m = new RegExp(`^${prefix}-(\\d+(?:[.-]\\d+)?)`).exec(id); return m ? Number(m[1].replace("-", ".")) : null; };
-    const cli = [
-        ...(ex["claude-code"]?.models || []).filter((m) => m.current && m.listed !== false && ((/opus/.test(m.id) && version(m.id, "claude-opus") >= 5) || (/fable/.test(m.id) && version(m.id, "claude-fable") >= 5.1))).map((m) => seat("claude-code", m)),
-        ...(ex.codex?.models || []).filter((m) => m.current && m.listed !== false && /astra/.test(m.id) && Number((/^gpt-(\d+(?:\.\d+)?)/.exec(m.id) || [])[1]) >= 6).map((m) => seat("codex", m)),
-        ...(ex.antigravity?.models || []).filter((m) => m.listed !== false && /^gemini-\d/.test(m.id) && Number((/^gemini-(\d+)/.exec(m.id) || [])[1]) >= 4 && !/flash|lite/.test(m.id)).map((m) => seat("antigravity", m)),
-    ];
+    const listed = (executor) => {
+        const models = (ex[executor]?.models || []).filter((m) => m.listed);
+        return [...models.filter((m) => m.current !== false), ...models.filter((m) => m.current === false)];
+    };
+    const eligible = (id) => {
+        const match = /^cli:([a-z-]+)\/(.+)$/.exec(id);
+        const policy = match && SEAT_MENU_ORDER.includes(match[1]) ? COUNCIL_LINES[match[1]] : null;
+        const line = policy ? modelLine(match[2]) : null;
+        const minimum = line && !line.dated ? policy.minimum(line.line) : undefined;
+        if (!line || !minimum || compareVersions(line.version, minimum) < 0 || line.vendor !== policy.vendor) return false;
+        const models = ex[match[1]]?.models || [];
+        return !models.length || models.some((m) => m.id === match[2]);
+    };
+    const offered = SEAT_MENU_ORDER.flatMap((executor) => listed(executor).map((m) => `cli:${executor}/${m.id}`));
+    const saved = (fake.benches || []).flatMap((b) => [...b.references, b.aggregator]).map((s) => s.id).filter((id) => id.startsWith("cli:"));
+    const cli = [...new Set([...offered, ...saved])].filter(eligible).map((id) => {
+        const [, executor, model] = /^cli:([a-z-]+)\/(.+)$/.exec(id);
+        const entry = (ex[executor]?.models || []).find((m) => m.id === model);
+        return { id, kind: "cli", label: `${PROVIDER[executor]} · ${entry?.label || model}`, model };
+    });
     // readBenches always lists the best-free seat as the one API choice (bench-config.ts, catalog.openrouter).
     return { cli, openrouter: [BEST_FREE_SEAT] };
 }
@@ -535,7 +644,7 @@ function dayScheduleRequest() {
     };
 }
 function resetFake() {
-    fake.ladder = JSON.parse(JSON.stringify(STARTING));
+    fake.ladder = null;
     fake.arbiter = "auto";
     fake.benches = initialBenches();
     fake.hitl = [...fake.hitl.filter((r) => r.resolution), dayScheduleRequest()];
@@ -569,6 +678,16 @@ function dispatchState() {
         system: { memory: { totalBytes: 64 * 1024 ** 3, availBytes: 40 * 1024 ** 3, availPct: 62 } },
     };
 }
+/**
+ * The agy quota state this stand-in serves: the last `agy usage --json` read failed a minute ago and no reading is
+ * current, as Praxis records a failed read (src/usage/provider-meters.ts recordAntigravityProbeFailure). The usage
+ * reply then says the read is unavailable (usageState), and Praxis still admits each agy model, with the note Model
+ * Status shows on its row (evaluateAntigravityQuota, src/usage/model-status.ts).
+ */
+const AGY_QUOTA_STATE = {
+    failedMsAgo: 60_000,
+    note: (model) => `Last quota check unavailable. No current quota meter reported for ${model}`,
+};
 /** Praxis src/usage/usage-monitor.ts GET /api/usage/state (fixture: dashboard components/__tests__/usage-antigravity-quota.test.mjs). */
 function usageState() {
     const family = { today: { events: 0, inputTokens: 0, outputTokens: 0, byModel: {} }, window: null, rateLimits: [], limit: { coolingDown: false } };
@@ -578,7 +697,7 @@ function usageState() {
             claude: family,
             codex: family,
             antigravity: {
-                rateLimits: [], meterStatus: "no_meter", probeStatus: "unavailable", lastAttemptAt: Date.now() - 60_000,
+                rateLimits: [], meterStatus: "no_meter", probeStatus: "unavailable", lastAttemptAt: Date.now() - AGY_QUOTA_STATE.failedMsAgo,
                 nearestSignal: "Antigravity's AGY_ERROR quota-exhausted message",
                 meterNote: "No current provider percentage or used-and-limit figure. No early warning is available.",
             },
@@ -626,24 +745,34 @@ function buildFakePraxis(express) {
     });
     // Ladder (Praxis src/routes/ops.ts GET/PUT /api/models/ladder-settings, src/routing/ladder-settings.ts).
     app.get("/api/models/ladder-settings", (_req, res) => res.json(ladderView()));
+    // A save names all five positions (src/routing/ladder-settings.ts saveLadderSettings, validateLadderSettings): a
+    // body missing a position, or naming a model no position may hold, is refused whole with Praxis's words. A position
+    // that leaves out its fallback keeps the saved one while it fits the new first choice, else "auto".
     app.put("/api/models/ladder-settings", (req, res) => {
-        const positions = req.body?.positions;
-        if (!positions || typeof positions !== "object" || Array.isArray(positions)) return res.status(400).json({ error: "positions must be an object keyed by position (1 to 5)" });
-        const pool = ladderPool(currentRegistry());
-        const byKey = new Map(pool.map((p) => [p.key, p]));
-        const next = JSON.parse(JSON.stringify(fake.ladder));
-        for (const [key, choice] of Object.entries(positions)) {
-            const n = Number(key);
-            if (!Number.isInteger(n) || n < 1 || n > 5) return res.status(400).json({ error: `Unknown ladder position ${key}: positions run from 1 to 5` });
-            const model = choice?.model;
-            const fallback = choice?.fallback ?? "auto";
-            if (!byKey.has(model)) return res.status(400).json({ error: `Position ${n}: ${model} is not a model the ladder offers` });
-            if (fallback !== "auto") {
-                if (!byKey.has(fallback)) return res.status(400).json({ error: `Position ${n}: fallback ${fallback} is not a model the ladder offers` });
-                if (byKey.get(fallback).executor === byKey.get(model).executor) return res.status(400).json({ error: `Position ${n}: the fallback must run on another CLI than the first choice` });
-            }
-            const changed = next[n].model !== model || next[n].fallback !== fallback;
-            next[n] = { model, fallback, starting: changed ? false : next[n].starting };
+        const registry = currentRegistry();
+        const body = req.body;
+        const given = body && typeof body === "object" && !Array.isArray(body) && body.positions && typeof body.positions === "object" && !Array.isArray(body.positions) ? body.positions : {};
+        const inputs = Object.fromEntries([1, 2, 3, 4, 5].map((n) => {
+            const entry = given[String(n)];
+            if (entry && typeof entry === "object" && !Array.isArray(entry)) return [n, { model: entry.model, fallback: entry.fallback, given: entry.fallback !== undefined }];
+            return [n, { model: entry, given: false }];
+        }));
+        const bad = [1, 2, 3, 4, 5].filter((n) => typeof inputs[n].model !== "string" || !positionEligible(registry, inputs[n].model));
+        if (bad.length) {
+            return res.status(400).json({ error: `Choose a Claude Code, Codex or Antigravity model for every position (complexity 1 to 5) from the models your CLIs offer (Opus, Sonnet, Haiku, GPT Sol, Astra, Terra, Luna or a newer line; Claude 5 or GPT-6 and newer; or a model the Antigravity CLI lists, saved as ${AGY_PREFIX}<model id>). Fable is not a ladder choice: it runs only when you pick it for a task. Not allowed: ${bad.map((n) => `position ${n} ${String(inputs[n].model ?? "missing")}`).join(", ")}.` });
+        }
+        const next = {};
+        const badFallbacks = [];
+        for (const n of [1, 2, 3, 4, 5]) {
+            const { model, given: named, fallback } = inputs[n];
+            const choice = named ? fallback : fake.ladder?.[n]?.fallback;
+            if (choice === undefined || choice === null || choice === "auto") next[n] = { model, fallback: "auto" };
+            else if (validFallback(registry, model, choice)) next[n] = { model, fallback: choice };
+            else if (!named) next[n] = { model, fallback: "auto" };
+            else badFallbacks.push(`position ${n} ${String(choice)}`);
+        }
+        if (badFallbacks.length) {
+            return res.status(400).json({ error: `Each position's fallback must be Automatic or a model on another CLI than its first choice, from the models that CLI offers (never Fable). Not allowed: ${badFallbacks.join(", ")}.` });
         }
         fake.ladder = next;
         return res.json(ladderView());

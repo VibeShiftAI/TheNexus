@@ -38,7 +38,12 @@
  * its subject scrolled into view, and the subject's rect must lie inside it.
  * A subject centred under the sticky page header is moved down to clear it,
  * and the still fails if the header still paints over the subject's top edge
- * (or over the row header a still must show with its subject).
+ * (or over the row header a still must show with its subject), or if a 9 by 5
+ * grid of hit tests across either finds any fixed or sticky element over it
+ * (the page header, the docks, a toast). A grid point beyond the subject's
+ * rounded corners is not on it and is listed, not counted; in D a transparent
+ * probe planted over half the rounded header chat dialog must be counted, so
+ * the hit tests are shown to find what does paint over a subject.
  *
  * Per viewport, after the stack state is reset through the API:
  *   A1 Model Control, Praxis Agent Backend: Antigravity as primary (no
@@ -48,19 +53,23 @@
  *      Every Model Control card icon keeps its 22 px size beside its text.
  *   A3 Call-site Roles: morning.rank on cli:antigravity/gemini-4-neon at high;
  *      with both selects showing, nothing sticks out of the row and the role
- *      name is drawn whole.
- *   A4 Model ladder: position 4 first choice on Antigravity, with Automatic
- *      behind it naming the newest version of the model the position starts
- *      on (the newest Opus the registry copy lists, Opus 5.5 today), saved
- *      through the relay to the stand-in Praxis, kept, thinking level shown.
+ *      name is drawn whole; the role keeps its description through the saves.
+ *   A4 Model ladder: every position marked as on its starting assignment
+ *      while no ladder is saved; position 4 first choice on Antigravity, with
+ *      Automatic behind it naming the newest version of the model the
+ *      position starts on (the newest Opus the registry copy lists, Opus 5.5
+ *      today), saved (all five positions) through the relay to the stand-in
+ *      Praxis, kept, thinking level shown, and no starting marks left.
  *   A5 Council Models: an Antigravity seat added to the default bench and
  *      saved; the aggregator menu offers the Antigravity seat and only
  *      subscription CLI seats (the best-free seat stays a reference choice);
  *      a bench saved with the best-free aggregator is named, then saved with
  *      the Antigravity seat aggregating; the Antigravity arbiter pin is
  *      checked on /ops (step E).
- *   A6 Model status shows the Antigravity card for the ladder's agy model;
- *      the usage panel says why the Antigravity quota figure is missing.
+ *   A6 Model status shows the Antigravity card for the ladder's agy model,
+ *      whose row says its quota was not fully read (the last agy usage read
+ *      failed), that runs are still admitted and what to run; the usage
+ *      panel says why the Antigravity quota figure is missing.
  *   A7 Stale Antigravity model list: the Antigravity Default Model section,
  *      the Call-site Roles card, the ladder and the Council Models section
  *      each show exactly one stale Antigravity note (scoped per card) with
@@ -70,7 +79,9 @@
  *      the task default, dispatched with the operator flag through the real
  *      proof middleware and relay), run history row and its no-follow-up
  *      note (the still shows the row header that names the run with it), QA
- *      review row, reload keeps the bar's choice.
+ *      review row, reload keeps the bar's choice. Each still of the bar waits
+ *      until its Worker options show each CLI's credential state from the
+ *      page's own /api/model-control/options reply.
  *   C  Inbox morning plan: a slot moved to Antigravity with an agy model,
  *      approved; the resolve payload carries both overrides.
  *   D  Chat: settings modal switches the chat executor to Antigravity and
@@ -78,7 +89,8 @@
  *      agy model; the header control round-trips executor and model, every
  *      model button in its dialog shows its whole name, and the dialog lies
  *      inside the window whether opened mid-window or from just under the
- *      page header; both are kept across a reload.
+ *      page header; both are kept across a reload. The overlay check's
+ *      control runs on that dialog (a planted probe must be counted).
  *   E  Ops: the Antigravity run's model line, with every chip, the title and
  *      the time inside its row, and the Antigravity arbiter pin.
  *
@@ -536,10 +548,83 @@ const COVERED_BY_HEADER = `((node) => { const h = ${STICKY_HEADER}; if (!h || !n
   const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1); const y = Math.max(r.top, 0) + 2;
   if (y >= innerHeight) return false; const hit = document.elementFromPoint(x, y); return !!hit && h.contains(hit) && !node.contains(hit); })`;
 /**
+ * Page-side function: the fixed or sticky elements (the page header, the docks, a toast) that paint over any part of
+ * `node`, found by hit-testing a 9 by 5 grid of points across the part of its rect inside the window, 2 px in from
+ * its edges. A point counts when the topmost element there lies outside `node`, inside a fixed or sticky element that
+ * does not hold `node`. A point outside `node`'s rounded corners (its computed border radii, scaled down as CSS does
+ * when two radii overlap) is not on `node` at all: whatever shows there paints beside it, not over it, so the point is
+ * listed in `outside` with what is on top there and not counted. Answers `over`, one line per element with the number
+ * of points it covers, and `outside`.
+ */
+const OVERLAYS_OVER = `((node) => { if (!node) return { over: [], outside: [] }; const r = node.getBoundingClientRect();
+  const left = Math.max(r.left, 0) + 2, right = Math.min(r.right, innerWidth) - 2, top = Math.max(r.top, 0) + 2, bottom = Math.min(r.bottom, innerHeight) - 2;
+  if (right <= left || bottom <= top) return { over: [], outside: [] };
+  const cs = getComputedStyle(node);
+  const len = (v, size) => (v.endsWith("%") ? (parseFloat(v) / 100) * size : parseFloat(v) || 0);
+  const radius = (v) => { const [h, w = h] = v.trim().split(/\\s+/); return [len(h, r.width), len(w, r.height)]; };
+  const R = { tl: radius(cs.borderTopLeftRadius), tr: radius(cs.borderTopRightRadius), br: radius(cs.borderBottomRightRadius), bl: radius(cs.borderBottomLeftRadius) };
+  const fit = (side, a, b) => (a + b > side ? side / (a + b) : 1);
+  const f = Math.min(fit(r.width, R.tl[0], R.tr[0]), fit(r.width, R.bl[0], R.br[0]), fit(r.height, R.tl[1], R.bl[1]), fit(r.height, R.tr[1], R.br[1]));
+  const corners = [["tl", r.left, r.top, 1, 1], ["tr", r.right, r.top, -1, 1], ["br", r.right, r.bottom, -1, -1], ["bl", r.left, r.bottom, 1, -1]];
+  const onShape = (x, y) => corners.every(([k, ex, ey, sx, sy]) => {
+    const rx = R[k][0] * f, ry = R[k][1] * f; if (rx <= 0 || ry <= 0) return true;
+    const cx = ex + sx * rx, cy = ey + sy * ry;
+    if ((x - cx) * sx >= 0 || (y - cy) * sy >= 0) return true;
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1; });
+  const nameOf = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.getAttribute("aria-label") ? "[" + el.getAttribute("aria-label") + "]" : "")
+    + ", text starting " + JSON.stringify((el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 40));
+  const found = new Map(); const outside = [];
+  for (let i = 0; i < 9; i += 1) for (let j = 0; j < 5; j += 1) {
+    const x = left + ((right - left) * i) / 8, y = top + ((bottom - top) * j) / 4;
+    const hit = document.elementFromPoint(x, y);
+    if (!onShape(x, y)) { outside.push("(" + x.toFixed(1) + ", " + y.toFixed(1) + ") beyond a rounded corner, " + (hit ? hit.tagName.toLowerCase() : "nothing") + " on top there"); continue; }
+    if (!hit || node.contains(hit)) continue;
+    let el = hit;
+    while (el && el !== document.documentElement && !["fixed", "sticky"].includes(getComputedStyle(el).position)) el = el.parentElement;
+    if (!el || el === document.documentElement || el.contains(node)) continue;
+    const name = nameOf(el);
+    found.set(name, (found.get(name) || 0) + 1);
+  }
+  return { over: [...found].map(([name, points]) => name + " over " + points + " of 45 points"), outside }; })`;
+/**
+ * The control for OVERLAYS_OVER, run on a still's subject where it lies: a fixed, transparent probe planted over the
+ * subject's left half and 1 px more must be named, over the grid's left 5 columns (the probe ends 1 px past the middle
+ * column) less the grid corners on that side that OVERLAYS_OVER finds beyond a rounded corner, and over nothing more;
+ * with the probe gone nothing is named. Every grid corner is 2 px in from both edges, so it lies beyond a circular
+ * corner of radius r exactly when (r - 2) * sqrt(2) > r, that is r > 6.83 px; the check expects those corners, and
+ * only those, in `outside`, both times.
+ */
+async function overlayControl(vp, stepId, targetExpr, name) {
+  const res = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return null; const overlays = ${OVERLAYS_OVER};
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    const radii = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius];
+    const probe = document.createElement("div"); probe.id = "check-overlay-probe";
+    Object.assign(probe.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width / 2 + 1 + "px", height: r.height + "px", zIndex: "2147483647", background: "transparent" });
+    document.body.appendChild(probe); const planted = overlays(el); probe.remove(); const without = overlays(el);
+    return { rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, vw: innerWidth, vh: innerHeight }, radii, planted, without }; })()`);
+  const label = `${vp.name} ${stepId}: the overlay check names a fixed probe planted over the left half of ${name}, and ignores only the points beyond its rounded corners`;
+  if (!res) return check(false, label, "the subject is not on the page");
+  const px = res.radii.map((v) => (/^[\d.]+px$/.test(v) ? parseFloat(v) : NaN));
+  const whole = res.rect.left >= 0 && res.rect.top >= 0 && res.rect.right <= res.rect.vw && res.rect.bottom <= res.rect.vh;
+  const beyond = px.map((radius) => (radius - 2) * Math.SQRT2 > radius); // top-left, top-right, bottom-right, bottom-left
+  const expectedOver = 25 - (beyond[0] ? 1 : 0) - (beyond[3] ? 1 : 0);
+  const expectedOutside = beyond.filter(Boolean).length;
+  const probeLine = res.planted.over.find((line) => line.startsWith("div#check-overlay-probe,"));
+  const ok = whole && px.every((radius) => !Number.isNaN(radius))
+    && res.planted.over.length === 1 && probeLine?.endsWith(` over ${expectedOver} of 45 points`) && res.planted.outside.length === expectedOutside
+    && res.without.over.length === 0 && res.without.outside.length === expectedOutside;
+  const detail = `radii ${res.radii.join(" ")}; expected the probe over ${expectedOver} of 45 points and ${expectedOutside} points beyond the corners; `
+    + `with the probe: ${res.planted.over.join("; ") || "nothing named"}, ${res.planted.outside.length} beyond the corners (${res.planted.outside.join("; ")}); `
+    + `without it: ${res.without.over.join("; ") || "nothing named"}, ${res.without.outside.length} beyond the corners${whole ? "" : `; the subject is not wholly inside the window: ${JSON.stringify(res.rect)}`}`;
+  check(ok, label, detail);
+  return { ...res, expectedOver, expectedOutside, ok };
+}
+/**
  * A still of the real window with `targetExpr` scrolled into view. The stylesheet must apply before and stay the
  * same while it is taken (three tries, then a reload and settle, `restore` to rebuild the state, three more tries).
  * The subject's rect must lie inside the window. A subject whose top edge sits under the sticky page header after
- * centring is moved down to just below it, and the still fails if the header still covers it. `opts.top` names an
+ * centring is moved down to just below it, and the still fails if the header still covers it, or if any fixed or
+ * sticky element paints over any part of it (OVERLAYS_OVER). `opts.top` names an
  * element above the subject the still must show too (`opts.topLabel` says what it is, such as the header of the
  * subject's row); it is placed just below the sticky header when centring leaves it covered or above the window.
  */
@@ -560,10 +645,12 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
       if (!present) { check(false, `${vp.name} ${stepId}: the subject of ${file} is on the page`); return null; }
       await painted();
       const box = await evalJs(`(() => { const el = ${targetExpr}; if (!el) return null; const r = el.getBoundingClientRect();
-        const first = ${topExpr}; const h = ${STICKY_HEADER}; const covered = ${COVERED_BY_HEADER};
+        const first = ${topExpr}; const h = ${STICKY_HEADER}; const covered = ${COVERED_BY_HEADER}; const overlays = ${OVERLAYS_OVER};
+        const own = overlays(el); const shown = first ? overlays(first) : { over: [], outside: [] };
         return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight,
           headerBottom: h ? Math.max(0, h.getBoundingClientRect().bottom) : 0, covered: covered(el),
-          shownTop: first ? first.getBoundingClientRect().top : null, shownCovered: first ? covered(first) : false }; })()`);
+          shownTop: first ? first.getBoundingClientRect().top : null, shownCovered: first ? covered(first) : false,
+          overlays: [...own.over, ...shown.over], outside: [...own.outside, ...shown.outside] }; })()`);
       const shot = await send("Page.captureScreenshot", { format: "png" });
       const after = await evalJs("window.__qa ? window.__qa.css() : null");
       if (ready && before?.applied && after?.applied && before.key === after.key && box && shot.result?.data) {
@@ -576,7 +663,11 @@ async function still(vp, stepId, name, targetExpr, restore = null, opts = {}) {
         const uncovered = !box.covered && shownOk;
         check(uncovered, `${vp.name} ${stepId}: the sticky page header leaves ${name}${opts.top ? ` and ${opts.topLabel}` : ""} uncovered in ${file}`,
           `header bottom ${box.headerBottom.toFixed(1)}, subject top ${box.top.toFixed(1)}${opts.top ? `, ${opts.topLabel} top ${box.shownTop == null ? "missing" : box.shownTop.toFixed(1)}` : ""}`);
-        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered });
+        const clear = Array.isArray(box.overlays) && box.overlays.length === 0;
+        const beyondCorners = Array.isArray(box.outside) && box.outside.length ? `; ${box.outside.length} grid points beyond its rounded corners, not counted: ${box.outside.join("; ")}` : "";
+        check(clear, `${vp.name} ${stepId}: no fixed or sticky element (page header, docks) paints over ${name}${opts.top ? ` or ${opts.topLabel}` : ""} in ${file}`,
+          Array.isArray(box.overlays) ? `${box.overlays.join("; ") || "every point on it clear"}${beyondCorners}` : "not measured");
+        report.stills.push({ file, step: stepId, viewport: vp.name, subject: name, rect: box, inside, uncovered, clear });
         return file;
       }
       console.log(`  ${file}: the stylesheet was not applied or changed while the still was taken (round ${round}, try ${attempt}); taking it again`);
@@ -656,10 +747,17 @@ const AGY_STALE_IN = (scope) => `[...((${scope})?.querySelectorAll('[data-model-
 
 // ── run ──
 async function main() {
-  // What was checked: the commit and the uncommitted files of the checkout the API and next dev load (read-only git).
+  // What was checked: the commit of the checkout the API and next dev load, and each file that differs from it, with
+  // the git blob of its bytes when the check started (read-only git: status, hash-object).
   const git = (...args) => { try { return execFileSync("git", ["-C", NEXUS, ...args], { encoding: "utf8" }).trim(); } catch (err) { return `(git ${args[0]} failed: ${err.message.split("\n")[0]})`; } };
-  report.provenance = { head: git("log", "-1", "--format=%h %s"), uncommitted: git("status", "--short").split("\n").filter(Boolean) };
-  console.log(`CHECK_TREE ${report.provenance.head}; uncommitted: ${report.provenance.uncommitted.join(", ") || "none"}`);
+  const status = git("status", "--porcelain", "-uall");
+  const uncommitted = status.startsWith("(git ") ? [status] : status.split("\n").filter(Boolean).map((line) => {
+    const file = line.slice(3).split(" -> ").pop();
+    const isFile = fs.existsSync(path.join(NEXUS, file)) && fs.statSync(path.join(NEXUS, file)).isFile();
+    return { status: line.slice(0, 2).trim(), file, blob: isFile ? git("hash-object", "--", file) : null };
+  });
+  report.provenance = { head: git("log", "-1", "--format=%H %s"), uncommitted };
+  console.log(`CHECK_TREE ${report.provenance.head}; uncommitted: ${uncommitted.map((u) => (typeof u === "string" ? u : `${u.status} ${u.file}${u.blob ? ` (blob ${u.blob})` : ""}`)).join(", ") || "none"}`);
   // Stack: the check API first (it owns the temp dir), then next dev, then Chrome.
   const api = start("api", process.execPath, [path.join(here, "antigravity-parity-check-api.cjs")],
     { env: { ...childEnv, ...(process.env.CHECK_SERVER_ROOT ? { CHECK_SERVER_ROOT: path.resolve(process.env.CHECK_SERVER_ROOT) } : {}) } }, /CHECK_READY (\{.*\})\n/);
@@ -857,6 +955,10 @@ async function main() {
       const resolvedLine = "CLI lane · antigravity · gemini-4-neon · high thinking";
       check(await until(`(${ROLE_ROW(role)}?.querySelector("[data-role-resolved]")?.textContent || "").includes(${q(resolvedLine)}) && !${ROLE_MODEL(role)}.disabled`),
         L("A3: the role resolves to the Antigravity CLI lane at high"), await text(`${ROLE_ROW(role)}?.querySelector("[data-role-resolved]")`));
+      // The picker's saves send only the assignment; the role keeps the description the fresh database gave it.
+      const kept = (await apiCall("GET", "/api/model-control/roles")).roles.find((r) => r.role === role);
+      check(!!initial.role.description && kept?.description === initial.role.description && (await text(ROLE_ROW(role)) || "").includes(initial.role.description),
+        L(`A3: the role keeps its description "${initial.role.description}" through both saves`), JSON.stringify({ saved: kept?.description ?? null, row: await text(ROLE_ROW(role)) }));
       // With both selects showing: nothing sticks out past the row and the role name is drawn whole (on a phone the
       // selects wrap below the name; before ea9fba13 the level select left the name 0px wide there).
       out.roleRow = await rowFit(ROLE_ROW(role), `row.querySelector("[data-role-name] > div")`);
@@ -878,6 +980,10 @@ async function main() {
       out.antigravityOptions = agyOffered.map((o) => `${o.value} (${o.group})`);
       check(agyOffered.length > 0 && agyOffered.every((o) => o.group === "Antigravity"), L("A4: the Antigravity models sit in the Antigravity group"), out.antigravityOptions.join(", "));
       check(ladderOptions.some((o) => o.group === "Claude Code") && ladderOptions.some((o) => o.group === "Codex"), L("A4: Claude Code and Codex groups are still offered"));
+      // The stack starts each viewport with no ladder saved, so Praxis marks every position as on its starting assignment.
+      const STARTING_MARKED = `[${[1, 2, 3, 4, 5].map((n) => `(${LADDER_GROUP(n)}?.textContent || "").includes("starting assignment") ? ${n} : null`).join(", ")}].filter((n) => n !== null)`;
+      out.startingBeforeSave = await evalJs(STARTING_MARKED);
+      check(isDeepStrictEqual(out.startingBeforeSave, [1, 2, 3, 4, 5]), L("A4: with no ladder saved, every position says it runs its starting assignment"), JSON.stringify(out.startingBeforeSave));
       need((await setSelect(LADDER_FIRST(4), AGY_KEY))?.ok, L(`A4: position 4 takes ${AGY_KEY}`));
       check(await until(`${LADDER_FALLBACK(4)}?.value === "auto" && ${LADDER_FALLBACK(4)}.options[0]?.textContent.trim() === ${q(AUTO_BEHIND_AGY_AT_4)}`),
         L(`A4: behind the Antigravity first choice the fallback stays Automatic, which runs the newest version of the model the position starts on (${AUTO_BEHIND_AGY_AT_4})`),
@@ -898,6 +1004,9 @@ async function main() {
       await reload();
       check(await until(`${LADDER_FIRST(4)}?.value === ${q(AGY_KEY)} && (${LADDER_GROUP(4)}?.textContent || "").includes("Thinks at high")`),
         L("A4: after a reload position 4 runs gemini-4-neon and thinks at high"), await text(LADDER_GROUP(4)));
+      out.startingAfterSave = await evalJs(STARTING_MARKED);
+      check(Array.isArray(out.startingAfterSave) && out.startingAfterSave.length === 0,
+        L("A4: after the save no position says starting assignment (a save writes all five)"), JSON.stringify(out.startingAfterSave));
     });
 
     await step(vp, "A5", "Council Models: an Antigravity seat on the default bench, and Antigravity as an aggregator", async (out) => {
@@ -968,7 +1077,13 @@ async function main() {
       need(await until(`!!${card} && !!${row}`), L("A6: model status shows the Antigravity card with the ladder's agy model"), await text(card));
       const rowText = await text(row);
       out.statusRow = rowText;
-      check(rowText.includes(neon?.label || "Gemini 4 Neon") && rowText.includes("position 4") && rowText.includes("quota available"), L("A6: the agy model row names the model, its position and its quota state"), rowText);
+      // The stand-in's agy quota state: the last `agy usage --json` read failed and no reading is current, so Praxis's
+      // evaluateAntigravityQuota (src/usage/provider-meters.ts) admits runs with this note on the model's row
+      // (stand-in-fidelity/compare.mjs shows the stand-in serving Praxis's row field for field).
+      const quotaNote = "Last quota check unavailable. No current quota meter reported for gemini-4-neon";
+      check(rowText.includes(neon?.label || "Gemini 4 Neon") && rowText.includes("position 4") && rowText.includes("quota not fully read")
+        && rowText.includes(`${quotaNote}. Runs are still admitted.`) && rowText.includes("run that command in a terminal"),
+        L("A6: the agy model row names the model, its position, that its quota was not fully read and what to run"), rowText);
       await still(vp, "A6", "model-status-antigravity", card);
       const gap = `document.querySelector("[data-quota-gap]")`;
       need(await until(`!!${gap}`), L("A6: the usage panel shows the Antigravity quota note"));
@@ -1038,6 +1153,20 @@ async function main() {
       const WORKER = field("Worker");
       const MODEL = field("Model");
       const COLLAPSED = `(${BAR}?.querySelector('button[title="Choose a different worker or model for this dispatch"]'))`;
+      // Each Worker option carries its CLI's credential state, which the bar reads from /api/model-control/options
+      // after it mounts: the option of a blocked lane has a note after its name. A still of the bar waits until this
+      // document's reply is in and every option reads as that reply says.
+      const lanesShown = async (since, what) => {
+        const reply = await waitFor("GET", "/api/model-control/options", `GET model-control options (${what})`, since);
+        const body = await send("Network.getResponseBody", { requestId: reply.id });
+        let lanes = null;
+        try { lanes = JSON.parse(body.result?.body ?? "").credentials?.executors ?? null; } catch { /* reported below */ }
+        const blocked = (lanes || []).filter((l) => l.status === "blocked").map((l) => l.name);
+        const shown = Array.isArray(lanes) && await until(`[...(${WORKER}?.options ?? [])].every((o) => { const t = o.textContent.trim();
+          return t.startsWith(o.value) && (${q(blocked)}.includes(o.value) ? t.length > o.value.length : t === o.value); })`);
+        return { shown, blocked, lanes: Array.isArray(lanes) ? lanes.length : null, options: ((await options(WORKER)) || []).map((o) => o.text) };
+      };
+      const sinceOpen = mark();
       await navigate(`${BASE}/task/${TASK}`);
       need(await until(`!!${DISPATCH}`), L("B: the dispatch bar is on the task screen"));
       if (await evalJs(`!!${COLLAPSED}`)) need((await click(COLLAPSED)) === "clicked", L("B: the collapsed bar opens"));
@@ -1054,6 +1183,9 @@ async function main() {
       need((await setSelect(MODEL, HIGH))?.ok, L(`B: the Model picker takes ${HIGH}`));
       const patch = await waitFor("PATCH", `/api/tasks/${TASK}`, "PATCH task dispatch defaults", since, (e) => bodyOf(e)?.default_model === HIGH);
       check(patch.status === 200 && carries(bodyOf(patch), { default_executor: "antigravity", default_model: HIGH }), L("B: the choice is saved as the task's dispatch default"), `${patch.status} ${patch.postData}`);
+      const opened = await lanesShown(sinceOpen, "the task screen");
+      out.workerLanes = opened;
+      need(opened.shown, L("B: the Worker options show each CLI's credential state"), JSON.stringify(opened));
       await still(vp, "B", "dispatch-bar-antigravity", BAR);
       since = mark();
       const fakeMark = await fakeSeq();
@@ -1086,9 +1218,14 @@ async function main() {
       out.qaRow = qa;
       check(qa.cli === "Antigravity" && qa.spans.includes("reviewer") && qa.spans.includes(OPUS_HIGH), L("B: the QA row names the Antigravity reviewer and its model"), JSON.stringify(qa));
       await still(vp, "B", "qa-review-antigravity", `${QA}?.querySelector("button")`);
+      const sinceReload = mark();
       await reload();
       check(await until(`${WORKER}?.value === "antigravity" && ${MODEL}?.value === ${q(HIGH)}`), L("B: after a reload the bar reopens on antigravity with the agy model"),
         JSON.stringify({ worker: await selectState(WORKER), model: await selectState(MODEL) }));
+      const reopened = await lanesShown(sinceReload, "after the reload");
+      out.workerLanesAfterReload = reopened;
+      need(reopened.shown && isDeepStrictEqual(reopened.options, opened.options), L("B: after a reload the Worker options show each CLI's credential state as before"),
+        JSON.stringify({ before: opened.options, after: reopened }));
       await still(vp, "B", "dispatch-bar-after-reload", BAR);
     });
 
@@ -1226,6 +1363,9 @@ async function main() {
       out.headerDialogOpenedBelowHeader = await rectOf(DIALOG);
       console.log(`  ${vp.name} D: header dialog opened with the trigger under the page header (${JSON.stringify(out.headerDialogTrigger)}): ${JSON.stringify(out.headerDialogOpenedBelowHeader)}`);
       await still(vp, "D", "header-chat-model", DIALOG, openDialogBelowHeader);
+      // The rounded dialog, where the still found it: the overlay check counts a planted probe and skips only the
+      // points beyond the dialog's corners (the phone's chat dock shows through beyond its bottom-right corner).
+      out.overlayControl = await overlayControl(vp, "D", DIALOG, "the header chat dialog");
       await reload();
       check(await until(`(${TRIGGER}?.getAttribute("aria-label") || "").includes(${q(OPUS_HIGH)})`), L("D: after a reload the header names the agy model"), await attr(TRIGGER, "aria-label"));
       await openSettings();
