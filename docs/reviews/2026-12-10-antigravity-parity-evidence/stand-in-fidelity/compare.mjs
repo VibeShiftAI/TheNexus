@@ -4,8 +4,9 @@
  * (dashboard/scripts/antigravity-parity-check-api.cjs) answers the Model Control ladder
  * (GET and PUT /api/models/ladder-settings), the Model Status board (GET /api/models/status), the usage reply
  * (GET /api/usage/state) and the council benches (GET /api/council/benches) from its own copy of Praxis's rules.
- * This runs that stand-in and Praxis's own code (praxis-side.mts) on the same registry, sends both the same ladder
- * save, and compares every field the dashboard reads from those replies. Cases:
+ * This runs that stand-in and Praxis's own code (praxis-side.mts: Praxis's ladder route itself, on a loopback port, and
+ * the functions behind the other three replies) on the same registry, sends both the same ladder save, and compares
+ * every field the dashboard reads from those replies. Cases:
  *   1. a ladder never saved: every position on the starting assignment, and marked so;
  *   2. Antigravity's gemini-4-neon as position 1's first choice, "auto" behind it;
  *   3. a registry whose Codex list has no GPT Luna, ladder never saved, so "auto" behind position 1 names no model;

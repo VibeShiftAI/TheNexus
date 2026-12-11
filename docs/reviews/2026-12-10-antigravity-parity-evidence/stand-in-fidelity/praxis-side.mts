@@ -1,9 +1,10 @@
 /**
  * The Praxis side of compare.mjs (task f7c2a738, 2026-12-10): prints, as one JSON line, what Praxis's own code
  * serves, from PRAXIS_DATA_DIR, which holds the case's model-registry.json:
- *   - the Model Control ladder (assembled from the functions src/routes/ops.ts ladderView calls), after
- *     saveLadderSettings takes PRAXIS_LADDER_SAVE when it is set (the body the dashboard sends), or the error
- *     Praxis answers 400 with when it refuses that body;
+ *   - the Model Control ladder, as Praxis's own route answers GET /api/models/ladder-settings (src/routes/ops.ts
+ *     createOpsRouter, mounted on a loopback port as tests/ladder_positions.test.ts mounts it), after its PUT takes
+ *     PRAXIS_LADDER_SAVE when it is set (the body the dashboard sends), or the error that PUT answers 400 with when
+ *     Praxis refuses the body;
  *   - the Model Status board (src/usage/model-status.ts buildModelStatusBoard, Antigravity quota read by Praxis's
  *     own evaluateAntigravityQuota);
  *   - the Antigravity family of the usage reply (src/usage/usage-monitor.ts getUsageReport);
@@ -13,43 +14,36 @@
  */
 const root = process.env.PRAXIS_ROOT;
 if (!root || !process.env.PRAXIS_DATA_DIR) throw new Error("PRAXIS_ROOT and PRAXIS_DATA_DIR are required");
-const ladder = await import(`${root}/src/routing/ladder-settings.ts`);
 const router = await import(`${root}/src/routing/model-router.ts`);
 const board = await import(`${root}/src/usage/model-status.ts`);
 const meters = await import(`${root}/src/usage/provider-meters.ts`);
 const usage = await import(`${root}/src/usage/usage-monitor.ts`);
 const benches = await import(`${root}/src/council/bench-config.ts`);
+const express = (await import(`${root}/node_modules/express/index.js`)).default;
+const { createOpsRouter } = await import(`${root}/src/routes/ops.ts`);
 
-// src/routes/ops.ts PUT /api/models/ladder-settings: a body saveLadderSettings refuses is answered 400 with its message.
+// Praxis's own ladder route: its PUT answers a body saveLadderSettings refuses with 400 and that message, and its
+// GET is the ladder the card reads. Mounted as tests/ladder_positions.test.ts mounts it.
+const app = express();
+app.use(express.json());
+app.use(createOpsRouter());
+const server = app.listen(0, "127.0.0.1");
+await new Promise<void>((resolve) => server.once("listening", resolve));
+const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/models/ladder-settings`;
 let saveError: string | null = null;
 if (process.env.PRAXIS_LADDER_SAVE) {
-  try { ladder.saveLadderSettings(JSON.parse(process.env.PRAXIS_LADDER_SAVE)); }
-  catch (error) { saveError = error instanceof Error ? error.message : String(error); }
+  const saved = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: process.env.PRAXIS_LADDER_SAVE });
+  const reply = await saved.json() as { error?: string };
+  if (saved.status === 400) saveError = reply.error ?? "";
+  else if (!saved.ok) throw new Error(`Praxis's ladder save answered ${saved.status}: ${JSON.stringify(reply)}`);
 }
 
 meters.recordAntigravityProbeFailure(Date.now() - 60_000);
 
-// src/routes/ops.ts ladderView, step for step.
-const state = ladder.getLadderState();
-const modelsByPosition: Record<string, string[]> = ladder.ladderModelsByPosition(state.settings, state.fallbacks);
-const named = (models: Iterable<string | null>): string[] => [...models].filter((m): m is string => m !== null);
-const offered = [...new Set([...Object.values(modelsByPosition).flat(), ...named(Object.values(state.resolvedFallbacks))])];
-const automaticFallbacks: Record<string, string | null> = ladder.ladderAutomaticFallbacks(offered);
-const automaticFallbackGaps = Object.fromEntries(offered.flatMap((m) => {
-  const gap = automaticFallbacks[m] === null ? ladder.automaticFallbackGap(m) : undefined;
-  return gap ? [[m, gap]] : [];
-}));
-const behindAntigravity: Record<string, string> = ladder.antigravityAutomaticFallbacks();
-const models = [...new Set([...offered, ...named(Object.values(automaticFallbacks)), ...Object.values(behindAntigravity)])];
-const positions = ([1, 2, 3, 4, 5] as const).map((position) => ({
-  position,
-  model: state.settings[position],
-  fallback: state.fallbacks[position],
-  resolvedFallback: state.resolvedFallbacks[position],
-  ...(state.fallbackGaps[position] ? { fallbackGap: state.fallbackGaps[position] } : {}),
-  thinkingLevel: router.positionThinkingLevel(position, state.settings[position]),
-  starting: state.starting.includes(position),
-}));
+const read = await fetch(url);
+if (!read.ok) throw new Error(`Praxis's ladder read answered ${read.status}`);
+const ladderReply = await read.json();
+await new Promise<void>((resolve) => server.close(() => resolve()));
 
 // The board with every CLI available, no usage recorded today and Fable credits in, as the stand-in's usage reads
 // (dashboard/scripts/antigravity-parity-check-api.cjs usageState); the Antigravity quota is read from the meters above.
@@ -63,18 +57,7 @@ const status = board.buildModelStatusBoard({
 
 const result = JSON.stringify({
   saveError,
-  ladder: {
-    positions,
-    models,
-    modelsByPosition,
-    labels: ladder.ladderModelLabels(models),
-    providers: ladder.ladderModelProviders(models),
-    classes: ladder.ladderModelClasses(models),
-    automaticFallbacks,
-    automaticFallbackGaps,
-    antigravityAutomaticFallbacks: behindAntigravity,
-    notices: state.notices,
-  },
+  ladder: ladderReply,
   status,
   usage: { families: { antigravity: usage.getUsageReport().families.antigravity } },
   benches: { catalog: benches.readBenches().catalog },
