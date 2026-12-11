@@ -1,0 +1,55 @@
+{
+  "format": "nexus-design-package/1",
+  "title": "Overnight ingestion in Dispatch",
+  "summary": "The dashboard home panel at desktop and phone widths. The active and waiting states use captures of run_20261211_030026. The idle state uses the December 9 run.",
+  "screens": [
+    {
+      "id": "active-desktop",
+      "title": "In progress · Desktop",
+      "file": "active-desktop.png",
+      "viewport": "1440 CSS px",
+      "state": "In progress",
+      "notes": "December 11 queue capture. Two sources are running. Their steps were unreported by the running Praxis. Evidence counts were read from that run’s checkpoints using the updated projection."
+    },
+    {
+      "id": "active-phone",
+      "title": "In progress · Phone",
+      "file": "active-phone.png",
+      "viewport": "390 CSS px",
+      "state": "In progress",
+      "notes": "December 11 queue capture. Two sources are running. Their steps were unreported by the running Praxis. Evidence counts were read from that run’s checkpoints using the updated projection."
+    },
+    {
+      "id": "waiting-desktop",
+      "title": "Waiting · Desktop",
+      "file": "waiting-desktop.png",
+      "viewport": "1440 CSS px",
+      "state": "Waiting",
+      "notes": "December 11 queue capture between claims. Praxis reports that the local window is closed and calls can route off the local model."
+    },
+    {
+      "id": "waiting-phone",
+      "title": "Waiting · Phone",
+      "file": "waiting-phone.png",
+      "viewport": "390 CSS px",
+      "state": "Waiting",
+      "notes": "December 11 queue capture between claims. Praxis reports that the local window is closed and calls can route off the local model."
+    },
+    {
+      "id": "idle-desktop",
+      "title": "No active run · Desktop",
+      "file": "idle-desktop.png",
+      "viewport": "1440 CSS px",
+      "state": "No active run",
+      "notes": "Replay of the finalized December 9 run with an empty active queue. The last run and its evidence counts come from its retained records."
+    },
+    {
+      "id": "idle-phone",
+      "title": "No active run · Phone",
+      "file": "idle-phone.png",
+      "viewport": "390 CSS px",
+      "state": "No active run",
+      "notes": "Replay of the finalized December 9 run with an empty active queue. The last run and its evidence counts come from its retained records."
+    }
+  ]
+}
