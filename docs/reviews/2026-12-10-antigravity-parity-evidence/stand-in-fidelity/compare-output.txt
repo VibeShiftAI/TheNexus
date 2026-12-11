@@ -1,8 +1,8 @@
-Praxis: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/Praxis (3a0bec1d3 Keep an Antigravity retry at or below its position, and hold an agy pick that cannot start; no uncommitted changes)
-Nexus: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus (a7eedff7 Hold the stand-in Praxis to Praxis's ladder saves, quota note and council seats, and prove it)
-Stand-in: dashboard/scripts/antigravity-parity-check-api.cjs, git blob 355d526f960835f694a5783c5b40a8acb5f5488b (as committed at the Nexus head)
+Praxis: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/Praxis (f2586ddcd File an Antigravity alert under agy's quota pool, not Claude Code's; no uncommitted changes)
+Nexus: /Volumes/Projects/.praxis-worktrees/f7c2a738-ac8b-4959-8297-2d1cc252a38c/TheNexus (650e1e5c Record the agy alert pool, the ladder note rule and the role-row wrap in the inventory)
+Stand-in: dashboard/scripts/antigravity-parity-check-api.cjs, git blob 188ab583aa0889e5c920264f1a890af546b9c934 (as committed at the Nexus head)
 Praxis side: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/praxis-side.mts, git blob 6f608212882135ede817c27faf053b573e581691 (as committed at the Nexus head)
-This script: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare.mjs, git blob 7992ed79841cd91cf7921a14c794ea8a9d125583 (as committed at the Nexus head)
+This script: docs/reviews/2026-12-10-antigravity-parity-evidence/stand-in-fidelity/compare.mjs, git blob be1b6d777ebda91f312718748622b6acb53031c4 (as committed at the Nexus head)
 Registry: /Volumes/Projects/Praxis/data/model-registry.json, generated 2026-12-10T13:00:07.804Z
 
 Case 1, a ladder never saved: identical in all 20 fields
@@ -65,4 +65,16 @@ Case 5, a save naming only position 1 is refused: identical in all 20 fields
   usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
   council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
 
-RESULT: the stand-in matches Praxis in 5 of 5 cases
+Case 6, gemini-4-neon first at position 4, as step A4 saves it: identical in all 20 fields
+  save sent to both: {"positions":{"1":{"model":"claude-haiku-5-5","fallback":"auto"},"2":{"model":"claude-sonnet-5-5","fallback":"auto"},"3":{"model":"claude-opus-5-5","fallback":"auto"},"4":{"model":"cli:antigravity/gemini-4-neon","fallback":"auto"},"5":{"model":"gpt-6-astra","fallback":"auto"}}}
+  position 1: claude-haiku-5-5, fallback auto -> gpt-6-luna, medium
+  position 2: claude-sonnet-5-5, fallback auto -> gpt-6.1-terra, medium
+  position 3: claude-opus-5-5, fallback auto -> gpt-6.2-astra, high
+  position 4: cli:antigravity/gemini-4-neon, fallback auto -> claude-opus-5-5, high
+  position 5: gpt-6-astra, fallback auto -> claude-opus-5-5, max
+  "auto" behind an Antigravity pick: {"1":"claude-haiku-5-5","2":"claude-sonnet-5-5","3":"claude-opus-5-5","4":"claude-opus-5-5","5":"gpt-6.2-astra"}
+  Model Status rows: claude-opus-5-5[3,4,5] claude-sonnet-5-5[2] claude-haiku-5-5[1] claude-sonnet-5[] claude-opus-5[] claude-fable-5-2[] gpt-6-astra[5] gpt-6.2-astra[3,4] gpt-6.1-terra[2] gpt-6-luna[1]; Antigravity gemini-4-neon[4] quota note: Last quota check unavailable. No current quota meter reported for gemini-4-neon
+  usage, Antigravity: probe unavailable, meter no_meter, last read tried 1 min ago
+  council seats: cli:codex/gpt-6.2-astra cli:codex/gpt-6-astra cli:claude-code/claude-opus-5-5 cli:claude-code/claude-fable-5-2 cli:claude-code/claude-fable-5-1 cli:claude-code/claude-opus-5 cli:antigravity/gemini-4-neon cli:antigravity/gemini-4-neon-xhigh cli:antigravity/gemini-4-carbon cli:antigravity/gemini-4-hydrogen cli:antigravity/gemini-4-hydrogen-xhigh
+
+RESULT: the stand-in matches Praxis in 6 of 6 cases
