@@ -72,7 +72,8 @@ test("history rows show the CLI and model, or say the model was not recorded", a
 test("an Antigravity session is never offered as resumable; a Codex one still is", async () => {
     const view = await mountConsole({ dispatches: [agyRun, codexRun], registry: MODEL_REGISTRY });
     try {
-        const unavailable = "A follow-up reply is not available for Antigravity runs: Praxis cannot resume Antigravity sessions. To continue this work, dispatch the task again from the bar above.";
+        // Praxis takes follow-ups only for Claude Code and Codex runs (FOLLOW_UP_EXECUTORS, Praxis src/executors/follow-up.ts).
+        const unavailable = "A follow-up reply is not available for Antigravity runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.";
         const agy = view.article("d-agy");
         const agySession = [...agy.querySelectorAll("span[title]")].find((s) => s.textContent.includes("agy-sess"));
         assert.equal(agySession.getAttribute("title"), `Antigravity session agy-session-0001. ${unavailable}`);

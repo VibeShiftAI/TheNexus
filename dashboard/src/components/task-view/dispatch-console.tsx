@@ -1198,9 +1198,10 @@ function DispatchRow({
               onSent={onRefresh}
             />
           )}
-          {/* A session id is not a resumable session: Praxis refuses follow-ups
-              for executors outside RESUMABLE_EXECUTORS (agy has no session
-              resume, Praxis src/routes/dispatch.ts), so say so and say what works. */}
+          {/* A session id is not a resumable session: Praxis takes follow-ups
+              only for Claude Code and Codex runs (RESUMABLE_EXECUTORS here,
+              FOLLOW_UP_EXECUTORS in Praxis src/executors/follow-up.ts), so say
+              so and say what works. */}
           {dispatch.session_id && dispatch.outcome !== "running" && !RESUMABLE_EXECUTORS.has(dispatch.executor) && (
             <p className="rounded border border-slate-700 bg-slate-950/60 p-2 text-xs text-slate-400" data-follow-up-unavailable="">
               {noFollowUpText(dispatch.executor)}
@@ -1215,7 +1216,7 @@ function DispatchRow({
 /** Why a run with a session id offers no reply box, and the step that does continue the work. */
 function noFollowUpText(executor: string): string {
   const name = executorLabel(executor) ?? executor;
-  return `A follow-up reply is not available for ${name} runs: Praxis cannot resume ${name} sessions. To continue this work, dispatch the task again from the bar above.`;
+  return `A follow-up reply is not available for ${name} runs: Praxis takes follow-up replies only for Claude Code and Codex runs. To continue this work, dispatch the task again from the bar above.`;
 }
 
 // ── Console (panel + history) ─────────────────────────────────────────────

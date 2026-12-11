@@ -238,13 +238,27 @@ test("the Automatic label: the model it runs, none with the reason in either CLI
     assert.equal(automaticOptionLabel(undefined, undefined, labels), "Automatic");
 });
 
-// Since 2026-12-10 (task f7c2a738) every position also offers every model the
-// Antigravity CLI lists, saved as cli:antigravity/<agy id> because agy lists
-// Claude models under Claude Code's ids. Praxis names the CLI per model, so
-// the card groups them under Antigravity and keeps a fallback off its first
-// choice's CLI. AGY_VIEW is what a Praxis serves until it restarts on the
-// later 2026-12-10 change: "auto" behind each agy model is listed per model,
-// by the agy model's class, and no per-position map comes with it.
+// VIEW has the shape Praxis main serves before task f7c2a738 (src/routes/ops.ts
+// ladderView at Praxis 3a07bf6a4): Claude Code and Codex models only, and no
+// per-position map for Antigravity, because that Praxis offers no agy model on
+// the ladder. The card then says nothing about Antigravity.
+test("a Praxis that offers no Antigravity model gets no Antigravity paragraph", async () => {
+    const view = await mount(VIEW);
+    try {
+        assert.ok(view.select(`${position(1)}: first choice`), "the ladder is loaded");
+        assert.match(view.host.textContent, /Every position offers the newest version of every Claude Code and Codex model line/);
+        assert.doesNotMatch(view.host.textContent, /Antigravity/);
+        assert.deepEqual(groupsOf(view.select(`${position(1)}: first choice`)).map(([g]) => g), ["Claude Code", "Codex"]);
+    } finally { view.cleanup(); }
+});
+
+// With task f7c2a738 every position also offers every model the Antigravity
+// CLI lists, saved as cli:antigravity/<agy id> because agy lists Claude models
+// under Claude Code's ids. Praxis names the CLI per model, so the card groups
+// them under Antigravity and keeps a fallback off its first choice's CLI.
+// AGY_VIEW is what that task's Praxis commits from 6125fff63 to before
+// a761104ca serve: "auto" behind each agy model is listed per model, by the agy
+// model's class, and no per-position map comes with it.
 const AGY ={ "cli:antigravity/gemini-4-neon": "Gemini 4 Neon", "cli:antigravity/gemini-4-neon-xhigh": "Gemini 4 Neon (XHigh)", "cli:antigravity/claude-opus-5-5": "Claude Opus 5.5" };
 const AGY_MODELS = [...MODELS, ...Object.keys(AGY)];
 const AGY_VIEW = {
@@ -330,7 +344,7 @@ test("a first choice moved onto a third CLI keeps its chosen fallback; one moved
     } finally { view.cleanup(); }
 });
 
-// Later on 2026-12-10 Praxis made "auto" behind an Antigravity first choice the
+// From Praxis a761104ca "auto" behind an Antigravity first choice is the
 // newest version of the model the position starts on (Praxis
 // src/routing/ladder-settings.ts automaticLadderFallback): a Gemini id reads as
 // a flagship, so "by class" put Opus behind an agy pick at position 1. Position
@@ -367,7 +381,7 @@ test("automaticFallbackFor: per position behind an Antigravity model, per model 
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 5, "cli:antigravity/gemini-4-neon"), "gpt-6.2-astra");
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "claude-haiku-5-5"), "gpt-6-luna");
     assert.equal(automaticFallbackFor(AGY_BY_POSITION_VIEW, 1, "gpt-6.2-astra"), "claude-opus-5-5");
-    // A Praxis from before the change: the per-model value, whatever the position.
+    // A Praxis without the map (6125fff63 to before a761104ca): the per-model value, whatever the position.
     assert.equal(automaticFallbackFor(AGY_VIEW, 1, "cli:antigravity/gemini-4-neon"), "claude-opus-5-5");
     assert.equal(automaticFallbackFor({ ...AGY_VIEW, automaticFallbacks: {} }, 1, "cli:antigravity/gemini-4-neon"), undefined);
     assert.equal(automaticFallbackFor(null, 1, "cli:antigravity/gemini-4-neon"), undefined);
