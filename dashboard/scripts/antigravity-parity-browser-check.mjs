@@ -758,16 +758,22 @@ async function main() {
   const status = gitRaw("status", "--porcelain", "-z", "-uall");
   const entries = status.startsWith("(git ") ? null : status.split("\0");
   const uncommitted = entries ? [] : [status];
+  // The evidence folder's stills and own files are this run's output, removed at the start and written again: they
+  // are left out, since a committed one reads as deleted here and says nothing about the code the run checked.
+  const outRel = path.relative(NEXUS, OUT);
+  const ownOutput = (file) => path.dirname(file) === outRel && (file.endsWith(".png") || OWN_FILES.has(path.basename(file)));
   for (let i = 0; entries && i < entries.length; i += 1) {
     const entry = entries[i];
     if (!entry) continue;
     const xy = entry.slice(0, 2);
     const file = entry.slice(3);
     if (/[RC]/.test(xy)) i += 1;
+    if (ownOutput(file)) continue;
     const isFile = fs.existsSync(path.join(NEXUS, file)) && fs.statSync(path.join(NEXUS, file)).isFile();
     uncommitted.push({ status: xy.trim(), file, blob: isFile ? git("hash-object", "--", file) : null });
   }
-  report.provenance = { head: git("log", "-1", "--format=%H %s"), uncommitted };
+  report.provenance = { head: git("log", "-1", "--format=%H %s"), uncommitted,
+    leftOut: `${outRel}: the stills (*.png) and ${[...OWN_FILES].join(", ")}, which this run writes` };
   console.log(`CHECK_TREE ${report.provenance.head}; uncommitted: ${uncommitted.map((u) => (typeof u === "string" ? u : `${u.status} ${u.file}${u.blob ? ` (blob ${u.blob})` : ""}`)).join(", ") || "none"}`);
   // Stack: the check API first (it owns the temp dir), then next dev, then Chrome.
   const api = start("api", process.execPath, [path.join(here, "antigravity-parity-check-api.cjs")],
