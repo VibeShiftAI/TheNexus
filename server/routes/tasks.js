@@ -199,7 +199,12 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
         if (!project_id || !taskName) return res.status(400).json({ error: 'project_id and title are required' });
         if (!requireValidKnowledgeMetadata(res, metadata)) return;
         if (!requireValidReportAudience(res, metadata)) return;
+        const skillRevision = metadata?.skillRevision;
         const qaImprovement = metadata?.qaImprovement;
+        if (skillRevision !== undefined && (typeof skillRevision !== 'string' ||
+            !/^[a-f0-9]{64}$/.test(skillRevision) || qaImprovement !== undefined)) {
+            return res.status(400).json({ error: 'Invalid skill release identity' });
+        }
         if (qaImprovement !== undefined && (!qaImprovement || typeof qaImprovement !== 'object' || Array.isArray(qaImprovement)
             || Object.keys(qaImprovement).some(key => !['parentTaskId', 'finalizationId'].includes(key))
             || typeof qaImprovement.parentTaskId !== 'string' || !qaImprovement.parentTaskId.trim()
@@ -222,6 +227,25 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
         try {
             const admissionOptions = repeatOptions(req);
             let linkedTaskId;
+            // Same board lease and RFC 4122 name-derived UUID convention as
+            // linked QA work. This is an idempotency key, never approval.
+            const matchesRelease = task => task.id === linkedTaskId && task.project_id === project_id
+                && task.metadata?.skillRevision === skillRevision && task.name === taskName
+                && task.description === description && task.antigravity_payload?.prompt === payload?.prompt
+                && task.antigravity_payload?.workspace === payload?.workspace
+                && JSON.stringify(task.antigravity_payload?.target_files) === JSON.stringify(payload?.target_files);
+            if (skillRevision) {
+                const hash = crypto.createHash('sha256').update('nexus:skill-release:' + skillRevision).digest();
+                hash[6] = (hash[6] & 0x0f) | 0x50;
+                hash[8] = (hash[8] & 0x3f) | 0x80;
+                const hex = hash.subarray(0, 16).toString('hex');
+                linkedTaskId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+                const existing = await db.getTask(linkedTaskId);
+                if (existing) {
+                    if (!matchesRelease(existing)) return res.status(409).json({ error: 'Skill release scope conflict' });
+                    return res.status(200).json(existing);
+                }
+            }
             const matchesLink = task => task.id === linkedTaskId && task.project_id === project_id
                 && task.metadata?.qaImprovement?.parentTaskId === qaImprovement.parentTaskId
                 && typeof task.metadata?.qaImprovement?.finalizationId === 'string'
@@ -281,6 +305,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
             if (!result) throw new Error('Database did not create task');
             // Admission may reuse a contract already owned by another task. Never
             // relabel that task or bypass its admission identity to force a child.
+            if (skillRevision && !matchesRelease(result)) return res.status(409).json({ error: 'Work admission returned a different skill release' });
             if (qaImprovement && !matchesLink(result)) return res.status(409).json({ error: 'Existing work admission owns a different QA improvement link', code: 'qa_improvement_link_conflict' });
             res.status(201).json(result);
         } catch (error) {
