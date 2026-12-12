@@ -414,6 +414,37 @@ test('the local model is a logo node at the foot of the provider column, on its 
   });
 });
 
+// Task 2ef98fde (2026-12-12): what runs on the local model is drawn under its node, as an executor's runs are.
+test('local work hangs under the Local node as connected rows that open its inspector and never count as CLI runs', async () => {
+  const opened = [];
+  const row = {key: 'job:a', name: 'Overnight ingestion', source: 'Paper A', step: 'Triage', live: true, model: 'google/gemma-4-31b-qat',
+    status: null, workerPaused: false, elapsedMs: 150_000, detail: ['Paper A', 'Step: Triage']};
+  const still = {...row, key: 'job:b', name: 'Nightly synthesis', source: null, step: null, live: false, model: null, status: 'no local call now', workerPaused: true, elapsedMs: null, detail: []};
+  const local = {summary: 'Knowledge ingestion', busy: true, rows: [row, still]};
+  await mounted({local, onInspect: id => opened.push(id)}, async container => {
+    const node = container.querySelector('.dispatch-local');
+    const buttons = [...node.querySelectorAll('.dispatch-runs > li > button')];
+    assert.deepEqual(buttons.map(b => [...b.children].map(c => c.textContent)), [
+      ['Overnight ingestion', 'google/gemma-4-31b-qat', 'Triage', '2m', 'Paper A'],
+      ['Nightly synthesis', 'no local call now', 'worker paused'],
+    ]);
+    assert.equal(buttons[0].getAttribute('aria-label'), 'Overnight ingestion; Paper A; Step: Triage; running 2m. Open the local model inspector');
+    // Every row is wired to the logo; only the row with a call in flight flows.
+    const wires = [...container.querySelectorAll('[data-local-run-wire]')];
+    assert.deepEqual(wires.map(w => [w.dataset.localRunWire, w.querySelectorAll('.module-flow').length]), [['job:a', 1], ['job:b', 0]]);
+    for (const b of buttons) await act(async () => b.click());
+    assert.deepEqual(opened, ['local-llm', 'local-llm']);
+    assert.equal(container.querySelector('.dispatch-map').dataset.runs, '0');
+    assert.match(container.querySelector('.dispatch-capacity-readout').textContent, /^1\/3 lanes/);
+  });
+  await mounted({local: {...local, busy: false, rows: [still]}}, container => {
+    assert.equal(container.querySelector('.dispatch-local').dataset.active, 'false');
+    assert.equal(container.querySelector('path[data-wire="local"]').classList.contains('module-flow'), false);
+  });
+  // A stale signal says nothing about current work.
+  await mounted({local, available: false}, container => assert.equal(container.querySelectorAll('[data-local-run]').length, 0));
+});
+
 // Task a17b5209 (2026-12-07): a system agent run read "unknown". It now reads as
 // the agent, what its caller declared it is doing, the subject linked to its page,
 // the model and the time it started; a run whose caller declared nothing says so.

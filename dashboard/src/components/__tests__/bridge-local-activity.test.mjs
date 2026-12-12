@@ -74,7 +74,9 @@ test('the bridge and open local drill-down follow named runs, item lanes, gaps a
   await act(refreshDispatchState);
   says(/92 of 396 finished.*between items/i);
   assert.match(activity.textContent, /92 of 396 finished.*between items/i);
-  assert.equal(node.dataset.active, 'true');
+  // Between items the batch keeps a still row: no call is in flight, so the node is not lit.
+  assert.match(node.querySelector('[data-local-run]').textContent, /Knowledge ingestion.*between items.*92 of 396 finished/);
+  assert.equal(node.dataset.active, 'false');
   assert.doesNotMatch(activity.textContent, /Paper A|direct traffic/i);
 
   queue = { worker, runs: [{ ...gap, allowedNow: false, waitReason: 'outside local window' }] };

@@ -477,10 +477,6 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-queue { height: 58px; min-height: 0; margin-top: 0; padding-top: 6px; align-content: start; overflow-y: auto; scrollbar-gutter: stable; }
 .dispatch-queue > span { padding: 3px 5px; }
 .dispatch-queue a { min-width: 0; height: 22px; white-space: nowrap; }
-.dispatch-status-line { height: 28px; min-height: 28px; flex-shrink: 0; overflow: hidden; white-space: nowrap; }
-.dispatch-status-line > * { min-width: 0; }
-.dispatch-upcoming { height: 80px; min-height: 80px; flex-shrink: 0; overflow: hidden; }
-.dispatch-upcoming a { white-space: nowrap; }
 .dispatch-chat-core { position: absolute; inset: 21% 18% 28%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; }
 .dispatch-chat-core:hover { background: #67e8f008; }
 .dispatch-chat-name { font-size: 8px; letter-spacing: .13em; color: #94a3b8; white-space: nowrap; }
@@ -519,7 +515,8 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 .dispatch-provider { align-self: auto; }
 /* The local model is the last node of the provider column (task 001ca237,
    2026-12-03), drawn as an executor is; it had its own pill row under the map
-   before. It wears no arbiter pin and no run list. */
+   before. It wears no arbiter pin. Its jobs and direct calls hang beneath it
+   as run nodes (task 2ef98fde, 2026-12-12). */
 /* Compact executor node (task 52b5db3d, 2026-11-24): the logo alone, no name
    or status line, so the hub wire and the run branches pass straight through
    it. The row is the 30px logo plus 4px above and below for the hover plate
@@ -577,6 +574,15 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    the node says what it is doing: the declared purpose, its subject and project
    as links, and the clock time it started. */
 .dispatch-run-agent { color: var(--module-color); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A job or call on the local model: the same node, with its source on a line of
+   its own. A very long source stops at three lines; the whole of it is in the
+   tooltip and the accessible name. */
+.dispatch-local-run .dispatch-run-agent { white-space: normal; overflow-wrap: anywhere; }
+.dispatch-local-run .dispatch-run-model { min-width: 0; overflow-wrap: anywhere; }
+.dispatch-local-run[data-live=false] .dispatch-run-agent { color: #94a3b8; }
+.dispatch-run-status { color: #94a3b8; font-style: italic; }
+.dispatch-run-paused { color: #fbbf24; }
+.dispatch-run-source { flex-basis: 100%; min-width: 0; color: #cbd5e1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .dispatch-run-purpose { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 2px 0 0 8px; font-size: 10px; line-height: 1.4; color: #cbd5e1; min-width: 0; }
 .dispatch-run-purpose[data-declared=false] .dispatch-run-summary { color: #fbbf24; font-style: italic; }
 .dispatch-run-subject, .dispatch-run-project { color: #67e8f9; min-width: 0; overflow-wrap: anywhere; }

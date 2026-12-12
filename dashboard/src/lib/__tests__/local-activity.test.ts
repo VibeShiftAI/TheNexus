@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describeLocalActivity, type LocalActivityRun } from '../local-model';
+import { deriveLocalRows, localRowsNeedProgress, type LocalActivityQueue, type LocalStudioState, type OvernightProgress } from '../local-activity';
 import { deriveCurrentFocus } from '../current-focus';
 
 const now = Date.parse('2026-11-25T04:16:00Z');
@@ -125,4 +126,81 @@ test('current focus stops advancing the last observed item when the queue feed f
   assert.equal(view.running, 0);
   assert.equal(row.stage, 'Queue signal delayed');
   assert.match(row.action!, /24s elapsed/);
+});
+
+// Task 2ef98fde (2026-12-12): the rows under the Local node in the dispatch graph.
+const rowsOf = (queue: LocalActivityQueue, studio: LocalStudioState = lm, progress?: OvernightProgress) =>
+  deriveLocalRows(queue, studio, describeLocalActivity(queue, studio, now), now, progress);
+const only = (over: object, rest: object = {}): LocalActivityRun => ({ ...run, runId: 'tonight', running: 1, items: [{ ...item, ...over }], ...rest });
+
+test('local rows name the job, source, step, serving model and elapsed time, and leave CLI spillover out', () => {
+  const progress = { runId: 'tonight', steps: new Map([['local', 'Triage']]), evidenceTitles: [] };
+  const rows = rowsOf({ worker, runs: [{ ...run, runId: 'tonight' }] }, lm, progress);
+  assert.deepEqual(rows.map(({ detail, ...row }) => row), [{ key: 'job:local', name: 'Overnight ingestion', source: 'An article',
+    step: 'Triage', live: true, model: 'gemma', status: null, workerPaused: false, elapsedMs: 24_000 }]);
+  assert.match(rows[0].detail.join(' '), /An article.*Step: Triage.*model gemma.*90 of 396 finished/);
+  // Without the overnight projection the job keeps the name Praxis gave it, and no step is guessed.
+  const plain = rowsOf({ worker, runs: [run] })[0];
+  assert.deepEqual([plain.name, plain.step], ['Knowledge ingestion', null]);
+});
+
+test('a job with no local call in flight is not shown as local inference', () => {
+  const [still] = rowsOf({ worker, runs: [only({ localCallInFlight: false })] });
+  assert.deepEqual([still.live, still.model, still.status], [false, null, 'no local call now']);
+  const [unreported] = rowsOf({ worker, runs: [only({ localCallInFlight: undefined, startedAt: null, sourceTitle: null })] });
+  assert.deepEqual([unreported.live, unreported.model, unreported.status, unreported.elapsedMs, unreported.source],
+    [false, null, 'local call not reported', null, null]);
+  assert.match(unreported.detail.join(' '), /Source title not reported.*Start time not reported/);
+  // Outside the window the worker's calls route elsewhere; an observed call still counts.
+  assert.deepEqual(rowsOf({ worker, localWindowOpen: false, runs: [only({ localCallInFlight: false })] }), []);
+  assert.equal(rowsOf({ worker, localWindowOpen: false, runs: [only({})] })[0].live, true);
+});
+
+test('queued, waiting, paused, unavailable and lane-less work makes no row; a pause during an item is said on it', () => {
+  const queued = { ...run, running: 0, items: [], allowedNow: false, waitReason: 'outside window' };
+  assert.deepEqual(rowsOf({ worker, runs: [queued] }), []);
+  assert.deepEqual(rowsOf({ worker: { paused: true }, runs: [{ ...queued, allowedNow: true }] }), []);
+  assert.deepEqual(rowsOf({ available: false, worker, runs: [run], directCallers: ['gateway.reader'] }), []);
+  assert.deepEqual(rowsOf({ worker, jobs: [{ id: 'old', type: 'custom_job', status: 'running' }] }), []);
+  const [held] = rowsOf({ worker: { paused: true, pauseReason: 'Operator hold' }, runs: [only({})] });
+  assert.equal(held.workerPaused, true);
+  assert.match(held.detail.join(' '), /finishing this item.*Operator hold/);
+});
+
+test('a started batch between items keeps one still row with its progress', () => {
+  const [gap, ...rest] = rowsOf({ worker, runs: [{ ...run, running: 0, items: [] }] });
+  assert.equal(rest.length, 0);
+  assert.deepEqual([gap.live, gap.status, gap.source, gap.model], [false, 'between items', '90 of 396 finished', null]);
+});
+
+test('direct calls get one row per caller and never more named rows than calls', () => {
+  const direct = (over: LocalActivityQueue, progress?: OvernightProgress) => rowsOf({ worker, runs: [], ...over }, lm, progress)
+    .map(row => [row.name, row.source, row.model]);
+  assert.deepEqual(direct({ directCallers: ['gateway.reader'], directCallsInFlight: 1 }), [['Gateway reader', null, 'gemma']]);
+  assert.deepEqual(direct({ directCallers: ['a.b', 'c.d'], directCallsInFlight: 1 }), [['Direct call', 'A b, C d', 'gemma']]);
+  assert.deepEqual(direct({ directCallers: ['a.b'], directCallsInFlight: 3 }),
+    [['A b', null, 'gemma'], ['Direct call', '2 more calls, caller not told apart', 'gemma']]);
+  assert.deepEqual(direct({ directCallers: [], directCallsInFlight: 2 }), [['Direct call', '2 calls, callers not reported', 'gemma']]);
+  assert.deepEqual(direct({ directCallers: ['ingestion.evidence'], directCallsInFlight: 1 }, { runId: 'tonight', steps: new Map(), evidenceTitles: ['Paper A'] }),
+    [['Ingestion evidence', 'Paper A', 'gemma']]);
+  const both = rowsOf({ worker, runs: [only({})], directCallers: ['gateway.reader'], directCallsInFlight: 1 });
+  assert.deepEqual(both.map(row => row.key), ['job:local', 'direct:gateway.reader']);
+});
+
+test('untracked traffic names the one generating instance; residency alone makes no row', () => {
+  const instances = [{ id: 'embed', type: 'embeddings', status: 'generating', queued: 0 }, { id: 'gemma', type: 'llm', status: 'idle', queued: 0 }];
+  assert.deepEqual(rowsOf({ worker, runs: [] }, { ...lm, instances }).map(row => [row.name, row.model]), [['Direct call', 'embed']]);
+  assert.deepEqual(rowsOf({ worker, runs: [] }), []);
+  assert.deepEqual(rowsOf({ worker, runs: [] }, { ...lm, reachable: false, instances }), []);
+});
+
+test('the overnight projection is wanted only while a row on screen can use it', () => {
+  const wanted = (queue: LocalActivityQueue) => localRowsNeedProgress(queue, rowsOf(queue));
+  const queue = { overnightProgressAvailable: true, worker, runs: [only({})] };
+  assert.equal(wanted(queue), true);
+  assert.equal(wanted({ ...queue, overnightProgressAvailable: undefined }), false, 'an older Praxis has no such route');
+  assert.equal(wanted({ ...queue, localWindowOpen: false, runs: [only({ localCallInFlight: false })] }), false);
+  assert.equal(wanted({ ...queue, runs: [only({}, { type: 'nightly_synthesis' })] }), false);
+  assert.equal(wanted({ ...queue, runs: [], directCallers: ['ingestion.evidence'] }), true);
+  assert.equal(wanted({ ...queue, runs: [] }), false);
 });

@@ -7,7 +7,6 @@ export interface LocalActivityJob {
   payload?: Record<string, unknown>;
   executionLane?: string | null;
   startedAt?: string | null;
-  completedAt?: string;
   updatedAt?: string;
   attempts?: number;
   maxAttempts?: number;
@@ -40,7 +39,7 @@ export interface LocalActivityRun {
 export interface LocalActivityQueue {
   available?: boolean;
   overnightProgressAvailable?: boolean;
-  worker?: { paused?: boolean; pauseSource?: string; pauseReason?: string } | null;
+  worker?: { paused?: boolean; pauseReason?: string } | null;
   counts?: Record<string, number>;
   jobs?: LocalActivityJob[];
   runs?: LocalActivityRun[];
@@ -111,13 +110,18 @@ function legacyRuns(jobs: LocalActivityJob[]): LocalActivityRun[] {
   return [...runs.values()];
 }
 
+/** LM Studio's native status for an instance that is serving a request now. */
+function isGenerating(status?: string | null) {
+  return ['generating', 'processingprompt'].includes(status?.toLowerCase().replace(/[_ -]/g, '') ?? '');
+}
+
 function localModel(lm?: LocalStudioState | null): string | null {
   if (!lm || lm.reachable === false || lm.available === false) return null;
   // The native request-queue feed contains resident models only. The dispatch
   // catalog can also include unloaded models and the always-resident embedder.
   const resident = lm.instances ?? lm.models?.filter(m => m.state === 'loaded' || (m.state === undefined && lm.available === true));
   const chat = resident?.filter(m => m.id && (m.type === 'llm' || m.type === 'vlm')) ?? [];
-  const generating = chat.filter(m => m.status?.toLowerCase() === 'generating');
+  const generating = chat.filter(m => isGenerating(m.status));
   const candidates = generating.length ? generating : chat;
   return candidates.length === 1 ? candidates[0].id ?? null : null;
 }
@@ -191,8 +195,7 @@ export function describeLocalActivity(queue?: LocalActivityQueue | null, lm?: Lo
   const primary = runs.find(r => r.localCount) ?? runs.find(r => r.status === 'draining') ?? runs.find(r => r.running) ?? runs[0];
   const draining = runs.some(r => r.status === 'draining');
   const callers = queue?.directCallers ?? [];
-  const generating = (lm?.instances ?? lm?.models)?.some(m => ['generating', 'processingprompt'].includes(
-    m.status?.toLowerCase().replace(/[_ -]/g, '') ?? ''));
+  const generating = (lm?.instances ?? lm?.models)?.some(m => isGenerating(m.status));
   const traffic = lm?.reachable !== false && lm?.available !== false && generating;
   const anyRunning = runs.some(r => r.running > 0) || Boolean(queue?.counts?.running);
   const direct = callers.length ? `Direct traffic · ${callers.join(', ')}`
@@ -210,4 +213,138 @@ export function describeLocalActivity(queue?: LocalActivityQueue | null, lm?: Lo
   }
   if (direct) summary = primary || queue?.worker?.paused ? `${summary} · ${direct}` : direct;
   return { summary, busy, runs, direct };
+}
+
+/** What Praxis's overnight projection adds to the dispatch signal: the step
+ * each running item is on, and the evidence sources being read. */
+export interface OvernightProgress {
+  runId: string;
+  /** Keyed by queue job id. Null: the item is running and reported no step. */
+  steps: Map<string, string | null>;
+  evidenceTitles: string[];
+}
+
+/** One compact row under the Local node in the dispatch graph. */
+export interface LocalRunRow {
+  key: string;
+  /** The job or caller, in words. */
+  name: string;
+  /** What it is working on. Null when the signal names nothing. */
+  source: string | null;
+  step: string | null;
+  /** A local model call is in flight for this row now. False rows are drawn still. */
+  live: boolean;
+  /** The serving model. Only ever set on a live row. */
+  model: string | null;
+  /** Words shown in the model's place on a row that is not live. */
+  status: string | null;
+  /** The worker is paused and finishes this item before it stops. */
+  workerPaused: boolean;
+  elapsedMs: number | null;
+  /** The full account, for the tooltip and the accessible name. */
+  detail: string[];
+}
+
+/** The caller Praxis gives overnight evidence calls, which run outside the job queue (Praxis src/llm/roles.ts). */
+const EVIDENCE_CALLER = 'ingestion.evidence';
+
+/** Whether the overnight projection can add anything to the rows on screen. */
+export function localRowsNeedProgress(queue: LocalActivityQueue | null | undefined, rows: readonly LocalRunRow[]) {
+  if (!queue?.overnightProgressAvailable || !rows.length) return false;
+  return !!queue.directCallers?.includes(EVIDENCE_CALLER)
+    || !!queue.runs?.some(run => run.type === 'ingest_item'
+      && rows.some(row => row.key === `batch:${run.id}` || run.items.some(item => row.key === `job:${item.id}`)));
+}
+
+/**
+ * The rows under the Local node: queue jobs holding the local lane, calls made
+ * outside the queue, and a started batch between two items.
+ *
+ * Lane and residency alone do not show that the local model is serving: a job
+ * on the local worker can be on a step assigned to a CLI. Only an observed
+ * call makes a row live, and only a live row names a model. Spillover jobs,
+ * queued and finished work, and jobs whose calls route off the local model
+ * outside its window get no row.
+ */
+export function deriveLocalRows(queue: LocalActivityQueue | null | undefined, lm: LocalStudioState | null | undefined,
+  activity: ReturnType<typeof describeLocalActivity>, now: number, progress?: OvernightProgress | null): LocalRunRow[] {
+  if (!queue || queue.available === false) return [];
+  const model = localModel(lm);
+  const workerPaused = queue.worker?.paused === true;
+  const groups = queue.runs ?? legacyRuns(queue.jobs ?? []);
+  const jobs: LocalRunRow[] = [];
+  const batches: LocalRunRow[] = [];
+  for (const [index, group] of groups.entries()) {
+    const run = activity.runs[index];
+    const progressText = run.progress === 'Total not reported' ? null : run.progress;
+    for (const [i, item] of group.items.entries()) {
+      const live = item.localCallInFlight === true;
+      if (item.executionLane === 'spillover' || (!live && !run.items[i].usesLocal)) continue;
+      const overnight = progress?.steps.has(item.id) ?? false;
+      const step = progress?.steps.get(item.id) ?? null;
+      const started = Date.parse(item.startedAt ?? '');
+      const elapsedMs = started <= now ? now - started : null;
+      const status = live ? null : item.localCallInFlight === false ? 'no local call now' : 'local call not reported';
+      jobs.push({
+        key: `job:${item.id}`, name: overnight ? 'Overnight ingestion' : item.name || readableJobName(item.type),
+        source: item.sourceTitle || null, step, live, model: live ? model : null, status, workerPaused, elapsedMs,
+        detail: [
+          item.sourceTitle || 'Source title not reported',
+          step ? `Step: ${step}` : null,
+          live ? `Local model call in flight, ${model ? `model ${model}` : 'model not reported'}`
+            : item.localCallInFlight === false ? 'On the local worker; Praxis sees no local model call for this job now, so the current step may run elsewhere'
+            : 'On the local worker; Praxis did not report whether a local model call is in flight',
+          elapsedMs == null ? 'Start time not reported' : null,
+          progressText,
+          workerPaused ? `Worker paused, finishing this item. ${queue.worker?.pauseReason || 'Reason not reported'}` : null,
+        ].filter(line => line != null),
+      });
+    }
+    if (run.status === 'draining') batches.push({
+      key: `batch:${run.id}`, name: group.runId && progress?.runId === group.runId ? 'Overnight ingestion' : run.name, source: progressText,
+      step: null, live: false, model: null, status: 'between items', workerPaused, elapsedMs: null,
+      detail: ['Between items: no item is running now', ...(progressText ? [progressText] : [])],
+    });
+  }
+  jobs.sort((a, b) => (b.elapsedMs ?? -1) - (a.elapsedMs ?? -1));
+  return [...jobs, ...directRows(queue, lm, model, activity.direct != null, progress), ...batches];
+}
+
+/** Calls made outside the queue. One row per named caller, and never more named rows than calls. */
+function directRows(queue: LocalActivityQueue, lm: LocalStudioState | null | undefined, model: string | null,
+  active: boolean, progress?: OvernightProgress | null): LocalRunRow[] {
+  if (!active) return [];
+  const callers = queue.directCallers ?? [];
+  const calls = queue.directCallsInFlight;
+  const row = (key: string, name: string, source: string | null, detail: string[], servedBy = model): LocalRunRow => ({
+    key: `direct:${key}`, name, source, step: name === 'Direct call' ? null : 'direct call', live: true, model: servedBy, status: null,
+    workerPaused: false, elapsedMs: null,
+    detail: [...detail, `Local model call in flight, ${servedBy ? `model ${servedBy}` : 'model not reported'}`, 'Start time not reported'],
+  });
+  if (!callers.length) {
+    // With no call of its own to report, Praxis only has LM Studio's word that a model is generating.
+    const generating = (lm?.instances ?? lm?.models ?? []).filter(m => m.id && isGenerating(m.status));
+    const servedBy = calls ? model : generating.length === 1 ? generating[0].id ?? null : null;
+    const many = calls && calls > 1 ? `${calls} calls, callers not reported` : 'caller not reported';
+    return [row('unnamed', 'Direct call', many, [calls ? many : 'LM Studio reports a model generating; caller not reported'], servedBy)];
+  }
+  if (calls != null && calls < callers.length) {
+    const names = callers.map(readableCaller).join(', ');
+    return [row(callers.join('+'), 'Direct call', names, [`Callers: ${callers.join(', ')}`])];
+  }
+  const rows = callers.map(caller => {
+    const titles = caller === EVIDENCE_CALLER ? progress?.evidenceTitles ?? [] : [];
+    const source = titles.length > 1 ? `${titles.length} sources: ${titles.join(' · ')}` : titles[0] ?? null;
+    return row(caller, readableCaller(caller), source, [`Caller: ${caller}`, ...(source ? [source] : [])]);
+  });
+  const more = calls != null ? calls - callers.length : 0;
+  if (more > 0) {
+    const text = `${more} more ${more === 1 ? 'call' : 'calls'}, caller not told apart`;
+    rows.push(row('more', 'Direct call', text, [text]));
+  }
+  return rows;
+}
+
+function readableCaller(caller: string) {
+  return readableJobName(caller.replaceAll('.', ' '));
 }

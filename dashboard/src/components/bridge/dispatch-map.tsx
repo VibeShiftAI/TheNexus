@@ -17,6 +17,7 @@ import { providerLogo } from "@/lib/provider-logos";
 import { ProviderLogo } from "./provider-logo";
 import { SlotStageTag } from "./slot-stage-tag";
 import { slotBadge, type SlotBadge, type SlotLookup } from "@/lib/slot-stage";
+import type { LocalRunRow } from "@/lib/local-activity";
 import { MODEL_NOT_REPORTED, agentRunSentence, describeAgentRun, startedClock, type AgentRunLink, type AgentRunLookup, type AgentRunView } from "@/lib/agent-run";
 
 /**
@@ -39,6 +40,8 @@ const ROLE_COLOR: Record<OpsRunRole, string> = {
   council: "#fbbf24",
   agent: "#2dd4bf",
 };
+/** The local model: green while it serves a call, slate while it does not. */
+const LOCAL_COLOR = { live: "#34d399", still: "#64748b" };
 
 /** Logo edge in px. The octagonal chip it replaces was 35px (globals.css, .dispatch-chip before this change). */
 const LOGO_PX = 20;
@@ -65,7 +68,8 @@ export interface DispatchMapProps {
   councilAvailable: boolean;
   bench?: CouncilBench | null;
   memory?: NonNullable<DispatchStateResponse["system"]>["memory"];
-  local: { summary: string; busy: boolean };
+  /** `busy`: a local model call is in flight now. `rows`: the jobs and calls drawn under the node. */
+  local: { summary: string; busy: boolean; rows?: LocalRunRow[] };
   arbiter?: CouncilArbiterState | null;
   onSetArbiter?: (seat: ArbiterSeat) => void;
   onInspect: (id: ExecutorId) => void;
@@ -91,9 +95,10 @@ interface Point { x: number; y: number }
 interface Layout {
   hub: Point | null;
   council: Point | null;
-  local: Point | null;
-  providers: Record<string, { logo: Point; runs: Record<string, Point> }>;
+  local: NodeLayout | null;
+  providers: Record<string, NodeLayout>;
 }
+interface NodeLayout { logo: Point; runs: Record<string, Point> }
 
 function sameLayout(a: Layout | null, b: Layout): boolean {
   return a != null && JSON.stringify(a) === JSON.stringify(b);
@@ -132,7 +137,7 @@ function entrySlot(slotOf: SlotLookup | undefined, taskId: string | null, tag: s
 /**
  * One topology, read left to right: the resource gate (the hub) on the left,
  * the providers in one column to its right, each provider's runs beneath it,
- * and the local model last in that column; council above. Work arrives at the hub from the Tactical board
+ * and the local model last in that column with its own work beneath it; council above. Work arrives at the hub from the Tactical board
  * on its left and goes on rightwards to an executor.
  */
 export function DispatchMap({ view, available, activeItems, recentItems, council: reportedCouncil, councilAvailable, bench, memory, local, arbiter, onSetArbiter, onInspect, chat = deriveChatActivity({snapshot:null,local:null,conversationId:null,now:0}), slotOf, now = Date.now(), agentLookup }: DispatchMapProps) {
@@ -144,6 +149,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
   const mem = available && memory?.availPct != null ? Math.max(0, Math.min(100, memory.availPct)) : null;
   const working = available ? activeItems : [];
   const localBusy = available && local.busy;
+  const localRows = available ? local.rows ?? [] : [];
   const localSummary = available ? local.summary : "Signal delayed";
   // A stale dispatch signal marks the local node as it marks every executor (ring and clock badge).
   const localTrouble: ProviderTrouble | null = available ? null : "delayed";
@@ -190,7 +196,7 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
 
   // The wires follow the nodes: a provider is as tall as its run list, so the
   // drawing reads positions back from the laid-out DOM instead of assuming rows.
-  const layoutKey = nodes.map(n => `${n.id}:${n.runs.map(r => r.key).join(",")}`).join("|");
+  const layoutKey = [...nodes.map(n => `${n.id}:${n.runs.map(r => r.key).join(",")}`), `local:${localRows.map(r => r.key).join(",")}`].join("|");
   useLayoutEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -201,14 +207,18 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
         return { x: Math.round(r.left - base.left - map.clientLeft + r.width * fx), y: Math.round(r.top - base.top - map.clientTop + r.height * fy) };
       };
       const one = (selector: string, fx: number, fy: number) => { const el = map.querySelector(selector); return el ? at(el, fx, fy) : null; };
-      const next: Layout = { hub: one(".dispatch-hub > svg", 0.5, 85 / 180), council: one(".dispatch-council-wrap", 0.5, 1), local: one(".dispatch-local .dispatch-logo", 0.5, 0.5), providers: {} };
-      for (const el of map.querySelectorAll<HTMLElement>("[data-provider]")) {
-        const logo = el.querySelector(".dispatch-logo");
-        if (!logo) continue;
+      const node = (el: Element | null): NodeLayout | null => {
+        const logo = el?.querySelector(".dispatch-logo");
+        if (!el || !logo) return null;
         // A run is wired at the middle of its left edge; the trunk drops from the logo, in the inset the run list leaves under it.
         const runs: Record<string, Point> = {};
-        for (const run of el.querySelectorAll<HTMLElement>("[data-run]")) runs[run.dataset.run ?? ""] = at(run, 0, 0.5);
-        next.providers[el.dataset.provider ?? ""] = { logo: at(logo, 0.5, 0.5), runs };
+        for (const run of el.querySelectorAll<HTMLElement>("[data-run], [data-local-run]")) runs[run.dataset.run ?? run.dataset.localRun ?? ""] = at(run, 0, 0.5);
+        return { logo: at(logo, 0.5, 0.5), runs };
+      };
+      const next: Layout = { hub: one(".dispatch-hub > svg", 0.5, 85 / 180), council: one(".dispatch-council-wrap", 0.5, 1), local: node(map.querySelector(".dispatch-local")), providers: {} };
+      for (const el of map.querySelectorAll<HTMLElement>("[data-provider]")) {
+        const placed = node(el);
+        if (placed) next.providers[el.dataset.provider ?? ""] = placed;
       }
       setLayout(prev => sameLayout(prev, next) ? prev : next);
     };
@@ -259,7 +269,17 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
         {/* The local model's spoke takes the same curve as an executor's, dashed so it does not read as a dispatch lane (no run is
             dispatched to it). Dash period 10: the shared module-flow keyframe moves a wire 60 units a cycle, so every flowing dash
             period must divide 60 or the loop jumps. */}
-        {hub && layout?.local && <path data-wire="local" d={spokePath(hub, layout.local)} fill="none" stroke={localBusy ? "#34d399" : "#334155"} strokeOpacity={localBusy ? .8 : .55} strokeWidth={localBusy ? 1.5 : 1} strokeDasharray="3 7" className={localBusy ? "module-flow" : undefined} />}
+        {hub && layout?.local && <path data-wire="local" d={spokePath(hub, layout.local.logo)} fill="none" stroke={localBusy ? LOCAL_COLOR.live : "#334155"} strokeOpacity={localBusy ? .8 : .55} strokeWidth={localBusy ? 1.5 : 1} strokeDasharray="3 7" className={localBusy ? "module-flow" : undefined} />}
+        {/* Its rows branch as an executor's runs do. Work flows only along the branch of a row with a call in flight. */}
+        {layout?.local && localRows.map(row => {
+          const to = layout.local?.runs[row.key];
+          if (!layout.local || !to) return null;
+          const d = branchPath(layout.local.logo, to);
+          return <g key={row.key} data-local-run-wire={row.key}>
+            <path data-wire="local-run" d={d} fill="none" stroke={row.live ? LOCAL_COLOR.live : LOCAL_COLOR.still} strokeOpacity=".55" strokeWidth="1" />
+            {row.live && <path data-wire="local-run-flow" d={d} fill="none" stroke={LOCAL_COLOR.live} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 28" className="module-flow" />}
+          </g>;
+        })}
       </svg>
 
       <div className="dispatch-council-wrap">
@@ -307,14 +327,17 @@ export function DispatchMap({ view, available, activeItems, recentItems, council
           </div>;
         })}
         {/* The local model, drawn as an executor is: its logo alone, on a spoke from the hub, its summary spoken and on hover.
-            It is not a dispatch lane the arbiter can pin, so it has no pin and no run list. */}
-        <div data-local="local-llm" data-active={localBusy} data-trouble={localTrouble ?? undefined} className="dispatch-provider dispatch-local" style={colorStyle(localBusy ? "#34d399" : "#64748b")}>
+            It is not a dispatch lane: the arbiter cannot pin it, and its rows never count as CLI runs (data-runs, the lane readout). */}
+        <div data-local="local-llm" data-active={localBusy} data-trouble={localTrouble ?? undefined} className="dispatch-provider dispatch-local" data-expanded={localRows.length > 0} style={colorStyle(localBusy ? LOCAL_COLOR.live : LOCAL_COLOR.still)}>
           <button type="button" onClick={() => onInspect("local-llm")} className="dispatch-provider-button" aria-haspopup="dialog" aria-label={`Inspect Local LLM: ${localSummary}`} title={`Local LLM: ${localSummary}. Open the local model inspector`}>
             <span className="dispatch-logo" data-vendor={providerLogo("local-llm") != null} data-trouble={localTrouble ?? undefined}>
               {providerLogo("local-llm") ? <ProviderLogo provider="local-llm" size={LOGO_PX} /> : <Cpu size={LOGO_PX - 4} aria-hidden="true" />}
               {localTrouble && <span className="dispatch-logo-badge" data-trouble={localTrouble} aria-hidden="true"><Clock size={8} strokeWidth={3} /></span>}
             </span>
           </button>
+          {localRows.length > 0 && <ul className="dispatch-runs" aria-label="Local LLM work">
+            {localRows.map(row => <li key={row.key}><LocalRunNode row={row} onOpen={() => onInspect("local-llm")} /></li>)}
+          </ul>}
         </div>
       </div>
 
@@ -389,6 +412,26 @@ function RunNode({ run, provider, slot, agentLookup, onOpen }: { run: OpsRunNode
     <span className="dispatch-run-elapsed" title={elapsed ? undefined : "Just dispatched: Praxis has not listed a start time yet"}>{elapsed ?? "new"}</span>
   </button>;
   return agent ? <>{node}<AgentRunPurposeLine view={agent} since={since} /></> : node;
+}
+
+/**
+ * One job or direct call on the local model, drawn as a run node. The source
+ * takes a line of its own because no slot number identifies the work. A row
+ * with no call in flight says so where the model would be.
+ */
+function LocalRunNode({ row, onOpen }: { row: LocalRunRow; onOpen: () => void }) {
+  const elapsed = formatDuration(row.elapsedMs);
+  return <button type="button" className="dispatch-run dispatch-local-run" data-local-run={row.key} data-live={row.live} style={colorStyle(row.live ? LOCAL_COLOR.live : LOCAL_COLOR.still)}
+    onClick={onOpen} aria-haspopup="dialog" aria-label={`${[row.name, ...row.detail, elapsed ? `running ${elapsed}` : null].filter(Boolean).join("; ")}. Open the local model inspector`} title={[row.name, ...row.detail].join("\n")}>
+    <span className="dispatch-run-standin dispatch-run-agent">{row.name}</span>
+    {row.live
+      ? <span className="dispatch-run-model" data-known={row.model != null}>{activeModelName(row.model ?? undefined) ?? MODEL_NOT_REPORTED}</span>
+      : <span className="dispatch-run-status">{row.status}</span>}
+    {row.step && <span className="dispatch-run-phase">{row.step}</span>}
+    {row.workerPaused && <span className="dispatch-run-paused">worker paused</span>}
+    {elapsed && <span className="dispatch-run-elapsed">{elapsed}</span>}
+    {row.source && <span className="dispatch-run-source">{row.source}</span>}
+  </button>;
 }
 
 /**
