@@ -1,0 +1,809 @@
+CHECK_API http://127.0.0.1:52188 (empty temp database; Praxis stand-in http://127.0.0.1:52187)
+CHECK_BASE http://localhost:52199 (after; dashboard /Volumes/Projects/.praxis-worktrees/2ef98fde-6306-429c-9a1b-bd5130c30c10/TheNexus/dashboard)
+CHECK_OK   desktop idle: the Ops graphic shows the scenario :: data-live=true data-runs=0
+CHECK_HEIGHT after desktop idle: Ops panel (#station-dispatch) 431px, map 365px at 1440px wide
+CHECK_OK   desktop idle: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop idle: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: Standing by | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop idle: the connector lines pass through the logo :: 4 wire ends on logos
+CHECK_OK   desktop idle: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop idle: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop idle: the queue is the last content in the panel
+CHECK_OK   desktop idle: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop idle: the local rows say what is running :: []
+CHECK_OK   desktop idle: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop idle: local rows are not counted as CLI runs :: data-runs=0, 0 local
+CHECK_OK   desktop idle: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   desktop idle: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1005,"right":674,"bottom":1035,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop idle: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   desktop idle: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop idle: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1020}, logo {"left":644,"top":1005,"right":674,"bottom":1035,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop idle: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 238px 27px
+CHECK_OK   desktop idle: one child node per live run :: 0 nodes for 0 runs + 0 sitting seats
+CHECK_OK   desktop idle: every run is under its own provider with its task title on hover :: 0 matched
+CHECK_OK   desktop idle: no run node draws its task title; the title stays in the hover title and aria-label :: 0 nodes
+CHECK_OK   desktop idle: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop idle: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop idle: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 0 tagged, 0 with the role stand-in
+CHECK_OK   desktop idle: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop idle: a provider is expanded only while it holds runs :: antigravity=false codex=false claude-code=false openrouter=false
+CHECK_OK   desktop idle: every run node lies inside the graphic at a usable size :: narrowest Infinitypx
+CHECK_OK   desktop idle: no two run nodes overlap
+CHECK_OK   desktop idle: run node text stays at 10px or more :: no runs
+CHECK_OK   desktop idle: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop idle: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop idle: work flows along the edges of every busy node :: 0 run wires and 0 hub wires animating (none while idle)
+CHECK_OK   desktop idle: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default RECONNECTING WEEKLY ALLOWANCE Model Control → 
+CHECK_OK   desktop busy: the Ops graphic shows the scenario :: data-live=true data-runs=6
+CHECK_HEIGHT after desktop busy: Ops panel (#station-dispatch) 672px, map 606px at 1440px wide
+CHECK_OK   desktop busy: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop busy: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 1 building | Inspect Codex: 2 building | Inspect Claude Code: 2 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   desktop busy: the connector lines pass through the logo :: 10 wire ends on logos
+CHECK_OK   desktop busy: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop busy: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop busy: the queue is the last content in the panel
+CHECK_OK   desktop busy: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop busy: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","1m",null,"flows"]]
+CHECK_OK   desktop busy: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop busy: local rows are not counted as CLI runs :: data-runs=6, 1 local
+CHECK_OK   desktop busy: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   desktop busy: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1190,"right":674,"bottom":1220,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop busy: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   desktop busy: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   desktop busy: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1205}, logo {"left":644,"top":1190,"right":674,"bottom":1220,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop busy: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 479px 27px
+CHECK_OK   desktop busy: one child node per live run :: 6 nodes for 6 runs + 0 sitting seats
+CHECK_OK   desktop busy: every run is under its own provider with its task title on hover :: 6 matched
+CHECK_OK   desktop busy: no run node draws its task title; the title stays in the hover title and aria-label :: 6 nodes
+CHECK_OK   desktop busy: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop busy: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop busy: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 3 tagged, 3 with the role stand-in
+CHECK_OK   desktop busy: a run with no reported model reads 'unknown' :: 1 such runs
+CHECK_OK   desktop busy: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   desktop busy: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop busy: no two run nodes overlap
+CHECK_OK   desktop busy: run node text stays at 10px or more :: rows per node: 2,2,2,1,1,2
+CHECK_OK   desktop busy: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop busy: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop busy: work flows along the edges of every busy node :: 6 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   desktop busy: the flow marker moves between frames :: stroke-dashoffset -37.083px -> -44.583px
+CHECK_OK   desktop busy: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop busy: a run node opens the executor drill-down :: CLAUDE CODE dispatch telemetry ACTIVE RUNS Expand the Ops graphic to show every running agent TESTING TASK model Claude 
+CHECK_OK   desktop busy: the drill-down closes again
+CHECK_OK   desktop busy: a local row opens the executor drill-down :: LOCAL LLM dispatch telemetry Knowledge ingestion · 90 of 396 finished 1 running (1 local) · 305 queued Knowledge ingesti
+CHECK_OK   desktop busy: the drill-down closes again
+CHECK_OK   desktop busy: a provider node opens the executor drill-down :: CODEX dispatch telemetry ACTIVE RUNS Number the day's schedule slots TESTING TASK model GPT-6.2 Astra, requested started
+CHECK_OK   desktop busy: the drill-down closes again
+CHECK_OK   desktop overflow: the Ops graphic shows the scenario :: data-live=true data-runs=25
+CHECK_HEIGHT after desktop overflow: Ops panel (#station-dispatch) 1238px, map 1172px at 1440px wide
+CHECK_OK   desktop overflow: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop overflow: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 2 building; council reported | Inspect Codex: 5 building · 2 reviewing; council deliberating | Inspect Claude Code: 12 building · 2 reviewing; council deliberating | Inspect OpenRouter: Standing by
+CHECK_OK   desktop overflow: the connector lines pass through the logo :: 29 wire ends on logos
+CHECK_OK   desktop overflow: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop overflow: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop overflow: the queue is the last content in the panel
+CHECK_OK   desktop overflow: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop overflow: the local rows say what is running :: []
+CHECK_OK   desktop overflow: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop overflow: local rows are not counted as CLI runs :: data-runs=25, 0 local
+CHECK_OK   desktop overflow: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   desktop overflow: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1757,"right":674,"bottom":1787,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop overflow: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   desktop overflow: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop overflow: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1772}, logo {"left":644,"top":1757,"right":674,"bottom":1787,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop overflow: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 990px 82px
+CHECK_OK   desktop overflow: one child node per live run :: 25 nodes for 23 runs + 2 sitting seats
+CHECK_OK   desktop overflow: every run is under its own provider with its task title on hover :: 23 matched
+CHECK_OK   desktop overflow: no run node draws its task title; the title stays in the hover title and aria-label :: 25 nodes
+CHECK_OK   desktop overflow: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop overflow: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop overflow: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 6 tagged, 17 with the role stand-in
+CHECK_OK   desktop overflow: a run with no reported model reads 'unknown' :: 3 such runs
+CHECK_OK   desktop overflow: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   desktop overflow: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop overflow: no two run nodes overlap
+CHECK_OK   desktop overflow: run node text stays at 10px or more :: rows per node: 2,2,2,2,2,2,2,2,1,2,1,2,2,2,1,2,2,2,1,2,2,2,1,2,2
+CHECK_OK   desktop overflow: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop overflow: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop overflow: work flows along the edges of every busy node :: 25 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   desktop overflow: the flow marker moves between frames :: stroke-dashoffset -35.8329px -> -41.2479px
+CHECK_OK   desktop overflow: queued work stays visible, with its slot tag :: 01 S9 Queued: rebuild the system map 4m 02 Queued: refresh the model registry 2m +1 queued · open queue
+CHECK_OK   desktop overflow: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop trouble: the Ops graphic shows the scenario :: data-live=true data-runs=3
+CHECK_HEIGHT after desktop trouble: Ops panel (#station-dispatch) 529px, map 463px at 1440px wide
+CHECK_OK   desktop trouble: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop trouble: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Run failed | Inspect Codex: Suspended | Inspect Claude Code: 1 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   desktop trouble: the connector lines pass through the logo :: 7 wire ends on logos
+CHECK_OK   desktop trouble: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:failed 2px solid rgb(251, 113, 133) | codex:suspended 2px solid rgb(251, 191, 36) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop trouble: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop trouble: the queue is the last content in the panel
+CHECK_OK   desktop trouble: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop trouble: the local rows say what is running :: []
+CHECK_OK   desktop trouble: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop trouble: local rows are not counted as CLI runs :: data-runs=3, 0 local
+CHECK_OK   desktop trouble: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   desktop trouble: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1103,"right":674,"bottom":1133,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop trouble: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   desktop trouble: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop trouble: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1118}, logo {"left":644,"top":1103,"right":674,"bottom":1133,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop trouble: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 336px 27px
+CHECK_OK   desktop trouble: one child node per live run :: 3 nodes for 3 runs + 0 sitting seats
+CHECK_OK   desktop trouble: every run is under its own provider with its task title on hover :: 3 matched
+CHECK_OK   desktop trouble: no run node draws its task title; the title stays in the hover title and aria-label :: 3 nodes
+CHECK_OK   desktop trouble: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop trouble: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop trouble: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 2 tagged, 1 with the role stand-in
+CHECK_OK   desktop trouble: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop trouble: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=true openrouter=false
+CHECK_OK   desktop trouble: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop trouble: no two run nodes overlap
+CHECK_OK   desktop trouble: run node text stays at 10px or more :: rows per node: 2,1,2
+CHECK_OK   desktop trouble: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop trouble: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop trouble: work flows along the edges of every busy node :: 3 run wires and 2 hub wires animating (module-flow)
+CHECK_OK   desktop trouble: the flow marker moves between frames :: stroke-dashoffset -31.665px -> -38.33px
+CHECK_OK   desktop trouble: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop delayed: the Ops graphic shows the scenario :: data-live=false data-runs=0
+CHECK_HEIGHT after desktop delayed: Ops panel (#station-dispatch) 383px, map 317px at 1440px wide
+CHECK_OK   desktop delayed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code
+CHECK_OK   desktop delayed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Signal delayed | Inspect Codex: Signal delayed | Inspect Claude Code: Signal delayed
+CHECK_OK   desktop delayed: the connector lines pass through the logo :: 3 wire ends on logos
+CHECK_OK   desktop delayed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:delayed 2px dashed rgb(148, 163, 184) | codex:delayed 2px dashed rgb(148, 163, 184) | claude-code:delayed 2px dashed rgb(148, 163, 184)
+CHECK_OK   desktop delayed: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop delayed: the queue is the last content in the panel
+CHECK_OK   desktop delayed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop delayed: the local rows say what is running :: []
+CHECK_OK   desktop delayed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop delayed: local rows are not counted as CLI runs :: data-runs=0, 0 local
+CHECK_OK   desktop delayed: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   desktop delayed: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":957,"right":674,"bottom":987,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop delayed: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Signal delayed | Local LLM: Signal delayed. Open the local model inspector
+CHECK_OK   desktop delayed: the local node shows idle, signal delayed :: data-active=false trouble=delayed wire rgb(51, 65, 85) none
+CHECK_OK   desktop delayed: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":972}, logo {"left":644,"top":957,"right":674,"bottom":987,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop delayed: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 190px 27px
+CHECK_OK   desktop overnight: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop overnight: Ops panel (#station-dispatch) 528px, map 462px at 1440px wide
+CHECK_OK   desktop overnight: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop overnight: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop overnight: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop overnight: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop overnight: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop overnight: the queue is the last content in the panel
+CHECK_OK   desktop overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","1m",null,"flows"]]
+CHECK_OK   desktop overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   desktop overnight: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   desktop overnight: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop overnight: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   desktop overnight: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   desktop overnight: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop overnight: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 335px 27px
+CHECK_OK   desktop overnight: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop overnight: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop overnight: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop overnight: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop overnight: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop overnight: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop overnight: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop overnight: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop overnight: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop overnight: no two run nodes overlap
+CHECK_OK   desktop overnight: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop overnight: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop overnight: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop overnight: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop overnight: the flow marker moves between frames :: stroke-dashoffset -30.4175px -> -36.25px
+CHECK_OK   desktop overnight: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop local-mixed: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop local-mixed: Ops panel (#station-dispatch) 672px, map 606px at 1440px wide
+CHECK_OK   desktop local-mixed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop local-mixed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop local-mixed: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop local-mixed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop local-mixed: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop local-mixed: the queue is the last content in the panel
+CHECK_OK   desktop local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","7m",null,"flows"],["Nightly synthesis","no local call now",null,null,"3m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   desktop local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   desktop local-mixed: every local row fits and is wired from the logo to its edge :: widths 252,252,252
+CHECK_OK   desktop local-mixed: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop local-mixed: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Direct traffic · cortex.entity_extract | Local LLM: Knowledge ingestion · 90 of 396 finished · Direct traffic · cortex.entity_extract. Open the local model inspector
+CHECK_OK   desktop local-mixed: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   desktop local-mixed: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop local-mixed: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 479px 27px
+CHECK_OK   desktop local-mixed: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop local-mixed: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop local-mixed: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop local-mixed: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop local-mixed: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop local-mixed: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop local-mixed: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop local-mixed: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop local-mixed: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop local-mixed: no two run nodes overlap
+CHECK_OK   desktop local-mixed: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop local-mixed: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop local-mixed: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop local-mixed: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop local-mixed: the flow marker moves between frames :: stroke-dashoffset -36.2493px -> -43.3318px
+CHECK_OK   desktop local-mixed: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop local-remote: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop local-remote: Ops panel (#station-dispatch) 528px, map 462px at 1440px wide
+CHECK_OK   desktop local-remote: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop local-remote: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop local-remote: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop local-remote: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop local-remote: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop local-remote: the queue is the last content in the panel
+CHECK_OK   desktop local-remote: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop local-remote: the local rows say what is running :: [["Overnight ingestion","no local call now","Extract","Fixture paper","4m",null,"still"]]
+CHECK_OK   desktop local-remote: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop local-remote: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   desktop local-remote: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   desktop local-remote: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop local-remote: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   desktop local-remote: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop local-remote: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop local-remote: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 335px 27px
+CHECK_OK   desktop local-remote: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop local-remote: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop local-remote: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop local-remote: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop local-remote: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop local-remote: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop local-remote: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop local-remote: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop local-remote: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop local-remote: no two run nodes overlap
+CHECK_OK   desktop local-remote: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop local-remote: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop local-remote: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop local-remote: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop local-remote: the flow marker moves between frames :: stroke-dashoffset -32.0821px -> -35.4146px
+CHECK_OK   desktop local-remote: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop local-between: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop local-between: Ops panel (#station-dispatch) 514px, map 448px at 1440px wide
+CHECK_OK   desktop local-between: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop local-between: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop local-between: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop local-between: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop local-between: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop local-between: the queue is the last content in the panel
+CHECK_OK   desktop local-between: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop local-between: the local rows say what is running :: [["Overnight ingestion","between items",null,"91 of 396 finished",null,null,"still"]]
+CHECK_OK   desktop local-between: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop local-between: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   desktop local-between: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   desktop local-between: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop local-between: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 91 of 396 finished · Between items | Local LLM: Knowledge ingestion · 91 of 396 finished · Between items. Open the local model inspector
+CHECK_OK   desktop local-between: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop local-between: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop local-between: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 321px 27px
+CHECK_OK   desktop local-between: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop local-between: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop local-between: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop local-between: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop local-between: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop local-between: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop local-between: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop local-between: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop local-between: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop local-between: no two run nodes overlap
+CHECK_OK   desktop local-between: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop local-between: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop local-between: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop local-between: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop local-between: the flow marker moves between frames :: stroke-dashoffset -30.8344px -> -39.1669px
+CHECK_OK   desktop local-between: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop local-paused: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop local-paused: Ops panel (#station-dispatch) 542px, map 476px at 1440px wide
+CHECK_OK   desktop local-paused: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop local-paused: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop local-paused: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop local-paused: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop local-paused: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop local-paused: the queue is the last content in the panel
+CHECK_OK   desktop local-paused: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop local-paused: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","2m","worker paused","flows"]]
+CHECK_OK   desktop local-paused: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop local-paused: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   desktop local-paused: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   desktop local-paused: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop local-paused: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Current work continues · worker paused · Operator hold | Local LLM: Knowledge ingestion · 90 of 396 finished · Current work continues · worker paused · Operator hold. Open the local model inspector
+CHECK_OK   desktop local-paused: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   desktop local-paused: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop local-paused: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 349px 27px
+CHECK_OK   desktop local-paused: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop local-paused: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop local-paused: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop local-paused: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop local-paused: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop local-paused: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop local-paused: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop local-paused: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop local-paused: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop local-paused: no two run nodes overlap
+CHECK_OK   desktop local-paused: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop local-paused: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop local-paused: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop local-paused: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop local-paused: the flow marker moves between frames :: stroke-dashoffset -31.2475px -> -37.5px
+CHECK_OK   desktop local-paused: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   desktop local-spillover: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after desktop local-spillover: Ops panel (#station-dispatch) 472px, map 406px at 1440px wide
+CHECK_OK   desktop local-spillover: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   desktop local-spillover: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   desktop local-spillover: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   desktop local-spillover: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   desktop local-spillover: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   desktop local-spillover: the queue is the last content in the panel
+CHECK_OK   desktop local-spillover: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   desktop local-spillover: the local rows say what is running :: []
+CHECK_OK   desktop local-spillover: each local row speaks its whole source and leads to the inspector
+CHECK_OK   desktop local-spillover: local rows are not counted as CLI runs :: data-runs=1, 0 local
+CHECK_OK   desktop local-spillover: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   desktop local-spillover: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30} vs executor {"left":644,"top":813,"right":674,"bottom":843,"width":30,"height":30}; text ""; pin false
+CHECK_OK   desktop local-spillover: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Serving model unconfirmed | Local LLM: Knowledge ingestion · 90 of 396 finished · Serving model unconfirmed. Open the local model inspector
+CHECK_OK   desktop local-spillover: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   desktop local-spillover: the local node's dashed spoke runs from the hub to its logo :: from {"x":574,"y":877} (executor spokes from {"x":574,"y":877}) to {"x":659,"y":1061}, logo {"left":644,"top":1046,"right":674,"bottom":1076,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   desktop local-spillover: no Local LLM pill and no row left for it :: areas "council council" "hub providers" "queue queue"; rows 100px 279px 27px
+CHECK_OK   desktop local-spillover: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   desktop local-spillover: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   desktop local-spillover: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   desktop local-spillover: every node shows model, role and elapsed time :: all complete
+CHECK_OK   desktop local-spillover: task runs read building, QA review runs read reviewing
+CHECK_OK   desktop local-spillover: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   desktop local-spillover: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   desktop local-spillover: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   desktop local-spillover: every run node lies inside the graphic at a usable size :: narrowest 252px
+CHECK_OK   desktop local-spillover: no two run nodes overlap
+CHECK_OK   desktop local-spillover: run node text stays at 10px or more :: rows per node: 2
+CHECK_OK   desktop local-spillover: the page does not scroll sideways :: overflow 0px at 1440px
+CHECK_OK   desktop local-spillover: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   desktop local-spillover: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   desktop local-spillover: the flow marker moves between frames :: stroke-dashoffset -31.2475px -> -35.415px
+CHECK_OK   desktop local-spillover: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone idle: the Ops graphic shows the scenario :: data-live=true data-runs=0
+CHECK_HEIGHT after phone idle: Ops panel (#station-dispatch) 624px, map 558px at 390px wide
+CHECK_OK   phone idle: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone idle: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: Standing by | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone idle: the connector lines pass through the logo :: 4 wire ends on logos
+CHECK_OK   phone idle: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone idle: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone idle: the queue is the last content in the panel
+CHECK_OK   phone idle: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone idle: the local rows say what is running :: []
+CHECK_OK   phone idle: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone idle: local rows are not counted as CLI runs :: data-runs=0, 0 local
+CHECK_OK   phone idle: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   phone idle: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2051,"right":62,"bottom":2081,"width":30,"height":30} vs executor {"left":32,"top":1859,"right":62,"bottom":1889,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone idle: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   phone idle: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone idle: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1744} (executor spokes from {"x":195,"y":1744}) to {"x":47,"y":2066}, logo {"left":32,"top":2051,"right":62,"bottom":2081,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone idle: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 240px 27px
+CHECK_OK   phone idle: one child node per live run :: 0 nodes for 0 runs + 0 sitting seats
+CHECK_OK   phone idle: every run is under its own provider with its task title on hover :: 0 matched
+CHECK_OK   phone idle: no run node draws its task title; the title stays in the hover title and aria-label :: 0 nodes
+CHECK_OK   phone idle: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone idle: task runs read building, QA review runs read reviewing
+CHECK_OK   phone idle: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 0 tagged, 0 with the role stand-in
+CHECK_OK   phone idle: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone idle: a provider is expanded only while it holds runs :: antigravity=false codex=false claude-code=false openrouter=false
+CHECK_OK   phone idle: every run node lies inside the graphic at a usable size :: narrowest Infinitypx
+CHECK_OK   phone idle: no two run nodes overlap
+CHECK_OK   phone idle: run node text stays at 10px or more :: no runs
+CHECK_OK   phone idle: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone idle: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone idle: work flows along the edges of every busy node :: 0 run wires and 0 hub wires animating (none while idle)
+CHECK_OK   phone idle: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone busy: the Ops graphic shows the scenario :: data-live=true data-runs=6
+CHECK_HEIGHT after phone busy: Ops panel (#station-dispatch) 851px, map 785px at 390px wide
+CHECK_OK   phone busy: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone busy: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 1 building | Inspect Codex: 2 building | Inspect Claude Code: 2 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   phone busy: the connector lines pass through the logo :: 10 wire ends on logos
+CHECK_OK   phone busy: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone busy: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone busy: the queue is the last content in the panel
+CHECK_OK   phone busy: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone busy: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","1m",null,"flows"]]
+CHECK_OK   phone busy: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone busy: local rows are not counted as CLI runs :: data-runs=6, 1 local
+CHECK_OK   phone busy: every local row fits and is wired from the logo to its edge :: widths 300
+CHECK_OK   phone busy: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2206,"right":62,"bottom":2236,"width":30,"height":30} vs executor {"left":32,"top":1843,"right":62,"bottom":1873,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone busy: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   phone busy: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   phone busy: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1728} (executor spokes from {"x":195,"y":1728}) to {"x":47,"y":2221}, logo {"left":32,"top":2206,"right":62,"bottom":2236,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone busy: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 467px 27px
+CHECK_OK   phone busy: one child node per live run :: 6 nodes for 6 runs + 0 sitting seats
+CHECK_OK   phone busy: every run is under its own provider with its task title on hover :: 6 matched
+CHECK_OK   phone busy: no run node draws its task title; the title stays in the hover title and aria-label :: 6 nodes
+CHECK_OK   phone busy: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone busy: task runs read building, QA review runs read reviewing
+CHECK_OK   phone busy: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 3 tagged, 3 with the role stand-in
+CHECK_OK   phone busy: a run with no reported model reads 'unknown' :: 1 such runs
+CHECK_OK   phone busy: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   phone busy: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone busy: no two run nodes overlap
+CHECK_OK   phone busy: run node text stays at 10px or more :: rows per node: 2,1,2,1,1,2
+CHECK_OK   phone busy: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone busy: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone busy: work flows along the edges of every busy node :: 6 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   phone busy: the flow marker moves between frames :: stroke-dashoffset -37.0825px -> -43.3299px
+CHECK_OK   phone busy: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone busy: a run node opens the executor drill-down :: CLAUDE CODE dispatch telemetry ACTIVE RUNS Expand the Ops graphic to show every running agent TESTING TASK model Claude 
+CHECK_OK   phone busy: the drill-down closes again
+CHECK_OK   phone busy: a local row opens the executor drill-down :: LOCAL LLM dispatch telemetry Knowledge ingestion · 90 of 396 finished 1 running (1 local) · 305 queued Knowledge ingesti
+CHECK_OK   phone busy: the drill-down closes again
+CHECK_OK   phone busy: a provider node opens the executor drill-down :: CODEX dispatch telemetry ACTIVE RUNS Number the day's schedule slots TESTING TASK model GPT-6.2 Astra, requested started
+CHECK_OK   phone busy: the drill-down closes again
+CHECK_OK   phone overflow: the Ops graphic shows the scenario :: data-live=true data-runs=25
+CHECK_HEIGHT after phone overflow: Ops panel (#station-dispatch) 1417px, map 1351px at 390px wide
+CHECK_OK   phone overflow: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone overflow: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: 2 building; council reported | Inspect Codex: 5 building · 2 reviewing; council deliberating | Inspect Claude Code: 12 building · 2 reviewing; council deliberating | Inspect OpenRouter: Standing by
+CHECK_OK   phone overflow: the connector lines pass through the logo :: 29 wire ends on logos
+CHECK_OK   phone overflow: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | codex:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone overflow: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone overflow: the queue is the last content in the panel
+CHECK_OK   phone overflow: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone overflow: the local rows say what is running :: []
+CHECK_OK   phone overflow: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone overflow: local rows are not counted as CLI runs :: data-runs=25, 0 local
+CHECK_OK   phone overflow: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   phone overflow: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":3208,"right":62,"bottom":3238,"width":30,"height":30} vs executor {"left":32,"top":2278,"right":62,"bottom":2308,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone overflow: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   phone overflow: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone overflow: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":2163} (executor spokes from {"x":195,"y":2163}) to {"x":47,"y":3223}, logo {"left":32,"top":3208,"right":62,"bottom":3238,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone overflow: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 978px 82px
+CHECK_OK   phone overflow: one child node per live run :: 25 nodes for 23 runs + 2 sitting seats
+CHECK_OK   phone overflow: every run is under its own provider with its task title on hover :: 23 matched
+CHECK_OK   phone overflow: no run node draws its task title; the title stays in the hover title and aria-label :: 25 nodes
+CHECK_OK   phone overflow: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone overflow: task runs read building, QA review runs read reviewing
+CHECK_OK   phone overflow: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 6 tagged, 17 with the role stand-in
+CHECK_OK   phone overflow: a run with no reported model reads 'unknown' :: 3 such runs
+CHECK_OK   phone overflow: a provider is expanded only while it holds runs :: antigravity=true codex=true claude-code=true openrouter=false
+CHECK_OK   phone overflow: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone overflow: no two run nodes overlap
+CHECK_OK   phone overflow: run node text stays at 10px or more :: rows per node: 2,2,2,2,1,2,2,2,1,2,1,2,2,2,1,2,2,2,1,2,2,2,1,2,2
+CHECK_OK   phone overflow: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone overflow: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone overflow: work flows along the edges of every busy node :: 25 run wires and 3 hub wires animating (module-flow)
+CHECK_OK   phone overflow: the flow marker moves between frames :: stroke-dashoffset -38.7481px -> -47.083px
+CHECK_OK   phone overflow: queued work stays visible, with its slot tag :: 01 S9 Queued: rebuild the system map 4m 02 Queued: refresh the model registry 2m +1 queued · open queue
+CHECK_OK   phone overflow: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone trouble: the Ops graphic shows the scenario :: data-live=true data-runs=3
+CHECK_HEIGHT after phone trouble: Ops panel (#station-dispatch) 708px, map 642px at 390px wide
+CHECK_OK   phone trouble: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone trouble: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Run failed | Inspect Codex: Suspended | Inspect Claude Code: 1 building · 1 reviewing | Inspect OpenRouter: Standing by
+CHECK_OK   phone trouble: the connector lines pass through the logo :: 7 wire ends on logos
+CHECK_OK   phone trouble: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:failed 2px solid rgb(251, 113, 133) | codex:suspended 2px solid rgb(251, 191, 36) | claude-code:ok 1px solid color(srgb 0.413137 0.372157 0.643333) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone trouble: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone trouble: the queue is the last content in the panel
+CHECK_OK   phone trouble: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone trouble: the local rows say what is running :: []
+CHECK_OK   phone trouble: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone trouble: local rows are not counted as CLI runs :: data-runs=3, 0 local
+CHECK_OK   phone trouble: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   phone trouble: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2519,"right":62,"bottom":2549,"width":30,"height":30} vs executor {"left":32,"top":2243,"right":62,"bottom":2273,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone trouble: the local node carries its summary in its aria-label and title :: Inspect Local LLM: 1 resident | Local LLM: 1 resident. Open the local model inspector
+CHECK_OK   phone trouble: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone trouble: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":2128} (executor spokes from {"x":195,"y":2128}) to {"x":47,"y":2534}, logo {"left":32,"top":2519,"right":62,"bottom":2549,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone trouble: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 324px 27px
+CHECK_OK   phone trouble: one child node per live run :: 3 nodes for 3 runs + 0 sitting seats
+CHECK_OK   phone trouble: every run is under its own provider with its task title on hover :: 3 matched
+CHECK_OK   phone trouble: no run node draws its task title; the title stays in the hover title and aria-label :: 3 nodes
+CHECK_OK   phone trouble: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone trouble: task runs read building, QA review runs read reviewing
+CHECK_OK   phone trouble: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 2 tagged, 1 with the role stand-in
+CHECK_OK   phone trouble: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone trouble: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=true openrouter=false
+CHECK_OK   phone trouble: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone trouble: no two run nodes overlap
+CHECK_OK   phone trouble: run node text stays at 10px or more :: rows per node: 1,1,2
+CHECK_OK   phone trouble: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone trouble: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone trouble: work flows along the edges of every busy node :: 3 run wires and 2 hub wires animating (module-flow)
+CHECK_OK   phone trouble: the flow marker moves between frames :: stroke-dashoffset -32.5px -> -38.3325px
+CHECK_OK   phone trouble: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone delayed: the Ops graphic shows the scenario :: data-live=false data-runs=0
+CHECK_HEIGHT after phone delayed: Ops panel (#station-dispatch) 576px, map 510px at 390px wide
+CHECK_OK   phone delayed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code
+CHECK_OK   phone delayed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Signal delayed | Inspect Codex: Signal delayed | Inspect Claude Code: Signal delayed
+CHECK_OK   phone delayed: the connector lines pass through the logo :: 3 wire ends on logos
+CHECK_OK   phone delayed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:delayed 2px dashed rgb(148, 163, 184) | codex:delayed 2px dashed rgb(148, 163, 184) | claude-code:delayed 2px dashed rgb(148, 163, 184)
+CHECK_OK   phone delayed: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone delayed: the queue is the last content in the panel
+CHECK_OK   phone delayed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone delayed: the local rows say what is running :: []
+CHECK_OK   phone delayed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone delayed: local rows are not counted as CLI runs :: data-runs=0, 0 local
+CHECK_OK   phone delayed: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   phone delayed: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2030,"right":62,"bottom":2060,"width":30,"height":30} vs executor {"left":32,"top":1886,"right":62,"bottom":1916,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone delayed: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Signal delayed | Local LLM: Signal delayed. Open the local model inspector
+CHECK_OK   phone delayed: the local node shows idle, signal delayed :: data-active=false trouble=delayed wire rgb(51, 65, 85) none
+CHECK_OK   phone delayed: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1771} (executor spokes from {"x":195,"y":1771}) to {"x":47,"y":2045}, logo {"left":32,"top":2030,"right":62,"bottom":2060,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone delayed: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 192px 27px
+CHECK_OK   phone overnight: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone overnight: Ops panel (#station-dispatch) 707px, map 641px at 390px wide
+CHECK_OK   phone overnight: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone overnight: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone overnight: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone overnight: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone overnight: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone overnight: the queue is the last content in the panel
+CHECK_OK   phone overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","1m",null,"flows"]]
+CHECK_OK   phone overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   phone overnight: every local row fits and is wired from the logo to its edge :: widths 300
+CHECK_OK   phone overnight: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone overnight: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   phone overnight: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   phone overnight: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone overnight: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 323px 27px
+CHECK_OK   phone overnight: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone overnight: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone overnight: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone overnight: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone overnight: task runs read building, QA review runs read reviewing
+CHECK_OK   phone overnight: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone overnight: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone overnight: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone overnight: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone overnight: no two run nodes overlap
+CHECK_OK   phone overnight: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone overnight: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone overnight: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone overnight: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone overnight: the flow marker moves between frames :: stroke-dashoffset -38.7475px -> -42.495px
+CHECK_OK   phone overnight: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone local-mixed: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone local-mixed: Ops panel (#station-dispatch) 837px, map 771px at 390px wide
+CHECK_OK   phone local-mixed: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone local-mixed: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone local-mixed: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone local-mixed: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone local-mixed: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone local-mixed: the queue is the last content in the panel
+CHECK_OK   phone local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","7m",null,"flows"],["Nightly synthesis","no local call now",null,null,"3m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   phone local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   phone local-mixed: every local row fits and is wired from the logo to its edge :: widths 300,300,300
+CHECK_OK   phone local-mixed: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone local-mixed: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Direct traffic · cortex.entity_extract | Local LLM: Knowledge ingestion · 90 of 396 finished · Direct traffic · cortex.entity_extract. Open the local model inspector
+CHECK_OK   phone local-mixed: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   phone local-mixed: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone local-mixed: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 453px 27px
+CHECK_OK   phone local-mixed: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone local-mixed: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone local-mixed: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone local-mixed: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone local-mixed: task runs read building, QA review runs read reviewing
+CHECK_OK   phone local-mixed: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone local-mixed: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone local-mixed: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone local-mixed: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone local-mixed: no two run nodes overlap
+CHECK_OK   phone local-mixed: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone local-mixed: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone local-mixed: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone local-mixed: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone local-mixed: the flow marker moves between frames :: stroke-dashoffset -33.3325px -> -41.2475px
+CHECK_OK   phone local-mixed: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone local-remote: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone local-remote: Ops panel (#station-dispatch) 693px, map 627px at 390px wide
+CHECK_OK   phone local-remote: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone local-remote: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone local-remote: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone local-remote: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone local-remote: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone local-remote: the queue is the last content in the panel
+CHECK_OK   phone local-remote: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone local-remote: the local rows say what is running :: [["Overnight ingestion","no local call now","Extract","Fixture paper","5m",null,"still"]]
+CHECK_OK   phone local-remote: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone local-remote: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   phone local-remote: every local row fits and is wired from the logo to its edge :: widths 300
+CHECK_OK   phone local-remote: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone local-remote: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished | Local LLM: Knowledge ingestion · 90 of 396 finished. Open the local model inspector
+CHECK_OK   phone local-remote: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone local-remote: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone local-remote: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 309px 27px
+CHECK_OK   phone local-remote: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone local-remote: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone local-remote: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone local-remote: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone local-remote: task runs read building, QA review runs read reviewing
+CHECK_OK   phone local-remote: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone local-remote: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone local-remote: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone local-remote: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone local-remote: no two run nodes overlap
+CHECK_OK   phone local-remote: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone local-remote: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone local-remote: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone local-remote: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone local-remote: the flow marker moves between frames :: stroke-dashoffset -35.4155px -> -42.0804px
+CHECK_OK   phone local-remote: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone local-between: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone local-between: Ops panel (#station-dispatch) 693px, map 627px at 390px wide
+CHECK_OK   phone local-between: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone local-between: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone local-between: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone local-between: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone local-between: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone local-between: the queue is the last content in the panel
+CHECK_OK   phone local-between: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone local-between: the local rows say what is running :: [["Overnight ingestion","between items",null,"91 of 396 finished",null,null,"still"]]
+CHECK_OK   phone local-between: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone local-between: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   phone local-between: every local row fits and is wired from the logo to its edge :: widths 300
+CHECK_OK   phone local-between: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone local-between: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 91 of 396 finished · Between items | Local LLM: Knowledge ingestion · 91 of 396 finished · Between items. Open the local model inspector
+CHECK_OK   phone local-between: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone local-between: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone local-between: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 309px 27px
+CHECK_OK   phone local-between: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone local-between: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone local-between: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone local-between: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone local-between: task runs read building, QA review runs read reviewing
+CHECK_OK   phone local-between: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone local-between: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone local-between: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone local-between: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone local-between: no two run nodes overlap
+CHECK_OK   phone local-between: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone local-between: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone local-between: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone local-between: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone local-between: the flow marker moves between frames :: stroke-dashoffset -32.0825px -> -39.5825px
+CHECK_OK   phone local-between: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone local-paused: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone local-paused: Ops panel (#station-dispatch) 707px, map 641px at 390px wide
+CHECK_OK   phone local-paused: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone local-paused: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone local-paused: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone local-paused: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone local-paused: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone local-paused: the queue is the last content in the panel
+CHECK_OK   phone local-paused: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone local-paused: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","3m","worker paused","flows"]]
+CHECK_OK   phone local-paused: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone local-paused: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   phone local-paused: every local row fits and is wired from the logo to its edge :: widths 300
+CHECK_OK   phone local-paused: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone local-paused: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Current work continues · worker paused · Operator hold | Local LLM: Knowledge ingestion · 90 of 396 finished · Current work continues · worker paused · Operator hold. Open the local model inspector
+CHECK_OK   phone local-paused: the local node shows busy (glow, flowing spoke) :: data-active=true trouble=null wire rgb(52, 211, 153) module-flow
+CHECK_OK   phone local-paused: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone local-paused: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 323px 27px
+CHECK_OK   phone local-paused: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone local-paused: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone local-paused: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone local-paused: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone local-paused: task runs read building, QA review runs read reviewing
+CHECK_OK   phone local-paused: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone local-paused: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone local-paused: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone local-paused: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone local-paused: no two run nodes overlap
+CHECK_OK   phone local-paused: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone local-paused: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone local-paused: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone local-paused: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone local-paused: the flow marker moves between frames :: stroke-dashoffset -32.915px -> -40.415px
+CHECK_OK   phone local-paused: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   phone local-spillover: the Ops graphic shows the scenario :: data-live=true data-runs=1
+CHECK_HEIGHT after phone local-spillover: Ops panel (#station-dispatch) 651px, map 585px at 390px wide
+CHECK_OK   phone local-spillover: executor nodes show the logo with no visible name or status text :: antigravity, codex, claude-code, openrouter
+CHECK_OK   phone local-spillover: each executor's name and status stay in its aria-label and title :: Inspect Antigravity: Standing by | Inspect Codex: 1 building | Inspect Claude Code: Standing by | Inspect OpenRouter: Standing by
+CHECK_OK   phone local-spillover: the connector lines pass through the logo :: 5 wire ends on logos
+CHECK_OK   phone local-spillover: failed, suspended and delayed executors are marked on the logo (ring and badge), healthy ones are not :: antigravity:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | codex:ok 1px solid color(srgb 0.126275 0.527451 0.617451) | claude-code:ok 1px solid color(srgb 0.268627 0.322549 0.403922) | openrouter:ok 1px solid color(srgb 0.268627 0.322549 0.403922)
+CHECK_OK   phone local-spillover: the local model is the last node of the provider column :: in column true, last true, 1 node(s)
+CHECK_OK   phone local-spillover: the queue is the last content in the panel
+CHECK_OK   phone local-spillover: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   phone local-spillover: the local rows say what is running :: []
+CHECK_OK   phone local-spillover: each local row speaks its whole source and leads to the inspector
+CHECK_OK   phone local-spillover: local rows are not counted as CLI runs :: data-runs=1, 0 local
+CHECK_OK   phone local-spillover: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   phone local-spillover: the local node is a logo node like the executors (LM Studio mark, same ring size, no words, no arbiter pin) :: logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30} vs executor {"left":32,"top":1894,"right":62,"bottom":1924,"width":30,"height":30}; text ""; pin false
+CHECK_OK   phone local-spillover: the local node carries its summary in its aria-label and title :: Inspect Local LLM: Knowledge ingestion · 90 of 396 finished · Serving model unconfirmed | Local LLM: Knowledge ingestion · 90 of 396 finished · Serving model unconfirmed. Open the local model inspector
+CHECK_OK   phone local-spillover: the local node shows idle :: data-active=false trouble=null wire rgb(51, 65, 85) none
+CHECK_OK   phone local-spillover: the local node's dashed spoke runs from the hub to its logo :: from {"x":195,"y":1779} (executor spokes from {"x":195,"y":1779}) to {"x":47,"y":2128}, logo {"left":32,"top":2113,"right":62,"bottom":2143,"width":30,"height":30}, dash 3px, 7px
+CHECK_OK   phone local-spillover: no Local LLM pill and no row left for it :: areas "council" "hub" "providers" "queue"; rows 100px 191.25px 267px 27px
+CHECK_OK   phone local-spillover: one child node per live run :: 1 nodes for 1 runs + 0 sitting seats
+CHECK_OK   phone local-spillover: every run is under its own provider with its task title on hover :: 1 matched
+CHECK_OK   phone local-spillover: no run node draws its task title; the title stays in the hover title and aria-label :: 1 nodes
+CHECK_OK   phone local-spillover: every node shows model, role and elapsed time :: all complete
+CHECK_OK   phone local-spillover: task runs read building, QA review runs read reviewing
+CHECK_OK   phone local-spillover: a slotted run leads with S<number>, an unslotted run with its role word (never an empty head) :: 1 tagged, 0 with the role stand-in
+CHECK_OK   phone local-spillover: a run with no reported model reads 'unknown' :: 0 such runs
+CHECK_OK   phone local-spillover: a provider is expanded only while it holds runs :: antigravity=false codex=true claude-code=false openrouter=false
+CHECK_OK   phone local-spillover: every run node lies inside the graphic at a usable size :: narrowest 300px
+CHECK_OK   phone local-spillover: no two run nodes overlap
+CHECK_OK   phone local-spillover: run node text stays at 10px or more :: rows per node: 1
+CHECK_OK   phone local-spillover: the page does not scroll sideways :: overflow 0px at 390px
+CHECK_OK   phone local-spillover: vendor logos render, smaller than the old 35px chips :: antigravity 20px loaded, codex 20px loaded, claude-code 20px loaded, local-llm 20px loaded
+CHECK_OK   phone local-spillover: work flows along the edges of every busy node :: 1 run wires and 1 hub wires animating (module-flow)
+CHECK_OK   phone local-spillover: the flow marker moves between frames :: stroke-dashoffset -35.415px -> -40.415px
+CHECK_OK   phone local-spillover: the main viewer has no Crew section :: MAIN VIEWER — PRAXIS CORE Default LIVE WEEKLY ALLOWANCE Model Control → ? Claude
+CHECK_OK   w768 overnight: the rows are on screen
+CHECK_OK   w768 overnight: the queue is the last content in the panel
+CHECK_OK   w768 overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w768 overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","2m",null,"flows"]]
+CHECK_OK   w768 overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w768 overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   w768 overnight: every local row fits and is wired from the logo to its edge :: widths 286
+CHECK_OK   w768 local-mixed: the rows are on screen
+CHECK_OK   w768 local-mixed: the queue is the last content in the panel
+CHECK_OK   w768 local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w768 local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","8m",null,"flows"],["Nightly synthesis","no local call now",null,null,"4m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   w768 local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w768 local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   w768 local-mixed: every local row fits and is wired from the logo to its edge :: widths 286,286,286
+CHECK_OK   w1024 overnight: the rows are on screen
+CHECK_OK   w1024 overnight: the queue is the last content in the panel
+CHECK_OK   w1024 overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w1024 overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","2m",null,"flows"]]
+CHECK_OK   w1024 overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w1024 overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   w1024 overnight: every local row fits and is wired from the logo to its edge :: widths 272
+CHECK_OK   w1024 local-mixed: the rows are on screen
+CHECK_OK   w1024 local-mixed: the queue is the last content in the panel
+CHECK_OK   w1024 local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w1024 local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","8m",null,"flows"],["Nightly synthesis","no local call now",null,null,"4m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   w1024 local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w1024 local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   w1024 local-mixed: every local row fits and is wired from the logo to its edge :: widths 272,272,272
+CHECK_OK   w1920 overnight: the rows are on screen
+CHECK_OK   w1920 overnight: the queue is the last content in the panel
+CHECK_OK   w1920 overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w1920 overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","2m",null,"flows"]]
+CHECK_OK   w1920 overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w1920 overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   w1920 overnight: every local row fits and is wired from the logo to its edge :: widths 362
+CHECK_OK   w1920 local-mixed: the rows are on screen
+CHECK_OK   w1920 local-mixed: the queue is the last content in the panel
+CHECK_OK   w1920 local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   w1920 local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","8m",null,"flows"],["Nightly synthesis","no local call now",null,null,"4m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   w1920 local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   w1920 local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   w1920 local-mixed: every local row fits and is wired from the logo to its edge :: widths 362,362,362
+CHECK_OK   transition 1: the open page follows to overnight
+CHECK_OK   transition overnight: the queue is the last content in the panel
+CHECK_OK   transition overnight: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   transition overnight: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Triage","Fixture paper","2m",null,"flows"]]
+CHECK_OK   transition overnight: each local row speaks its whole source and leads to the inspector
+CHECK_OK   transition overnight: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   transition overnight: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   transition 2: the open page follows to local-remote
+CHECK_OK   transition local-remote: the queue is the last content in the panel
+CHECK_OK   transition local-remote: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   transition local-remote: the local rows say what is running :: [["Overnight ingestion","no local call now","Extract","Fixture paper","5m",null,"still"]]
+CHECK_OK   transition local-remote: each local row speaks its whole source and leads to the inspector
+CHECK_OK   transition local-remote: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   transition local-remote: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   transition 3: the open page follows to local-between
+CHECK_OK   transition local-between: the queue is the last content in the panel
+CHECK_OK   transition local-between: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   transition local-between: the local rows say what is running :: [["Overnight ingestion","between items",null,"91 of 396 finished",null,null,"still"]]
+CHECK_OK   transition local-between: each local row speaks its whole source and leads to the inspector
+CHECK_OK   transition local-between: local rows are not counted as CLI runs :: data-runs=1, 1 local
+CHECK_OK   transition local-between: every local row fits and is wired from the logo to its edge :: widths 252
+CHECK_OK   transition 4: the open page follows to local-mixed
+CHECK_OK   transition local-mixed: the queue is the last content in the panel
+CHECK_OK   transition local-mixed: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   transition local-mixed: the local rows say what is running :: [["Overnight ingestion","google/gemma-4-31b-qat","Refine","A deliberately long source title that keeps going so the row has to wrap: evaluating retrieval quality, citation fidelity and refusal behaviour across overnight batches · Issue #97 · example-organisation/a-very-long-repository-name-without-breaks · GitHub","9m",null,"flows"],["Nightly synthesis","no local call now",null,null,"5m",null,"still"],["Cortex entity extract","google/gemma-4-31b-qat","direct call",null,null,null,"flows"]]
+CHECK_OK   transition local-mixed: each local row speaks its whole source and leads to the inspector
+CHECK_OK   transition local-mixed: local rows are not counted as CLI runs :: data-runs=1, 3 local
+CHECK_OK   transition local-mixed: every local row fits and is wired from the logo to its edge :: widths 252,252,252
+CHECK_OK   transition 5: the open page follows to idle
+CHECK_OK   transition idle: the queue is the last content in the panel
+CHECK_OK   transition idle: no blank space is held under the queue's last line :: 0px beyond the panel's padding
+CHECK_OK   transition idle: the local rows say what is running :: []
+CHECK_OK   transition idle: each local row speaks its whole source and leads to the inspector
+CHECK_OK   transition idle: local rows are not counted as CLI runs :: data-runs=0, 0 local
+CHECK_OK   transition idle: every local row fits and is wired from the logo to its edge :: widths none
+CHECK_OK   no uncaught page exception during the run
+CHECK_RESULT pass (after); screenshots and report.json in /Volumes/Projects/.scratch-2ef98fde/out/after
