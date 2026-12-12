@@ -878,10 +878,12 @@ export function SkillCandidatesHitlCard({
   }
 
   const candidates = meta.skillCandidates;
-  const keyFor = (candidate: SkillCandidateMeta) => JSON.stringify([request.id, candidate.id, candidate.kind]);
+  const keyFor = (candidate: SkillCandidateMeta) => JSON.stringify([request.id, candidate.id, candidate.kind, candidate.revision]);
   const states = candidates.map(c => candidateStates[keyFor(c)]);
   const decidedCount = states.filter(state => state && state !== "deciding").length;
   const deciding = states.includes("deciding");
+  const versioned = candidates.some(row=>row.revision) || states.includes("ready") || states.includes("history");
+  const awaiting = states.filter(status=>status==="ready").length;
   // Three different things arrive on this card. Each group says what it is and
   // what its buttons do, so a new skill is never read as a change to a live one.
   const groups = SKILL_REVIEW_GROUPS
@@ -895,21 +897,21 @@ export function SkillCandidatesHitlCard({
           🧩 Skill Candidates · {meta.date}
         </span>
         <span className="text-[length:var(--hitl-fs-11,0.6875rem)] text-slate-400">
-          {decidedCount}/{candidates.length} decided
+          {versioned ? `${awaiting} awaiting decision` : `${decidedCount}/${candidates.length} decided`}
         </span>
       </div>
 
       <p className="mb-3 text-[length:var(--hitl-fs-xs,0.75rem)] text-slate-200">
-        {groups.map(group => `${group.items.length} ${group.items.length === 1 ? group.one : group.many}`).join(" · ")}.
-        <span className="text-slate-400"> Decide each one on its own. Every button acts right away.</span>
+        {versioned ? "Review each proposal separately. Approvals start a tracked task with independent QA. Deferred proposals stay in Skill review history." :
+          groups.map(group => `${group.items.length} ${group.items.length === 1 ? group.one : group.many}`).join(" · ")+ "."}
       </p>
 
       {groups.map(group => (
         <section key={group.id} className="mb-3">
           <h3 className="text-[length:var(--hitl-fs-xs,0.75rem)] font-bold uppercase tracking-wide text-slate-100">
-            {group.title} ({group.items.length})
+            {versioned && group.id==="manual" ? "Protocol changes, splits and retirements" : group.title} ({group.items.length})
           </h3>
-          <p className="mb-1.5 text-[length:var(--hitl-fs-11,0.6875rem)] text-slate-400">{group.explain}</p>
+          {!versioned && <p className="mb-1.5 text-[length:var(--hitl-fs-11,0.6875rem)] text-slate-400">{group.explain}</p>}
           <ul className="divide-y divide-slate-700/40 overflow-hidden rounded border border-slate-700/60">
             {group.items.map(candidate => {
               const key = keyFor(candidate);
@@ -922,7 +924,7 @@ export function SkillCandidatesHitlCard({
 
       <div className="flex items-center justify-end gap-3">
         <span className="text-[length:var(--hitl-fs-11,0.6875rem)] text-slate-400">
-          Done only clears this card. Anything you have not decided comes back on the next one.
+          Done only clears this card. You can return to undecided proposals in the Inbox.
         </span>
         <button
           disabled={resolving || deciding}
