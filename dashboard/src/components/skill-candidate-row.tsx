@@ -1,21 +1,9 @@
 "use client";
 
-/**
- * One row of the skill review card. A row is one of three things, and says
- * which in its badge:
- *
- *   • a NEW skill: "Add to library" installs it, "Reject" drops it;
- *   • a CHANGE to a live skill (kind "skill-amendment"): applied only after a
- *     passing comparison test, and only after the reviewer opens the current
- *     diff and ticks the box;
- *   • any other proposal (split, retirement, protocol change): read-only
- *     here, with "Reject" as the one action.
- *
- * The card's metadata is a hint written when the card was issued. The row
- * always re-reads `/review`, which is the authority on kind, description,
- * test result and diff.
- */
-
+// Versioned reviews include every kind and its persisted outcome. Older
+// read responses are display-compatible during a rolling upgrade. Their
+// legacy action envelopes reach only the retired diagnostic endpoint.
+import { ProposalRow, checkedProposal, type Proposal } from "./skill-proposal";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -24,6 +12,7 @@ import { operatorFetch } from "@/lib/local-operator-session";
 import { skillHref } from "@/lib/skill-wiki";
 
 export interface SkillCandidateMeta {
+  revision?: string;
   id: string;
   name: string;
   category: string;
@@ -37,7 +26,7 @@ export interface SkillCandidateMeta {
 }
 
 type Decision = "approve" | "archive" | "apply-amendment";
-export type CandidateState = "deciding" | "approved" | "archived" | "applied";
+export type CandidateState = "ready" | "history" | "deciding" | "approved" | "archived" | "applied";
 
 const AMENDMENT_STATES = ["awaiting", "eligible", "regressed", "no-improvement", "stale"] as const;
 type AmendmentState = (typeof AMENDMENT_STATES)[number];
@@ -245,6 +234,7 @@ export function SkillCandidateRow({ candidate, state, onState }: {
   onState: (state?: CandidateState) => void;
 }) {
   const url = `/api/skill-candidates/${encodeURIComponent(candidate.id)}`;
+  const [proposal,setProposal] = useState<Proposal>();
   const [review, setReview] = useState<Review | null>(null);
   const [generation, setGeneration] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -262,6 +252,14 @@ export function SkillCandidateRow({ candidate, state, onState }: {
           const stale = body.state === "stale" || response.status === 409 || response.status === 412;
           throw new Error(stale ? detail + " It is out of date and has to be tested again." : detail);
         }
+        if (body?.workflow) {
+          if (controller.signal.aborted) return;
+          const record = checkedProposal(body.workflow,candidate.id);
+          setProposal(record);
+          onState(record.status==="ready"?"ready":"history");
+          return;
+        }
+        if (candidate.revision) throw new Error("A versioned review is required. Refresh the inbox.");
         const current = readReview(body);
         if (candidate.kind && candidate.kind !== current.kind) {
           throw new Error("This candidate is no longer what this card describes. The next review card will show it correctly.");
@@ -282,6 +280,9 @@ export function SkillCandidateRow({ candidate, state, onState }: {
     setExpanded(openDiff);
     setGeneration(n => n + 1);
   }
+
+  if (proposal) return <ProposalRow initial={proposal} onProgress={(row,busy)=>
+    onState(busy?"deciding":row.status==="ready"?"ready":"history")} />;
 
   const change = review?.amendment;
   const complete = change && change.total > 0 && change.scored === change.total;

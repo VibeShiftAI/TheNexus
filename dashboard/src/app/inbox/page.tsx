@@ -31,6 +31,7 @@ import { useHitlInbox } from "@/hooks/use-hitl-inbox";
 import { useLiveBoardState } from "@/components/live-board-state";
 import { hitlTaskMeta } from "@/lib/hitl-meta";
 import { answerAttachments } from "@/lib/hitl-attachments";
+import { SkillReviewHistory } from "@/components/skill-proposal";
 import { HitlCard, timeAgo } from "@/components/hitl-card";
 import { AlertAction } from "@/components/alert-action";
 import { describeHitlAction, isAlertRequest } from "@/lib/alert-action";
@@ -326,6 +327,8 @@ export default function InboxPage() {
             ) : null}
           </section>
         ) : null}
+        <SkillReviewHistory activeIds={pendingRequests.filter(isSkillCandidatesHitl).flatMap(request=>
+          (request.metadata?.skillCandidates as {id:string}[]).map(candidate=>candidate.id))}/>
       </main>
     </div>
   );
