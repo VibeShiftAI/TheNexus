@@ -6,6 +6,7 @@
 const express = require('express');
 const { boardRequestLease, sendLeaseError } = require('../lib/write-leases');
 const crypto = require('crypto');
+const { isDeepStrictEqual } = require('node:util');
 const { resolveModelAssignment, recordModelExecutionSnapshot } = require('../services/model-control');
 const { hasRealActivity } = require('../lib/task-activity');
 const { requireValidKnowledgeMetadata } = require('../lib/task-knowledge');
@@ -231,9 +232,7 @@ function createTasksRouter({ db, PROJECT_ROOT, getProjectById, getAllProjects, c
             // linked QA work. This is an idempotency key, never approval.
             const matchesRelease = task => task.id === linkedTaskId && task.project_id === project_id
                 && task.metadata?.skillRevision === skillRevision && task.name === taskName
-                && task.description === description && task.antigravity_payload?.prompt === payload?.prompt
-                && task.antigravity_payload?.workspace === payload?.workspace
-                && JSON.stringify(task.antigravity_payload?.target_files) === JSON.stringify(payload?.target_files);
+                && task.description === description && isDeepStrictEqual(task.antigravity_payload, payload);
             if (skillRevision) {
                 const hash = crypto.createHash('sha256').update('nexus:skill-release:' + skillRevision).digest();
                 hash[6] = (hash[6] & 0x0f) | 0x50;

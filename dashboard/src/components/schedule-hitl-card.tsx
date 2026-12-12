@@ -882,7 +882,7 @@ export function SkillCandidatesHitlCard({
   const states = candidates.map(c => candidateStates[keyFor(c)]);
   const decidedCount = states.filter(state => state && state !== "deciding").length;
   const deciding = states.includes("deciding");
-  const versioned = candidates.some(row=>row.revision) || states.includes("ready") || states.includes("history");
+  const versioned = candidates.some(row=>row.revision) || states.includes("ready") || states.includes("history") || deciding;
   const awaiting = states.filter(status=>status==="ready").length;
   // Three different things arrive on this card. Each group says what it is and
   // what its buttons do, so a new skill is never read as a change to a live one.
@@ -897,7 +897,7 @@ export function SkillCandidatesHitlCard({
           🧩 Skill Candidates · {meta.date}
         </span>
         <span className="text-[length:var(--hitl-fs-11,0.6875rem)] text-slate-400">
-          {versioned ? `${awaiting} awaiting decision` : `${decidedCount}/${candidates.length} decided`}
+          {versioned ? states.includes(undefined) || deciding ? "Checking decisions…" : `${awaiting} awaiting decision` : `${decidedCount}/${candidates.length} decided`}
         </span>
       </div>
 
