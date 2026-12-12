@@ -496,9 +496,9 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
 /* Ops graphic: one node per live run under its provider (task 56c15b54,
    2026-11-23). Providers sit in two columns beside the hub; a provider with
    runs grows a list of run nodes and the map grows with it, so nothing is
-   capped, merged or hidden behind an inner scroller: the page scrolls. 410px
-   stays as the floor, the height the station had when every provider was one
-   fixed pod. The wires are measured from the laid-out nodes (dispatch-map.tsx). */
+   capped, merged or hidden behind an inner scroller: the page scrolls. The map
+   is as tall as its content and ends at the queue's last line, with no floor
+   holding blank space under it (task 2ef98fde, 2026-12-12). The wires are measured from the laid-out nodes (dispatch-map.tsx). */
 .dispatch-map-frame { container: dispatch-map / inline-size; flex-shrink: 0; }
 /* Read left to right (task bf889b8a, 2026-12-03): the hub on the left, where
    a dispatch arrives from the Tactical board beside it, and every provider in
@@ -506,12 +506,12 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    two provider columns (120px floor, 1 share of 3.2); the provider column
    takes the two shares the side columns had, so a run node is about twice as
    wide as before. */
-.dispatch-map { grid-template-columns: minmax(120px,1fr) minmax(0,2.2fr); grid-template-areas: 'council council' 'hub providers' 'queue queue'; grid-template-rows: 100px auto minmax(58px, auto); height: auto; min-height: 410px; max-height: none; overflow: visible; }
+.dispatch-map { grid-template-columns: minmax(120px,1fr) minmax(0,2.2fr); grid-template-areas: 'council council' 'hub providers' 'queue queue'; grid-template-rows: 100px auto auto; height: auto; min-height: 0; max-height: none; overflow: visible; }
 .dispatch-wires { inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dispatch-column { grid-area: providers; display: flex; flex-direction: column; gap: 10px; min-width: 0; align-self: start; padding-bottom: 8px; }
 .dispatch-hub { align-self: start; }
 /* The queue grows with the map now, so its rows are all on the page instead of inside a 58px scroller. */
-.dispatch-queue { height: auto; min-height: 58px; overflow: visible; }
+.dispatch-queue { height: auto; overflow: visible; }
 .dispatch-provider { align-self: auto; }
 /* The local model is the last node of the provider column (task 001ca237,
    2026-12-03), drawn as an executor is; it had its own pill row under the map
@@ -574,15 +574,14 @@ html[data-nexus-shell] { -webkit-tap-highlight-color: transparent; overscroll-be
    the node says what it is doing: the declared purpose, its subject and project
    as links, and the clock time it started. */
 .dispatch-run-agent { color: var(--module-color); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A job or call on the local model: the same node, with its source on a line of
-   its own. A very long source stops at three lines; the whole of it is in the
-   tooltip and the accessible name. */
+/* A job or call on the local model: the same node, with its source below on
+   lines of its own, wrapped and never cut. */
 .dispatch-local-run .dispatch-run-agent { white-space: normal; overflow-wrap: anywhere; }
 .dispatch-local-run .dispatch-run-model { min-width: 0; overflow-wrap: anywhere; }
 .dispatch-local-run[data-live=false] .dispatch-run-agent { color: #94a3b8; }
 .dispatch-run-status { color: #94a3b8; font-style: italic; }
 .dispatch-run-paused { color: #fbbf24; }
-.dispatch-run-source { flex-basis: 100%; min-width: 0; color: #cbd5e1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.dispatch-run-source { flex-basis: 100%; min-width: 0; color: #cbd5e1; overflow-wrap: anywhere; }
 .dispatch-run-purpose { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 2px 0 0 8px; font-size: 10px; line-height: 1.4; color: #cbd5e1; min-width: 0; }
 .dispatch-run-purpose[data-declared=false] .dispatch-run-summary { color: #fbbf24; font-style: italic; }
 .dispatch-run-subject, .dispatch-run-project { color: #67e8f9; min-width: 0; overflow-wrap: anywhere; }
@@ -594,7 +593,7 @@ a.dispatch-run-subject:hover, a.dispatch-run-project:hover { color: #fff; text-d
    list's inset is taken off, too narrow for a run's slot, model, role and
    phase to share a line. */
 @container dispatch-map (max-width: 399px) {
-  .dispatch-map { grid-template-columns: minmax(0,1fr); grid-template-areas: 'council' 'hub' 'providers' 'queue'; grid-template-rows: 100px auto auto minmax(58px, auto); }
+  .dispatch-map { grid-template-columns: minmax(0,1fr); grid-template-areas: 'council' 'hub' 'providers' 'queue'; grid-template-rows: 100px auto auto auto; }
   .dispatch-hub { max-width: 170px; }
   .dispatch-column { padding-bottom: 0; margin-top: 10px; }
   /* Stacked, the hub's wires fan down to the logos at the start of each row. */
